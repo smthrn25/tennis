@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a14">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="網球對決">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>網球對決 Tennis Duel</title>
+<meta name="claude:search" content="A mobile landscape 3D tennis game played with a virtual joystick and forehand and backhand buttons. Play a match against an AI opponent on hard, clay or grass courts with official tennis scoring, timing-based serves and shots, and Hawk-eye challenges. Also known as Tennis Duel, a browser sports game.">
+<style>
+  :root{--acc:#d8ef3a;--bg:#0b1a14;--card:rgba(10,24,18,.92);--line:rgba(255,255,255,.14);--bs:1}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #gl,#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit}
+  .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;
+    background:linear-gradient(180deg,rgba(6,16,12,.55),rgba(6,16,12,.85));overflow-y:auto;touch-action:pan-y;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
+  .screen.on{display:flex}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;width:min(460px,100%);
+    box-shadow:0 20px 60px rgba(0,0,0,.45);margin:auto;backdrop-filter:blur(6px)}
+  h1{margin:0 0 4px;font-size:30px;letter-spacing:.04em}
+  h1 .ball{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:.05em;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
+  h2{margin:0 0 14px;font-size:20px}
+  .sub{color:rgba(255,255,255,.62);font-size:13px;margin:0 0 16px}
+  .btn{display:block;width:100%;padding:13px 14px;margin:9px 0;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);font-size:16px;font-weight:600;text-align:center}
+  .btn.pri{background:var(--acc);color:#11210f;border-color:transparent}
+  .btn:active{transform:scale(.98)}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  label.f{display:block;font-size:13px;color:rgba(255,255,255,.7);margin:12px 0 6px}
+  .seg{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px 2px;border-radius:8px;font-size:14px}
+  .seg button.on{background:var(--acc);color:#11210f;font-weight:700}
+  .sw{display:flex;flex-wrap:wrap;gap:8px}
+  .sw button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+  .sw button.on{border:3px solid var(--acc);transform:scale(1.08)}
+  .txt{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:16px}
+  .code{font-size:46px;font-weight:800;letter-spacing:.18em;text-align:center;color:var(--acc);margin:6px 0;font-variant-numeric:tabular-nums}
+  .status{min-height:20px;font-size:13px;color:rgba(255,255,255,.75);margin-top:10px;line-height:1.5}
+  .status.err{color:#ff8f80}
+  .help p{font-size:14px;line-height:1.6;margin:6px 0;color:rgba(255,255,255,.85)}
+  .help b{color:var(--acc)}
+  .tiny{font-size:12px;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.5}
+  .stbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+  .stbl td,.stbl th{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
+  .stbl td:first-child,.stbl th:first-child{text-align:left;color:rgba(255,255,255,.65)}
+  .stbl th{font-weight:700;color:#d8ef3a}
+  #lookPrev{display:block;width:150px;height:170px;margin:0 auto 4px;border-radius:12px;background:#2c5e93}
+  /* HUD */
+  #hud{position:fixed;left:0;top:0;right:0;pointer-events:none;z-index:10;display:none}
+  body.ingame #hud,body.ingame #ctl{display:block}
+  #sb{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));
+    background:rgba(8,20,15,.82);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:13px;font-variant-numeric:tabular-nums}
+  #sb table{border-collapse:collapse}
+  #sb td{padding:2px 5px;white-space:nowrap}
+  #sb .srv{width:8px;padding-right:0}
+  #sb .srv i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);visibility:hidden}
+  #sb .srv i.on{visibility:visible}
+  #sb .nm{max-width:120px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  #sb .st{color:rgba(255,255,255,.55)}
+  #sb .gm{font-weight:700}
+  #sb .pt{background:var(--acc);color:#11210f;font-weight:800;border-radius:4px;min-width:26px;text-align:center}
+  #sb .ch{font-size:10px;color:#8fd3ff}
+  #sb .tbsup{font-size:9px;vertical-align:super}
+  #fmtTag{font-size:10px;color:rgba(255,255,255,.5);margin:0 0 1px 4px}
+  #pauseBtn{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));pointer-events:auto;
+    width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(8,20,15,.75);font-size:16px}
+  #netTag{position:absolute;right:max(58px,calc(env(safe-area-inset-right) + 58px));top:max(18px,calc(env(safe-area-inset-top) + 10px));font-size:11px;color:rgba(255,255,255,.55)}
+  #actBar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+  #actBar button{display:none;padding:9px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(8,20,15,.85);font-size:14px;font-weight:700}
+  #actBar button.on{display:block}
+  #bChal{color:#8fd3ff;border-color:#8fd3ff !important}
+  /* controls */
+  #ctl{position:fixed;inset:0;z-index:9;display:none;pointer-events:none}
+  #joyZone{position:absolute;left:0;bottom:0;width:46%;height:72%;pointer-events:auto;touch-action:none}
+  body.mirror #joyZone{left:auto;right:0}
+  #joyBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.22);
+    background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.02));pointer-events:none;transition:border-color .15s}
+  #joyBase.act{border-color:rgba(216,239,58,.6)}
+  #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,.35));box-shadow:0 3px 12px rgba(0,0,0,.4)}
+  #btnPad{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));
+    width:calc(236px*var(--bs));height:calc(190px*var(--bs));pointer-events:none}
+  body.mirror #btnPad{right:auto;left:max(10px,env(safe-area-inset-left))}
+  .gbtn{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;font-weight:800;line-height:1.1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);
+    box-shadow:0 5px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.28);
+    transition:transform .06s ease-out,box-shadow .06s ease-out,filter .15s}
+  .gbtn::before{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+    background:conic-gradient(var(--rc,#d8ef3a) calc(var(--cd,0)*360deg),transparent 0);
+    -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+  .gbtn small{font-size:10px;font-weight:600;opacity:.65;margin-top:2px}
+  .gbtn .lb{font-size:calc(19px*var(--bs))}
+  .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
+  .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
+  .gbtn.serve{background:radial-gradient(circle at 40% 32%,rgba(70,120,200,.95),rgba(15,35,70,.9)) !important}
+  .gbtn.hold{background:radial-gradient(circle at 40% 32%,rgba(240,200,60,.95),rgba(120,80,10,.9)) !important}
+  .gbtn.full{--rc:#ffd23a}
+  @keyframes hot{from{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 0 rgba(216,239,58,0),inset 0 0 0 3px rgba(216,239,58,.95)}
+    to{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 22px 8px rgba(216,239,58,.55),inset 0 0 0 3px rgba(216,239,58,.95)}}
+  #bFH{width:calc(124px*var(--bs));height:calc(124px*var(--bs));right:calc(6px*var(--bs));bottom:calc(14px*var(--bs));
+    background:radial-gradient(circle at 40% 32%,rgba(120,150,50,.92),rgba(30,50,20,.88))}
+  #bBH{width:calc(96px*var(--bs));height:calc(96px*var(--bs));right:calc(118px*var(--bs));bottom:0;
+    background:radial-gradient(circle at 40% 32%,rgba(60,110,160,.92),rgba(15,35,60,.88))}
+  #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
+  body.mirror #swHint{right:auto;left:0;text-align:left}
+  #rotate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
+  #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
+  @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vig"></div>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div id="sb"><div id="fmtTag"></div><table><tbody>
+    <tr id="r0"><td class="srv"><i></i></td><td class="nm"></td><td class="ch"></td><td class="st"></td><td class="gm"></td><td class="pt"></td></tr>
+    <tr id="r1"><td class="srv"><i></i></td><td class="nm"></td><td class="ch"></td><td class="st"></td><td class="gm"></td><td class="pt"></td></tr>
+  </tbody></table></div>
+  <div id="actBar"><button id="bChal">挑戰鷹眼</button><button id="bReplay">▶ 重播</button></div>
+  <span id="netTag"></span>
+  <button id="pauseBtn" aria-label="暫停">❚❚</button>
+</div>
+<div id="ctl">
+  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div id="btnPad">
+    <div id="swHint">按住蓄力・放開揮拍<br>↑高吊 ↓切球 ↓↓小球 ←→平擊</div>
+    <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
+    <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
+  </div>
+</div>
+<div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">直向時操作空間不夠</div></div>
+
+<div class="screen on" id="scMenu"><div class="card">
+  <h1>網球對決<span class="ball"></span></h1>
+  <p class="sub">Tennis Duel · 正式計分 · 單人或連線對戰</p>
+  <label class="f">你的名字</label>
+  <input class="txt" id="inName" maxlength="12" placeholder="玩家">
+  <button class="btn pri" data-go="scAI">單人對 AI</button>
+  <button class="btn pri" data-go="scOnline">連線對戰</button>
+  <div class="row"><button class="btn" data-go="scLook">球員外觀</button><button class="btn" data-go="scSet">設定</button></div>
+  <button class="btn" data-go="scHelp">操作說明</button>
+</div></div>
+
+<div class="screen" id="scAI"><div class="card">
+  <h2>單人對 AI</h2>
+  <label class="f">難度</label>
+  <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
+  <label class="f">AI 打法</label>
+  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button></div>
+  <label class="f">賽制</label>
+  <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
+  <label class="f">場地</label>
+  <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <p class="tiny">搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
+  <button class="btn pri" id="goAI">開始比賽</button>
+  <button class="btn" data-go="scMenu">返回</button>
+</div></div>
+
+<div class="screen" id="scOnline"><div class="card">
+  <h2>連線對戰</h2>
+  <label class="f">連線方式</label>
+  <div class="seg" data-key="net"><button data-v="p2p">P2P 直連</button><button data-v="ws">伺服器</button></div>
+  <p class="tiny" id="netHint"></p>
+  <label class="f">（建立房間用）賽制</label>
+  <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
+  <label class="f">（建立房間用）場地</label>
+  <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <button class="btn pri" id="goHost">建立房間</button>
+  <label class="f">或輸入同學給你的房間代碼</label>
+  <div class="row"><input class="txt" id="inCode" maxlength="6" placeholder="例如 K7QP2" style="text-transform:uppercase;flex:1"><button class="btn pri" id="goJoin" style="flex:0 0 96px;margin:0">加入</button></div>
+  <div class="status" id="onStatus"></div>
+  <button class="btn" data-go="scMenu">返回</button>
+</div></div>
+
+<div class="screen" id="scLobby"><div class="card">
+  <h2 id="lobbyTitle">房間</h2>
+  <div class="code" id="lobbyCode">-----</div>
+  <p class="sub" id="lobbyInfo" style="text-align:center"></p>
+  <div class="status" id="lobbyStatus"></div>
+  <button class="btn pri" id="goStart" style="display:none">開始比賽</button>
+  <button class="btn" id="lobbyLeave">離開房間</button>
+</div></div>
+
+<div class="screen" id="scLook"><div class="card">
+  <h2>球員外觀</h2>
+  <canvas id="lookPrev" width="300" height="340"></canvas>
+  <label class="f">上衣</label><div class="sw" data-look="shirt"></div>
+  <label class="f">褲子</label><div class="sw" data-look="shorts"></div>
+  <label class="f">膚色</label><div class="sw" data-look="skin"></div>
+  <label class="f">髮色</label><div class="sw" data-look="hair"></div>
+  <label class="f">頭飾</label>
+  <div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
+  <label class="f">體型</label>
+  <div class="seg" data-lookseg="build"><button data-v="slim">精瘦</button><button data-v="std">標準</button><button data-v="strong">壯碩</button></div>
+  <label class="f">反拍</label>
+  <div class="seg" data-lookseg="bh"><button data-v="2">雙手反拍</button><button data-v="1">單手反拍</button></div>
+  <button class="btn pri" data-go="scMenu">完成</button>
+</div></div>
+
+<div class="screen" id="scSet"><div class="card">
+  <h2>設定</h2>
+  <label class="f">裁判報分語音</label>
+  <div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div>
+  <label class="f">音效（擊球、觀眾）</label>
+  <div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div>
+  <label class="f">震動（iPhone 的 Safari 不支援）</label>
+  <div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div>
+  <label class="f">場次燈光</label>
+  <div class="seg" data-key="light"><button data-v="day">日場</button><button data-v="night">夜場</button></div>
+  <label class="f">視角</label>
+  <div class="seg" data-key="cam"><button data-v="behind">身後</button><button data-v="tv">轉播</button></div>
+  <label class="f">遠端球員放大（看清楚對手動作）</label>
+  <div class="seg" data-key="far"><button data-v="real">真實比例</button><button data-v="std">標準</button><button data-v="big">加大</button></div>
+  <label class="f">按鍵大小</label>
+  <div class="seg" data-key="bsize"><button data-v="s">小</button><button data-v="m">中</button><button data-v="l">大</button></div>
+  <label class="f">按鍵位置</label>
+  <div class="seg" data-key="layout"><button data-v="std">搖桿左・按鍵右</button><button data-v="mir">搖桿右・按鍵左</button></div>
+  <label class="f">擊球時機條</label>
+  <div class="seg" data-key="meter"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
+  <label class="f">落點與瞄準提示</label>
+  <div class="seg" data-key="guides"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
+  <label class="f">備援伺服器網址（伺服器模式用，wss:// 開頭）</label>
+  <input class="txt" id="inWs" placeholder="wss://你的服務名稱.onrender.com" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <button class="btn pri" id="saveSet">儲存</button>
+  <button class="btn" data-go="scMenu">返回</button>
+</div></div>
+
+<div class="screen" id="scHelp"><div class="card help">
+  <h2>操作說明</h2>
+  <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
+  <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。電腦版可按 L 取消蓄力。</p>
+  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑＝<b>高吊</b>；往下滑＝<b>切球</b>（低、飄、彈得低）；往下滑到底＝<b>小球</b>；左右滑＝<b>平擊</b>（最快、最容易失誤）。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。</p>
+  <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
+  <p><b>方向</b>：觸球時搖桿左右決定落點，往前推打深、往後拉打短。</p>
+  <p><b>發球（2K 罰球式）</b>：按住擊球鍵拋球，在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
+  <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
+  <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
+  <button class="btn" data-go="scMenu">返回</button>
+</div></div>
+
+<div class="screen" id="scPause"><div class="card">
+  <h2 id="pauseTitle">暫停</h2>
+  <div id="pauseStats"></div>
+  <button class="btn pri" id="resume">繼續</button>
+  <button class="btn" id="quit">離開比賽</button>
+</div></div>
+
+<div class="screen" id="scEnd"><div class="card" style="text-align:center">
+  <h2 id="endTitle">比賽結束</h2>
+  <div id="endScore" style="font-size:22px;font-weight:700;margin:8px 0 6px;font-variant-numeric:tabular-nums"></div>
+  <div id="endTable"></div>
+  <div id="endStats" class="tiny" style="margin-bottom:12px"></div>
+  <button class="btn pri" id="again">再來一場</button>
+  <button class="btn" id="endQuit">回主選單</button>
+  <div class="status" id="endStatus"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+/* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
+const DEFAULT_WS_URL = '';
+const PEER_PREFIX = 'tennisduel-nchu-';
+
+/* ================= utilities ================= */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
+const r3 = v => Math.round(v * 1000) / 1000;
+function randn() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tennisduel_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tennisduel_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const qs = new URLSearchParams(location.search);
+const settings = {
+  name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
+  voice: store.get('voice', 'zh'), light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
+  net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
+  diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
+};
+const HEX = /^#[0-9a-f]{6}$/i;
+const LOOK_OPTS = {
+  shirt: ['#d63f37', '#2f6fd8', '#f2f2f2', '#1d1d1d', '#2e9c5a', '#f0a020', '#8a4fd6', '#ff6fa8'],
+  shorts: ['#f3f3f1', '#1b2742', '#1d1d1d', '#d63f37', '#2f6fd8'],
+  skin: ['#f1c9a5', '#d9a07a', '#b67c55', '#7a4e32'],
+  hair: ['#1a1410', '#4a3020', '#c9a35b', '#a33b20', '#d9d9d9']
+};
+function sanitizeLook(l, def) {
+  l = (l && typeof l === 'object') ? l : {};
+  const o = {};
+  for (const k of ['shirt', 'shorts', 'skin', 'hair']) o[k] = HEX.test(l[k] || '') ? l[k] : def[k];
+  o.head = ['band', 'cap', 'none'].includes(l.head) ? l.head : def.head;
+  o.bh = ['1', '2'].includes(l.bh) ? l.bh : (def.bh || '2');
+  o.build = ['slim', 'std', 'strong'].includes(l.build) ? l.build : (def.build || 'std');
+  return o;
+}
+const LOOK_DEF = { shirt: '#d63f37', shorts: '#f3f3f1', skin: '#d9a07a', hair: '#24180f', head: 'band', bh: '2', build: 'std' };
+let myLook = sanitizeLook(store.get('look', null), LOOK_DEF);
+const _sc = {};
+function rgbOf(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function shade(hex, amt) {
+  const k = hex + amt; if (_sc[k]) return _sc[k];
+  let [r, g, b] = rgbOf(hex);
+  if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; } else { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; }
+  return (_sc[k] = `rgb(${r | 0},${g | 0},${b | 0})`);
+}
+function lum(hex) { const [r, g, b] = rgbOf(hex); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+function colDist(a, b) { const A = rgbOf(a), B = rgbOf(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
+function palFrom(lk) {
+  const dark = lum(lk.shirt) < 0.3, light = lum(lk.shirt) > 0.85;
+  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std',
+    acc: light ? '#2a2a2a' : '#ffffff', shoe: '#f6f6f6', sole: light ? '#2f6fd8' : lk.shirt, frame: dark ? '#e8e8e8' : '#1d1d1d', frame2: light ? '#2f6fd8' : lk.shirt };
+}
+function contrastLook(base) {
+  const presets = [
+    { shirt: '#2f6fd8', shorts: '#1b2742', skin: '#c58a62', hair: '#3a2617', head: 'cap' },
+    { shirt: '#d63f37', shorts: '#f3f3f1', skin: '#f1c9a5', hair: '#4a3020', head: 'band' },
+    { shirt: '#1d1d1d', shorts: '#1d1d1d', skin: '#b67c55', hair: '#1a1410', head: 'cap', bh: '1' },
+    { shirt: '#f0a020', shorts: '#1b2742', skin: '#d9a07a', hair: '#c9a35b', head: 'none' }];
+  return presets.find(p => colDist(p.shirt, base.shirt) > 140) || presets[0];
+}
+
+/* ================= court & physics constants ================= */
+const BALL_SPEED = 0.85; // overall shot pace (1 = original)
+const SW = 4.115, DW = 5.485, HL = 11.885, SL = 6.40, POST = 6.4, GRAV = 9.8, BR = 0.033, MAG = 4.2;
+const netH = x => 0.914 + 0.156 * Math.min(1, Math.abs(x) / POST);
+const SURF = {
+  hard:  { name: '硬地', e: 0.74, f: 0.82, inner: '#2c5e93', outer: '#3b7a57', line: '#f3f6f1' },
+  clay:  { name: '紅土', e: 0.81, f: 0.70, inner: '#c4622f', outer: '#b85a2c', line: '#f6f0e6' },
+  grass: { name: '草地', e: 0.60, f: 0.90, inner: '#4d9341', outer: '#46883a', line: '#ffffff' }
+};
+const FORMATS = {
+  fast4: { name: '短盤', G: 4, TB: 3, sets: 1 },
+  one:   { name: '一盤', G: 6, TB: 6, sets: 1 },
+  bo3:   { name: '三盤兩勝', G: 6, TB: 6, sets: 2 },
+  tb7:   { name: '搶七', G: 99, TB: -1, sets: 1, quick: 7 },
+  tb10:  { name: '搶十', G: 99, TB: -1, sets: 1, quick: 10 }
+};
+const DIFF = {
+  easy:   { name: '簡單', speed: 4.4, react: 0.40, q: 0.56, err: 2.3, serve: 0.52, drop: 0.03, posErr: 0.85, judge: 0.3 },
+  normal: { name: '普通', speed: 5.4, react: 0.25, q: 0.73, err: 2.0, serve: 0.68, drop: 0.06, posErr: 0.42, judge: 0.65 },
+  hard:   { name: '困難', speed: 6.3, react: 0.14, q: 0.87, err: 1.8, serve: 0.79, drop: 0.10, posErr: 0.14, judge: 0.92 }
+};
+const STYLES = {
+  base: { name: '底線型', rush: 0.05, svv: 0, spin: 1.2, serveAdd: 0, agg: 0.35, cons: 0.05, errK: 0.9 },
+  net:  { name: '上網型', rush: 0.55, svv: 0.6, spin: 0.7, serveAdd: 0.03, agg: 0.4, cons: 0, errK: 1 },
+  big:  { name: '發球型', rush: 0.15, svv: 0.15, spin: 0.55, serveAdd: 0.13, agg: 0.8, cons: -0.05, errK: 1.15 },
+  all:  { name: '全能型', rush: 0.3, svv: 0.2, spin: 0.9, serveAdd: 0.05, agg: 0.5, cons: 0.02, errK: 1 }
+};
+const POST_DRAG = 0.45, PLAYER_SPEED = 6.2, HUMAN_REACH = 1.85, HUMAN_ERR = 2.0;
+const SWING_T = 0.12;                // 放開到觸球的揮拍時間
+const METER_T = 1.0, METER_CATCH = 1.28;
+const GREEN = [[0.80, 0.90], [0.75, 0.92]];
+
+/* ================= state ================= */
+let S = null;
+const L = {
+  flip: false, meterOn: false, meterT: 0, meterRes: null, paused: false, msg: null, trail: [], netT: 0, recT: 0,
+  myHs: 0, heardHs: -1, oppName: '對手', oppLook: null, ended: false,
+  parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rtrail: [[], []], stats: null,
+  rec: [], replay: null, hawk: null, aiChalT: 0,
+  impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, lastTiming: null, passSeq: -1, offX: 0, offY: 0, netWave: null, celebrate: null
+};
+const input = { mx: 0, my: 0, jx: 0, jy: 0, keys: {} };
+
+function mkPlayer(i, s) {
+  return { i, s, x: 0, z: s * (HL + 0.4), tx: null, tz: null, sw: null, chg: null, rp: null, toss: 0, run: 0, px: 0, pz: 0, mv: 0, vbx: 0, vbd: 0,
+    seenSeq: -1, reactT: 0, plan: null, planT: 0, errX: 0, errZ: 0, letGo: false, remote: false, rush: false,
+    lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null };
+}
+const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, max: 0 });
+function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
+
+function newMatch(cfg, firstServer) {
+  const looks = cfg.looks || [myLook, contrastLook(myLook)];
+  S = {
+    cfg, surf: SURF[cfg.surface] || SURF.hard, fmt: FORMATS[cfg.format] || FORMATS.fast4,
+    players: [mkPlayer(0, -1), mkPlayer(1, 1)], ball: mkBall(), time: 0,
+    score: { pts: [0, 0], games: [0, 0], sets: [], setsWon: [0, 0], tb: false, tbFirst: 0, tbTo: 7, done: false, winner: -1 },
+    st: [mkStat(), mkStat()], longest: 0,
+    chal: [3, 3], lastCall: null, prevPhase: null, prevTimer: 0,
+    server: firstServer, serveNum: 1, phase: 'serveReady', timer: 0, hitSeq: 0, pending: null, rally: 0,
+    local: cfg.mode === 'guest' ? 1 : 0, aiServeDelay: 1, lastServeSpeed: 0, adapt: 0,
+    pals: looks.map(palFrom), looks
+  };
+  if (cfg.mode === 'host') S.players[1].remote = true;
+  if (cfg.mode === 'guest') S.players[0].remote = true;
+  if (S.fmt.quick) { S.score.tb = true; S.score.tbTo = S.fmt.quick; S.score.tbFirst = firstServer; }
+  Object.assign(L, { flip: S.local === 1, meterOn: false, meterRes: null, msg: null, trail: [], myHs: 0, heardHs: -1, ended: false, paused: false,
+    parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rec: [], replay: null, hawk: null,
+    impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, lastTiming: null, passSeq: -1,
+    stats: { perfect: 0, good: 0, poor: 0, miss: 0, aces: 0, fastest: 0, wrong: 0 } });
+  setupPoint();
+}
+
+/* ================= RULES ================= */
+function serverDeuce() { const sc = S.score; return (sc.pts[0] + sc.pts[1]) % 2 === 0; }
+function rightSign(p) { return -p.s; }
+function fwdSign(p) { return -p.s; }
+function aiD() {
+  if (S.cfg.diff !== 'auto') return DIFF[S.cfg.diff] || DIFF.normal;
+  const a = S.adapt, A = DIFF.normal, B = a >= 0 ? DIFF.hard : DIFF.easy, t = Math.abs(a), o = { name: '自動' };
+  for (const k in A) if (typeof A[k] === 'number') o[k] = lerp(A[k], B[k], t);
+  return o;
+}
+function aiStyle() { return STYLES[S.cfg.style] || STYLES.all; }
+
+function homePos(p) {
+  const deuce = serverDeuce(), sg = (deuce ? 1 : -1) * rightSign(p);
+  return S.server === p.i ? { x: sg * 0.9, z: p.s * (HL + 0.35) } : { x: sg * 2.6, z: p.s * (HL + 0.5) };
+}
+// between points: players walk back to their spots instead of teleporting
+function autoWalk(p, dt) {
+  const v = p.vs; if (!v || p.down || L.replay) return false;
+  const due = (S.phase === 'pointOver' && v.phT > (v.big ? 1.9 : 1.35) && !S.score.done) || (S.phase === 'fault' && v.phT > 0.35);
+  if (!due) return false;
+  const h = homePos(p), dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz);
+  if (d < 0.04) return true;
+  const sp = clamp(d / 1.1, 1.4, 5.0), k = Math.min(1, sp * dt / d);
+  p.x += dx * k; p.z += dz * k; return true;
+}
+function setupPoint() {
+  const srv = S.players[S.server], rcv = S.players[1 - S.server];
+  let h = homePos(srv); srv.x = h.x; srv.z = h.z;
+  h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
+  for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
+  Object.assign(S.ball, mkBall());
+  S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
+  S.aiServeDelay = 2.5 + Math.random() * 0.6;
+  L.meterOn = false; L.trail = []; L.rec = []; L.aiChalT = 0;
+  if (S.cfg.mode === 'host') Net.send({ t: 'reset', p: S.players.map(p => [r3(p.x), r3(p.z)]), srv: S.server, sn: S.serveNum });
+  renderScoreboard();
+}
+
+function serveBox() {
+  const srv = S.players[S.server];
+  const sx = (serverDeuce() ? 1 : -1) * rightSign(srv);
+  const tx = -sx, zs = -srv.s;
+  return { xa: Math.min(0, tx * SW), xb: Math.max(0, tx * SW), za: Math.min(0, zs * SL), zb: Math.max(0, zs * SL), tx, zs };
+}
+function ballFrom(bx, by, bz, tx, tz, T, g) {
+  return { x: bx, y: by, z: bz, vx: (tx - bx) / T, vz: (tz - bz) / T, vy: (BR - by + 0.5 * g * T * T) / T, g };
+}
+function computeServe(i, power, mx, risk, w) {
+  const p = S.players[i], box = serveBox();
+  const aimW = -p.s * mx;
+  let tx = box.tx * 2.05 + aimW * 1.75;
+  tx = clamp(tx, Math.min(box.tx * 0.3, box.tx * 3.8), Math.max(box.tx * 0.3, box.tx * 3.8));
+  let tz = box.zs * (SL - 0.85 - (1 - power) * 0.6);
+  const sp = (19 + 25 * power - w * 4) * BALL_SPEED;
+  tx += randn() * risk * 0.85; tz += randn() * risk * 1.05;
+  const g = GRAV + MAG * w;
+  const bx = p.x + rightSign(p) * 0.1, by = 2.72, bz = p.z + fwdSign(p) * 0.4;
+  const T = Math.hypot(tx - bx, tz - bz) / sp;
+  const v = ballFrom(bx, by, bz, tx, tz, T, g); v.w = w; return v;
+}
+function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
+  c = c || 0;
+  const b = S.ball, d = -p.s, aimW = -p.s * mx, fwd = (clamp(my, -1, 1) + 1) / 2;
+  let depth, tx, T = 1, sp = 0, margin, w;
+  if (type === 'smash') { depth = 8.4 + 2.2 * fwd; tx = aimW * 3.3; sp = 30 + 6 * q + 5 * c; margin = 0.08; w = 0.1; }
+  else if (type === 'lob') { depth = 9.4 + 1.8 * fwd; tx = aimW * 3.0; T = 1.9 + 0.35 * fwd - 0.3 * c; margin = 1.6; w = 0.45 + 0.5 * c; }
+  else if (type === 'drop') { depth = 2.0 + 2.2 * fwd; tx = aimW * 3.1; T = 0.95 + Math.abs(b.z) * 0.012; margin = 0.32; w = -0.9; }
+  else if (type === 'flat') { depth = 7.6 + 3.4 * fwd; tx = aimW * 3.4; sp = 21 + 10 * q + 10 * c; margin = 0.2; w = 0.1; }
+  else if (type === 'slice') { depth = 6.4 + 3.6 * fwd; tx = aimW * 3.2; sp = 15 + 6 * q + 4 * c; margin = 0.3; w = -0.65; }
+  else if (type === 'dive') { depth = 6.0 + 3.5 * fwd; tx = aimW * 2.6; sp = 12 + 4 * q; margin = 0.45; w = 0.3; }
+  else if (type === 'volley') { depth = 5.5 + 4.5 * fwd; tx = aimW * 3.2; sp = 14 + 7 * q + 3 * c; margin = 0.2; w = -0.35; }
+  else { depth = 7.4 + 3.4 * fwd; tx = aimW * 3.3; sp = 18 + 9 * q + 9 * c; margin = 0.34; w = side === 'bh' ? 0.6 + 0.4 * c : 0.75 + 0.45 * c; }
+  const g = GRAV + MAG * w;
+  const err = errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : 1) + 0.12;
+  tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
+  tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
+  const tz = d * depth;
+  if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * BALL_SPEED); else T /= BALL_SPEED;
+  const netMargin = margin - Math.abs(randn()) * err * 0.33;
+  for (let k = 0; k < 50; k++) {
+    const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g);
+    const tn = (0 - b.z) / v.vz;
+    if (!(tn > 0)) break;
+    const h = b.y + v.vy * tn - 0.5 * g * tn * tn;
+    if (h >= netH(b.x + v.vx * tn) + netMargin) break;
+    T += 0.035;
+  }
+  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; return v;
+}
+function canHit(p) {
+  const b = S.ball;
+  if (!b.act || b.dead || S.phase !== 'inPlay') return false;
+  if (b.lh === p.i || b.lh < 0) return false;
+  if (b.serve && b.bounces === 0) return false;
+  if (b.z * p.s < -0.2) return false;
+  if (b.bounces > 1 || b.y > 3.0 || b.y < 0.02) return false;
+  return true;
+}
+function applyHitBall(i, v, isServe) {
+  const b = S.ball;
+  b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0);
+  b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false;
+  b.serve = !!isServe; b.wasServe = !!isServe;
+  L.trail = []; S.rally++;
+  if (S.st && i >= 0 && S.st[i]) S.st[i].max = Math.max(S.st[i].max, Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6));
+}
+function doHit(p, type, mx, my, q, errScale, bias, c, side) {
+  const b = S.ball;
+  if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > 2.0) type = 'smash';
+  const v = computeShot(p, type, mx, my, q, errScale, bias, c, side);
+  applyHitBall(p.i, v, false);
+  S.hitSeq++; S.pending = null;
+  return type;
+}
+function serveAction(i, power, mx, risk) {
+  const w = S.serveNum === 2 ? 1.0 : 0.15;
+  const v = computeServe(i, power, mx, risk, w);
+  applyHitBall(i, v, true);
+  if (S.serveNum === 1) S.st[i].fs++;
+  S.phase = 'inPlay'; S.hitSeq++;
+  S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6);
+  return v;
+}
+
+/* ---- line calls (with human line-judge error) ---- */
+function snapScore() { return JSON.parse(JSON.stringify({ score: S.score, server: S.server, serveNum: S.serveNum })); }
+function lineCall(x, z, margin, isServe) {
+  let callIn = margin >= 0;
+  if (margin >= 0 && margin < 0.05 && Math.random() < 0.22 * (1 - margin / 0.05)) callIn = false;   // 線審看錯
+  if (!callIn && margin > -0.15) {
+    const b = S.ball, opp = S.players[1 - b.lh];
+    S.lastCall = { x, z, m: margin, actualIn: margin >= 0, serve: isServe, hitter: b.lh, snap: snapScore(), used: false,
+      oppDist: Math.hypot(opp.x - x, opp.z - z), box: isServe ? serveBox() : null };
+    if (Math.abs(margin) < 0.1) sfx.gasp();
+    if (S.cfg.mode === 'host') Net.send({ t: 'lc', h: b.lh });
+  }
+  return callIn;
+}
+function onBounce(x, z) {
+  if (S.phase !== 'inPlay' || S.pending) return;
+  const b = S.ball; const side = z > 0 ? 1 : -1;
+  if (b.lh < 0) return;
+  const hs = S.players[b.lh].s;
+  if (b.serve) {
+    if (side === hs) return fault('net');
+    const box = serveBox();
+    const m = Math.min(x - (box.xa - BR), (box.xb + BR) - x, z - (box.za - BR), (box.zb + BR) - z);
+    if (b.netHit && m >= -BR * 0.5) return letCall();
+    if (!lineCall(x, z, m, true)) return fault('out');
+    if (S.serveNum === 1) S.st[b.lh].fsIn++;
+    b.serve = false; b.bounces = 1; return;
+  }
+  if (side === hs) return decide(1 - b.lh, 'net');
+  if (b.bounces === 0) {
+    const m = Math.min(SW + BR - Math.abs(x), HL + BR - Math.abs(z));
+    if (!lineCall(x, z, m, false)) return decide(1 - b.lh, 'out');
+    b.bounces = 1; return;
+  }
+  b.bounces = 2;
+  decide(b.lh, b.wasServe ? 'ace' : 'winner');
+}
+function onWall() {
+  const b = S.ball; if (b.lh < 0) return;
+  if (b.serve) return fault('out');
+  if (b.bounces === 0) return decide(1 - b.lh, 'out');
+  b.bounces = 2; decide(b.lh, b.wasServe ? 'ace' : 'winner');
+}
+function decide(w, reason) {
+  if (S.cfg.mode === 'host' && (reason === 'winner' || reason === 'ace') && 1 - w === 1) { S.pending = { w, reason, t: 0.26 }; return; }
+  awardPoint(w, reason);
+}
+// serve clipped the net and landed in: replay the same serve
+function letCall() {
+  const b = S.ball; b.dead = true;
+  S.phase = 'fault'; S.timer = 1.6; S.lastCall = null;
+  showMsg('擦網重發 LET', S.serveNum === 2 ? '還是第二發' : '還是第一發');
+  umpire('Let', '擦網，重發'); syncScore();
+}
+function fault(reason) {
+  S.ball.dead = true;
+  if (S.serveNum === 1) {
+    S.serveNum = 2; S.phase = 'fault'; S.timer = S.lastCall ? 2.4 : 1.4;
+    showMsg('發球失誤 FAULT', reason === 'net' ? '掛網' : '出界');
+    umpire('Fault', '發球失誤'); syncScore();
+  } else awardPoint(1 - S.server, 'double');
+}
+const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤' };
+function awardPoint(w, reason, prefix) {
+  const sc = S.score;
+  S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
+  if (S.cfg.mode === 'host') Net.send({ t: 'pw', w });
+  if (reason === 'ace' && w === S.local && L.stats) L.stats.aces++;
+  if (S.cfg.mode === 'ai') S.adapt = clamp(S.adapt + (w === 0 ? 0.07 : -0.05), -1, 1);
+  const ev = scorePoint(w);
+  const stw = S.st[w], stl = S.st[1 - w]; stw.pts++;
+  if (reason === 'winner' || reason === 'ace') stw.win++;
+  if (reason === 'ace') stw.ace++;
+  if (reason === 'out' || reason === 'net') stl.err++;
+  if (reason === 'double') stl.df++;
+  S.longest = Math.max(S.longest, S.rally);
+  if (ev.game) L.statCard = { t: 3.2 };
+  if (reason === 'ace' || reason === 'winner') { spawnCrowdFlash(S.rally > 8 ? 40 : 22); L.celebrate = { w, t: 0 }; if (S.cfg.mode === 'host') Net.send({ t: 'cel', w }); }
+  let a = (prefix || '') + (REASON[reason] || '');
+  if (S.rally >= 7 && reason !== 'ace' && reason !== 'double') a += ` · ${S.rally} 拍`;
+  if (reason === 'ace' && S.lastServeSpeed) a += ` ${S.lastServeSpeed} km/h`;
+  let bline;
+  if (ev.match) { bline = `${pname(w)} 贏得比賽！`; S.timer = 3.0; }
+  else if (ev.set) bline = `${pname(w)} 拿下這盤 ${ev.setScore}`;
+  else if (ev.game) bline = `${ev.brk ? '破發！' : 'Game'} ${pname(w)}  ·  局數 ${sc.games[0]}-${sc.games[1]}`;
+  else bline = callText();
+  showMsg(a || `${pname(w)} 得分`, bline || `${pname(w)} 得分`);
+  if (reason === 'out') umpire('Out', '出界');
+  if (reason === 'double') umpire('Double fault', '雙發失誤');
+  setTimeout(() => { if (S) umpireScore(ev, w); }, reason === 'out' || reason === 'double' ? 900 : 500);
+  const rallyBoost = Math.min(0.9, S.rally * 0.07);
+  sfx.crowd(reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 + rallyBoost * 0.5);
+  if (S.cfg.mode === 'host') Net.send({ t: 'crowd', v: reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 });
+  syncScore(!!ev.game);
+}
+function scorePoint(w) {
+  const sc = S.score, l = 1 - w, ev = {};
+  sc.pts[w]++;
+  if (sc.tb) {
+    if (sc.pts[w] >= (sc.tbTo || 7) && sc.pts[w] - sc.pts[l] >= 2) winGame(w, ev, true);
+    else if ((sc.pts[0] + sc.pts[1]) % 2 === 1) S.server = 1 - S.server;
+  } else if (sc.pts[w] >= 4 && sc.pts[w] - sc.pts[l] >= 2) winGame(w, ev, false);
+  return ev;
+}
+function winGame(w, ev, wasTb) {
+  const sc = S.score, f = S.fmt, l = 1 - w;
+  ev.game = true; ev.brk = !wasTb && w !== S.server;
+  const tbLoser = sc.pts[l], ptsB = sc.pts.slice();
+  sc.games[w]++; sc.pts = [0, 0];
+  const setWon = wasTb || (sc.games[w] >= f.G && sc.games[w] - sc.games[l] >= 2);
+  if (setWon) {
+    if (f.quick) { sc.sets.push([ptsB[0], ptsB[1], null]); ev.setScore = `${ptsB[w]}-${ptsB[l]}`; }
+    else { sc.sets.push([sc.games[0], sc.games[1], wasTb ? tbLoser : null]); ev.setScore = `${sc.games[w]}-${sc.games[l]}${wasTb ? `(${tbLoser})` : ''}`; }
+    sc.setsWon[w]++; ev.set = true;
+    S.server = wasTb ? 1 - sc.tbFirst : 1 - S.server;
+    sc.games = [0, 0]; sc.tb = false; S.chal = [3, 3];
+    if (sc.setsWon[w] >= f.sets) { sc.done = true; sc.winner = w; ev.match = true; }
+  } else {
+    S.server = 1 - S.server;
+    if (sc.games[0] === f.TB && sc.games[1] === f.TB) { sc.tb = true; sc.tbFirst = S.server; }
+  }
+}
+function pname(i) { return (S && S.cfg.names[i]) || (i ? '對手' : '玩家'); }
+function callText() {
+  const sc = S.score, s = S.server, r = 1 - s;
+  if (sc.tb) return `搶七 ${sc.pts[s]} - ${sc.pts[r]}`;
+  const a = sc.pts[s], b = sc.pts[r];
+  if (a >= 3 && b >= 3) return a === b ? 'Deuce' : `Advantage ${pname(a > b ? s : r)}`;
+  const N = ['0', '15', '30', '40'];
+  return `${N[a]} - ${N[b]}`;
+}
+function ptLabel(i) {
+  const sc = S.score, a = sc.pts[i], b = sc.pts[1 - i];
+  if (sc.tb) return String(a);
+  if (a >= 3 && b >= 3) return a > b ? 'AD' : '40';
+  return ['0', '15', '30', '40'][Math.min(a, 3)];
+}
+
+/* ---- Hawk-Eye challenge ---- */
+function canChallenge(i) {
+  const c = S.lastCall;
+  return c && !c.used && c.hitter === i && S.chal[i] > 0 && (S.phase === 'pointOver' || S.phase === 'fault') && !L.ended;
+}
+function startChallenge(i) {
+  if (!canChallenge(i)) return;
+  const c = S.lastCall; c.used = true; c.by = i;
+  S.prevPhase = S.phase; S.prevTimer = S.timer; S.phase = 'hawk'; S.timer = 3.6;
+  const view = { x: c.x, z: c.z, m: c.m, serve: c.serve, box: c.box };
+  L.hawk = { t: 0, c: view };
+  showMsg(`${pname(i)} 挑戰鷹眼`, '', false);
+  umpire(`${enName(i) ? enName(i) + ' is challenging' : 'Challenge'}`, `${pname(i)} 提出挑戰`);
+  if (S.cfg.mode === 'host') Net.send({ t: 'hawk', c: view });
+}
+function resolveChallenge() {
+  const c = S.lastCall, i = c.by;
+  if (c.actualIn) {
+    S.score = c.snap.score; S.server = c.snap.server; S.serveNum = c.snap.serveNum;
+    S.lastCall = null;
+    if (c.serve) {
+      if (c.oppDist > 2.4) { S.serveNum = 1; awardPoint(i, 'ace', '改判 IN · '); }
+      else { showMsg('改判 IN', '重發這一球', false); umpire('Correction, the ball was good. Replay the point', '改判界內，重發'); setupPoint(); }
+    } else if (c.oppDist > 2.4) awardPoint(i, 'winner', '改判 IN · ');
+    else { S.serveNum = 1; showMsg('改判 IN', '重打這一分', false); umpire('Correction, the ball was good. Replay the point', '改判界內，這分重打'); setupPoint(); }
+  } else {
+    S.chal[i] = Math.max(0, S.chal[i] - 1);
+    S.phase = S.prevPhase; S.timer = Math.max(1.2, S.prevTimer);
+    showMsg('維持原判 OUT', `${pname(i)} 剩 ${S.chal[i]} 次挑戰`, false);
+    umpire('The ball was out', '維持原判，出界');
+  }
+  syncScore();
+}
+
+/* ================= BALL PHYSICS ================= */
+function simStep(o, dt) {
+  const g = o.bnc ? GRAV : o.g;
+  o.vy -= g * dt;
+  if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
+  o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
+  if (o.y <= BR && o.vy < 0) {
+    const sp = -o.vy; o.y = BR;
+    if (sp < 0.7) { o.vy = 0; o.vx *= 1 - 2 * dt; o.vz *= 1 - 2 * dt; return 0; }
+    const sf = S.surf, w = o.bnc ? o.w * 0.3 : o.w;
+    o.vy = sp * sf.e * (1 + 0.13 * w);
+    const fk = sf.f * (1 + 0.07 * w);
+    o.vx *= fk; o.vz *= fk;
+    if (!o.bnc) o.w *= 0.3;
+    o.bnc = true;
+    return sp;
+  }
+  return 0;
+}
+function stepBall(dt, auth) {
+  const b = S.ball; if (!b.act) return;
+  const px = b.x, pz = b.z;
+  const sp = simStep(b, dt);
+  if ((pz < 0) !== (b.z < 0) && Math.abs(b.x) < POST + 0.1) {
+    const f = pz / (pz - b.z), xc = px + (b.x - px) * f;
+    const top = netH(xc) + BR;
+    if (b.y < top) {
+      b.netHit = true; L.netWave = { t: 0, x: xc, a: clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir: pz < 0 ? 1 : -1 };
+      // a ball that only clips the tape keeps going, slowed and popped up (deterministic, so both phones agree)
+      const clip = (top - b.y) / (BR + 0.07);
+      if (clip < 0.55 && Math.abs(b.vz) > 6) {
+        const dz = Math.sign(b.vz);
+        b.z = dz * 0.06; b.y = top + 0.01; b.vz *= 0.32 - 0.25 * clip; b.vx *= 0.55; b.vy = Math.abs(b.vy) * 0.25 + 1.1 - clip; b.w *= 0.3;
+        sfx.net(); L.shake = Math.max(L.shake, 0.05);
+        if (auth && !b.serve) showMsg('擦網！', 'Net cord');
+      } else {
+        b.z = pz < 0 ? -0.06 : 0.06;
+        b.vz = -b.vz * 0.12; b.vx *= 0.35; b.vy = Math.min(b.vy, 0) * 0.4;
+        sfx.net(); L.shake = Math.max(L.shake, 0.08);
+      }
+    }
+  }
+  if (sp) {
+    if (sp > 1.4) { sfx.bounce(Math.min(1, sp / 9)); if (sp > 3) addDust(b.x, b.z, Math.min(1, sp / 12)); }
+    if (sp > 3) { L.squash = { t: 0.05, ang: Math.PI / 2 }; if (S.cfg.surface === 'clay') { L.marks.push({ x: b.x, z: b.z }); if (L.marks.length > 16) L.marks.shift(); } }
+    if (auth) onBounce(b.x, b.z); else localBounce(b);
+  }
+  if (Math.abs(b.z) > HL + 6.8 || Math.abs(b.x) > 14.6) {
+    if (auth && S.phase === 'inPlay' && !S.pending) onWall();
+    if (Math.abs(b.z) > HL + 6.8) { b.z = Math.sign(b.z) * (HL + 6.8); b.vz = -b.vz * 0.25; }
+    if (Math.abs(b.x) > 14.6) { b.x = Math.sign(b.x) * 14.6; b.vx = -b.vx * 0.25; }
+  }
+}
+function localBounce(b) {
+  if (b.lh < 0) return;
+  const side = b.z > 0 ? 1 : -1;
+  if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; }
+}
+function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc }; }
+function predictContact(p, maxT) {
+  const b = S.ball;
+  if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
+  const o = cloneBall(); let bounces = b.bounces, serve = b.serve, best = null; const dt = 1 / 120;
+  for (let t = 0; t <= maxT; t += dt) {
+    if (t > 0 && simStep(o, dt) && o.z * p.s > 0) { if (serve) { serve = false; bounces = 1; } else bounces++; }
+    if (bounces > 1) break;
+    if (o.z * p.s < -0.2 || (serve && bounces === 0) || o.y > 2.95 || o.y < 0.03) continue;
+    const d = Math.hypot(o.x - p.x, o.z - p.z);
+    if (!best || d < best.d - 1e-4) best = { t, d, x: o.x, y: o.y, z: o.z, bounces };
+  }
+  return best;
+}
+function predictLanding() {
+  const o = cloneBall(); const dt = 1 / 60;
+  for (let t = 0; t < 4; t += dt) { if (simStep(o, dt)) return { x: o.x, z: o.z, t }; }
+  return null;
+}
+
+/* ================= PLAYERS / SWINGS ================= */
+function swingSlow(p) { if (p.chg) return 0.6; if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
+function movePlayer(p, mx, my, speed, dt) {
+  if (p.down) return;
+  let dx = -p.s * mx, dz = -p.s * my;
+  const m = Math.hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; }
+  const k = swingSlow(p);
+  p.x += dx * speed * k * dt; p.z += dz * speed * k * dt;
+  clampPlayer(p);
+}
+function clampPlayer(p) { p.x = clamp(p.x, -9, 9); p.z = clamp(p.z * p.s, 0.6, HL + 4.2) * p.s; }
+function serverLocked(p) { return (S.phase === 'serveReady' || S.phase === 'fault') && S.server === p.i; }
+function reachOf() { return HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0); }
+function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
+
+function updateSwing(p, dt) {
+  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } }
+  const w = p.sw; if (!w) return;
+  w.t += dt;
+  if (!w.hit && w.t >= w.tc) {
+    if (w.local && !w.noHit) attemptLocalHit(p);
+    else if (!w.ai || w.noHit) { w.hit = true; w.th = w.t; }
+  }
+  if (w.ai && !w.hit && w.t > w.tc + 0.55) { p.sw = null; return; }
+  if (w.hit && w.t - w.th > 0.34 * 1.6 + 0.25) p.sw = null;
+}
+function swingU(w) {
+  if (!w.hit) {
+    const k = Math.min(w.ai ? 0.93 : 1, w.t / Math.max(0.01, w.tc));
+    return w.u0 != null ? w.u0 + (1 - w.u0) * k : k;
+  }
+  return 1 + (w.t - w.th) / 0.34;
+}
+
+/* ---- local input: press = start charge, release = swing ---- */
+const GROUND_TYPES = ['drive', 'flat', 'slice'];
+const AMP = { drop: 0.45, lob: 0.8, slice: 0.7, flat: 1, drive: 1 };
+function meterPos(t) { return clamp(1 - (t - SWING_T) / 0.6, 0, 1.25) / 1.25; }
+function localPress(side) {
+  if (!S || L.paused || L.ended || L.replay) return;
+  sfx.init();
+  const p = S.players[S.local];
+  if (S.phase === 'serveReady' && S.server === S.local) { serveHold(); return; }
+  if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return;
+  if (p.chg || p.down) return;
+  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return;
+  p.sw = null;
+  p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false };
+}
+// one hit button: forehand or backhand is picked from where the ball will meet the player
+function autoSide(p) {
+  const b = S.ball;
+  if (!b.act || b.lh === p.i) return p.chg ? p.chg.side : 'fh';
+  const pc = predictContact(p, 0.9);
+  const bx = pc ? pc.x : b.x;
+  const rel = (bx - p.x) * rightSign(p);
+  const cur = p.chg ? p.chg.side : null;
+  if (cur === 'fh' && rel > -0.35) return 'fh';
+  if (cur === 'bh' && rel < 0.15) return 'bh';
+  return rel >= -0.12 ? 'fh' : 'bh';
+}
+function setChargeType(type) { if (!S) return; const p = S.players[S.local]; if (p.chg) p.chg.type = type; }
+function cancelCharge() {
+  if (!S) return false;
+  const p = S.players[S.local];
+  if (!p.chg) return false;
+  p.chg = null; addPop(p, '取消', '', '#9fd3ff'); vibrate(8); sfx.whoosh(0.25);
+  return true;
+}
+function localRelease(side) {
+  if (!S) return;
+  if (L.meterOn) { serveRelease(); return; }
+  const p = S.players[S.local];
+  if (!p.chg) return;
+  side = p.chg.side = autoSide(p);
+  const c = chargeOf(p.chg), type = p.chg.type, u0 = poseOf(p).u;
+  p.chg = null;
+  const reach = reachOf(), pc = predictContact(p, 0.6);
+  let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false;
+  if (pc && pc.d < reach + 1.9) {
+    if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
+    else {
+      tc = clamp(pc.t, 0.05, 0.24);
+      const off = pc.t - SWING_T, a = Math.abs(off) - 0.05;
+      pen = a > 0 ? clamp(a / 0.25, 0, 1) * 0.45 : 0;
+      timing = off > 0.05 ? 'early' : off < -0.05 ? 'late' : 'ok';
+    }
+    high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
+    vol = !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
+    const ad = Math.abs(pc.t - SWING_T);
+    L.lastTiming = { f: meterPos(pc.t), col: ad <= 0.05 ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
+  }
+  const kind = high ? 'oh' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true };
+}
+function attemptLocalHit(p) {
+  const w = p.sw; w.hit = true; w.th = w.t;
+  const b = S.ball, reach = reachOf();
+  const d = Math.hypot(b.x - p.x, b.z - p.z);
+  const smash = (w.type === 'drive' || w.type === 'flat') && b.y > 2.0;
+  const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
+  if (!canHit(p) || b.y > 2.95 || tier === 3) {
+    if (b.act && !b.dead && b.lh !== p.i && d < 4.5 && S.phase === 'inPlay') {
+      addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
+      if (L.stats) L.stats.miss++;
+      sfx.whoosh(); vibrate(6);
+    } else sfx.whoosh(0.5);
+    return;
+  }
+  const volley = !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);
+  const rel = (b.x - p.x) * rightSign(p);
+  let sidePen = 0;
+  if (!smash && tier < 2) { const tol = volley ? 0.15 : 0.22; const wrong = w.side === 'fh' ? -rel - tol : rel - tol; if (wrong > 0) sidePen = clamp(wrong / 0.55, 0, 1) * 0.6; }
+  if (sidePen >= 0.55) {
+    addPop(p, '揮空', w.side === 'fh' ? '這球在反拍邊' : '這球在正拍邊', '#ff8a6b');
+    if (L.stats) { L.stats.miss++; L.stats.wrong++; }
+    sfx.whoosh(); vibrate(6); return;
+  }
+  let q = 1 - 0.5 * Math.pow(Math.min(d, reach) / reach, 2) - w.pen - sidePen;
+  if (!volley && w.type === 'drive' && b.y < 0.25) q -= 0.15;
+  if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < 2.0) q -= 0.12;
+  let shot = smash ? 'smash' : volley ? 'volley' : w.type;
+  if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
+  if (tier === 2) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
+  q = clamp(q, 0.15, 1);
+  const bias = (w.timing === 'early' ? 1 : w.timing === 'late' ? -1 : 0) * w.pen * 2.2 * (w.side === 'bh' ? 1 : -1) * rightSign(p);
+  if (sidePen > 0.1 && L.stats) L.stats.wrong++;
+  localHit(p, shot, q, bias, tier === 2 ? 0 : w.c, w.side, sidePen > 0.1, tier);
+}
+function grade(q, w, awkward) {
+  if (awkward) return ['彆扭', '#ffb347', 'poor', w.side === 'fh' ? '該用反拍' : '該用正拍'];
+  if (w.timing !== 'ok' && w.pen > 0.1) return [w.timing === 'early' ? '太早' : '太晚', '#ffb347', 'poor', null];
+  if (q >= 0.86) return ['完美', '#d8ef3a', 'perfect', null];
+  if (q >= 0.66) return ['好球', '#ffffff', 'good', null];
+  return ['勉強', '#ffb347', 'poor', null];
+}
+const SHOTNAME = { drive: '抽球', smash: '殺球', lob: '高吊', drop: '小球', volley: '截擊', serve: '發球', flat: '平擊', slice: '切球', dive: '飛撲' };
+function shotLabel(type, side, c) {
+  const sd = side === 'bh' ? '反拍' : '正拍';
+  let s = type === 'drive' ? sd + '上旋' : type === 'flat' ? sd + '平擊' : type === 'slice' ? sd + '切球' : type === 'volley' ? sd + '截擊' : SHOTNAME[type];
+  if (c > 0.95) s += ' · 蓄滿';
+  return s;
+}
+function localHit(p, type, q, bias, c, side, awkward, tier) {
+  const w = p.sw;
+  const [lbl, col, cls, sub] = grade(q, w, awkward);
+  if (L.stats) L.stats[cls]++;
+  if (S.cfg.mode === 'guest') {
+    if ((type === 'drive' || type === 'flat') && S.ball.y > 2.0) type = 'smash';
+    const v = computeShot(p, type, input.mx, input.my, q, HUMAN_ERR, bias, c, side);
+    applyHitBall(p.i, v, false);
+    L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
+    Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls });
+  } else type = doHit(p, type, input.mx, input.my, q, HUMAN_ERR, bias, c, side);
+  hitFeedback(p, type, cls, true, c);
+  const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
+  const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
+  if (tier === 2) addPop(p, '飛撲！', '救回來了，快爬起來', '#7fd8ff');
+  else if (tier === 1) addPop(p, cls === 'perfect' ? '漂亮跨步' : '跨步救球', shotLabel(type, side, c) + spd, '#7fd8ff');
+  else addPop(p, type === 'smash' ? '殺球！' : lbl, (sub || (type === 'smash' ? lbl : shotLabel(type, side, c))) + spd, type === 'smash' ? '#ff6b5b' : col);
+}
+function screenAngle(b) {
+  const a = proj(b.x, b.y, b.z), q = proj(b.x + b.vx * 0.05, b.y + b.vy * 0.05, b.z + b.vz * 0.05);
+  return { ang: Math.atan2(q.y - a.y, q.x - a.x), dx: q.x - a.x, dy: q.y - a.y };
+}
+function hitFeedback(p, type, cls, mine, c) {
+  const b = S.ball; c = c || 0;
+  const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6;
+  const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
+  sfx.hit(type, cls, c, kmh);
+  const col = cls === 'perfect' ? '#e8ff6a' : cls === 'poor' ? '#ffb070' : '#ffffff';
+  addFlash(b.x, b.y, b.z, col, big ? 1.4 : 1);
+  addSparks(b.x, b.y, b.z, big ? 18 : 8, cls === 'perfect' ? '#e8ff6a' : '#f4f8d0');
+  L.impacts.push({ x: b.x, y: b.y, z: b.z, t: 0, k: big ? 1.5 : 1, col });
+  const sa = screenAngle(b);
+  L.squash = { t: 0.07, ang: sa.ang };
+  p.vibT = 0.24;
+  const m = Math.hypot(sa.dx, sa.dy) || 1, kk = (mine ? 1 : 0.45) * (2 + Math.min(1, kmh / 150) * 6);
+  L.kick = { t: 0.14, T: 0.14, dx: sa.dx / m * kk, dy: sa.dy / m * kk };
+  if (mine) {
+    if (cls === 'perfect') vibrate([12, 30, 22]); else if (cls === 'poor') vibrate(8); else vibrate(18);
+    if (type === 'smash' || c > 0.9) { vibrate(40); L.shake = 0.18; }
+    if (S.cfg.mode === 'ai') L.hitStop = type === 'smash' ? 0.09 : cls === 'perfect' ? 0.06 : cls === 'good' ? 0.03 : 0;
+  }
+  if (kmh > 140) sfx.gasp(0.6);
+}
+/* ---- lunge & dive ---- */
+function startLunge(p, b, d, reach) {
+  const ux = (b.x - p.x) / d, uz = (b.z - p.z) / d, mv = Math.max(0, d - reach - 0.35);
+  const side = Math.sign((b.x - p.x) * rightSign(p)) || 1;
+  p.x += ux * mv * 0.6; p.z += uz * mv * 0.6; clampPlayer(p);
+  p.lg = { t: 0, side, vx: ux * mv * 0.4 / 0.12, vz: uz * mv * 0.4 / 0.12 };
+  sfx.skid();
+}
+function startDive(p, b, d) {
+  const ux = (b.x - p.x) / d, uz = (b.z - p.z) / d, mv = Math.max(0, d - 1.45);
+  const side = Math.sign((b.x - p.x) * rightSign(p)) || 1;
+  p.x += ux * mv * 0.5; p.z += uz * mv * 0.5; clampPlayer(p);
+  p.dv = { t: 0, side, vx: ux * mv * 0.5 / 0.16, vz: uz * mv * 0.5 / 0.16, landed: false };
+  p.down = true; p.chg = null;
+  if (p.i === S.local) vibrate([20, 40, 60]);
+}
+function updateBody(p, dt) {
+  if (p.lg) { const g = p.lg; g.t += dt; if (g.t < 0.12) { p.x += g.vx * dt; p.z += g.vz * dt; clampPlayer(p); } if (g.t > 0.8) p.lg = null; }
+  if (p.dv) {
+    const g = p.dv; g.t += dt;
+    if (g.t < 0.16) { p.x += g.vx * dt; p.z += g.vz * dt; clampPlayer(p); }
+    if (!g.landed && g.t > 0.32) {
+      g.landed = true; sfx.thud();
+      addDust(p.x + g.side * rightSign(p) * 1.0, p.z, 1.3);
+      L.shake = Math.max(L.shake, p.i === S.local ? 0.14 : 0.05);
+    }
+    p.down = g.t < 1.35;
+    if (g.t > 1.6) { p.dv = null; p.down = false; }
+  }
+}
+function bounceY(u) { return u < 0.4 ? 0.95 - 0.91 * (u / 0.4) ** 2 : 0.04 + 0.91 * (1 - (1 - (u - 0.4) / 0.6) ** 2); }
+function visState(p, dt, inst) {
+  const v = p.vs || (p.vs = { hs: S.hitSeq, ss: -1, relax: 0, mk: 0, ms: 0, moodT: 0, big: false, bnc: -1, slide: 0, slCd: 0, slX: 0, slD: 1, ph: S.phase, phT: 0 });
+  if (v.ph !== S.phase) { v.ph = S.phase; v.phT = 0; } else v.phT += dt;
+  // split-step: small hop the moment the opponent strikes
+  if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay) v.ss = 0; }
+  if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.42) v.ss = -1; }
+  const over = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault' || S.phase === 'hawk');
+  const tgt = over && v.phT > 0.12 ? 1 : 0;
+  v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9)));
+  // celebrate / frustration right after the point
+  const moodOn = !L.replay && S.phase === 'pointOver' && S.lastW != null && S.lastW !== undefined;
+  if (moodOn && v.phT < 0.05) { v.ms = S.lastW === p.i ? 1 : -1; v.big = !!(L.celebrate && L.celebrate.w === p.i) || (S.score.done && S.lastW === p.i); }
+  if (!moodOn) v.big = false;
+  v.moodT = Math.max(0, v.phT - 0.15);
+  v.mk = lerp(v.mk, moodOn && v.ms && v.phT < (v.big ? 1.95 : 1.4) ? 1 : 0, Math.min(1, dt * 6));
+  // server bounces the ball before tossing
+  const pb = v.bnc;
+  v.bnc = -1;
+  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn) { const t = v.phT - 0.2; if (t > 0 && t < 1.4) v.bnc = (t / 0.7) % 1; }
+  if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
+  // clay: slide into a hard stop
+  v.slCd = Math.max(0, v.slCd - dt); v.slide = Math.max(0, v.slide - dt);
+  if (S.cfg.surface === 'clay' && !L.replay && S.phase === 'inPlay' && v.slCd <= 0 && p.mv > 3.4 && inst < p.mv * 0.45) {
+    v.slide = 0.5; v.slCd = 0.9; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, 1.1);
+  } else if (v.slide > 0.2 && Math.random() < 0.5) addDust(p.x, p.z, 0.2);
+}
+function lungeAmt(t) { return t < 0.12 ? ease(t / 0.12) : t < 0.4 ? 1 : t < 0.78 ? 1 - ease((t - 0.4) / 0.38) : 0; }
+function diveAngle(t) { return t < 0.16 ? 1.2 * ease(t / 0.16) : t < 0.4 ? 1.2 + 0.35 * ease((t - 0.16) / 0.24) : t < 0.95 ? 1.55 : t < 1.5 ? 1.55 * (1 - ease((t - 0.95) / 0.55)) : 0; }
+function bodyState(p) {
+  if (p.remote && p.rbd) {
+    const a = p.rbd.map(n => num(n, -1));
+    return { lg: a[0] >= 0 ? { t: a[0], side: a[1] || 1 } : null, dv: a[2] >= 0 ? { t: a[2], side: a[3] || 1 } : null };
+  }
+  return { lg: p.lg, dv: p.dv };
+}
+function bodyArr(p) { return [p.lg ? r3(p.lg.t) : -1, p.lg ? p.lg.side : 0, p.dv ? r3(p.dv.t) : -1, p.dv ? p.dv.side : 0]; }
+function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)) }; }
+
+/* ---- 2K-style serve ---- */
+function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
+function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; sfx.toss(); }
+function serveRelease() {
+  if (!L.meterOn || !S) return;
+  const v = meterVal(); L.meterOn = false;
+  const second = S.serveNum === 2, z = GREEN[second ? 1 : 0], top = second ? 0.72 : 0.93;
+  let power, risk, lbl, col, cls;
+  if (v >= z[0] && v <= z[1]) { power = top; risk = 0.06; lbl = '完美發球'; col = '#d8ef3a'; cls = 'perfect'; }
+  else if (v < z[0]) { const k = z[0] - v; power = Math.max(0.12, top - k * 1.2); risk = 0.13 + k * 0.8; lbl = k > 0.22 ? '太早放' : '稍早'; col = '#ffb347'; cls = 'poor'; }
+  else { const k = v - z[1]; power = second ? 0.8 : 1.0; risk = 0.38 + k * 4.5; lbl = '太晚放'; col = '#ff7a5c'; cls = 'poor'; }
+  L.meterRes = { v, col, t: 0.8 };
+  const p = S.players[S.local];
+  const u0 = poseOf(p).u; p.toss = 0;
+  p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, local: true, noHit: true, serve: true };
+  if (S.cfg.mode === 'guest') {
+    const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15);
+    applyHitBall(p.i, vv, true);
+    S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
+    S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6);
+    Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv) });
+  } else serveAction(p.i, power, input.mx, risk);
+  if (L.stats) L.stats.fastest = Math.max(L.stats.fastest, S.lastServeSpeed);
+  hitFeedback(p, 'serve', cls, true, 0);
+  addPop(p, lbl, `${second ? '上旋二發 ' : ''}${S.lastServeSpeed} km/h`, col);
+}
+function serveCatch() {
+  L.meterOn = false; L.meterRes = null;
+  const p = S.players[S.local]; p.toss = 0;
+  addPop(p, '接住', '重新拋球', '#9fd3ff'); sfx.catchBall();
+}
+function updateLocal(dt) {
+  const p = S.players[S.local];
+  if (L.meterOn) {
+    if (!(S.phase === 'serveReady' && S.server === S.local)) L.meterOn = false;
+    else { L.meterT += dt; p.toss = Math.min(1, L.meterT / METER_T); if (L.meterT >= METER_CATCH) serveCatch(); }
+  } else if (!(p.sw && p.sw.serve)) p.toss = 0;
+  if (Math.hypot(input.mx, input.my) < 0.15 && autoWalk(p, dt)) return;
+  if (!serverLocked(p)) movePlayer(p, input.mx, input.my, PLAYER_SPEED, dt);
+}
+
+/* ---------------- AI ---------------- */
+function aiUpdate(p, dt) {
+  const D = aiD(), ST = aiStyle(), b = S.ball;
+  if (S.phase === 'serveReady' && S.server === p.i) {
+    S.aiServeDelay -= dt;
+    p.toss = S.aiServeDelay < 0.9 ? clamp((0.9 - S.aiServeDelay) / 0.9, 0, 1) : 0;
+    if (S.aiServeDelay <= 0) {
+      const pw = S.serveNum === 1 ? clamp(D.serve + ST.serveAdd + (Math.random() - 0.5) * 0.18, 0, 1) : D.serve * 0.72;
+      const u0 = poseOf(p).u; p.toss = 0;
+      p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, noHit: true, serve: true };
+      const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK);
+      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6); addFlash(v.x, v.y, v.z, '#ffffff', 1);
+      p.rush = Math.random() < ST.svv;
+    }
+    return;
+  }
+  if (p.seenSeq !== S.hitSeq) {
+    p.seenSeq = S.hitSeq; p.reactT = 0; p.plan = null; p.planT = 0;
+    p.errX = randn() * D.posErr; p.errZ = randn() * D.posErr * 0.6;
+    p.letGo = false;
+    if (b.lh !== p.i && b.act && !b.serve && Math.random() < D.judge) {
+      const land = predictLanding(); if (land && (Math.abs(land.x) > SW + 0.25 || Math.abs(land.z) > HL + 0.25) && land.z * p.s > 0) p.letGo = true;
+    }
+  }
+  let tx = p.x, tz = p.z, spd = D.speed;
+  const incoming = S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i;
+  if (incoming && !p.letGo) {
+    p.reactT += dt;
+    if (p.reactT >= D.react) {
+      p.planT -= dt;
+      if (!p.plan || p.planT <= 0) { const np = planIntercept(p, D); if (np) { np.tAbs = S.time + np.t; p.plan = np; } p.planT = 0.15; }
+      if (p.plan) {
+        const k = Math.min(1, p.plan.t);
+        tx = p.plan.x + p.errX * k; tz = p.plan.z + p.errZ * k;
+        const est = p.plan.tAbs - S.time;
+        if (!p.sw && est < 0.3 && est > -0.05) {
+          const kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          p.sw = { kind, t: 0, tc: Math.max(0.1, est), hit: false, th: 0, amp: 1, ai: true };
+        }
+      }
+    }
+  } else if (incoming && p.letGo) { tx = p.x; tz = p.z; }
+  else if (S.phase === 'inPlay' && b.lh === p.i) {
+    const opp = S.players[1 - p.i];
+    if (p.rush) { tx = clamp(b.x * 0.45, -3, 3); tz = p.s * 4.0; spd *= 0.95; }
+    else { tx = clamp(-b.x * 0.15 + opp.x * 0.1, -2, 2); tz = p.s * (HL + 0.4); spd *= 0.75; }
+  } else if (S.phase !== 'serveReady') spd *= 0.4;
+  const dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz);
+  if (dist > 0.05 && !p.down) {
+    const sp = Math.min(spd * swingSlow(p), dist / dt * 0.5);
+    p.x += dx / dist * sp * dt; p.z += dz / dist * sp * dt; clampPlayer(p);
+  }
+  if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve) {
+    const d = Math.hypot(b.x - p.x, b.z - p.z);
+    const nearNet = Math.abs(p.z) < 7;
+    const okH = b.bounces >= 1 ? (b.y > 0.25 && b.y < 1.9) : (nearNet || b.y > 2.0) && b.y < 2.8;
+    if (d < 1.45 && okH) aiHit(p, D, ST, 0, d);
+    else if (d < 3.2 && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
+      const pc = predictContact(p, 0.1);
+      if (pc && pc.t < 0.01) {
+        if (d < 2.25) aiHit(p, D, ST, 1, d);
+        else if (p.diveSeq !== S.hitSeq) { p.diveSeq = S.hitSeq; if (Math.random() < ({ '簡單': 0.15, '普通': 0.35, '困難': 0.55 }[D.name] ?? 0.35)) aiHit(p, D, ST, 2, d); }
+      }
+    }
+  }
+}
+function aiHit(p, D, ST, tier, d) {
+  tier = tier || 0;
+  const b = S.ball, opp = S.players[1 - p.i];
+  let type = 'drive';
+  const vol = b.bounces === 0;
+  if (b.y > 2.05 && tier < 2) type = 'smash';
+  else if (vol) type = Math.random() < D.drop * 2 ? 'drop' : 'volley';
+  else if (Math.abs(opp.z) < 6 && Math.random() < 0.35) type = 'lob';
+  else if (Math.abs(opp.z) > HL - 0.6 && Math.abs(p.z) < HL - 1.5 && Math.random() < D.drop) type = 'drop';
+  else {
+    const r = Math.random();
+    if (ST === STYLES.big && r < 0.45) type = 'flat';
+    else if (ST === STYLES.net && r < 0.35) type = 'slice';
+    else if (ST === STYLES.all && r < 0.22) type = r < 0.11 ? 'flat' : 'slice';
+    else if (ST === STYLES.base && r < 0.08) type = 'slice';
+  }
+  if (tier === 2) type = 'dive';
+  let aimW;
+  if (D.name === '簡單') aimW = (Math.random() * 2 - 1) * 0.8;
+  else aimW = (opp.x > 0 ? -1 : 1) * (0.45 + Math.random() * 0.5) * (Math.random() < 0.2 ? -1 : 1);
+  const mx = -p.s * aimW, my = Math.random() * 1.6 - 0.4;
+  let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
+  if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
+  if (tier === 2) { q = 0.3; startDive(p, b, d); }
+  const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
+  const c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
+  const kind = type === 'smash' ? 'oh' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
+  const amp = AMP[type] || 1;
+  if (p.sw && !p.sw.hit) { p.sw.kind = kind; p.sw.amp = amp; p.sw.hit = true; p.sw.th = p.sw.t; p.sw.type = type; }
+  else p.sw = { kind, t: 0, tc: 0, hit: true, th: 0, amp, ai: true, type };
+  const t2 = doHit(p, type, mx, my, q, D.err * ST.errK, 0, c, side);
+  hitFeedback(p, t2, q > 0.8 ? 'perfect' : 'good', false, c);
+  if (!p.rush && (type === 'drive' || type === 'slice') && Math.random() < ST.rush * (Math.abs(p.z) < HL - 2 ? 1.4 : 0.6)) p.rush = true;
+  if (type === 'lob' || Math.abs(p.z) > HL + 1.5) p.rush = p.rush && Math.random() < 0.5;
+}
+function planIntercept(p, D) {
+  const b = S.ball, o = cloneBall();
+  let bounces = b.bounces, serve = b.serve, sinceB = 0; const dt = 1 / 60;
+  const nearNet = Math.abs(p.z) < 7;
+  let best = null, fb = null, fbLate = 1e9;
+  for (let t = dt; t < 3.5; t += dt) {
+    sinceB += dt;
+    if (simStep(o, dt)) { sinceB = 0; if (o.z * p.s > 0) { bounces++; serve = false; } if (bounces >= 2) break; }
+    if (o.z * p.s < 0.4) continue;
+    let ok;
+    if (bounces >= 1) ok = o.y > 0.35 && o.y < 1.6 && (sinceB > 0.16 || o.vy < 0);
+    else ok = !serve && ((nearNet && o.y > 0.5 && o.y < 2.4) || (o.y > 2.05 && o.y < 2.7));
+    if (!ok) continue;
+    const need = Math.max(0, Math.hypot(o.x - p.x, o.z - p.z) - 0.9) / D.speed + 0.04;
+    const late = need - t;
+    const c = { x: o.x, y: o.y, z: o.z, t, vol: bounces === 0 };
+    if (late <= 0) { best = c; break; }
+    if (late < fbLate) { fbLate = late; fb = c; }
+  }
+  const c = best || fb; if (!c) return null;
+  const rs = rightSign(p);
+  const side = (c.x - p.x) * rs >= -0.3 ? 1 : -1;
+  return { x: c.x - side * rs * 0.62, z: c.z + p.s * 0.3, t: c.t, y: c.y, side, vol: c.vol };
+}
+
+/* ================= MAIN TICK ================= */
+function tick(dt) {
+  S.time += dt;
+  if (S.cfg.mode === 'guest') return tickGuest(dt);
+  if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
+  updateLocal(dt);
+  if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt)) aiUpdate(S.players[1], dt);
+  for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
+  stepBall(dt, true);
+  if (S.pending) { S.pending.t -= dt; if (S.pending.t <= 0) { const pp = S.pending; S.pending = null; awardPoint(pp.w, pp.reason); } }
+  // AI may challenge a close call on its own shot
+  if (S.cfg.mode === 'ai' && S.lastCall && S.lastCall.hitter === 1 && !S.lastCall.used && !S.lastCall.aiDecided && (S.phase === 'pointOver' || S.phase === 'fault')) {
+    L.aiChalT += dt;
+    if (L.aiChalT > 0.8) { S.lastCall.aiDecided = true; if (Math.random() < (S.lastCall.actualIn ? 0.65 : 0.07)) startChallenge(1); }
+  }
+  if (S.phase === 'fault') { S.timer -= dt; if (S.timer <= 0) setupPoint(); }
+  else if (S.phase === 'pointOver') {
+    S.timer -= dt;
+    if (S.timer <= 0) { if (S.score.done) { if (!L.ended) endMatch(); } else { S.serveNum = 1; setupPoint(); } }
+  }
+  if (S.cfg.mode === 'ai') {
+    L.recT += dt;
+    if (L.recT >= 1 / 30) {
+      L.recT = 0; const b = S.ball;
+      const fr = [b.x, b.y, b.z, b.act && !b.virt ? 1 : 0];
+      for (const p of S.players) { const ps = poseOf(p); fr.push(p.x, p.z, kenc(ps), ps.u, ps.a, p.toss, ...bodyArr(p)); }
+      L.rec.push(fr); if (L.rec.length > 330) L.rec.shift();
+    }
+  }
+  if (S.cfg.mode === 'host') {
+    L.netT += dt;
+    if (L.netT >= 1 / 30) {
+      L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
+      Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
+        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w)],
+        p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)] });
+    }
+  }
+}
+function tickGuest(dt) {
+  updateLocal(dt);
+  updateSwing(S.players[1], dt); updateBody(S.players[1], dt);
+  if (S.phase !== 'hawk') stepBall(dt, false);
+  const o = S.players[0];
+  if (o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
+  L.netT += dt;
+  if (L.netT >= 1 / 30) {
+    L.netT = 0; const p = S.players[1], ps = poseOf(p);
+    Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p) });
+  }
+}
+const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh'];
+const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
+// pose kind and shot type packed in one small number for the network and replays
+function kenc(ps) { return (KCODE[ps.k] || 0) + 10 * (TCODE[ps.t] || 0); }
+function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 10] || 'ready', t: TNAME[Math.floor(n / 10)] || 'drive' }; }
+
+/* ---------------- network game handlers ---------------- */
+function hostRecvHit(m) {
+  const b = S.ball, v = m.v;
+  if (!v || ![v.x, v.y, v.z, v.vx, v.vy, v.vz].every(n => typeof n === 'number' && isFinite(n))) return;
+  if (Math.abs(v.vx) > 60 || Math.abs(v.vy) > 40 || Math.abs(v.vz) > 60) return;
+  v.g = clamp(num(v.g, GRAV), 4, 16); v.w = clamp(num(v.w, 0), -1.2, 1.5);
+  if (m.serve) {
+    if (S.phase !== 'serveReady' || S.server !== 1) return;
+    applyHitBall(1, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[1].fs++;
+    S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6);
+  } else {
+    if (S.phase !== 'inPlay' || !b.act || b.lh === 1 || (b.serve && b.bounces === 0)) return;
+    if (!S.pending && b.bounces > 1) return;
+    S.pending = null; applyHitBall(1, v, false);
+  }
+  S.hitSeq = Math.max(S.hitSeq + 1, m.hs | 0);
+  hitFeedback(S.players[1], m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
+}
+function guestSnap(m) {
+  const o = S.players[0], sp = m.p || [];
+  o.tx = num(sp[0], o.x); o.tz = num(sp[1], o.z);
+  o.rp = Object.assign(kdec(sp[2]), { u: num(sp[3]), a: num(sp[4], 1) }); o.toss = num(sp[5]); o.rbd = sp.length >= 10 ? sp.slice(6, 10) : null;
+  S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
+  const hs = m.hs | 0;
+  const heard = hs > L.heardHs && L.heardHs >= 0 && m.b && m.b[7] === 0;
+  if (hs > L.heardHs) L.heardHs = hs;
+  if (hs < L.myHs) return;
+  S.hitSeq = hs;
+  const prev = S.phase;
+  S.phase = typeof m.ph === 'string' ? m.ph : S.phase;
+  if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
+  const b = S.ball, sb = m.b; if (!sb) return;
+  const act = !!sb[6];
+  b.lh = sb[7]; b.bounces = sb[8]; b.serve = !!sb[9]; b.dead = !!sb[10]; b.bnc = !!sb[11]; b.g = num(sb[12], GRAV); b.w = num(sb[13], 0);
+  const e = Math.hypot(sb[0] - b.x, sb[1] - b.y, sb[2] - b.z);
+  if (!b.act || !act || e > 0.7) { b.x = sb[0]; b.y = sb[1]; b.z = sb[2]; }
+  else { b.x += (sb[0] - b.x) * 0.3; b.y += (sb[1] - b.y) * 0.3; b.z += (sb[2] - b.z) * 0.3; }
+  b.vx = sb[3]; b.vy = sb[4]; b.vz = sb[5]; b.act = act;
+  if (heard) hitFeedback(o, 'drive', 'good', false, 0);
+}
+function guestReset(m) {
+  (m.p || []).forEach((q, i) => { const p = S.players[i]; if (!p) return; p.x = num(q[0]); p.z = num(q[1], p.z); p.tx = p.x; p.tz = p.z; p.toss = 0; p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; });
+  S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
+  Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.trail = []; L.celebrate = null; S.lastW = null;
+  renderScoreboard();
+}
+function syncScore(gameEnd) {
+  renderScoreboard();
+  if (S.cfg.mode === 'host') Net.send({ t: 'sc', score: S.score, server: S.server, sn: S.serveNum, chal: S.chal, st: S.st, lg: S.longest, ge: !!gameEnd });
+}
+
+/* ================= POSE / SKELETON ================= */
+const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
+const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.11, 0.08);
+const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
+const SV1 = K(0.85, [0.32, 1.6, -0.18], [-0.06, 2.08, 0.28], 0, [0.05, -0.6, -0.78], 0.2, 0.0);
+const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25], -0.05, 0.16);
+const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0.4], 0.13, 0.16);
+const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
+const KEYS = {
+  fh: [[0, READY],
+    [0.55, K(0.95, [0.48, 1.28, -0.32], [-0.02, 1.22, 0.42], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
+    [0.85, K(0.75, [0.55, 0.88, -0.22], [-0.08, 1.15, 0.34], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
+    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.32, 1.12, 0.05], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
+    [1.35, K(-0.55, [-0.12, 1.38, 0.38], [-0.36, 1.05, -0.1], 0, [-0.55, 0.62, -0.3], 0.08, 0.1)],
+    [2.0, K(-0.85, [-0.3, 1.48, 0.06], [-0.3, 1.08, -0.18], 0, [-0.25, 0.25, -0.95], 0.07, 0.06)],
+    [2.6, READY]],
+  bh: [[0, READY],
+    [0.55, K(-1.0, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
+    [0.85, K(-0.8, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
+    [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
+    [1.35, K(0.55, [0.12, 1.35, 0.38], [0, 0, 0], 1, [0.55, 0.62, -0.3], 0.08, 0.1)],
+    [2.0, K(0.85, [0.28, 1.48, 0.06], [0, 0, 0], 1, [0.28, 0.3, -0.9], 0.07, 0.06)],
+    [2.6, READY]],
+  vfh: [[0, READY],
+    [0.55, K(0.45, [0.42, 1.25, 0.05], [-0.1, 1.2, 0.36], 0, [0.3, 0.85, 0.2], 0.17, 0.1)],
+    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.25, 1.15, 0.2], 0, [0.55, 0.6, 0.5], 0.17, 0.16)],
+    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.25, 1.1, 0.15], 0, [0.45, 0.7, 0.45], 0.15, 0.14)],
+    [2.0, READY], [2.6, READY]],
+  vbh: [[0, READY],
+    [0.55, K(-0.65, [-0.36, 1.25, 0.08], [-0.24, 1.26, 0.2], 0.55, [-0.35, 0.85, 0.25], 0.17, 0.1)],
+    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [-0.18, 1.2, 0.2], 0, [-0.6, 0.6, 0.5], 0.17, 0.16)],
+    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.2, 1.15, 0.15], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
+    [2.0, READY], [2.6, READY]],
+  sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
+    [0.8, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
+  oh: [[0, READY], [0.6, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]]
+};
+function lerpArr(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+function lerpK(A, B, t) {
+  return { tw: lerp(A.tw, B.tw, t), rh: lerpArr(A.rh, B.rh, t), lh: lerpArr(A.lh, B.lh, t), two: lerp(A.two, B.two, t),
+    dir: lerpArr(A.dir, B.dir, t), cr: lerp(A.cr, B.cr, t), lean: lerp(A.lean, B.lean, t) };
+}
+function sampleKeys(kind, u, amp) {
+  const ks = KEYS[kind] || KEYS.fh;
+  u = clamp(u, 0, 2.6);
+  for (let i = 0; i < ks.length - 1; i++) {
+    const [u0, k0] = ks[i], [u1, k1] = ks[i + 1];
+    if (u <= u1) {
+      const a0 = (u0 > 0 && u0 < 1 && amp < 1) ? lerpK(READY, k0, amp) : k0;
+      const a1 = (u1 > 0 && u1 < 1 && amp < 1) ? lerpK(READY, k1, amp) : k1;
+      return lerpK(a0, a1, ease((u - u0) / (u1 - u0)));
+    }
+  }
+  return READY;
+}
+function oneHanded(p) {
+  if (p.oneH != null) return p.oneH;
+  const lk = (typeof S !== 'undefined' && S && S.looks) ? S.looks[p.i] : null;
+  return !!(lk && lk.bh === '1');
+}
+const bump = (u, a, b, c, d) => u <= a || u >= d ? 0 : u < b ? ease((u - a) / (b - a)) : u <= c ? 1 : 1 - ease((u - c) / (d - c));
+// each shot gets its own racket path: topspin brushes low-to-high, flat drives through,
+// slice and drop cut high-to-low with an open face, lob lifts. Offsets are in body space.
+function shapeSwing(Kf, ps, oneH) {
+  const k = ps.k, u = ps.u, t = ps.t || 'drive';
+  const ground = k === 'fh' || k === 'bh', back = bump(u, 0.25, 0.6, 0.9, 1.0), fin = bump(u, 1.02, 1.3, 2.0, 2.55);
+  let rh = Kf.rh.slice(), lh = Kf.lh.slice(), dir = Kf.dir.slice(), tw = Kf.tw, two = Kf.two, lean = Kf.lean;
+  const sx = k === 'bh' || k === 'vbh' ? -1 : 1;
+  if (ground) {
+    if (t === 'drive') { rh[1] -= 0.14 * back; rh[1] += 0.16 * fin; dir[1] += 0.35 * fin; rh[0] += sx * 0.06 * fin; }
+    else if (t === 'flat') { rh[1] += 0.05 * back; rh[1] -= 0.12 * fin; rh[2] += 0.2 * fin; tw *= 1 - 0.15 * fin; }
+    else if (t === 'slice' || t === 'drop') { const k2 = t === 'drop' ? 0.7 : 1;
+      rh[1] += 0.3 * back * k2; rh[1] -= 0.34 * fin * k2; rh[2] += 0.22 * fin * k2; dir[1] += 0.45 * back - 0.2 * fin; tw *= 1 - 0.35 * fin; lean += 0.04 * fin; }
+    else if (t === 'lob') { rh[1] -= 0.2 * back; rh[1] += 0.28 * fin; rh[2] += 0.1 * fin; dir[1] += 0.6 * fin; }
+  }
+  if (k === 'bh' || k === 'vbh') {
+    // one-hander (or any slice/drop backhand): off hand cradles the throat, lets go at contact, then opens back for balance
+    const rel = oneH || t === 'slice' || t === 'drop';
+    if (rel) {
+      if (!lh[0] && !lh[1] && !lh[2]) lh = [-0.15, 1.05, 0.25];
+      const let_go = ease(clamp((u - 0.88) / 0.14, 0, 1)) * (1 - ease(clamp((u - 2.1) / 0.45, 0, 1)));
+      two = two * (1 - let_go);
+      const open = bump(u, 0.95, 1.25, 2.0, 2.5);
+      lh = [lerp(lh[0], -0.5, open), lerp(lh[1], 1.12, open), lerp(lh[2], -0.32, open)];
+      if (oneH) {
+        tw = lerp(tw, -1.25, back * 0.6); tw = lerp(tw, 0.15, fin * 0.7);
+        if (t !== 'slice' && t !== 'drop') { rh = [lerp(rh[0], 0.22, fin * 0.7), lerp(rh[1], 1.58, fin * 0.6), lerp(rh[2], 0.42, fin * 0.7)]; dir = [lerp(dir[0], 0.2, fin * 0.6), lerp(dir[1], 0.9, fin * 0.6), lerp(dir[2], 0.1, fin * 0.6)]; }
+      }
+    }
+  }
+  return { tw, rh, lh, two, dir, cr: Kf.cr, lean };
+}
+function poseOf(p) {
+  if (p.remote && p.rp) return p.rp;
+  if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: 0.58 * ease(Math.min(1, p.chg.t / 0.22)) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
+  if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: swingU(p.sw), a: p.sw.amp || 1 };
+  if (p.toss > 0) return { k: 'sv', u: 0.8 * Math.min(1, p.toss / 0.85), a: 1 };
+  return { k: 'ready', u: 0, a: 1 };
+}
+const V = (x, y, d) => ({ x, y, d });
+function vadd(a, b, k = 1) { return V(a.x + b.x * k, a.y + b.y * k, a.d + b.d * k); }
+function vnorm(a) { const m = Math.hypot(a.x, a.y, a.d) || 1; return V(a.x / m, a.y / m, a.d / m); }
+function ik(Sh, T, a, b, pole) {
+  const dx = T.x - Sh.x, dy = T.y - Sh.y, dd = T.d - Sh.d, Lr = Math.hypot(dx, dy, dd) || 1e-4;
+  const Lc = clamp(Lr, Math.abs(a - b) + 0.02, (a + b) * 0.998);
+  const ux = dx / Lr, uy = dy / Lr, ud = dd / Lr;
+  const H = V(Sh.x + ux * Lc, Sh.y + uy * Lc, Sh.d + ud * Lc);
+  const along = (a * a + Lc * Lc - b * b) / (2 * Lc), h = Math.sqrt(Math.max(0, a * a - along * along));
+  let px = pole.x, py = pole.y, pd = pole.d; const dot = px * ux + py * uy + pd * ud; px -= dot * ux; py -= dot * uy; pd -= dot * ud;
+  const pm = Math.hypot(px, py, pd) || 1;
+  return { e: V(Sh.x + ux * along + px / pm * h, Sh.y + uy * along + py / pm * h, Sh.d + ud * along + pd / pm * h), h: H };
+}
+function skeleton(p, tNow) {
+  const ps = poseOf(p);
+  const bs = bodyState(p), la = bs.lg ? lungeAmt(bs.lg.t) : 0, ls = bs.lg ? bs.lg.side : 0, dv = bs.dv;
+  let Kf = ps.k === 'ready' ? READY : sampleKeys(ps.k, ps.u, ps.a);
+  if (ps.k !== 'ready') Kf = shapeSwing(Kf, ps, oneHanded(p));
+  const spd = p.mv, runAmt = clamp(spd / 4, 0, 1);
+  const swinging = ps.k !== 'ready' && ps.u < 2.3;
+  const ph = p.run, sn = Math.sin(ph);
+  if (!swinging && runAmt > 0.05) {
+    const RUN = K(0, [0.27, 1.02 + Math.abs(sn) * 0.05, 0.12 + 0.22 * sn], [-0.25, 1.05 + Math.abs(sn) * 0.05, 0.1 - 0.25 * sn], 0, [0.2, 0.9, 0.35], 0.13, 0.14);
+    Kf = lerpK(Kf, RUN, runAmt * 0.9);
+  }
+  if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * ps.c), cr: Kf.cr + 0.05 * ps.c });
+  const vs = (p.vs && !(typeof L !== 'undefined' && L.replay)) ? p.vs : null, idleK = ps.k === 'ready' && !dv && !bs.lg;
+  let ssLift = 0, ssWide = 0, headDrop = 0, relaxK = 0, slideK = 0;
+  if (vs) {
+    if (idleK && vs.relax > 0.01) {
+      relaxK = vs.relax;
+      let T = RELAX;
+      if (vs.mk > 0.01) {
+        let M;
+        if (vs.ms > 0) {
+          const t = vs.moodT, pump = t < 1.0 ? Math.abs(Math.sin(t * 9)) : 0.7;
+          M = vs.big ? K(-0.2, [0.32, 1.95, 0.12], [-0.14, 1.1 + 0.3 * pump, 0.22], 0, [0.05, 1, 0.2], 0.08, 0.02)
+                     : K(-0.3, [0.3, 0.8, 0.1], [-0.16, 1.12 + 0.3 * pump, 0.3], 0, [0.15, -0.5, 0.6], 0.13, 0.1);
+        } else { M = K(0.12, [0.26, 0.68, 0.0], [-0.22, 0.72, 0.04], 0, [0.3, -0.8, 0.2], 0.06, 0.22); headDrop = vs.mk; }
+        T = lerpK(RELAX, M, vs.mk);
+      }
+      Kf = lerpK(Kf, T, relaxK);
+    }
+    if (vs.bnc >= 0 && idleK) { const by = bounceY(vs.bnc); Kf = lerpK(Kf, K(0.15, [0.3, 0.82, 0.12], [0.02, Math.max(0.74, by + 0.09), 0.38], 0, [0.2, -0.3, 0.8], 0.15, 0.13), 0.9); }
+    if (vs.ss >= 0 && !swinging) {
+      const t = vs.ss;
+      if (t < 0.2) { ssLift = Math.sin(t / 0.2 * Math.PI) * 0.075; ssWide = 0.03; }
+      else { const q = Math.sin((t - 0.2) / 0.22 * Math.PI); Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.08 * q }); ssWide = 0.11 * q; }
+    }
+    if (vs.slide > 0) { slideK = Math.sin(clamp(vs.slide / 0.5, 0, 1) * Math.PI); Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.12 * slideK, lean: Kf.lean - 0.05 * slideK }); }
+  }
+  if (dv && dv.t < 1.25) { const sd = dv.side; Kf = K(0, [sd * 0.12, 2.0, 0.32], [-sd * 0.12, 1.86, 0.22], 0, [sd * 0.55, 0.75, 0.3], 0.02, 0.1); }
+  else if (dv) Kf = lerpK(K(0, [0.12, 1.6, 0.3], [-0.12, 1.5, 0.22], 0, [0.2, 0.8, 0.3], 0.05, 0.1), READY, ease((dv.t - 1.25) / 0.35));
+  if (la > 0) Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.2 * la, rh: [Kf.rh[0] + ls * 0.14 * la, Kf.rh[1], Kf.rh[2]], lh: [Kf.lh[0] + ls * 0.1 * la, Kf.lh[1], Kf.lh[2]] });
+  const sx0 = ls * 0.22 * la;
+  const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
+  const runBob = runAmt * Math.abs(Math.sin(ph)) * 0.035;
+  const hipY = 0.97 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift;
+  const twH = Kf.tw * 0.45, lean = Kf.lean;
+  const pel = V(ls * 0.16 * la, hipY, lean * 0.25);
+  const hipR = V(pel.x + 0.11 * Math.cos(twH), hipY, pel.d - 0.11 * Math.sin(twH));
+  const hipL = V(pel.x - 0.11 * Math.cos(twH), hipY, pel.d + 0.11 * Math.sin(twH));
+  const shY = hipY + 0.5;
+  const shR = V(sx0 + 0.21 * Math.cos(Kf.tw), shY, lean - 0.21 * Math.sin(Kf.tw));
+  const shL = V(sx0 - 0.21 * Math.cos(Kf.tw), shY, lean + 0.21 * Math.sin(Kf.tw));
+  const neck = V(sx0, shY + 0.05, lean + 0.01);
+  const head = V(sx0 * 1.1, shY + 0.23 - 0.05 * headDrop * relaxK, lean + 0.04 + 0.08 * headDrop * relaxK);
+  const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
+  const highElbow = (ps.k === 'sv' || ps.k === 'oh') && ps.u > 0.35 && ps.u < 1.1;
+  const R = ik(shR, V(Kf.rh[0], Kf.rh[1] - (Kf.cr - 0.11) * 0.6, Kf.rh[2]), 0.3, 0.29, highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25));
+  const grip = R.h;
+  const attach = vadd(grip, dir, 0.11);
+  const lhT = V(lerp(Kf.lh[0], attach.x, Kf.two), lerp(Kf.lh[1] - (Kf.cr - 0.11) * 0.6, attach.y, Kf.two), lerp(Kf.lh[2], attach.d, Kf.two));
+  const Lf = ik(shL, lhT, 0.3, 0.29, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : V(-0.75, -1, -0.15));
+  let fL = V(-0.22 - ssWide, 0.08, 0.03), fR = V(0.22 + ssWide, 0.08, 0.03);
+  const ground = ps.k === 'fh' || ps.k === 'bh' || ps.k === 'vfh' || ps.k === 'vbh';
+  if (ground) {
+    const w = ease(Math.min(ps.u, 2.6 - ps.u) / 0.4) * 0.1;
+    fL.x -= w; fR.x += w;
+    const st = ease(clamp((ps.u - 0.3) / 0.6, 0, 1)) * (1 - ease(clamp((ps.u - 1.6) / 0.8, 0, 1)));
+    const lunge = ps.k[0] === 'v' ? 0.28 : 0.18;
+    if (ps.k === 'fh' || ps.k === 'vfh') { fL.d += lunge * st; fR.d -= 0.06 * st; } else { fR.d += lunge * st; fL.d -= 0.06 * st; }
+  }
+  if (ps.k === 'sv' && ps.u < 2.4) {
+    const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
+    fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
+    const toes = Math.max(0, 1 - Math.abs(ps.u - 1.02) / 0.22);
+    fL.y += 0.11 * toes; fR.y += 0.11 * toes;
+    if (ps.u > 1.1) { const st = ease((ps.u - 1.1) / 0.4) * t; fR = V(lerp(fR.x, 0.06, st), 0.08 + Math.sin(st * Math.PI) * 0.12, lerp(fR.d, 0.42, st)); }
+  }
+  if (runAmt > 0.05) {
+    const m = Math.hypot(p.vbx, p.vbd) || 1, bx = p.vbx / m, bd = p.vbd / m;
+    const lat = Math.abs(bx), sg = Math.sign(bx) || 1;
+    const lift = (1 - 0.55 * relaxK) * runAmt;
+    if (lat > 0.65 && spd < 5.4 && relaxK < 0.5) {
+      // side shuffle: wide base, lead foot reaches, trail foot follows, feet never cross
+      const amp = 0.17 * clamp(spd / 1.3, 0, 1) * (swinging ? 0.5 : 1);
+      const lead = Math.sin(ph) * amp, trail = Math.sin(ph - 1.2) * amp;
+      const oR = sg > 0 ? lead : trail, oL = sg > 0 ? trail : lead;
+      fL = V(fL.x - 0.06 + oL, fL.y + Math.max(0, Math.cos(ph - (sg > 0 ? 1.2 : 0))) * 0.07 * lift, fL.d + bd * oL * 0.5);
+      fR = V(fR.x + 0.06 + oR, fR.y + Math.max(0, Math.cos(ph - (sg > 0 ? 0 : 1.2))) * 0.07 * lift, fR.d + bd * oR * 0.5);
+      if (fR.x - fL.x < 0.2) { const c = (fR.x + fL.x) / 2; fL.x = c - 0.1; fR.x = c + 0.1; }
+    } else {
+      // stride length matched to speed so the planted foot does not skate
+      const amp = 0.28 * clamp(spd / 1.3, 0, 1) * (swinging ? 0.5 : 1) * (1 - 0.3 * relaxK);
+      const oL = Math.sin(ph) * amp, oR = Math.sin(ph + Math.PI) * amp;
+      fL = V(fL.x + bx * oL, fL.y + Math.max(0, Math.cos(ph)) * 0.16 * lift, fL.d + bd * oL);
+      fR = V(fR.x + bx * oR, fR.y + Math.max(0, Math.cos(ph + Math.PI)) * 0.16 * lift, fR.d + bd * oR);
+      if (lat > 0.65) { // fast lateral run: crossover step passes in front
+        if (sg > 0 && oL > 0) fL.d += 0.12 * Math.min(1, oL / amp); if (sg < 0 && oR < 0) fR.d += 0.12 * Math.min(1, -oR / amp);
+      }
+    }
+  }
+  if (slideK > 0) {
+    const m = Math.hypot(vs.slX, vs.slD) || 1, bx = vs.slX / m, bd = vs.slD / m;
+    fR = V(fR.x + (bx * 0.3 + 0.08) * slideK, 0.08, fR.d + bd * 0.3 * slideK); fL = V(fL.x - (bx * 0.12 + 0.08) * slideK, 0.08, fL.d - bd * 0.12 * slideK);
+  }
+  if (ssLift) { fL.y += ssLift; fR.y += ssLift; }
+  if (la > 0) {
+    if (ls > 0) { fR = V(fR.x + 0.55 * la, fR.y, fR.d + 0.22 * la); fL = V(fL.x - 0.08 * la, fL.y, fL.d - 0.05 * la); }
+    else { fL = V(fL.x - 0.55 * la, fL.y, fL.d + 0.22 * la); fR = V(fR.x + 0.08 * la, fR.y, fR.d - 0.05 * la); }
+  }
+  if (dv) { fL = V(-0.15, 0.08, 0); fR = V(0.15, 0.08, 0); }
+  const LL = ik(hipL, fL, 0.46, 0.45, V(-0.1, 0, 1)), LR = ik(hipR, fR, 0.46, 0.45, V(0.1, 0, 1));
+  const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps };
+  if (dv) {
+    const th = diveAngle(dv.t) * dv.side;
+    if (th) {
+      const px = -dv.side * 0.22, cs = Math.cos(th), sn = Math.sin(th);
+      const rot = v => { const dx = v.x - px; return V(px + dx * cs + v.y * sn, Math.max(0.07, -dx * sn + v.y * cs), v.d); };
+      for (const k of ['hipL', 'hipR', 'pel', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'knL', 'anL', 'knR', 'anR', 'grip']) out[k] = rot(out[k]);
+      out.dir = V(dir.x * cs + dir.y * sn, -dir.x * sn + dir.y * cs, dir.d);
+      out.head.y = Math.max(out.head.y, 0.12);
+    }
+  }
+  return out;
+}
+
+/* ================= 3D RENDERING (three.js) ================= */
+const glCanvas = $('#gl');
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+// game coords are left-handed relative to three.js: mirror the world once here (camera + overlay convert x)
+scene.scale.x = -1;
+scene.background = new THREE.Color('#0b1814');
+scene.fog = new THREE.Fog('#0b1814', 55, 110);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.3, 220);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const hemi = new THREE.HemisphereLight('#e6f0ff', '#33402f', 1.15); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff4e2', 2.4);
+sun.position.set(-7, 26, -12); sun.target.position.set(0, 0, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 24, bottom: -24, near: 2, far: 70 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+scene.add(sun); scene.add(sun.target);
+const fillLight = new THREE.DirectionalLight('#bcd4ff', 0.45); fillLight.position.set(10, 12, 14); scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight('#dfe8ff', 0); rimLight.position.set(-12, 14, 16); scene.add(rimLight);
+// day: low warm sun, sky, long shadows. night: floodlights from high up, dark sky, cool rim light from the far towers
+function applyLighting() {
+  const night = settings.light !== 'day';
+  const bg = night ? '#05080d' : '#8fc3e6';
+  scene.background.set(bg); scene.fog.color.set(bg);
+  scene.fog.near = night ? 50 : 70; scene.fog.far = night ? 105 : 160;
+  hemi.color.set(night ? '#a9bde0' : '#e3efff'); hemi.groundColor.set(night ? '#1d2620' : '#4d5a3d'); hemi.intensity = night ? 0.45 : 1.55;
+  sun.color.set(night ? '#eef3ff' : '#fff0d2'); sun.intensity = night ? 3.0 : 3.3;
+  if (night) sun.position.set(1.5, 30, -3); else sun.position.set(-15, 13, -17);
+  fillLight.intensity = night ? 0.75 : 0.4; fillLight.color.set(night ? '#c9d8ff' : '#bcd4ff');
+  rimLight.intensity = night ? 0.65 : 0;
+  renderer.toneMappingExposure = night ? 0.92 : 1.12;
+  document.getElementById('vig').style.opacity = night ? '1' : '0.45';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);
+}
+applyLighting();
+
+/* ---- small helpers ---- */
+function canvasTex(w, h, draw, opts = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (opts.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  t.userData.canvas = c;
+  return t;
+}
+const stdMat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.8, metalness: 0 }, o));
+function shadowed(m, cast = true, recv = true) { m.castShadow = cast; m.receiveShadow = recv; return m; }
+const UP = V3(0, 1, 0);
+const _a = V3(0, 0, 0), _b = V3(0, 0, 0), _c = V3(0, 0, 0), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+// place a unit (height 1, y-axis) geometry between two points
+function setSeg(mesh, A, B, k = 1) {
+  _a.subVectors(B, A); const len = _a.length() || 1e-4;
+  mesh.position.addVectors(A, B).multiplyScalar(0.5);
+  _q.setFromUnitVectors(UP, _a.multiplyScalar(1 / len)); mesh.quaternion.copy(_q);
+  mesh.scale.set(k, len, k);
+}
+// place a mesh with an explicit basis (columns X,Y,Z already scaled) at position P
+function setBasis(mesh, X, Y, Z, P) { mesh.matrixAutoUpdate = false; _m.makeBasis(X, Y, Z); _m.setPosition(P); mesh.matrix.copy(_m); mesh.matrixWorldNeedsUpdate = true; }
+
+/* ---- court & stadium ---- */
+const world = new THREE.Group(); scene.add(world);
+let courtGroup = null, courtSurface = null, netMesh = null, netBase = null;
+const TEX_PPM = 64, TEX_W = 24, TEX_L = 40;
+function courtTexture(surfKey) {
+  const sf = SURF[surfKey] || SURF.hard;
+  return canvasTex(TEX_W * TEX_PPM, TEX_L * TEX_PPM, (c, w, h) => {
+    const X = x => (x + TEX_W / 2) * TEX_PPM, Z = z => (TEX_L / 2 - z) * TEX_PPM;
+    const rect = (x0, z0, x1, z1, col) => { c.fillStyle = col; c.fillRect(X(Math.min(x0, x1)), Z(Math.max(z0, z1)), Math.abs(x1 - x0) * TEX_PPM, Math.abs(z1 - z0) * TEX_PPM); };
+    c.fillStyle = sf.outer; c.fillRect(0, 0, w, h);
+    if (surfKey === 'grass') for (let z = -TEX_L / 2, k = 0; z < TEX_L / 2; z += 1.9, k++) if (k % 2) rect(-TEX_W / 2, z, TEX_W / 2, z + 1.9, 'rgba(255,255,255,.05)');
+    rect(-DW, -HL, DW, HL, sf.inner);
+    if (surfKey === 'grass') for (let z = -HL, k = 0; z < HL; z += 1.9, k++) if (k % 2) rect(-DW, z, DW, Math.min(HL, z + 1.9), 'rgba(255,255,255,.05)');
+    const N = surfKey === 'hard' ? 26000 : 16000;
+    for (let i = 0; i < N; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      c.fillStyle = surfKey === 'clay' ? (Math.random() < 0.5 ? 'rgba(90,30,8,.10)' : 'rgba(255,220,180,.06)') : surfKey === 'grass' ? 'rgba(20,60,15,.10)' : (Math.random() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)');
+      c.fillRect(x, y, 2, 2);
+    }
+    if (surfKey === 'clay') { c.strokeStyle = 'rgba(90,35,12,.10)'; c.lineWidth = 2; for (let i = 0; i < 900; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 30 + Math.random() * 60, y); c.stroke(); } }
+    for (const s2 of [-1, 1]) {
+      if (surfKey === 'grass') rect(-2.6, s2 * (HL - 1.3), 2.6, s2 * (HL + 1.6), 'rgba(196,170,110,.35)');
+      if (surfKey === 'clay') rect(-2.6, s2 * (HL - 1.0), 2.6, s2 * (HL + 1.8), 'rgba(120,50,20,.12)');
+      if (surfKey === 'hard') rect(-1.7, s2 * (HL - 0.6), 1.7, s2 * (HL + 1.3), 'rgba(0,0,0,.06)');
+    }
+    const lw = 0.06, ln = (x0, z0, x1, z1) => rect(x0, z0, x1, z1, sf.line);
+    for (const s2 of [-1, 1]) {
+      ln(-DW, s2 * HL - (s2 > 0 ? lw : 0), DW, s2 * HL + (s2 < 0 ? lw : 0));
+      ln(s2 * DW - (s2 > 0 ? lw : 0), -HL, s2 * DW + (s2 < 0 ? lw : 0), HL);
+      ln(s2 * SW - (s2 > 0 ? lw : 0), -HL, s2 * SW + (s2 < 0 ? lw : 0), HL);
+      ln(-SW, s2 * SL - lw / 2, SW, s2 * SL + lw / 2);
+      ln(-lw / 2, s2 * HL - (s2 > 0 ? 0.15 : 0), lw / 2, s2 * HL + (s2 < 0 ? 0.15 : 0));
+    }
+    ln(-lw / 2, -SL, lw / 2, SL);
+  });
+}
+function textTex(w, h, bg, text, font, color) {
+  return canvasTex(w, h, (c) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = color; c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, h / 2 + 2); });
+}
+function netShape() {
+  const nx = 64, ny = 8, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const x = -POST + 2 * POST * i / nx, y = netH(x) * j / ny;
+    pos.push(x, y, 0); uv.push(x / 0.09, y / 0.09);
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c2 = a + nx + 1, d = c2 + 1; idx.push(a, b, d, a, d, c2); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function buildStadium() {
+  const g = new THREE.Group();
+  const ground = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(120, 140), stdMat('#244a36', { roughness: 0.95 })), false, true);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; g.add(ground); g.userData.ground = ground;
+  const wallMat = stdMat('#0f3a29', { roughness: 0.85 });
+  const boardsTex = canvasTex(2048, 128, (c, w, h) => {
+    const words = ['TENNIS DUEL', 'ACE', 'SERVE & VOLLEY', 'DEUCE', 'MATCH POINT', 'TOPSPIN', 'BREAK POINT', 'RALLY'];
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#13492f' : '#1b5a3b'; c.fillRect(i * 256, 0, 256, h); c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '800 46px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(words[i], i * 256 + 128, h / 2 + 2); }
+  }, { repeat: true });
+  const ZB = HL + 7, XS = 15;
+  for (const s2 of [-1, 1]) {
+    const endG = new THREE.Group(); g.add(endG); endGroups[s2 > 0 ? 1 : 0] = endG;
+    const wall = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2 * XS + 0.6, 1.3, 0.3), wallMat)); wall.position.set(0, 0.65, s2 * (ZB + 0.15)); endG.add(wall);
+    const bt = boardsTex.clone(); bt.needsUpdate = true; bt.repeat.set(-4, 1);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(2 * XS, 0.85), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.6, emissive: '#ffffff', emissiveIntensity: 0.12, emissiveMap: bt }));
+    board.position.set(0, 0.6, s2 * (ZB - 0.01)); board.rotation.y = s2 > 0 ? Math.PI : 0; endG.add(board);
+    const sw = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 2 * ZB), wallMat)); sw.position.set(s2 * XS, 0.55, 0); g.add(sw);
+    // stands: back (in an end group so the end behind the camera can be hidden)
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(2 * XS + 12, 10, 12), stdMat('#1a221f', { roughness: 1 }));
+    stand.position.set(0, 3.2, s2 * (ZB + 7.4)); stand.rotation.x = s2 * -0.58; endG.add(stand);
+    const sstand = new THREE.Mesh(new THREE.BoxGeometry(12, 10, 2 * ZB + 4), stdMat('#1a221f', { roughness: 1 }));
+    sstand.position.set(s2 * (XS + 7.2), 3.2, 0); sstand.rotation.z = s2 * 0.58; g.add(sstand);
+    // scoreboard
+    const sb = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.0), new THREE.MeshBasicMaterial({ map: scoreTex, toneMapped: false }));
+    sb.position.set(0, 2.55, s2 * (ZB - 0.02)); sb.rotation.y = s2 > 0 ? Math.PI : 0; endG.add(sb);
+    const sbf = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.3, 0.15), stdMat('#20302a')); sbf.position.set(0, 2.55, s2 * (ZB + 0.06)); endG.add(sbf);
+    // light towers
+    for (const sx of [-1, 1]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 22, 8), stdMat('#3a4440')); pole.position.set(sx * (XS + 4), 11, s2 * (ZB + 4)); endG.add(pole);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 0.4), new THREE.MeshBasicMaterial({ color: '#fffbe8' })); lamp.position.set(sx * (XS + 4), 22, s2 * (ZB + 4)); lamp.lookAt(0, 0, 0); endG.add(lamp);
+    }
+  }
+  // crowd (instanced, one set per stand section)
+  const bodyG = new THREE.CapsuleGeometry(0.2, 0.32, 3, 8), headG = new THREE.SphereGeometry(0.12, 8, 6);
+  const cols = ['#d9d3c7', '#3d6ea8', '#b8433a', '#e6c45a', '#4d4d4d', '#f1efe9', '#2e8c62', '#8a4fd6', '#f08a3c', '#1f2a44'];
+  const skins = ['#f1c9a5', '#d9a07a', '#b67c55', '#7a4e32', '#e8b896'];
+  const col = new THREE.Color(), o = new THREE.Object3D();
+  crowd3d = { sections: [], jump: 0 };
+  const mkSection = (seats, parent) => {
+    const bodies = new THREE.InstancedMesh(bodyG, stdMat('#ffffff', { roughness: 0.9 }), seats.length);
+    const heads = new THREE.InstancedMesh(headG, stdMat('#ffffff', { roughness: 0.7 }), seats.length);
+    seats.forEach((st, i) => {
+      o.position.set(st[0], st[1], st[2]); o.rotation.set(0, st[3], 0); o.updateMatrix(); bodies.setMatrixAt(i, o.matrix);
+      o.position.y += 0.5; o.updateMatrix(); heads.setMatrixAt(i, o.matrix);
+      bodies.setColorAt(i, col.set(cols[Math.floor(Math.random() * cols.length)])); heads.setColorAt(i, col.set(skins[Math.floor(Math.random() * skins.length)]));
+    });
+    parent.add(bodies); parent.add(heads);
+    crowd3d.sections.push({ seats, bodies, heads, parent, jumpers: seats.map(() => Math.random() < 0.45), phase: seats.map(() => Math.random() * 6) });
+  };
+  for (const s2 of [-1, 1]) {
+    const endSeats = [], sideSeats = [];
+    for (let r = 0; r < 9; r++) for (let i = 0; i < 46; i++) { const x = -XS - 4 + i * ((2 * XS + 8) / 45) + (Math.random() - 0.5) * 0.3, y = 1.75 + r * 0.62, z = s2 * (ZB + 1.3 + r * 0.95); if (Math.random() < 0.9) endSeats.push([x, y, z, s2 > 0 ? Math.PI : 0]); }
+    for (let r = 0; r < 9; r++) for (let i = 0; i < 40; i++) { const z = -ZB + 1 + i * ((2 * ZB - 2) / 39) + (Math.random() - 0.5) * 0.3, y = 1.6 + r * 0.62, x = s2 * (XS + 1.3 + r * 0.95); if (Math.random() < 0.85) sideSeats.push([x, y, z, s2 > 0 ? -Math.PI / 2 : Math.PI / 2]); }
+    mkSection(endSeats, endGroups[s2 > 0 ? 1 : 0]); mkSection(sideSeats, g);
+  }
+  // umpire chair
+  const chair = new THREE.Group(); chair.position.set(-(DW + 1.9), 0, 0);
+  const frameM = stdMat('#2f3d35');
+  for (const [dx, dz] of [[-0.35, -0.32], [0.35, -0.32], [-0.35, 0.32], [0.35, 0.32]]) { const leg = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.9, 6), frameM)); leg.position.set(dx, 0.95, dz); chair.add(leg); }
+  const plat = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.8), stdMat('#dfe3dc'))); plat.position.y = 1.9; chair.add(plat);
+  const back = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.8), stdMat('#1f4a35'))); back.position.set(-0.42, 2.25, 0); chair.add(back);
+  const ump = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.4, 3, 8), stdMat('#24345a'))); ump.position.set(-0.1, 2.32, 0); chair.add(ump);
+  const uh = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), stdMat('#d9a07a'))); uh.position.set(-0.08, 2.78, 0); chair.add(uh); umpHead = uh;
+  g.add(chair);
+  // ball kids
+  const kid = (x, z, rotY, parent) => {
+    const k = new THREE.Group(); k.position.set(x, 0, z); k.rotation.y = rotY;
+    const b = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.25, 3, 8), stdMat('#2b4a8b'))); b.position.set(0, 0.62, 0.05); b.rotation.x = 0.5; k.add(b);
+    for (const sx of [-1, 1]) { const l = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.3, 3, 6), stdMat('#f0f0ee'))); l.position.set(sx * 0.12, 0.25, 0.1); l.rotation.x = -0.6; k.add(l); }
+    const hd = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), stdMat('#c58a62'))); hd.position.set(0, 0.98, 0.18); k.add(hd);
+    (parent || g).add(k);
+  };
+  kid(DW + 1.0, 0.7, -Math.PI / 2); kid(DW + 1.0, -0.7, -Math.PI / 2);
+  for (const s2 of [-1, 1]) { const eg = endGroups[s2 > 0 ? 1 : 0]; kid(DW + 1.6, s2 * (HL + 3.4), s2 > 0 ? Math.PI : 0, eg); kid(-(DW + 1.6), s2 * (HL + 3.4), s2 > 0 ? Math.PI : 0, eg); }
+  // benches
+  for (const s2 of [-1, 1]) { const bench = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 1.6), stdMat('#1f4a35'))); bench.position.set(DW + 2.6, 0.22, s2 * 1.6); g.add(bench); }
+  return g;
+}
+let crowd3d = null, umpHead = null; const endGroups = [null, null];
+const scoreTex = canvasTex(512, 200, () => {}); scoreTex.repeat.x = -1; scoreTex.offset.x = 1;
+function updateScoreboardTex() {
+  const c = scoreTex.userData.canvas.getContext('2d'), w = 512, h = 200;
+  c.fillStyle = '#070b09'; c.fillRect(0, 0, w, h);
+  if (S) {
+    const sc = S.score;
+    c.font = '700 44px system-ui,sans-serif'; c.textBaseline = 'middle';
+    for (let i = 0; i < 2; i++) {
+      const y = 55 + i * 90;
+      if (S.server === i && !sc.done) { c.fillStyle = '#d8ef3a'; c.beginPath(); c.arc(28, y, 9, 0, 7); c.fill(); }
+      c.fillStyle = '#f2f2f2'; c.textAlign = 'left'; c.fillText(pname(i).slice(0, 8), 48, y);
+      c.textAlign = 'center'; c.fillText(sc.done ? '' : String(sc.games[i]), 380, y);
+      c.fillStyle = '#ffd23a'; c.fillText(sc.done ? (sc.winner === i ? 'W' : '') : ptLabel(i), 460, y);
+    }
+  } else { c.fillStyle = '#d8ef3a'; c.font = '800 52px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TENNIS DUEL', w / 2, h / 2); }
+  scoreTex.needsUpdate = true;
+}
+function buildCourt(surfKey) {
+  if (courtSurface === surfKey && courtGroup) return;
+  if (courtGroup) { world.remove(courtGroup); courtGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+  const sf = SURF[surfKey] || SURF.hard;
+  courtGroup = new THREE.Group();
+  const ct = courtTexture(surfKey);
+  const court = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(TEX_W, TEX_L), new THREE.MeshStandardMaterial({ map: ct, roughness: surfKey === 'hard' ? 0.55 : 0.95, metalness: 0 })), false, true);
+  court.rotation.x = -Math.PI / 2; court.position.y = 0.002; courtGroup.add(court);
+  if (stadium && stadium.userData.ground) stadium.userData.ground.material.color.set(sf.outer);
+  // net
+  const netTex = canvasTex(64, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); }, { repeat: true });
+  netMesh = new THREE.Mesh(netShape(), new THREE.MeshStandardMaterial({ color: '#1d2420', map: netTex, alphaMap: netTex, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.9 }));
+  netMesh.castShadow = true; courtGroup.add(netMesh);
+  netBase = Float32Array.from(netMesh.geometry.attributes.position.array);
+  const pts = []; for (let i = 0; i <= 64; i++) { const x = -POST + 2 * POST * i / 64; pts.push(V3(x, netH(x) - 0.028, 0)); }
+  const tape = shadowed(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.032, 6, false), stdMat('#f6f6f1', { roughness: 0.6 })));
+  tape.userData.tape = true; courtGroup.add(tape);
+  const strap = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.05, netH(0), 0.012), stdMat('#efefe9'))); strap.position.y = netH(0) / 2; courtGroup.add(strap);
+  for (const sx of [-1, 1]) {
+    const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.07, 12), stdMat('#1f4a35', { roughness: 0.5, metalness: 0.3 }))); post.position.set(sx * POST, 0.535, 0); courtGroup.add(post);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), stdMat('#2d6a4c')); cap.position.set(sx * POST, 1.08, 0); courtGroup.add(cap);
+  }
+  world.add(courtGroup);
+  courtSurface = surfKey;
+  clearMarks();
+}
+let stadium = null;
+function netWobble(dt) {
+  if (!netMesh || !netBase) return;
+  const w = L.netWave; const pos = netMesh.geometry.attributes.position;
+  if (!w) return;
+  w.t += dt;
+  const amp = w.a * Math.exp(-w.t * 3.5) * Math.sin(w.t * 26);
+  const arr = pos.array;
+  for (let i = 0; i < arr.length; i += 3) {
+    const x = netBase[i], y = netBase[i + 1], hN = netH(x);
+    const fall = Math.exp(-Math.pow((x - w.x) / 1.4, 2)) * (y / hN);
+    arr[i + 2] = netBase[i + 2] + amp * fall * w.dir;
+  }
+  pos.needsUpdate = true;
+  if (w.t > 1.6) { arr.set(netBase); pos.needsUpdate = true; L.netWave = null; }
+}
+/* ---- clay marks / guides / charge ring ---- */
+const markPool = [];
+function clearMarks() { for (const m of markPool) m.visible = false; }
+function syncMarks() {
+  const n = L.marks.length;
+  while (markPool.length < 16) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: '#6c260c', transparent: true, opacity: 0.45, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(0.055, 0.035, 1); m.visible = false; world.add(m); markPool.push(m); }
+  markPool.forEach((m, i) => { const mk = L.marks[i]; if (mk && courtSurface === 'clay') { m.visible = true; m.position.set(mk.x, 0.006, mk.z); } else m.visible = false; });
+  void n;
+}
+const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+const landRing = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 32), ringMat('#ffffff')); landRing.rotation.x = -Math.PI / 2; landRing.visible = false; scene.add(landRing);
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.48, 0.55, 40), ringMat('#d8ef3a')); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
+const aimDot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 16), ringMat('#d8ef3a')); aimDot.rotation.x = -Math.PI / 2; aimDot.visible = false; scene.add(aimDot);
+
+/* ---- player meshes ---- */
+function makePlayerMesh(pal) {
+  const mats = {
+    skin: stdMat(pal.skin, { roughness: 0.65 }), shirt: stdMat(pal.shirt, { roughness: 0.75 }), shorts: stdMat(pal.shorts, { roughness: 0.8 }),
+    sock: stdMat('#f4f4f2', { roughness: 0.9 }), shoe: stdMat(pal.shoe, { roughness: 0.55 }), sole: stdMat(pal.sole, { roughness: 0.6 }),
+    hair: stdMat(pal.hair, { roughness: 0.9 }), acc: stdMat(pal.acc, { roughness: 0.7 }), frame: stdMat(pal.frame, { roughness: 0.35, metalness: 0.2 }),
+    frame2: stdMat(pal.frame2, { roughness: 0.4 }), grip: stdMat('#1e1e1e', { roughness: 0.9 }), dark: stdMat('#24170f', { roughness: 0.5 }),
+    strings: new THREE.MeshStandardMaterial({ color: '#f2f2e6', map: stringTex, alphaMap: stringTex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.6 })
+  };
+  const g = new THREE.Group(); scene.add(g);
+  const add = (geo, mat) => { const m = shadowed(new THREE.Mesh(geo, mat)); g.add(m); return m; };
+  const cyl = (rt, rb) => new THREE.CylinderGeometry(rt, rb, 1, 12, 1);
+  const sph = r => new THREE.SphereGeometry(r, 14, 10);
+  const P = { g, mats, pal };
+  for (const s of ['L', 'R']) {
+    P['thighS' + s] = add(cyl(0.093, 0.105), mats.shorts);
+    P['thigh' + s] = add(cyl(0.056, 0.074), mats.skin);
+    P['shin' + s] = add(cyl(0.04, 0.06), mats.skin);
+    P['calf' + s] = add(cyl(0.05, 0.064), mats.skin);
+    P['sock' + s] = add(cyl(0.044, 0.046), mats.sock);
+    P['knee' + s] = add(sph(0.058), mats.skin);
+    P['shoe' + s] = add(new THREE.CapsuleGeometry(0.052, 0.13, 4, 10), mats.shoe);
+    P['sole' + s] = add(new THREE.CapsuleGeometry(0.055, 0.14, 4, 10), mats.sole);
+    P['upper' + s] = add(cyl(0.043, 0.053), mats.skin);
+    P['sleeve' + s] = add(cyl(0.064, 0.072), mats.shirt);
+    P['fore' + s] = add(cyl(0.032, 0.044), mats.skin);
+    P['elbow' + s] = add(sph(0.044), mats.skin);
+    P['hand' + s] = add(new THREE.CapsuleGeometry(0.036, 0.05, 4, 10), mats.skin);
+    P['shoulder' + s] = add(sph(0.066), mats.shirt);
+  }
+  P.wrist = add(cyl(0.042, 0.042), mats.acc);
+  mats.shirt.side = THREE.DoubleSide;
+  P.hem = add(new THREE.CylinderGeometry(0.86, 1.0, 1, 20, 1, true), mats.shirt);
+  // torso with a chest, tapered waist and rounded shoulder line
+  const tProf = [[0.8, -0.5], [0.82, -0.32], [0.9, -0.12], [0.98, 0.1], [1.0, 0.27], [0.94, 0.39], [0.72, 0.47], [0.36, 0.52], [0, 0.53]].map(([r, y]) => new THREE.Vector2(r, y));
+  P.torso = add(new THREE.LatheGeometry(tProf, 22), mats.shirt);
+  P.collar = add(new THREE.TorusGeometry(0.068, 0.014, 6, 18), mats.shirt);
+  P.hips = add(new THREE.CylinderGeometry(1, 1.04, 1, 20, 1), mats.shorts);
+  P.neck = add(cyl(0.048, 0.052), mats.skin);
+  const head = new THREE.Group(); g.add(head); P.head = head;
+  const skull = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.112, 20, 16), mats.skin)); skull.scale.set(0.9, 1.04, 0.98); head.add(skull);
+  const hair = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.118, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.hair)); hair.rotation.x = -0.35; hair.scale.set(0.93, 1.02, 1.02); head.add(hair);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), mats.skin); ear.position.set(sx * 0.1, -0.005, -0.005); ear.scale.set(0.5, 1, 0.8); head.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mats.dark); eye.position.set(sx * 0.036, 0.01, 0.1); head.add(eye);
+  }
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.035, 6), mats.skin); nose.rotation.x = Math.PI / 2; nose.position.set(0, -0.015, 0.112); head.add(nose);
+  for (const sx of [-1, 1]) { const brow = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, 0.01), mats.hair); brow.position.set(sx * 0.037, 0.034, 0.101); brow.rotation.z = -sx * 0.12; head.add(brow); }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.006, 0.008), mats.dark); mouth.position.set(0, -0.048, 0.1); head.add(mouth);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), mats.skin); jaw.position.set(0, -0.05, 0.03); jaw.scale.set(0.95, 0.7, 0.95); head.add(jaw);
+  const hairBack = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.117, 14, 8, Math.PI * 1.08, Math.PI * 0.84, Math.PI * 0.42, Math.PI * 0.2), mats.hair)); hairBack.rotation.x = 0.2; hairBack.position.z = -0.006; head.add(hairBack);
+  if (pal.head === 'band') {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.108, 0.035, 20, 1, true), mats.acc); band.position.y = 0.045; band.material.side = THREE.DoubleSide; head.add(band);
+    P.tails = [];
+    for (const sx of [-1, 1]) {
+      const piv = new THREE.Group(); piv.position.set(sx * 0.016, 0.045, -0.104); head.add(piv);
+      const t = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.02, sx < 0 ? 0.16 : 0.13, 0.006), mats.acc)); t.position.y = sx < 0 ? -0.08 : -0.065; piv.add(t); P.tails.push(piv);
+    }
+  }
+  P.hairM = hair; P.hairY = hair.position.y;
+  if (pal.head === 'cap') {
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.acc); crown.position.y = 0.02; head.add(crown);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.01, 16, 1, false, -Math.PI / 2, Math.PI), mats.acc); brim.position.set(0, 0.025, 0.085); brim.scale.set(1, 1, 1.1); head.add(brim);
+  }
+  // racket (local frame: y = shaft direction, x = across, z = face normal)
+  const rk = new THREE.Group(); g.add(rk); P.racket = rk;
+  const handle = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.33, 8), mats.grip)); handle.position.y = 0.085; rk.add(handle);
+  const butt = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.02, 8), mats.frame2); butt.position.y = -0.075; rk.add(butt);
+  const ell = []; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; ell.push(V3(Math.sin(a) * 0.126, 0.47 + Math.cos(a) * 0.165, 0)); }
+  const frame = shadowed(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ell, true), 64, 0.011, 6, true), mats.frame)); rk.add(frame);
+  for (const sx of [-1, 1]) {
+    const thr = shadowed(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 0.25, 0), V3(sx * 0.03, 0.28, 0), V3(sx * 0.07, 0.315, 0)]), 8, 0.01, 6), mats.frame)); rk.add(thr);
+  }
+  const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), mats.frame2); bridge.rotation.z = Math.PI / 2; bridge.position.y = 0.315; rk.add(bridge);
+  const strings = shadowed(new THREE.Mesh(new THREE.CircleGeometry(1, 32), mats.strings)); strings.scale.set(0.12, 0.158, 1); strings.position.y = 0.47; rk.add(strings);
+  const damp = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mats.frame2); damp.position.set(0, 0.335, 0.003); rk.add(damp);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.56, 40), ringMat('#d8ef3a')); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring); P.chgRing = ring;
+  return P;
+}
+function setPlayerPal(P, pal) {
+  const m = P.mats;
+  m.skin.color.set(pal.skin); m.shirt.color.set(pal.shirt); m.shorts.color.set(pal.shorts); m.shoe.color.set(pal.shoe); m.sole.color.set(pal.sole);
+  m.hair.color.set(pal.hair); m.acc.color.set(pal.acc); m.frame.color.set(pal.frame); m.frame2.color.set(pal.frame2);
+}
+function disposePlayerMesh(P) { if (!P) return; scene.remove(P.g); scene.remove(P.chgRing); P.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const k in P.mats) P.mats[k].dispose(); }
+const stringTex = canvasTex(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); for (let i = 4; i < w; i += 9) { c.moveTo(i, 0); c.lineTo(i, h); c.moveTo(0, i); c.lineTo(w, i); } c.stroke(); });
+const _qh = new THREE.Quaternion(), DOWN = V3(0, -1, 0), _dn = V3(0, -0.024, 0);
+const _t1 = V3(0, 0, 0), _t2 = V3(0, 0, 0), _t3 = V3(0, 0, 0), _t4 = V3(0, 0, 0);
+const BUILD = { slim: [0.87, 0.9], std: [1, 1], strong: [1.15, 1.12] };
+function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
+  const rs = rightSign(p), fw = fwdSign(p);
+  const BD = BUILD[(P.pal && P.pal.build) || 'std'] || BUILD.std, kt = kb * BD[0];
+  const W = v => V3(p.x + v.x * rs * kb, v.y * kb, p.z + v.d * fw * kb);
+  const J = {}; for (const k of ['hipL', 'hipR', 'pel', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'knL', 'anL', 'knR', 'anR', 'grip']) J[k] = W(sk[k]);
+  const dirW = V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize();
+  for (const s of ['L', 'R']) {
+    const hip = J['hip' + s], kn = J['kn' + s], an = J['an' + s];
+    const mid = hip.clone().lerp(kn, 0.48);
+    setSeg(P['thighS' + s], hip, mid, kb * (0.5 + 0.5 * BD[1])); setSeg(P['thigh' + s], mid, kn, kt);
+    setSeg(P['shin' + s], kn, an, kt); setSeg(P['calf' + s], an.clone().lerp(kn, 0.45), an.clone().lerp(kn, 0.75), kt);
+    setSeg(P['sock' + s], an, an.clone().lerp(kn, 0.25), kb);
+    P['knee' + s].position.copy(kn); P['knee' + s].scale.setScalar(kt);
+    const anB = sk['an' + s];
+    const heel = W(vadd(anB, V(0, -0.045, -0.06))), toe = W(vadd(anB, V(0, -0.04, 0.17)));
+    setSeg(P['shoe' + s], heel, toe, kb); P['shoe' + s].scale.set(kb, 1, kb * 0.85);
+    setSeg(P['sole' + s], heel.clone().add(_dn), toe.clone().add(_dn), kb); P['sole' + s].scale.set(kb * 1.02, 1, kb * 0.34);
+    const sh = J['sh' + s], el = J['el' + s], hd = J['h' + s];
+    setSeg(P['upper' + s], sh, el, kt); setSeg(P['sleeve' + s], sh.clone().lerp(el, 0.42), sh, kb * (0.5 + 0.5 * BD[1]));
+    setSeg(P['fore' + s], el, hd, kt);
+    P['elbow' + s].position.copy(el); P['elbow' + s].scale.setScalar(kt);
+    // hand follows the forearm instead of being a floating ball
+    _a.subVectors(hd, el).normalize(); P['hand' + s].quaternion.setFromUnitVectors(UP, _a);
+    P['hand' + s].position.copy(hd).addScaledVector(_a, 0.035 * kb); P['hand' + s].scale.set(kb * 1.05, kb, kb * 0.78);
+    P['shoulder' + s].position.copy(sh); P['shoulder' + s].scale.setScalar(kb * BD[1]);
+  }
+  setSeg(P.wrist, J.hR.clone().lerp(J.elR, 0.2), J.hR.clone().lerp(J.elR, 0.08), kb);
+  // torso basis
+  const yv = _t1.subVectors(J.neck, J.pel); const tl = yv.length(); yv.normalize();
+  const xv = _t2.subVectors(J.shR, J.shL); xv.addScaledVector(yv, -xv.dot(yv)).normalize();
+  const zv = _t3.crossVectors(xv, yv).normalize();
+  const tmid = J.pel.clone().addScaledVector(yv, tl * 0.5);
+  const breath = 1 + 0.02 * Math.sin((P.spr ? P.spr.t : 0) * 2.3 + p.i);
+  setBasis(P.torso, xv.clone().multiplyScalar(0.215 * kb * BD[1]), yv.clone().multiplyScalar(tl * 0.98), zv.clone().multiplyScalar(0.13 * kb * BD[1] * breath), tmid);
+  setBasis(P.collar, xv.clone().multiplyScalar(kb * (0.85 + 0.15 * BD[1])), zv.clone().multiplyScalar(kb * 0.75), yv.clone().multiplyScalar(kb), J.neck.clone().addScaledVector(yv, -0.035 * kb));
+  const hx = _t4.subVectors(J.hipR, J.hipL); hx.addScaledVector(yv, -hx.dot(yv)).normalize();
+  const hz = hx.clone().cross(yv).normalize();
+  setBasis(P.hips, hx.clone().multiplyScalar(0.19 * kb * (0.4 + 0.6 * BD[1]) * (1 + 0.025 * Math.sin((p.run || 0) * 2.1 + 1) * clamp((p.mv || 0) / 4, 0, 1))), yv.clone().multiplyScalar(0.22 * kb), hz.clone().multiplyScalar(0.135 * kb), J.pel.clone().addScaledVector(yv, -0.03 * kb));
+  setSeg(P.neck, J.neck, J.neck.clone().lerp(J.head, 0.55), kb);
+  // head orientation: look toward the net (body forward) using torso frame
+  P.head.position.copy(J.head); P.head.scale.setScalar(kb);
+  _m.makeBasis(xv, yv, zv); P.head.quaternion.setFromRotationMatrix(_m);
+  // secondary motion: a damped spring driven by the pelvis' velocity and acceleration
+  const h = clamp(dt, 1 / 240, 1 / 20);
+  const sp = P.spr || (P.spr = { prev: J.pel.clone(), v: V3(0, 0, 0), off: V3(0, 0, 0), ov: V3(0, 0, 0), t: 0 });
+  const nv = J.pel.clone().sub(sp.prev).divideScalar(h); sp.prev.copy(J.pel);
+  if (nv.lengthSq() > 225) nv.set(0, 0, 0);
+  const acc = nv.clone().sub(sp.v).divideScalar(h); if (acc.length() > 60) acc.setLength(60);
+  sp.v.lerp(nv, 0.5); sp.t += h;
+  const tgt = acc.multiplyScalar(-0.0016).addScaledVector(sp.v, -0.01); if (tgt.length() > 0.07) tgt.setLength(0.07);
+  sp.ov.addScaledVector(tgt.sub(sp.off), 160 * h).multiplyScalar(Math.max(0, 1 - 10 * h)); sp.off.addScaledVector(sp.ov, h);
+  if (sp.off.length() > 0.09) sp.off.setLength(0.09);
+  const runA = clamp((p.mv || 0) / 4, 0, 1), flut = 1 + 0.035 * Math.sin((p.run || 0) * 2.1) * runA;
+  // shirt hem swings behind the body
+  const hy = yv.clone().multiplyScalar(0.1).addScaledVector(sp.off, -0.7).normalize();
+  const hxv = xv.clone().addScaledVector(hy, -xv.dot(hy)).normalize(), hzv = hxv.clone().cross(hy).normalize();
+  const hemTop = J.pel.clone().addScaledVector(yv, 0.075 * kb);
+  setBasis(P.hem, hxv.multiplyScalar(0.2 * kb * flut), hy.clone().multiplyScalar(0.1 * kb), hzv.multiplyScalar(0.125 * kb * flut), hemTop.addScaledVector(hy, -0.05 * kb));
+  // headband tails trail and flutter
+  if (P.tails) {
+    _qh.copy(P.head.quaternion).invert();
+    const spd = sp.v.length();
+    P.tails.forEach((piv, i) => {
+      const fl = Math.sin(sp.t * (13 + i * 3) + i) * Math.min(1, spd / 3) * 0.35;
+      const dw = V3(0, -1, 0).addScaledVector(sp.v, -0.14).addScaledVector(sp.off, -6 * (1 + i * 0.3)).addScaledVector(xv, fl);
+      dw.addScaledVector(zv, -0.25); // rest slightly away from the head
+      dw.normalize().applyQuaternion(_qh);
+      piv.quaternion.setFromUnitVectors(DOWN, dw);
+    });
+  }
+  if (P.hairM) P.hairM.position.y = P.hairY + clamp(sp.ov.y * -0.004, -0.006, 0.006);
+  // racket
+  let ac = V3(dirW.z, 0, -dirW.x); if (ac.lengthSq() < 0.04) ac.set(1, 0, 0); ac.normalize();
+  const n = V3().crossVectors(ac, dirW).normalize(); ac.crossVectors(dirW, n).normalize();
+  const jit = (p.vibT || 0) > 0 ? Math.sin(performance.now() * 0.14) * p.vibT * 0.08 : 0;
+  const gp = J.grip.clone().addScaledVector(ac, jit * kb);
+  P.racket.matrixAutoUpdate = false;
+  _m.makeBasis(ac.clone().multiplyScalar(kb), dirW.clone().multiplyScalar(kb), n.clone().multiplyScalar(kb)); _m.setPosition(gp);
+  P.racket.matrix.copy(_m); P.racket.matrixWorldNeedsUpdate = true;
+  P.headW = gp.clone().addScaledVector(dirW, 0.47 * kb);
+  P.headTop = J.head.clone(); P.headTop.y += 0.2 * kb;
+  // charge ring
+  if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); P.chgRing.material.color.set(cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; }
+  else P.chgRing.visible = false;
+}
+
+/* ---- ball ---- */
+const ballTex = canvasTex(256, 128, (c, w, h) => {
+  c.fillStyle = '#d4ec34'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2500; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,200,.25)' : 'rgba(120,140,10,.2)'; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.beginPath();
+  for (let x = 0; x <= w; x += 2) { const y = h / 2 + Math.sin(x / w * Math.PI * 4) * h * 0.28; x ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.stroke();
+});
+const BALL_R = 0.082;
+const ballMesh = shadowed(new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.85, emissive: '#3a4400', emissiveIntensity: 0.25 })), true, false);
+ballMesh.visible = false; scene.add(ballMesh);
+const blobTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const ballBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); ballBlob.rotation.x = -Math.PI / 2; scene.add(ballBlob);
+const trailMeshes = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 10, 8), new THREE.MeshBasicMaterial({ color: '#d8ef3a', transparent: true, opacity: 0.1, depthWrite: false })); m.visible = false; scene.add(m); trailMeshes.push(m); }
+const ballSpin = new THREE.Quaternion();
+
+/* ---- projection used by the 2D overlay ---- */
+const _pv = V3(0, 0, 0), _pv2 = V3(0, 0, 0);
+function proj(x, y, z) {
+  _pv.set(-x, y, z); _pv2.copy(_pv).applyMatrix4(camera.matrixWorldInverse);
+  const Z = Math.max(0.05, -_pv2.z);
+  _pv.project(camera);
+  const s = (H / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * Z);
+  return { x: (_pv.x + 1) / 2 * W, y: (1 - _pv.y) / 2 * H, s, Z };
+}
+const projV = proj;
+
+/* ---- camera framing ---- */
+const CAM = { base: { pos: V3(0, 8.6, -(HL + 13)), tgt: V3(0, 0, 0), fov: 35 }, cur: { pos: V3(0, 9, -26), tgt: V3(0, 0, 0), fov: 35 }, side: -1, t: 0 };
+function fitCamera(side) {
+  const C = V3(0, 8.6, side * (HL + 13));
+  const Tp = V3(0, 3.0, -side * (HL + 2.0)), Bp = V3(0, 0, side * (HL + 3.9));
+  const el = P => Math.atan2(P.y - C.y, Math.abs(P.z - C.z));
+  const aT = el(Tp), aB = el(Bp), pitch = (aT + aB) / 2;
+  let vhalf = (aT - aB) / 2 * 1.05;
+  const f = V3(0, Math.sin(pitch), -side * Math.cos(pitch));
+  const N = V3(DW + 1.2, 0, side * (HL + 1.2)), d = N.clone().sub(C);
+  const right = V3(1, 0, 0), zc = d.dot(f), xc = Math.abs(d.dot(right));
+  const hhalf = Math.atan(xc / zc) * 1.03, aspect = W / Math.max(1, H);
+  vhalf = Math.max(vhalf, Math.atan(Math.tan(hhalf) / aspect));
+  CAM.base.pos.copy(C); CAM.base.tgt.copy(C).addScaledVector(f, 20); CAM.base.fov = THREE.MathUtils.radToDeg(vhalf * 2);
+  CAM.side = side;
+}
+function resize() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W, H, false);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  camera.aspect = W / Math.max(1, H);
+  fitCamera(S && S.local === 1 ? 1 : -1);
+  camera.fov = CAM.base.fov; camera.updateProjectionMatrix();
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function farK(vz) { return 1 + ({ real: 0, std: 0.55, big: 0.9 }[settings.far] ?? 0.55) * clamp(vz / HL, 0, 1.2); }
+
+stadium = buildStadium(); world.add(stadium);
+buildCourt('hard'); updateScoreboardTex();
+let playerMeshes = [null, null];
+function ensurePlayerMeshes() {
+  for (let i = 0; i < 2; i++) {
+    const pal = S.pals[i];
+    if (!playerMeshes[i]) playerMeshes[i] = makePlayerMesh(pal);
+    else if (playerMeshes[i].pal !== pal) { disposePlayerMesh(playerMeshes[i]); playerMeshes[i] = makePlayerMesh(pal); }
+    playerMeshes[i].pal = pal;
+  }
+}
+function hidePlayers() { for (const P of playerMeshes) if (P) { P.g.visible = false; P.chgRing.visible = false; } }
+
+function ballPos() {
+  const b = S.ball;
+  if (b.act) return b;
+  if (S.phase === 'serveReady' || (S.phase === 'fault' && S.timer < 0.3)) {
+    const sp = S.players[S.server], t = sp.toss;
+    if (!(t > 0) && sp.vs && sp.vs.bnc >= 0) return { x: sp.x + rightSign(sp) * 0.02, y: bounceY(sp.vs.bnc), z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
+    const y = t > 0 ? 1.05 + 1.95 * Math.sin(Math.min(1, t / 0.9) * Math.PI / 2) - (t > 0.95 ? (t - 0.95) * 6 : 0) : 1.0;
+    return { x: sp.x + rightSign(sp) * 0.02, y, z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
+  }
+  return null;
+}
+
+/* ---- FX ---- */
+function addFlash(x, y, z, col, k) { L.flashes.push({ x, y, z, col, t: 0, k }); }
+function addSparks(x, y, z, n, col) { for (let i = 0; i < n; i++) L.parts.push({ x, y, z, vx: randn() * 2.2, vy: Math.random() * 2.5 + 0.5, vz: randn() * 2.2, life: 0.35 + Math.random() * 0.25, t: 0, col, r: 0.02 + Math.random() * 0.02 }); }
+function addDust(x, z, k) { if (!S) return; const col = S.cfg.surface === 'clay' ? '#d98a5a' : S.cfg.surface === 'grass' ? '#bfe3a0' : '#dfe8f0'; for (let i = 0; i < 6 * k + 2; i++) L.parts.push({ x, y: 0.03, z, vx: randn() * 0.8, vy: Math.random() * 0.8, vz: randn() * 0.8, life: 0.4 + Math.random() * 0.3, t: 0, col, r: 0.035 + Math.random() * 0.03, dust: true }); }
+function addPop(p, a, b, col) { const g = proj(p.x, 2.3, p.z); L.pops.push({ a, b, col, x: g.x, y: g.y, t: 0 }); if (L.pops.length > 4) L.pops.shift(); }
+
+/* ---- replay ---- */
+function startReplay() {
+  L.celebrate = null;
+  if (!S || S.cfg.mode !== 'ai' || S.phase !== 'pointOver' || L.rec.length < 20 || L.replay) return;
+  const saved = { players: S.players.map(p => ({ x: p.x, z: p.z, remote: p.remote, rp: p.rp, sw: p.sw, toss: p.toss, rbd: p.rbd, lg: p.lg, dv: p.dv })),
+    ball: Object.assign({}, S.ball) };
+  L.replay = { t: 0, frames: L.rec.slice(-120), saved, speed: 0.6 };
+  L.trail = [];
+}
+function applyReplayFrame() {
+  const R = L.replay, n = R.frames.length;
+  const fi = Math.min(n - 1, Math.floor(R.t * 30 * R.speed));
+  const f = R.frames[fi];
+  const b = S.ball; b.x = f[0]; b.y = f[1]; b.z = f[2]; b.act = !!f[3]; b.dead = false;
+  for (let i = 0; i < 2; i++) {
+    const o = 4 + i * 10, p = S.players[i];
+    p.x = f[o]; p.z = f[o + 1]; p.remote = true; p.rp = Object.assign(kdec(f[o + 2]), { u: f[o + 3], a: f[o + 4] }); p.toss = f[o + 5]; p.rbd = f.slice(o + 6, o + 10);
+  }
+  if (fi >= n - 1) endReplay();
+}
+function endReplay() {
+  const R = L.replay; if (!R) return;
+  R.saved.players.forEach((s, i) => Object.assign(S.players[i], s));
+  Object.assign(S.ball, R.saved.ball);
+  L.replay = null; L.trail = [];
+  S.timer = Math.max(S.timer, 1.0);
+}
+
+/* ---- main render ---- */
+function visibleSections() { return crowd3d ? crowd3d.sections.filter(sec => sec.parent.visible !== false) : []; }
+function spawnCrowdFlash(n) {
+  if (!crowd3d) return;
+  crowd3d.jump = 1.6;
+  const secs = visibleSections(); if (!secs.length) return;
+  for (let k = 0; k < n; k++) { const sec = secs[Math.floor(Math.random() * secs.length)]; L.cflash.push({ s: sec, i: Math.floor(Math.random() * sec.seats.length), t: -Math.random() * 1.4 }); }
+}
+function drawCrowdFlashes(c, dt) {
+  for (let i = L.cflash.length - 1; i >= 0; i--) {
+    const f = L.cflash[i]; f.t += dt;
+    if (f.t > 0.14) { L.cflash.splice(i, 1); continue; }
+    if (f.t < 0 || !f.s) continue;
+    const st = f.s.seats[f.i]; if (!st) continue;
+    const q = proj(st[0], st[1] + 0.5, st[2]); if (q.x < -20 || q.x > W + 20 || q.y < -20 || q.y > H + 20) continue;
+    const a = 1 - f.t / 0.14, R = 4 + q.s * 0.25;
+    const g = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 2.2); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(q.x - R * 2.2, q.y - R * 2.2, R * 4.4, R * 4.4);
+  }
+}
+const _co = new THREE.Object3D();
+function updateCrowd(dt) {
+  if (!crowd3d || crowd3d.jump <= 0) return;
+  crowd3d.jump = Math.max(0, crowd3d.jump - dt);
+  const k = crowd3d.jump;
+  for (const sec of crowd3d.sections) {
+    if (sec.parent.visible === false) continue;
+    sec.seats.forEach((st, i) => {
+      if (!sec.jumpers[i]) return;
+      const h = k > 0 ? Math.max(0, Math.sin((1.6 - k) * 9 + sec.phase[i])) * 0.18 * Math.min(1, k * 2) : 0;
+      _co.position.set(st[0], st[1] + h, st[2]); _co.rotation.set(0, st[3], 0); _co.updateMatrix(); sec.bodies.setMatrixAt(i, _co.matrix);
+      _co.position.y += 0.5; _co.updateMatrix(); sec.heads.setMatrixAt(i, _co.matrix);
+    });
+    sec.bodies.instanceMatrix.needsUpdate = true; sec.heads.instanceMatrix.needsUpdate = true;
+  }
+}
+function updateCamera(dt) {
+  const side = S && S.local === 1 ? 1 : -1;
+  if (side !== CAM.side) fitCamera(side);
+  const want = { pos: CAM.base.pos.clone(), tgt: CAM.base.tgt.clone(), fov: CAM.base.fov };
+  let rate = 2.6;
+  if (!S) {
+    CAM.t += dt * 0.08;
+    const r = 30, a = CAM.t;
+    want.pos.set(Math.sin(a) * r, 11, -Math.cos(a) * r); want.tgt.set(0, 0, 0); want.fov = 42; rate = 1.5;
+  } else if (L.replay) {
+    const b = S.ball, R = L.replay, alt = Math.floor(R.t / 2.6) % 2;
+    if (alt === 0) { want.pos.set(13, 3.2, clamp(b.z * 0.7, -10, 10)); want.tgt.set(b.x * 0.5, 0.8, b.z); want.fov = 38; }
+    else { want.pos.set(-3.5, 1.2, side * 2.2); want.tgt.set(b.x * 0.6, 0.9, b.z * 0.8 - side * 4); want.fov = 50; }
+    rate = 3.5;
+  } else if (L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7) {
+    const p = S.players[L.celebrate.w], fwd = fwdSign(p);
+    want.pos.set(p.x + 1.6 * rightSign(p), 1.75, p.z + fwd * 4.6); want.tgt.set(p.x, 1.25, p.z); want.fov = 38; rate = 2.2;
+  } else if (settings.cam === 'behind') {
+    // third-person: low and close behind your own player, following them sideways
+    const me = S.players[S.local], mz = clamp(me.z * side, 2, HL + 4.2) * side, b = S.ball;
+    // pull up and back while the ball is deep on the far side, so you can read its depth
+    const farT = b.act && !b.dead ? clamp((b.z * -side) / HL, 0, 1) : 0;
+    CAM.far = lerp(CAM.far || 0, farT, Math.min(1, dt * 2.2));
+    let hgt = 3.3 + 1.0 * CAM.far, back = 5.6 + 1.3 * CAM.far, look = 5.5 + 2.2 * CAM.far;
+    if (S.phase === 'serveReady') { if (S.server === S.local) { hgt = 2.9; back = 5.0; } else { hgt = 3.9; back = 6.6; look = 8; } }
+    want.pos.set(me.x * 0.8, hgt, mz + side * back);
+    want.tgt.set(me.x * 0.45, 0.7, mz * 0.15 - side * look);
+    want.fov = clamp(50 * (1.9 / Math.max(1.2, W / Math.max(1, H))) ** 0.35, 44, 58); rate = 5;
+  } else if (S.phase === 'serveReady' && !L.hawk) {
+    want.pos.lerp(V3(0, 7.2, side * (HL + 9)), 0.12); want.fov *= 0.98;
+  }
+  if (L.debugCam) { const d = L.debugCam; want.pos.set(...d.pos); want.tgt.set(...d.tgt); want.fov = d.fov || 40; rate = 50; }
+  const showAll = !S || !!L.replay || !!(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7);
+  if (endGroups[0]) { endGroups[0].visible = showAll || side !== -1; endGroups[1].visible = showAll || side !== 1; }
+  const k = 1 - Math.exp(-dt * rate);
+  CAM.cur.pos.lerp(want.pos, k); CAM.cur.tgt.lerp(want.tgt, k); CAM.cur.fov += (want.fov - CAM.cur.fov) * k;
+  camera.position.copy(CAM.cur.pos); camera.position.x = -camera.position.x;
+  // shake / kick
+  if (L.shake > 0) { L.shake = Math.max(0, L.shake - dt); const a = L.shake * 0.5; camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }
+  if (L.kick && L.kick.t > 0) { L.kick.t -= dt; const q = Math.max(0, L.kick.t / L.kick.T); camera.position.x -= L.kick.dx * q * q * 0.012 * -side; camera.position.y -= L.kick.dy * q * q * 0.012; }
+  camera.lookAt(-CAM.cur.tgt.x, CAM.cur.tgt.y, CAM.cur.tgt.z);
+  if (Math.abs(camera.fov - CAM.cur.fov) > 0.01) { camera.fov = CAM.cur.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld();
+}
+// low-pass the skeleton so pose switches, remote updates and blends never pop;
+// fast phases (swing through contact, dives, split-steps, running legs) stay nearly raw
+const SK_ARM = ['shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'grip'], SK_LEG = ['hipL', 'hipR', 'pel', 'knL', 'anL', 'knR', 'anR'];
+function smoothSk(p, raw, dt) {
+  const ps = raw.ps, sm = p._sm || (p._sm = {}), h = Math.min(dt, 0.1);
+  const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh';
+  const body = !!(p.dv || p.lg || (p.vs && p.vs.ss >= 0) || (p.vs && p.vs.slide > 0));
+  const moving = (p.mv || 0) > 0.6;
+  const aArm = 1 - Math.exp(-(swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
+  const out = { ps };
+  const mix = (k, a) => { const r = raw[k], q = sm[k]; if (!q || !sm.ok) sm[k] = { x: r.x, y: r.y, d: r.d }; else { q.x += (r.x - q.x) * a; q.y += (r.y - q.y) * a; q.d += (r.d - q.d) * a; } out[k] = sm[k]; };
+  for (const k of SK_ARM) mix(k, aArm);
+  for (const k of SK_LEG) mix(k, aLeg);
+  const d = raw.dir, q = sm.dir;
+  if (!q || !sm.ok) sm.dir = { x: d.x, y: d.y, d: d.d }; else { q.x += (d.x - q.x) * aArm; q.y += (d.y - q.y) * aArm; q.d += (d.d - q.d) * aArm; }
+  out.dir = vnorm(sm.dir); sm.ok = true;
+  return out;
+}
+function update3D(dt) {
+  if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; trailMeshes.forEach(m => m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
+  ensurePlayerMeshes();
+  for (const p of S.players) {
+    const ddx = p.x - p.px, ddz = p.z - p.pz;
+    const inst = dt > 0 ? Math.hypot(ddx, ddz) / dt : 0;
+    p.mv = lerp(p.mv, Math.min(inst, 9), Math.min(1, dt * 10));
+    if (inst > 0.2) { const bx = ddx * rightSign(p), bd = ddz * fwdSign(p), m = Math.hypot(bx, bd); p.vbx = lerp(p.vbx, bx / m, 0.3); p.vbd = lerp(p.vbd, bd / m, 0.3); }
+    p.run += p.mv * dt * 3.6; p.px = p.x; p.pz = p.z;
+    p.vibT = Math.max(0, (p.vibT || 0) - dt);
+    visState(p, dt, inst);
+    p._sk = smoothSk(p, skeleton(p, S.time), dt);
+    const P = playerMeshes[p.i]; P.g.visible = true;
+    const vz = S.local === 1 ? -p.z : p.z;
+    updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    // racket trail (overlay)
+    const tr = L.rtrail[p.i], ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.82 && ps.u < 1.45;
+    if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
+  }
+  // ball
+  const bp = ballPos();
+  if (bp) {
+    ballMesh.visible = true; ballMesh.position.set(bp.x, Math.max(BALL_R * 0.6, bp.y), bp.z);
+    const b = S.ball, real = !bp.virt && b.act;
+    const sp = real ? Math.hypot(b.vx, b.vy, b.vz) : 0;
+    if (real) { const ax = V3(b.vz, 0, -b.vx); if (ax.lengthSq() > 1e-6) { ax.normalize(); ballSpin.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, dt * (8 + Math.abs(b.w) * 40) * Math.sign(b.w || 1))); } }
+    ballMesh.quaternion.copy(ballSpin);
+    if (L.squash && real) { L.squash.t -= dt; const v = V3(b.vx, b.vy, b.vz).normalize(); ballMesh.quaternion.setFromUnitVectors(UP, v.lengthSq() ? v : UP); ballMesh.scale.set(1.25, 0.65, 1.25); if (L.squash.t <= 0) L.squash = null; }
+    else if (real && sp > 6) { const v = V3(b.vx, b.vy, b.vz).normalize(); ballMesh.quaternion.setFromUnitVectors(UP, v); const st = 1 + Math.min(0.55, sp / 70); ballMesh.scale.set(1 / Math.sqrt(st), st, 1 / Math.sqrt(st)); }
+    else ballMesh.scale.set(1, 1, 1);
+    ballBlob.visible = true; const hgt = Math.max(0, bp.y); ballBlob.position.set(bp.x, 0.008, bp.z); const bs = 0.19 + hgt * 0.045; ballBlob.scale.set(bs, bs, 1); ballBlob.material.opacity = clamp(0.9 - hgt * 0.18, 0.15, 0.9);
+    if (real && !b.dead) { L.trail.push([bp.x, bp.y, bp.z]); if (L.trail.length > 9) L.trail.shift(); } else if (L.trail.length) L.trail.shift();
+    const col = b.w > 0.5 ? '#ffbe3c' : b.w < -0.2 ? '#96d2ff' : '#d8ef3a';
+    trailMeshes.forEach((m, i) => {
+      const q = L.trail[L.trail.length - 1 - (trailMeshes.length - i)];
+      if (q && (sp > 9 || L.replay)) { m.visible = true; m.position.set(q[0], q[1], q[2]); m.material.color.set(col); m.material.opacity = 0.05 + i * 0.035; m.scale.setScalar(0.5 + i * 0.06); }
+      else m.visible = false;
+    });
+  } else { ballMesh.visible = false; ballBlob.visible = false; trailMeshes.forEach(m => m.visible = false); L.trail = []; }
+  // guides
+  const me = S.players[S.local], b = S.ball;
+  const incoming = settings.guides === '1' && !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== me.i;
+  landRing.visible = false;
+  if (incoming && b.bounces === 0) { const land = predictLanding(); if (land && land.z * me.s > 0) { landRing.visible = true; landRing.position.set(land.x, 0.012, land.z); landRing.material.opacity = 0.45 + 0.25 * Math.sin(S.time * 14); } }
+  aimRing.visible = aimDot.visible = incoming;
+  if (incoming) { const fwd = (clamp(input.my, -1, 1) + 1) / 2, tx = -me.s * input.mx * 3.3, tz = -me.s * (7.4 + 3.4 * fwd); aimRing.position.set(tx, 0.012, tz); aimDot.position.set(tx, 0.013, tz); }
+  // net, crowd, umpire, marks
+  netWobble(dt); updateCrowd(dt); syncMarks();
+  if (umpHead && b.act) { umpHead.rotation.y = clamp(Math.atan2(b.x + DW + 1.9, b.z) * 0.6, -1.2, 1.2) - Math.PI / 2 * 0; }
+  if (L.celebrate) L.celebrate.t += dt;
+}
+function drawNameTags(c) {
+  for (const p of S.players) {
+    if (p.i === S.local) continue;
+    const P = playerMeshes[p.i]; if (!P || !P.headTop) continue;
+    const q = proj(P.headTop.x, P.headTop.y + 0.25, P.headTop.z);
+    c.font = '700 12px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const nm = pname(p.i), tw = c.measureText(nm).width + 12;
+    c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, q.x - tw / 2, q.y - 13, tw, 17, 8); c.fill(); c.fillStyle = '#fff'; c.fillText(nm, q.x, q.y);
+  }
+}
+function drawRacketTrails(c) {
+  for (const tr of L.rtrail) {
+    if (tr.length < 3) continue;
+    let prev = null;
+    tr.forEach((w, i) => { const q = proj(w.x, w.y, w.z); if (prev) { c.strokeStyle = `rgba(255,255,255,${0.05 + i * 0.05})`; c.lineWidth = Math.max(2, q.s * 0.22 * i / tr.length); c.lineCap = 'round'; c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke(); } prev = q; });
+  }
+}
+function render(dt) {
+  if (S && L.replay) { L.replay.t += dt; applyReplayFrame(); }
+  update3D(dt);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+  const c = ctx;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!S) return;
+  drawCrowdFlashes(c, dt);
+  drawRacketTrails(c);
+  const bb = S.ball, me = S.players[S.local];
+  if (bb.act && !bb.dead && bb.lh >= 0 && bb.lh !== me.i && L.passSeq !== S.hitSeq && Math.hypot(bb.vx, bb.vy, bb.vz) > 16 && Math.hypot(bb.x - me.x, bb.z - me.z) < 1.1) { L.passSeq = S.hitSeq; sfx.whoosh(0.45); }
+  drawFX(c, dt);
+  if (!L.replay && !(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7)) drawNameTags(c);
+  if (L.replay) {
+    c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, W / 2 - 64, 56, 128, 30, 15); c.fill();
+    c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(W / 2 - 42, 71, 6, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '800 15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('REPLAY 0.6x', W / 2 + 8, 76);
+  } else drawOverlay(c, dt);
+  if (L.hawk) drawHawk(c, dt);
+  updateActBar();
+}
+function drawFX(c, dt) {
+  for (let i = L.impacts.length - 1; i >= 0; i--) {
+    const f = L.impacts[i]; f.t += dt;
+    if (f.t > 0.1) { L.impacts.splice(i, 1); continue; }
+    const p = proj(f.x, f.y, f.z), k = f.t / 0.1, R = Math.max(10, p.s * 0.22) * f.k;
+    c.globalAlpha = 1 - k; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x, p.y, R * (0.55 - k * 0.3), 0, 7); c.fill();
+    c.strokeStyle = f.col; c.lineWidth = 2;
+    c.beginPath();
+    for (let j = 0; j < 12; j++) { const a = j / 12 * Math.PI * 2 + f.x, r1 = R * (0.7 + k * 0.6), r2 = R * (1.2 + k * 1.6 + (j % 3) * 0.3); c.moveTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); c.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2); }
+    c.stroke(); c.globalAlpha = 1;
+  }
+  for (let i = L.flashes.length - 1; i >= 0; i--) {
+    const f = L.flashes[i]; f.t += dt; const k = f.t / 0.28;
+    if (k >= 1) { L.flashes.splice(i, 1); continue; }
+    const p = proj(f.x, f.y, f.z), R = Math.max(8, p.s * 0.25) * (0.6 + k * 2.2) * f.k;
+    c.globalAlpha = 1 - k; c.strokeStyle = f.col; c.lineWidth = 3 * (1 - k) + 1;
+    c.beginPath(); c.arc(p.x, p.y, R, 0, 7); c.stroke();
+    if (k < 0.35) {
+      c.fillStyle = f.col; c.globalAlpha = (0.35 - k) * 2; c.beginPath();
+      for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI * 2 + 0.2, r1 = R * 0.3, r2 = R * (0.9 + (j % 2) * 0.5); c.moveTo(p.x + Math.cos(a - 0.12) * r1, p.y + Math.sin(a - 0.12) * r1); c.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2); c.lineTo(p.x + Math.cos(a + 0.12) * r1, p.y + Math.sin(a + 0.12) * r1); }
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  for (let i = L.parts.length - 1; i >= 0; i--) {
+    const q = L.parts[i]; q.t += dt;
+    if (q.t >= q.life) { L.parts.splice(i, 1); continue; }
+    q.vy -= (q.dust ? 1.5 : 7) * dt; q.x += q.vx * dt; q.y = Math.max(0.01, q.y + q.vy * dt); q.z += q.vz * dt;
+    const p = proj(q.x, q.y, q.z), a = 1 - q.t / q.life;
+    c.globalAlpha = a * (q.dust ? 0.45 : 0.9); c.fillStyle = q.col;
+    c.beginPath(); c.arc(p.x, p.y, Math.max(1, p.s * q.r * (q.dust ? 1 + q.t * 3 : 1)), 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  for (let i = L.pops.length - 1; i >= 0; i--) {
+    const q = L.pops[i]; q.t += dt; const T = 1.1;
+    if (q.t > T) { L.pops.splice(i, 1); continue; }
+    const k = q.t / T, sc = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.55 : 1.15 - Math.min(0.15, (q.t - 0.12) * 0.6);
+    const y = q.y - 26 * ease(k);
+    c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.textAlign = 'center';
+    c.font = `900 ${Math.round(22 * sc)}px system-ui,sans-serif`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)';
+    c.strokeText(q.a, q.x, y); c.fillStyle = q.col; c.fillText(q.a, q.x, y);
+    if (q.b) { c.font = '700 12px system-ui,sans-serif'; c.lineWidth = 3; c.strokeText(q.b, q.x, y + 16); c.fillStyle = '#fff'; c.fillText(q.b, q.x, y + 16); }
+    c.globalAlpha = 1;
+  }
+}
+// meters sit beside the hit button instead of over the court
+function btnAnchor() {
+  const r = bFH.getBoundingClientRect(), mir = document.body.classList.contains('mirror');
+  return { r, mir, ok: r.width > 0 };
+}
+function drawTimingMeter(c, me, frozen) {
+  const A = btnAnchor(), w = 112, h = 10;
+  const x = A.ok ? clamp(A.mir ? A.r.right + 18 : A.r.left - w - 18, 8, W - w - 8) : W / 2 - w / 2;
+  const y = A.ok ? clamp(A.r.top + 8, 44, H - 40) : H - 60;
+  c.save(); c.textBaseline = 'alphabetic';
+  c.fillStyle = 'rgba(0,0,0,.6)'; roundRect(c, x - 4, y - 4, w + 8, h + 8, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x, y, w, h);
+  const X = t => x + w * meterPos(t);
+  c.fillStyle = 'rgba(255,210,58,.6)'; c.fillRect(X(SWING_T + 0.12), y, X(SWING_T - 0.12) - X(SWING_T + 0.12), h);
+  c.fillStyle = 'rgba(90,230,100,.95)'; c.fillRect(X(SWING_T + 0.05), y, X(SWING_T - 0.05) - X(SWING_T + 0.05), h);
+  if (frozen) {
+    const mx = x + w * frozen.f;
+    c.fillStyle = frozen.col; c.fillRect(mx - 2, y - 5, 4, h + 10);
+  } else {
+    const pc = predictContact(me, 1.2);
+    if (pc && pc.d < reachOf() + 1.9) {
+      const mx = X(pc.t); c.fillStyle = '#ffffff'; c.fillRect(mx - 1.5, y - 5, 3, h + 10);
+      c.beginPath(); c.moveTo(mx, y - 6); c.lineTo(mx - 5, y - 12); c.lineTo(mx + 5, y - 12); c.closePath(); c.fill();
+    } else { c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('等球過來', x + w / 2, y + h - 1); }
+    const cc = chargeOf(me.chg);
+    c.fillStyle = cc >= 1 ? '#ffd23a' : '#d8ef3a'; c.fillRect(x, y + h + 3, w * cc, 2);
+  }
+  c.restore();
+}
+function drawStatsCard(c, a) {
+  const st = S.st, w = 300, rowH = 17, rows = [
+    ['得分', 'pts'], ['致勝球', 'win'], ['失誤', 'err'], ['ACE', 'ace'], ['雙發失誤', 'df'],
+    ['一發進球率', o => o.fs ? Math.round(o.fsIn / o.fs * 100) + '%' : '-'], ['最快球速', o => o.max ? o.max + ' km/h' : '-']];
+  const h = 34 + rows.length * rowH + 20, x = W / 2 - w / 2, y = clamp(H * 0.38, 70, H - h - 10);
+  c.save(); c.globalAlpha = a; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(6,14,11,.9)'; roundRect(c, x, y, w, h, 12); c.fill();
+  c.strokeStyle = 'rgba(216,239,58,.4)'; c.lineWidth = 1; c.stroke();
+  c.font = '800 13px system-ui,sans-serif'; c.fillStyle = '#d8ef3a';
+  c.textAlign = 'left'; c.fillText('比賽統計', x + 12, y + 16);
+  c.textAlign = 'center'; c.fillText(pname(0).slice(0, 8), x + w * 0.58, y + 16); c.fillText(pname(1).slice(0, 8), x + w * 0.84, y + 16);
+  c.font = '600 12px system-ui,sans-serif';
+  rows.forEach((r, i) => {
+    const yy = y + 34 + i * rowH;
+    c.fillStyle = 'rgba(255,255,255,.65)'; c.textAlign = 'left'; c.fillText(r[0], x + 12, yy);
+    c.fillStyle = '#fff'; c.textAlign = 'center';
+    for (let k = 0; k < 2; k++) c.fillText(String(typeof r[1] === 'function' ? r[1](st[k]) : st[k][r[1]]), x + w * (k ? 0.84 : 0.58), yy);
+  });
+  c.fillStyle = 'rgba(255,255,255,.6)'; c.textAlign = 'center'; c.fillText(`最長回合 ${S.longest} 拍`, x + w / 2, y + h - 11);
+  c.restore();
+}
+function statsTable() {
+  const t = document.createElement('table'); t.className = 'stbl';
+  const tr = (cells, th) => { const r = document.createElement('tr'); cells.forEach(v => { const e = document.createElement(th ? 'th' : 'td'); e.textContent = v; r.appendChild(e); }); t.appendChild(r); };
+  if (!S) return t;
+  const st = S.st;
+  tr(['', pname(0), pname(1)], true);
+  tr(['得分', st[0].pts, st[1].pts]); tr(['致勝球', st[0].win, st[1].win]); tr(['失誤', st[0].err, st[1].err]);
+  tr(['ACE', st[0].ace, st[1].ace]); tr(['雙發失誤', st[0].df, st[1].df]);
+  tr(['一發進球率', ...st.map(o => o.fs ? Math.round(o.fsIn / o.fs * 100) + '%' : '-')]);
+  tr(['最快球速', ...st.map(o => o.max ? o.max + ' km/h' : '-')]);
+  tr(['最長回合', S.longest + ' 拍', '']);
+  return t;
+}
+const TYPELABEL = { lob: '高吊↑', drop: '小球↓↓', slice: '切球↓', flat: '平擊↔' };
+function drawOverlay(c, dt) {
+  const me = S.players[S.local];
+  const myServe = S.phase === 'serveReady' && S.server === S.local;
+  c.textBaseline = 'alphabetic';
+  if (myServe || (L.meterRes && L.meterRes.t > 0)) {
+    const A = btnAnchor();
+    const bh = Math.min(130, H * 0.34), bw = 16;
+    const x = A.ok ? clamp(A.mir ? A.r.right + 16 : A.r.left - bw - 22, 10, W - 40) : W - 60;
+    const y = A.ok ? clamp(A.r.top + A.r.height / 2 - bh / 2 - 10, 50, H - bh - 10) : H / 2 - bh / 2;
+    const second = S.serveNum === 2, z = GREEN[second ? 1 : 0];
+    const v = L.meterOn ? Math.min(1, meterVal()) : (L.meterRes ? Math.min(1, L.meterRes.v) : 0);
+    c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, x - 4, y - 4, bw + 8, bh + 8, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.12)'; roundRect(c, x, y, bw, bh, 4); c.fill();
+    c.fillStyle = 'rgba(255,90,70,.35)'; c.fillRect(x, y, bw, bh * (1 - z[1]));
+    c.fillStyle = 'rgba(120,230,90,.85)'; c.fillRect(x, y + bh * (1 - z[1]), bw, bh * (z[1] - z[0]));
+    c.fillStyle = L.meterRes && !L.meterOn ? L.meterRes.col : '#ffffff'; c.globalAlpha = 0.85; c.fillRect(x + 3, y + bh * (1 - v), bw - 6, bh * v); c.globalAlpha = 1;
+    c.fillStyle = '#fff'; c.fillRect(x - 6, y + bh * (1 - v) - 1.5, bw + 12, 3);
+    if (L.meterOn && L.meterT > METER_T * 0.98) { c.fillStyle = 'rgba(255,80,60,.9)'; c.font = '800 11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('快放!', x + bw / 2, y - 10); }
+    if (L.meterRes && !L.meterOn) L.meterRes.t -= dt;
+    if (myServe && !L.meterOn) {
+      c.font = '700 13px system-ui,sans-serif'; c.textAlign = 'center';
+      const txt = `${second ? '第二發（上旋）· ' : ''}按住擊球鍵拋球，在綠色區放開`;
+      const tw = c.measureText(txt).width + 18;
+      c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, W / 2 - tw / 2, H - 46, tw, 26, 13); c.fill();
+      c.fillStyle = '#fff'; c.fillText(txt, W / 2, H - 28);
+    }
+  }
+  if (settings.meter === '1') {
+    if (me.chg) drawTimingMeter(c, me, null);
+    else if (L.lastTiming && L.lastTiming.t > 0) { L.lastTiming.t -= dt; drawTimingMeter(c, me, L.lastTiming); }
+  }
+  const st = { fh: { lb: '擊球', sub: '按住蓄力', hot: false, cd: 0, cls: '' }, bh: { lb: '反拍', sub: 'K', hot: false, cd: 0, cls: '' } };
+  if (myServe) { for (const k of ['fh', 'bh']) { st[k].lb = L.meterOn ? '放開!' : '發球'; st[k].sub = L.meterOn ? '綠區放開' : '按住'; st[k].cls = L.meterOn ? 'hold' : 'serve'; } }
+  else if (me.down) { st.fh.lb = st.bh.lb = '起身中'; st.fh.sub = st.bh.sub = ''; st.fh.cd = st.bh.cd = 1; }
+  else if (me.chg) {
+    const k = 'fh', cc = chargeOf(me.chg), sd = me.chg.side === 'fh' ? '正拍' : '反拍';
+    st[k].lb = TYPELABEL[me.chg.type] || '上旋';
+    st[k].sub = cc >= 1 ? `${sd} 蓄滿!` : `${sd} ${Math.round(cc * 100)}%`; st[k].cd = Math.max(0.04, cc); st[k].cls = cc >= 1 ? 'full' : '';
+  } else {
+    const pc = S.phase === 'inPlay' ? predictContact(me, 0.5) : null;
+    if (pc && pc.d < reachOf() + 0.35 && pc.t < 0.45) {
+      if (pc.y > 2.0) { st.fh.hot = st.bh.hot = true; st.fh.lb = st.bh.lb = '殺球'; }
+      else { st.fh.hot = true; st.fh.sub = (pc.x - me.x) * rightSign(me) >= -0.12 ? '正拍' : '反拍'; }
+    }
+    const w = me.sw;
+    if (w && w.local && !w.serve) { const cd = w.hit ? Math.max(0, 1 - (w.t - w.th) / 0.2) : 1; st.fh.cd = st.bh.cd = cd; }
+  }
+  setBtn(bFH, st.fh); setBtn(bBH, st.bh);
+  if (L.statCard) { L.statCard.t -= dt; if (L.statCard.t <= 0) L.statCard = null; else drawStatsCard(c, clamp(L.statCard.t / 0.4, 0, 1) * clamp((3.2 - L.statCard.t) / 0.25, 0, 1)); }
+  if (L.msg) {
+    L.msg.t -= dt;
+    const a = clamp(L.msg.t / 0.4, 0, 1);
+    if (L.msg.t <= 0) L.msg = null;
+    else {
+      c.globalAlpha = a; c.textAlign = 'center';
+      c.font = `800 ${Math.round(Math.min(34, W * 0.045))}px system-ui,sans-serif`;
+      c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText(L.msg.a, W / 2 + 2, H * 0.3 + 2);
+      c.fillStyle = '#fff'; c.fillText(L.msg.a, W / 2, H * 0.3);
+      if (L.msg.b) { c.font = `600 ${Math.round(Math.min(19, W * 0.028))}px system-ui,sans-serif`; c.fillStyle = '#d8ef3a'; c.fillText(L.msg.b, W / 2, H * 0.3 + 30); }
+      c.globalAlpha = 1;
+    }
+  }
+}
+function drawHawk(c, dt) {
+  const H0 = L.hawk; H0.t += dt;
+  if (H0.t > 3.7) { L.hawk = null; return; }
+  const cl = H0.c, pw = Math.min(360, W * 0.5), ph = Math.min(230, H * 0.55), px = W / 2 - pw / 2, py = H / 2 - ph / 2 - 10;
+  const fade = Math.min(1, H0.t / 0.2, (3.7 - H0.t) / 0.3);
+  c.globalAlpha = fade;
+  c.fillStyle = 'rgba(5,12,20,.92)'; roundRect(c, px - 8, py - 34, pw + 16, ph + 70, 14); c.fill();
+  c.fillStyle = '#8fd3ff'; c.font = '800 15px system-ui,sans-serif'; c.textAlign = 'left'; c.fillText('HAWK-EYE 鷹眼', px, py - 12);
+  c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
+  const sc = 300, cx = px + pw / 2, cy = py + ph / 2;
+  const fx = L.flip ? -1 : 1;
+  const T = (x, z) => ({ x: cx + (x - cl.x) * fx * sc, y: cy - (z - cl.z) * fx * sc });
+  c.fillStyle = S.surf.outer; c.fillRect(px, py, pw, ph);
+  const R = (x0, z0, x1, z1, col) => { const a = T(x0, z0), b = T(x1, z1); c.fillStyle = col; c.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); };
+  R(-DW, -HL, DW, HL, S.surf.inner);
+  const lw = 0.05, lc = '#ffffff';
+  for (const s of [-1, 1]) {
+    R(-DW, s * HL - (s > 0 ? lw : 0), DW, s * HL + (s < 0 ? lw : 0), lc);
+    R(s * SW - (s > 0 ? lw : 0), -HL, s * SW + (s < 0 ? lw : 0), HL, lc);
+    R(s * DW - (s > 0 ? lw : 0), -HL, s * DW + (s < 0 ? lw : 0), HL, lc);
+    R(-SW, s * SL - lw / 2, SW, s * SL + lw / 2, lc);
+  }
+  R(-lw / 2, -SL, lw / 2, SL, lc);
+  const k = clamp((H0.t - 0.3) / 1.2, 0, 1);
+  const m = T(cl.x, cl.z);
+  if (k < 1) { const r = (0.6 - 0.55 * ease(k)) * sc * 0.25 + BR * sc; c.fillStyle = 'rgba(220,240,60,.85)'; c.beginPath(); c.arc(m.x, m.y - (1 - k) * 40, r, 0, 7); c.fill(); }
+  else {
+    c.fillStyle = 'rgba(120,120,120,.55)'; c.beginPath(); c.ellipse(m.x, m.y, BR * sc * 1.15, BR * sc * 1.6, 0, 0, 7); c.fill();
+    c.strokeStyle = '#dcf23c'; c.lineWidth = 2; c.stroke();
+  }
+  c.restore();
+  if (H0.t > 1.6) {
+    const inn = cl.m >= 0;
+    c.textAlign = 'center'; c.font = '900 30px system-ui,sans-serif'; c.fillStyle = inn ? '#5be36b' : '#ff5a4a';
+    c.fillText(inn ? 'IN' : 'OUT', W / 2, py + ph + 26);
+    c.font = '700 13px system-ui,sans-serif'; c.fillStyle = '#fff';
+    const mm = Math.max(1, Math.round(Math.abs(cl.m) * 1000));
+    c.fillText(inn ? `球有碰到線（距出界 ${mm} mm）` : `出界 ${mm} mm`, W / 2, py + ph + 44);
+  }
+  c.globalAlpha = 1;
+}
+function setBtn(el, st) {
+  const key = st.lb + st.sub + st.cls + st.hot + Math.round(st.cd * 25);
+  if (el._k === key) return; el._k = key;
+  el.querySelector('.lb').textContent = st.lb; el.querySelector('small').textContent = st.sub;
+  el.classList.toggle('serve', st.cls === 'serve'); el.classList.toggle('hold', st.cls === 'hold'); el.classList.toggle('full', st.cls === 'full');
+  el.classList.toggle('hot', !!st.hot && !st.cd);
+  el.style.setProperty('--cd', st.cd.toFixed(2));
+}
+let _act = '';
+function updateActBar() {
+  if (!S) return;
+  const ch = canChallenge(S.local) && !L.hawk;
+  const rp = S.cfg.mode === 'ai' && ((S.phase === 'pointOver' && L.rec.length > 20 && !L.hawk && !S.lastCall) || !!L.replay);
+  const key = `${ch}${rp}${S.chal[S.local]}${!!L.replay}`;
+  if (key === _act) return; _act = key;
+  bChal.classList.toggle('on', ch); bChal.textContent = `挑戰鷹眼（剩 ${S.chal[S.local]}）`;
+  bReplay.classList.toggle('on', rp); bReplay.textContent = L.replay ? '⏭ 跳過重播' : '▶ 重播';
+}
+function showMsg(a, b, fromNet) {
+  L.msg = { a, b, t: 2.0 };
+  if (!fromNet && S && S.cfg.mode === 'host') Net.send({ t: 'msg', a, b });
+}
+function renderScoreboard() {
+  updateScoreboardTex();
+  if (!S) return;
+  const st = S.cfg.mode === 'ai' ? ` · ${aiStyle().name}${S.cfg.diff === 'auto' ? ` · 自動 ${S.adapt >= 0 ? '+' : ''}${Math.round(S.adapt * 100)}` : ''}` : '';
+  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.score.tb ? ' · 搶七' : ''}${st}`;
+  for (let i = 0; i < 2; i++) {
+    const row = $('#r' + i);
+    row.querySelector('.srv i').classList.toggle('on', S.server === i && !S.score.done);
+    row.querySelector('.nm').textContent = pname(i);
+    row.querySelector('.ch').textContent = '◆'.repeat(S.chal[i] || 0);
+    const stc = row.querySelector('.st'); stc.textContent = '';
+    S.score.sets.forEach(se => {
+      const sp = document.createElement('span'); sp.textContent = se[i] + ' ';
+      if (se[2] != null && se[i] < se[1 - i]) { const sup = document.createElement('span'); sup.className = 'tbsup'; sup.textContent = se[2]; sp.textContent = se[i]; sp.appendChild(sup); sp.append(' '); }
+      stc.appendChild(sp);
+    });
+    row.querySelector('.gm').textContent = S.score.done ? '' : S.score.games[i];
+    row.querySelector('.pt').textContent = S.score.done ? (S.score.winner === i ? '勝' : '') : ptLabel(i);
+  }
+}
+
+/* ================= UMPIRE VOICE ================= */
+function enName(i) { const n = pname(i); return /^[\x20-\x7E]+$/.test(n) ? n : ''; }
+function umpire(en, zh, fromNet) {
+  if (!fromNet && S && S.cfg.mode === 'host') Net.send({ t: 'say', en, zh });
+  if (settings.voice === 'off' || !('speechSynthesis' in window)) return;
+  try {
+    const lang = settings.voice === 'en' ? 'en-GB' : 'zh-TW';
+    const u = new SpeechSynthesisUtterance(settings.voice === 'en' ? en : zh);
+    u.lang = lang; u.rate = settings.voice === 'en' ? 0.95 : 1.05; u.volume = 0.9;
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(x => x.lang === lang) || vs.find(x => x.lang && x.lang.startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function umpireScore(ev, w) {
+  const nmE = enName(w), nmZ = pname(w);
+  if (ev.match) return umpire(`Game, set and match${nmE ? ', ' + nmE : ''}`, `比賽結束，${nmZ} 獲勝`);
+  if (ev.set) return umpire(`Game and set${nmE ? ', ' + nmE : ''}`, `${nmZ} 拿下這盤`);
+  if (ev.game) return umpire(`Game${nmE ? ', ' + nmE : ''}`, `${nmZ} 贏得這局`);
+  const sc = S.score, s = S.server, r = 1 - s, a = sc.pts[s], b = sc.pts[r];
+  if (sc.tb) return umpire(`${a} ${b}`, `${a} 比 ${b}`);
+  const E = ['Love', 'Fifteen', 'Thirty', 'Forty'], Z = ['零', '十五', '三十', '四十'];
+  if (a >= 3 && b >= 3) {
+    if (a === b) return umpire('Deuce', '平分');
+    const k = a > b ? s : r;
+    return umpire(`Advantage ${enName(k) || (k === s ? 'server' : 'receiver')}`, `${pname(k)} 占先`);
+  }
+  if (a === b) return umpire(`${E[a]} all`, `${Z[a]}平`);
+  umpire(`${E[a]} ${E[b]}`, `${Z[a]}比${Z[b]}`);
+}
+
+/* ================= AUDIO / HAPTICS ================= */
+const sfx = (() => {
+  let ac = null, nb = null, amb = null;
+  const ok = () => settings.sfx === '1' && ac;
+  function init() {
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const len = ac.sampleRate * 2; nb = ac.createBuffer(1, len, ac.sampleRate);
+        const d = nb.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
+        const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.5;
+        const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 1400;
+        amb = ac.createGain(); amb.gain.value = 0;
+        src.connect(f); f.connect(f2); f2.connect(amb); amb.connect(ac.destination); src.start();
+      } catch (e) { ac = null; }
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+  }
+  function noise(dur, freq, q, gain, t0 = 0, type = 'bandpass') {
+    const src = ac.createBufferSource(); src.buffer = nb;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain(); const t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+  }
+  function swell(dur, freq, gain, t0 = 0) {
+    const src = ac.createBufferSource(); src.buffer = nb;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
+    const g = ac.createGain(); const t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  }
+  function tone(f0, f1, dur, gain, type = 'sine', t0 = 0) {
+    const o = ac.createOscillator(); o.type = type; const g = ac.createGain(); const t = ac.currentTime + t0;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  return {
+    init,
+    ambient(level) { if (!amb || !ac) return; amb.gain.setTargetAtTime(settings.sfx === '1' ? level : 0, ac.currentTime, 0.4); },
+    hit(type = 'drive', cls = 'good', c = 0, kmh = 90) {
+      if (!ok()) return;
+      if (typeof type === 'number') { kmh = type * 100; type = 'drive'; }
+      const v = clamp(0.55 + kmh / 260, 0.5, 1.25);
+      if (cls === 'poor') { noise(0.09, 850, 1.4, 0.45 * v); tone(380, 150, 0.09, 0.3 * v, 'triangle'); tone(95, 60, 0.08, 0.22 * v); return; }
+      const soft = type === 'slice' || type === 'drop' || type === 'volley' || type === 'dive';
+      noise(soft ? 0.05 : 0.07, soft ? 1600 : 2400, 1.1, 0.55 * v);
+      tone(type === 'flat' || type === 'smash' || type === 'serve' ? 1350 : 1050, 230, 0.06, 0.3 * v, 'triangle');
+      noise(0.018, 5200, 0.8, 0.22 * v);
+      tone(120, 55, 0.11, (0.16 + c * 0.25 + (type === 'smash' || type === 'serve' ? 0.22 : 0)) * v);
+      if (cls === 'perfect') { tone(2600, 2550, 0.12, 0.07, 'sine', 0.008); tone(1750, 1740, 0.16, 0.05, 'sine', 0.008); }
+    },
+    thud() { if (!ok()) return; tone(90, 45, 0.2, 0.4); noise(0.18, 400, 0.8, 0.3); },
+    skid() { if (!ok()) return; noise(0.14, 3200, 0.7, 0.12); },
+    whoosh(v = 1) { if (!ok()) return; noise(0.16, 1400, 0.6, 0.18 * v); },
+    full() { if (!ok()) return; tone(1320, 1320, 0.06, 0.06); },
+    toss() { if (!ok()) return; noise(0.05, 600, 1, 0.12); },
+    catchBall() { if (!ok()) return; noise(0.05, 500, 1, 0.18); tone(300, 200, 0.05, 0.1); },
+    bounce(v = 0.5) { if (!ok()) return; const clay = S && S.cfg.surface === 'clay', grass = S && S.cfg.surface === 'grass';
+      noise(0.05, clay ? 650 : grass ? 500 : 1300, 1, (grass ? 0.15 : 0.3) * v); tone(240, 100, 0.07, 0.25 * v); },
+    net() { if (!ok()) return; noise(0.22, 380, 0.7, 0.4); tone(130, 60, 0.18, 0.3); },
+    gasp(v = 1) { if (!ok()) return; swell(0.9, 520, 0.12 * v); swell(0.8, 900, 0.06 * v, 0.05); },
+    crowd(v = 1) {
+      if (!ok()) return;
+      for (let i = 0; i < 80 * v; i++) { const t = Math.random() * (1.2 + v); const env = Math.max(0.1, 1 - t / (1.4 + v)); noise(0.03 + Math.random() * 0.04, 1200 + Math.random() * 2800, 0.9, 0.06 * env * Math.min(1.3, v) * (0.4 + Math.random()), 0.15 + t); }
+      if (v > 0.9) { swell(1.6, 700, 0.07 * v, 0.05); }
+    }
+  };
+})();
+function vibrate(p) { if (settings.vib === '1' && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+/* ================= NETWORKING ================= */
+const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
+const Net = {
+  kind: null, role: null, peer: null, conn: null, ws: null, connected: false, code: '', timer: null,
+  send(o) {
+    try {
+      if (this.kind === 'p2p' && this.conn && this.conn.open) this.conn.send(o);
+      else if (this.kind === 'ws' && this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(o));
+    } catch (e) {}
+  },
+  close() {
+    clearTimeout(this.timer);
+    try { if (this.conn) this.conn.close(); } catch (e) {}
+    try { if (this.peer) this.peer.destroy(); } catch (e) {}
+    try { if (this.ws) { this.ws.onclose = null; this.ws.close(); } } catch (e) {}
+    this.kind = this.role = null; this.peer = this.conn = this.ws = null; this.connected = false;
+  }
+};
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode() { let s = ''; for (let i = 0; i < 5; i++) s += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return s; }
+function lobbyStatus(t, err) { const e = $('#lobbyStatus'); e.textContent = t; e.classList.toggle('err', !!err); }
+function onlineStatus(t, err) { const e = $('#onStatus'); e.textContent = t; e.classList.toggle('err', !!err); }
+function hostRoom() {
+  Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null;
+  const code = newCode(); Net.code = code;
+  $('#lobbyTitle').textContent = '房間已建立'; $('#lobbyCode').textContent = code;
+  $('#lobbyInfo').textContent = `把代碼給同學 · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
+  $('#goStart').style.display = 'none';
+  show('scLobby');
+  if (settings.net === 'ws') return wsConnect('host', code);
+  if (typeof Peer === 'undefined') return lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true);
+  Net.kind = 'p2p'; lobbyStatus('正在連到配對服務…');
+  const peer = new Peer(PEER_PREFIX + code, { config: { iceServers: ICE }, debug: 0 });
+  Net.peer = peer;
+  peer.on('open', () => lobbyStatus('等待對手加入…'));
+  peer.on('connection', conn => {
+    if (Net.conn && Net.conn.open) { try { conn.close(); } catch (e) {} return; }
+    conn.on('open', () => { Net.conn = conn; Net.connected = true; peerConnected(); });
+    conn.on('data', d => onNetMsg(d));
+    conn.on('close', () => { if (Net.conn === conn) peerLeft(); });
+    conn.on('error', () => {});
+  });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') return hostRoom();
+    lobbyStatus('P2P 錯誤：' + (e.type || e.message) + '。可到「連線對戰」改用伺服器模式。', true);
+  });
+  peer.on('disconnected', () => { if (!Net.connected) lobbyStatus('與配對服務斷線，正在重試…'); try { peer.reconnect(); } catch (e) {} });
+}
+function joinRoom(code) {
+  code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 4) return onlineStatus('請輸入正確的房間代碼', true);
+  Net.close(); Net.role = 'guest'; Net.code = code; L.oppName = '房主';
+  $('#lobbyTitle').textContent = '加入房間'; $('#lobbyCode').textContent = code;
+  $('#lobbyInfo').textContent = settings.net === 'p2p' ? 'P2P 直連' : '伺服器連線';
+  $('#goStart').style.display = 'none';
+  show('scLobby');
+  if (settings.net === 'ws') return wsConnect('guest', code);
+  if (typeof Peer === 'undefined') return lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true);
+  Net.kind = 'p2p'; lobbyStatus('正在尋找房間…');
+  const peer = new Peer({ config: { iceServers: ICE }, debug: 0 });
+  Net.peer = peer;
+  peer.on('open', () => {
+    const conn = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: true });
+    Net.conn = conn;
+    conn.on('open', () => { clearTimeout(Net.timer); Net.connected = true; peerConnected(); });
+    conn.on('data', d => onNetMsg(d));
+    conn.on('close', () => { if (Net.conn === conn) peerLeft(); });
+    Net.timer = setTimeout(() => { if (!Net.connected) lobbyStatus('連不上對方。可能是校園 Wi-Fi 或行動網路擋住 P2P，請兩人都改用「伺服器」模式再試。', true); }, 15000);
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') lobbyStatus('找不到這個房間（代碼打錯，或房主已離開）', true);
+    else lobbyStatus('P2P 錯誤：' + (e.type || e.message), true);
+  });
+}
+function wsConnect(role, code) {
+  const url = (settings.ws || '').trim();
+  if (!/^wss?:\/\//.test(url)) return lobbyStatus('伺服器模式需要先到「設定」填入伺服器網址（wss://…）', true);
+  Net.kind = 'ws';
+  lobbyStatus('連線伺服器中…免費伺服器若在睡眠，喚醒可能要約一分鐘');
+  let ws;
+  try { ws = new WebSocket(url); } catch (e) { return lobbyStatus('伺服器網址格式錯誤', true); }
+  Net.ws = ws;
+  ws.onopen = () => ws.send(JSON.stringify({ t: role === 'host' ? '_create' : '_join', room: code }));
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+    if (m.t === '_created') lobbyStatus('等待對手加入…');
+    else if (m.t === '_joined' || m.t === '_peer') { Net.connected = true; peerConnected(); }
+    else if (m.t === '_left') peerLeft();
+    else if (m.t === '_err') lobbyStatus(m.msg || '伺服器錯誤', true);
+    else onNetMsg(m);
+  };
+  ws.onerror = () => {};
+  ws.onclose = () => { if (Net.connected) peerLeft(); else lobbyStatus('無法連到伺服器（網址錯誤或伺服器沒開）', true); };
+}
+function peerConnected() {
+  Net.send({ t: 'hello', name: settings.name, look: myLook });
+  if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
+  else lobbyStatus('已連線，等待房主開始比賽…');
+  $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
+}
+function peerLeft() {
+  const wasIn = !!S && (S.cfg.mode === 'host' || S.cfg.mode === 'guest');
+  Net.connected = false;
+  if (wasIn) { exitGame(); show('scOnline'); onlineStatus('對手已離線，比賽中止。', true); }
+  else lobbyStatus('對手已離開房間。', true);
+}
+function onNetMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  const role = Net.role;
+  switch (m.t) {
+    case 'hello':
+      L.oppName = String(m.name || '對手').slice(0, 12) || '對手';
+      L.oppLook = sanitizeLook(m.look, contrastLook(myLook));
+      if (role === 'host' && !S) lobbyStatus(`${L.oppName} 已加入！`);
+      if (role === 'guest' && !S) lobbyStatus(`已連到 ${L.oppName} 的房間，等待開始…`);
+      break;
+    case 'start': if (role === 'guest') startGuest(m); break;
+    case 'i':
+      if (role === 'host' && S) {
+        const p = S.players[1];
+        p.x = clamp(num(m.x, p.x), -9, 9); p.z = clamp(num(m.z, p.z), 0.5, HL + 6); p.toss = clamp(num(m.tos), 0, 1);
+        p.rp = Object.assign(kdec(m.k), { u: clamp(num(m.u), 0, 2.6), a: clamp(num(m.a, 1), 0, 1) }); p.rbd = Array.isArray(m.bd) ? m.bd.slice(0, 4) : null;
+      }
+      break;
+    case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
+    case 'chal': if (role === 'host' && S) startChallenge(1); break;
+    case 's': if (role === 'guest' && S) guestSnap(m); break;
+    case 'sc': if (role === 'guest' && S && m.score) { S.score = m.score; S.server = m.server === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1; if (Array.isArray(m.chal)) S.chal = m.chal.map(n => num(n, 0)); if (Array.isArray(m.st) && m.st.length === 2) S.st = m.st.map(o => { const r = mkStat(); for (const k in r) r[k] = num(o && o[k], 0); return r; }); S.longest = num(m.lg, S.longest); if (m.ge) L.statCard = { t: 3.2 }; renderScoreboard(); } break;
+    case 'reset': if (role === 'guest' && S) guestReset(m); break;
+    case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
+    case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
+    case 'pw': if (role === 'guest' && S) S.lastW = m.w === 1 ? 1 : 0; break;
+    case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
+    case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
+    case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
+    case 'crowd': if (role === 'guest' && S) { const v = clamp(num(m.v, 0.5), 0, 1.7); sfx.crowd(v); if (v > 0.7) spawnCrowdFlash(24); } break;
+    case 'end': if (role === 'guest' && S) { S.score.done = true; S.score.winner = m.w; endMatch(); } break;
+  }
+}
+
+/* ================= FLOW ================= */
+const screens = ['scMenu', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook'];
+function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); if (id === 'scLook') drawLookPreview(); }
+function enterGame() {
+  show(null); document.body.classList.add('ingame');
+  buildCourt(S.cfg.surface); resize(); CAM.cur.pos.copy(CAM.base.pos); CAM.cur.tgt.copy(CAM.base.tgt); CAM.cur.fov = CAM.base.fov; L.rtrail = [[], []];
+  renderScoreboard(); joyHome(); _act = '';
+  $('#netTag').textContent = S.cfg.mode === 'ai' ? '' : (Net.kind === 'p2p' ? 'P2P' : 'Server');
+  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}`, true);
+  tryFullscreen();
+}
+function exitGame() { S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function startAI() {
+  const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
+  const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
+  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface,
+    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+  enterGame();
+}
+function startHost() {
+  const server = Math.random() < 0.5 ? 0 : 1;
+  const looks = [myLook, L.oppLook || contrastLook(myLook)];
+  if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
+  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, names: [settings.name, L.oppName], looks };
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, names: cfg.names, looks }, server });
+  newMatch(cfg, server); enterGame();
+}
+function startGuest(m) {
+  const c = m.cfg || {};
+  const lk = Array.isArray(c.looks) ? c.looks : [];
+  const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard',
+    names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
+    looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
+  newMatch(cfg, m.server === 1 ? 1 : 0); enterGame();
+}
+function endMatch() {
+  L.ended = true; L.meterOn = false;
+  const sc = S.score, w = sc.winner;
+  if (S.cfg.mode === 'host') Net.send({ t: 'end', w });
+  $('#endTitle').textContent = w === S.local ? '你贏了！🎾' : `${pname(w)} 獲勝`;
+  $('#endScore').textContent = sc.sets.map(s => `${s[0]}-${s[1]}${s[2] != null ? `(${s[2]})` : ''}`).join('　');
+  const st = L.stats;
+  $('#endStats').textContent = st ? `你的擊球：完美 ${st.perfect}・好球 ${st.good}・勉強 ${st.poor}・揮空 ${st.miss}（選錯邊 ${st.wrong}）　ACE ${st.aces}　最快發球 ${st.fastest} km/h` : '';
+  const et = $('#endTable'); et.textContent = ''; et.appendChild(statsTable());
+  $('#again').style.display = S.cfg.mode === 'guest' ? 'none' : 'block';
+  $('#endStatus').textContent = S.cfg.mode === 'guest' ? '等房主按「再來一場」，或回主選單' : '';
+  show('scEnd');
+}
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen && matchMedia('(pointer:coarse)').matches) {
+    el.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
+  }
+}
+
+/* ================= UI WIRING ================= */
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { sfx.init(); show(b.dataset.go); onlineStatus(''); }));
+function applyLayout() {
+  document.documentElement.style.setProperty('--bs', { s: 0.85, m: 1, l: 1.2 }[settings.bsize] || 1);
+  document.body.classList.toggle('mirror', settings.layout === 'mir');
+}
+function syncSegs() {
+  document.querySelectorAll('.seg[data-key]').forEach(seg => {
+    const k = seg.dataset.key;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
+  });
+  document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', myLook[seg.dataset.lookseg] === b.dataset.v)));
+  document.querySelectorAll('.sw[data-look]').forEach(sw => sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', myLook[sw.dataset.look] === b.dataset.v)));
+  $('#netHint').textContent = settings.net === 'p2p'
+    ? 'P2P：兩支手機直接相連，延遲最低。配對時會用到免費公用配對服務；部分校園 Wi-Fi／行動網路可能連不上。雙方必須選同一種方式。'
+    : (settings.ws ? '伺服器：經過你架的備援伺服器轉送，較穩但多一點延遲。雙方必須選同一種方式。' : '伺服器模式還沒設定網址，請先到「設定」填入。');
+  applyLayout();
+}
+document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings[seg.dataset.key] = b.dataset.v; store.set(seg.dataset.key, b.dataset.v); syncSegs();
+  if (seg.dataset.key === 'light') applyLighting();
+  if (seg.dataset.key === 'voice' && b.dataset.v !== 'off') umpire('Fifteen love', '十五比零');
+}));
+document.querySelectorAll('.sw[data-look]').forEach(sw => {
+  for (const col of LOOK_OPTS[sw.dataset.look]) { const b = document.createElement('button'); b.dataset.v = col; b.style.background = col; b.setAttribute('aria-label', col); sw.appendChild(b); }
+  sw.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; myLook[sw.dataset.look] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview(); });
+});
+document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview();
+}));
+let prevR = null;
+function drawLookPreview() {
+  const pc = $('#lookPrev');
+  if (!prevR) {
+    const r = new THREE.WebGLRenderer({ canvas: pc, antialias: true, alpha: true });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(150, 170, false);
+    const sc = new THREE.Scene(); sc.scale.x = -1; sc.add(new THREE.HemisphereLight('#ffffff', '#445544', 1.3));
+    const dl = new THREE.DirectionalLight('#ffffff', 2.2); dl.position.set(2, 4, 3); sc.add(dl);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.7, 32), new THREE.MeshStandardMaterial({ color: '#2c5e93' })); floor.rotation.x = -Math.PI / 2; sc.add(floor);
+    const cam = new THREE.PerspectiveCamera(30, 150 / 170, 0.1, 50); cam.position.set(0.7, 1.35, 4.6); cam.lookAt(0, 0.95, 0);
+    prevR = { r, sc, cam, P: null, key: '' };
+  }
+  const key = JSON.stringify(myLook);
+  if (prevR.key !== key) {
+    if (prevR.P) { prevR.sc.remove(prevR.P.g); prevR.P.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    const Pm = makePlayerMesh(palFrom(myLook)); scene.remove(Pm.g); scene.remove(Pm.chgRing); prevR.sc.add(Pm.g);
+    prevR.P = Pm; prevR.key = key;
+  }
+  const fake = mkPlayer(0, -1); fake.x = 0; fake.z = 0; fake.mv = 0;
+  updatePlayerMesh(prevR.P, fake, skeleton(fake, 0), 1);
+  prevR.r.render(prevR.sc, prevR.cam);
+}
+$('#inName').value = settings.name;
+$('#inName').addEventListener('input', e => { settings.name = e.target.value.trim().slice(0, 12) || '玩家'; store.set('name', settings.name); });
+$('#inWs').value = settings.ws || '';
+$('#saveSet').addEventListener('click', () => { settings.ws = $('#inWs').value.trim(); store.set('ws', settings.ws); syncSegs(); show('scMenu'); });
+$('#goAI').addEventListener('click', () => { sfx.init(); startAI(); });
+$('#goHost').addEventListener('click', () => { sfx.init(); hostRoom(); });
+$('#goJoin').addEventListener('click', () => { sfx.init(); joinRoom($('#inCode').value); });
+$('#goStart').addEventListener('click', () => { if (Net.connected) startHost(); });
+$('#lobbyLeave').addEventListener('click', () => { Net.close(); show('scOnline'); });
+$('#pauseBtn').addEventListener('click', () => {
+  if (!S) return;
+  if (S.cfg.mode === 'ai') { L.paused = true; $('#pauseTitle').textContent = '暫停'; $('#resume').textContent = '繼續'; }
+  else { $('#pauseTitle').textContent = '選單（連線中，比賽不會暫停）'; $('#resume').textContent = '回到比賽'; }
+  L.meterOn = false; if (S) S.players[S.local].chg = null; const ps = $('#pauseStats'); ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
+});
+$('#resume').addEventListener('click', () => { L.paused = false; show(null); });
+$('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai'; exitGame(); if (online) Net.close(); show('scMenu'); });
+$('#again').addEventListener('click', () => {
+  if (!S) return;
+  if (S.cfg.mode === 'ai') { newMatch(S.cfg, Math.random() < 0.5 ? 0 : 1); enterGame(); }
+  else if (S.cfg.mode === 'host' && Net.connected) startHost();
+  else $('#endStatus').textContent = '對手已離線';
+});
+$('#endQuit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai'; exitGame(); if (online) Net.close(); show('scMenu'); });
+const bChal = $('#bChal'), bReplay = $('#bReplay');
+bChal.addEventListener('click', () => {
+  if (!S || !canChallenge(S.local)) return;
+  if (S.cfg.mode === 'guest') { Net.send({ t: 'chal' }); S.lastCall.used = true; _act = ''; }
+  else startChallenge(S.local);
+});
+bReplay.addEventListener('click', () => { if (L.replay) endReplay(); else startReplay(); });
+syncSegs();
+
+/* ---------------- touch controls ---------------- */
+const joyZone = $('#joyZone'), joyBase = $('#joyBase'), joyKnob = $('#joyKnob'), bFH = $('#bFH'), bBH = $('#bBH');
+let joyId = null, joyO = { x: 0, y: 0 };
+function joyHome() {
+  const w = innerWidth * 0.46, h = innerHeight * 0.72, x = Math.max(95, Math.min(150, w * 0.35));
+  joyBase.style.left = (settings.layout === 'mir' ? w - x : x) + 'px'; joyBase.style.top = (h - 100) + 'px'; joyKnob.style.transform = ''; joyBase.classList.remove('act');
+}
+joyZone.addEventListener('pointerdown', e => {
+  if (joyId !== null) return; joyId = e.pointerId; sfx.init();
+  try { joyZone.setPointerCapture(e.pointerId); } catch (er) {}
+  const r = joyZone.getBoundingClientRect(); joyO = { x: e.clientX - r.left, y: e.clientY - r.top };
+  joyBase.style.left = joyO.x + 'px'; joyBase.style.top = joyO.y + 'px'; joyBase.classList.add('act'); e.preventDefault();
+});
+joyZone.addEventListener('pointermove', e => {
+  if (e.pointerId !== joyId) return;
+  const r = joyZone.getBoundingClientRect(); let dx = e.clientX - r.left - joyO.x, dy = e.clientY - r.top - joyO.y;
+  const m = Math.hypot(dx, dy), R = 52; if (m > R) { dx *= R / m; dy *= R / m; }
+  joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
+  input.jx = dx / R; input.jy = -dy / R; if (Math.hypot(input.jx, input.jy) < 0.12) { input.jx = 0; input.jy = 0; }
+  combineInput(); e.preventDefault();
+});
+const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; input.jx = input.jy = 0; combineInput(); joyHome(); };
+joyZone.addEventListener('pointerup', joyEnd); joyZone.addEventListener('pointercancel', joyEnd);
+for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
+  let pid = null, y0 = 0, x0 = 0, cancelled = false;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (pid !== null) return; pid = e.pointerId; y0 = e.clientY; x0 = e.clientX; cancelled = false;
+    el.classList.add('down');
+    try { el.setPointerCapture(e.pointerId); } catch (er) {}
+    vibrate(5); localPress(side);
+  });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    setChargeType(dy < -34 ? 'lob' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : Math.abs(dx) > 40 ? 'flat' : 'drive');
+  });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) localRelease(side); cancelled = false; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+}
+function combineInput() {
+  const k = input.keys;
+  const kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0);
+  const ky = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0);
+  input.mx = clamp(input.jx + kx, -1, 1); input.my = clamp(input.jy + ky, -1, 1);
+}
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  input.keys[e.code] = true; combineInput();
+  if (e.code === 'KeyJ' || e.code === 'Space') { bFH.classList.add('down'); localPress('fh'); }
+  else if (e.code === 'KeyK') { bFH.classList.add('down'); localPress('fh'); }
+  else if (e.code === 'KeyU') setChargeType('lob');
+  else if (e.code === 'KeyN') setChargeType('slice');
+  else if (e.code === 'KeyM') setChargeType('drop');
+  else if (e.code === 'KeyH') setChargeType('flat');
+  else if (e.code === 'KeyL') cancelCharge();
+  else if (e.code === 'Escape' && S) $('#pauseBtn').click();
+});
+addEventListener('keyup', e => {
+  input.keys[e.code] = false; combineInput();
+  if (e.code === 'KeyJ' || e.code === 'Space') { bFH.classList.remove('down'); localRelease('fh'); }
+  else if (e.code === 'KeyK') { bFH.classList.remove('down'); localRelease('fh'); }
+});
+addEventListener('blur', () => { input.keys = {}; combineInput(); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
+
+/* ================= LOOP ================= */
+addEventListener('resize', () => { resize(); joyHome(); });
+resize(); joyHome();
+let acc = 0, last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S && !L.paused && !L.replay) {
+    if (L.hitStop > 0) L.hitStop -= dt;
+    else { acc += dt; const h = 1 / 120; let n = 0; while (acc >= h && n < 12) { tick(h); acc -= h; n++; } if (n >= 12) acc = 0; }
+  }
+  if (S) sfx.ambient(S.phase === 'inPlay' || S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
+  try { render(dt); } catch (e) { console.error(e); }
+}
+requestAnimationFrame(frame);
+// offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+window.__tennis = { cancelCharge, get S() { return S; }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+</script>
+</body>
+</html>
