@@ -4,11 +4,13 @@
 
 ```
 tennis-duel/
-├── index.html      ← 遊戲本體（整個遊戲就這一個檔案）
+├── index.html            ← 遊戲本體（整個遊戲就這一個檔案）
+├── sw.js                 ← 離線快取（改 index.html 時要把 VERSION 加一版）
+├── manifest.webmanifest  ← 「加入主畫面」用的設定
+├── icon-192.png、icon-512.png、apple-touch-icon.png
 ├── README.md
-└── server/         ← 備援連線伺服器（P2P 連不上時才需要）
-    ├── server.js
-    └── package.json
+├── server.js             ← 備援連線伺服器（P2P 連不上時才需要）
+└── package.json          ← 伺服器的設定（Render 用）
 ```
 
 ---
@@ -16,7 +18,7 @@ tennis-duel/
 ## 一、放上 GitHub Pages（必做，約 5 分鐘）
 
 1. 登入 GitHub → 右上角「+」→ **New repository**。名稱例如 `tennis-duel`，選 **Public**，建立。
-2. 在 repo 頁面點 **Add file → Upload files**，把 `index.html`、`sw.js`、`manifest.webmanifest`、三個 `.png` 圖示、`README.md` 和整個 `server` 資料夾拖進去 → **Commit changes**。
+2. 在 repo 頁面點 **Add file → Upload files**，把 `index.html`、`sw.js`、`manifest.webmanifest`、三個 `.png` 圖示、`README.md`、`server.js`、`package.json` 拖進去 → **Commit changes**。
 3. 進 repo 的 **Settings → Pages**：
    - Build and deployment → Source 選 **Deploy from a branch**
    - Branch 選 **main**，資料夾選 **/(root)** → **Save**
@@ -50,7 +52,7 @@ tennis-duel/
 1. 到 render.com 用 GitHub 帳號註冊／登入。
 2. **New → Web Service** → 連接你剛剛的 `tennis-duel` repo。
 3. 設定：
-   - **Root Directory**：`server`
+   - **Root Directory**：留空（`server.js` 和 `package.json` 就放在 repo 最外層）
    - **Build Command**：`npm install`
    - **Start Command**：`npm start`
    - **Instance Type**：Free
@@ -117,3 +119,9 @@ tennis-duel/
 - 擦網：發球擦網後落進發球區＝**Let 重發**（不算失誤）；對打時球只擦到網帶上緣，會減速彈過網。
 - 設定可切換**日場／夜場**燈光；外觀可選**體型**（精瘦／標準／壯碩）。
 - 身後視角會在球打到對面深處時自動拉高拉遠；自己發球時鏡頭壓低，接發球時拉高。
+
+## 12/9 修正
+- 離線：`sw.js` 補存 three.js 的 `three.core.js`，用網路開過一次後，沒網路也能從主畫面開「單人對 AI」。
+- 鷹眼改判成功時，統計、挑戰次數一起還原，不會把同一分算兩次；被挑戰的那個判決，裁判不會再唸出舊比分。
+- 連線對戰：雙方每秒互傳心跳。對手 3 秒沒資料會顯示「等待對手連線…」，15 秒沒資料就自動結束比賽；對手切到背景或關掉頁面時，畫面會立刻提示。
+- 文件：備援伺服器的 `server.js`、`package.json` 放在 repo 最外層，Render 的 Root Directory 留空。
