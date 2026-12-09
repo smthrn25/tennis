@@ -539,7 +539,8 @@ function serveAction(i, power, mx, risk) {
 }
 
 /* ---- line calls (with human line-judge error) ---- */
-function snapScore() { return JSON.parse(JSON.stringify({ score: S.score, server: S.server, serveNum: S.serveNum })); }
+// everything a wrong line call can change, so an overturned call can undo it (stats and challenges included)
+function snapScore() { return JSON.parse(JSON.stringify({ score: S.score, server: S.server, serveNum: S.serveNum, st: S.st, chal: S.chal, longest: S.longest, stats: L.stats })); }
 function lineCall(x, z, margin, isServe) {
   let callIn = margin >= 0;
   if (margin >= 0 && margin < 0.05 && Math.random() < 0.22 * (1 - margin / 0.05)) callIn = false;   // 線審看錯
@@ -627,7 +628,7 @@ function awardPoint(w, reason, prefix) {
   showMsg(a || `${pname(w)} 得分`, bline || `${pname(w)} 得分`);
   if (reason === 'out') umpire('Out', '出界');
   if (reason === 'double') umpire('Double fault', '雙發失誤');
-  setTimeout(() => { if (S) umpireScore(ev, w); }, reason === 'out' || reason === 'double' ? 900 : 500);
+  clearTimeout(L.umpT); L.umpT = setTimeout(() => { if (S) umpireScore(ev, w); }, reason === 'out' || reason === 'double' ? 900 : 500);
   const rallyBoost = Math.min(0.9, S.rally * 0.07);
   sfx.crowd(reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 + rallyBoost * 0.5);
   if (S.cfg.mode === 'host') Net.send({ t: 'crowd', v: reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 });
@@ -684,6 +685,7 @@ function canChallenge(i) {
 function startChallenge(i) {
   if (!canChallenge(i)) return;
   const c = S.lastCall; c.used = true; c.by = i;
+  clearTimeout(L.umpT);   // don't announce the score from the call being challenged
   S.prevPhase = S.phase; S.prevTimer = S.timer; S.phase = 'hawk'; S.timer = 3.6;
   const view = { x: c.x, z: c.z, m: c.m, serve: c.serve, box: c.box };
   L.hawk = { t: 0, c: view };
@@ -694,7 +696,10 @@ function startChallenge(i) {
 function resolveChallenge() {
   const c = S.lastCall, i = c.by;
   if (c.actualIn) {
-    S.score = c.snap.score; S.server = c.snap.server; S.serveNum = c.snap.serveNum;
+    const sn = c.snap;
+    S.score = sn.score; S.server = sn.server; S.serveNum = sn.serveNum;
+    S.st = sn.st; S.chal = sn.chal; S.longest = sn.longest; if (sn.stats) L.stats = sn.stats;
+    if (c.serve && sn.serveNum === 1) S.st[c.hitter].fsIn++;   // the serve was actually in
     S.lastCall = null;
     if (c.serve) {
       if (c.oppDist > 2.4) { S.serveNum = 1; awardPoint(i, 'ace', '改判 IN · '); }
@@ -2664,7 +2669,7 @@ function vibrate(p) { if (settings.vib === '1' && navigator.vibrate) { try { nav
 /* ================= NETWORKING ================= */
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
 const Net = {
-  kind: null, role: null, peer: null, conn: null, ws: null, connected: false, code: '', timer: null,
+  kind: null, role: null, peer: null, conn: null, ws: null, connected: false, code: '', timer: null, hb: null, lastRecv: 0,
   send(o) {
     try {
       if (this.kind === 'p2p' && this.conn && this.conn.open) this.conn.send(o);
@@ -2672,7 +2677,7 @@ const Net = {
     } catch (e) {}
   },
   close() {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); clearInterval(this.hb); this.hb = null;
     try { if (this.conn) this.conn.close(); } catch (e) {}
     try { if (this.peer) this.peer.destroy(); } catch (e) {}
     try { if (this.ws) { this.ws.onclose = null; this.ws.close(); } } catch (e) {}
@@ -2755,22 +2760,52 @@ function wsConnect(role, code) {
   ws.onerror = () => {};
   ws.onclose = () => { if (Net.connected) peerLeft(); else lobbyStatus('無法連到伺服器（網址錯誤或伺服器沒開）', true); };
 }
+// heartbeat: the close events of PeerJS / WebSocket are not reliable on phones (a locked or
+// backgrounded iPhone just goes silent), so both sides ping every second and watch for silence
+const NET_WARN = 3000, NET_DROP = 15000;
+function startHeartbeat() {
+  clearInterval(Net.hb); Net.lastRecv = performance.now();
+  Net.hb = setInterval(() => {
+    if (!Net.connected) return;
+    Net.send({ t: 'hb' });
+    if (document.hidden) return;
+    const gap = performance.now() - Net.lastRecv;
+    if (gap > NET_DROP) peerLeft(S ? '對手連線中斷超過 15 秒，比賽中止。' : '對手連線中斷，請重新建立或加入房間。', true);
+    else if (gap > NET_WARN && S && !L.ended) showMsg('等待對手連線…', `已 ${Math.floor(gap / 1000)} 秒沒收到對手的資料`, true);
+  }, 1000);
+}
 function peerConnected() {
+  startHeartbeat();
   Net.send({ t: 'hello', name: settings.name, look: myLook });
   if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
   else lobbyStatus('已連線，等待房主開始比賽…');
   $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
 }
-function peerLeft() {
+function peerLeft(why, timedOut) {
   const wasIn = !!S && (S.cfg.mode === 'host' || S.cfg.mode === 'guest');
-  Net.connected = false;
-  if (wasIn) { exitGame(); show('scOnline'); onlineStatus('對手已離線，比賽中止。', true); }
-  else lobbyStatus('對手已離開房間。', true);
+  Net.connected = false; clearInterval(Net.hb); Net.hb = null;
+  if (wasIn) { exitGame(); Net.close(); show('scOnline'); onlineStatus(why || '對手已離線，比賽中止。', true); return; }
+  // still in the lobby: a host keeps its room open for someone else (P2P), anyone else starts over
+  if (timedOut && Net.kind === 'p2p' && Net.role === 'host' && Net.conn) { const c = Net.conn; Net.conn = null; try { c.close(); } catch (e) {} $('#goStart').style.display = 'none'; }
+  else if (timedOut) Net.close();
+  lobbyStatus(why || '對手已離開房間。', true);
 }
+// tell the other phone right away when this one goes to the background or closes
+document.addEventListener('visibilitychange', () => {
+  if (!Net.connected) return;
+  if (document.hidden) Net.send({ t: 'away' });
+  else { Net.lastRecv = performance.now(); Net.send({ t: 'back' }); }
+});
+addEventListener('pagehide', () => { if (Net.connected) Net.send({ t: 'bye' }); });
 function onNetMsg(m) {
   if (!m || typeof m !== 'object') return;
+  Net.lastRecv = performance.now();
   const role = Net.role;
   switch (m.t) {
+    case 'hb': break;
+    case 'away': if (S && !L.ended) showMsg('對手切到背景了', '15 秒內沒回來，比賽會中止', true); break;
+    case 'back': if (S && !L.ended) showMsg('對手回來了', '', true); break;
+    case 'bye': peerLeft(S ? '對手已離開，比賽中止。' : '對手已離開房間。'); break;
     case 'hello':
       L.oppName = String(m.name || '對手').slice(0, 12) || '對手';
       L.oppLook = sanitizeLook(m.look, contrastLook(myLook));
