@@ -1,5 +1,5 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v14';
+const VERSION = 'tennis-duel-v16';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',

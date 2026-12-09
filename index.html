@@ -847,10 +847,13 @@ function updateSwing(p, dt) {
 }
 function swingU(w) {
   if (!w.hit) {
-    const k = Math.min(w.ai ? 0.93 : 1, w.t / Math.max(0.01, w.tc));
+    // the forward swing speeds up into the ball
+    const k = Math.min(w.ai ? 0.93 : 1, Math.pow(clamp(w.t / Math.max(0.01, w.tc), 0, 1), 1.5));
     return w.u0 != null ? w.u0 + (1 - w.u0) * k : k;
   }
-  return 1 + (w.t - w.th) / 0.34;
+  // after contact: fast at first, then the follow-through decelerates
+  const x = clamp((w.t - w.th) / 0.6, 0, 1);
+  return 1 + 1.6 * (1 - Math.pow(1 - x, 1.7));
 }
 
 /* ---- local input: press = start charge, release = swing ---- */
@@ -987,13 +990,13 @@ function screenAngle(b) {
 }
 function hitFeedback(p, type, cls, mine, c) {
   const b = S.ball; c = c || 0;
+  p.cHit = { x: b.x, y: b.y, z: b.z, t: S.time };
   const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6;
   const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
   sfx.hit(type, cls, c, kmh);
   const col = cls === 'perfect' ? '#e8ff6a' : cls === 'poor' ? '#ffb070' : '#ffffff';
-  addFlash(b.x, b.y, b.z, col, big ? 1.4 : 1);
-  addSparks(b.x, b.y, b.z, big ? 18 : 8, cls === 'perfect' ? '#e8ff6a' : '#f4f8d0');
-  L.impacts.push({ x: b.x, y: b.y, z: b.z, t: 0, k: big ? 1.5 : 1, col });
+  void col; fxHit(b, cls, type, big, mine);
+  if (mine && big) L.fovKick = { t: 0.2, T: 0.2, k: type === 'smash' ? 3.2 : 2.2 };
   const sa = screenAngle(b);
   L.squash = { t: 0.07, ang: sa.ang };
   p.vibT = 0.24;
@@ -1025,7 +1028,7 @@ function updateEmote(p, dt) {
   if (e.k === 'brk' && !e.hit && emoU(e) >= 0.85) {
     e.hit = true;
     const x = p.x + rightSign(p) * 0.2, z = p.z + fwdSign(p) * 0.55;
-    sfx.smash(); addDust(x, z, 1.2); addSparks(x, 0.08, z, 14, '#e8e8e8');
+    sfx.smash(); addDust(x, z, 1.2); fxBurst(x, 0.08, z, V3(0, 1, 0), 14, 3.5, 1.4, '#d8d8d8', 0.45);
     L.shake = Math.max(L.shake, p.i === S.local ? 0.12 : 0.05);
     if (p.i === S.local) vibrate([30, 20, 40]);
   }
@@ -1188,7 +1191,7 @@ function aiUpdate(p, dt) {
       const u0 = poseOf(p).u; p.toss = 0;
       p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, noHit: true, serve: true };
       const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK);
-      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6); addFlash(v.x, v.y, v.z, '#ffffff', 1);
+      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
       p.rush = Math.random() < ST.svv;
     }
     return;
@@ -1473,18 +1476,33 @@ function lerpK(A, B, t) {
   return { tw: lerp(A.tw, B.tw, t), rh: lerpArr(A.rh, B.rh, t), lh: lerpArr(A.lh, B.lh, t), two: lerp(A.two, B.two, t),
     dir: lerpArr(A.dir, B.dir, t), cr: lerp(A.cr, B.cr, t), lean: lerp(A.lean, B.lean, t) };
 }
-function sampleKeys(kind, u, amp) {
-  const ks = KEYS[kind] || KEYS.fh;
-  u = clamp(u, 0, 2.6);
-  for (let i = 0; i < ks.length - 1; i++) {
-    const [u0, k0] = ks[i], [u1, k1] = ks[i + 1];
-    if (u <= u1) {
-      const a0 = (u0 > 0 && u0 < 1 && amp < 1) ? lerpK(READY, k0, amp) : k0;
-      const a1 = (u1 > 0 && u1 < 1 && amp < 1) ? lerpK(READY, k1, amp) : k1;
-      return lerpK(a0, a1, ease((u - u0) / (u1 - u0)));
-    }
+// weighted sum of poses (used by the spline below)
+function combK(list) {
+  const o = { tw: 0, rh: [0, 0, 0], lh: [0, 0, 0], two: 0, dir: [0, 0, 0], cr: 0, lean: 0 };
+  for (const [w, k] of list) {
+    o.tw += w * k.tw; o.two += w * k.two; o.cr += w * k.cr; o.lean += w * k.lean;
+    for (let j = 0; j < 3; j++) { o.rh[j] += w * k.rh[j]; o.lh[j] += w * k.lh[j]; o.dir[j] += w * k.dir[j]; }
   }
-  return READY;
+  o.two = clamp(o.two, 0, 1);
+  return o;
+}
+// a smooth curve through the keys (Catmull-Rom with uneven spacing) instead of easing each segment:
+// easing stopped the racket dead at every key - contact included. Now it keeps its speed through
+// contact and only settles at the start and end of the stroke.
+function sampleKeys(kind, u, amp) {
+  const ks = KEYS[kind] || KEYS.fh, n = ks.length;
+  u = clamp(u, 0, 2.6);
+  const at = i => { const [ui, ki] = ks[clamp(i, 0, n - 1)]; return [ui, (ui > 0 && ui < 1 && amp < 1) ? lerpK(READY, ki, amp) : ki]; };
+  let i = 0; while (i < n - 2 && u > ks[i + 1][0]) i++;
+  const [u1, k1] = at(i), [u2, k2] = at(i + 1);
+  const h = Math.max(1e-4, u2 - u1), s = clamp((u - u1) / h, 0, 1);
+  // tangents (per unit u); the first and last keys are rest poses, so the curve leaves and lands at zero speed
+  const [u0, k0] = i > 0 ? at(i - 1) : [u1, k1], [u3, k3] = i + 2 < n ? at(i + 2) : [u2, k2];
+  const c1 = i > 0 ? h / (u2 - u0) : 0, c2 = i + 2 < n ? h / (u3 - u1) : 0;
+  const s2 = s * s, s3 = s2 * s;
+  const h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = -2 * s3 + 3 * s2, h11 = s3 - s2;
+  // p = h00 k1 + h01 k2 + h10 c1 (k2 - k0) + h11 c2 (k3 - k1)
+  return combK([[h00, k1], [h01, k2], [h10 * c1, k2], [-h10 * c1, k0], [h11 * c2, k3], [-h11 * c2, k1]]);
 }
 function oneHanded(p) {
   if (p.oneH != null) return p.oneH;
@@ -1547,14 +1565,27 @@ function ik(Sh, T, a, b, pole) {
 function skeleton(p, tNow) {
   const ps = poseOf(p);
   const bs = bodyState(p), la = bs.lg ? lungeAmt(bs.lg.t) : 0, ls = bs.lg ? bs.lg.side : 0, dv = bs.dv;
-  let Kf = ps.k === 'ready' ? READY : sampleKeys(ps.k, ps.u, ps.a);
-  if (ps.k !== 'ready') Kf = shapeSwing(Kf, ps, oneHanded(p));
+  // kinetic chain: in a real stroke the hips turn first, then the shoulders, then the arm, and the racket
+  // comes last and whips through. Each segment reads the same keys a little earlier or later; at contact
+  // they all line up again. After contact the body settles first while the arm and racket keep going.
+  let Kf, hipLead = 0;
+  if (ps.k === 'ready') Kf = READY;
+  else {
+    const u = ps.u, oneH = oneHanded(p);
+    const pre = u < 1 ? Math.sin(Math.PI * clamp((u - 0.45) / 0.55, 0, 1)) : 0;
+    const post = u > 1 ? Math.sin(Math.PI * clamp((u - 1) / 1.4, 0, 1)) : 0;
+    const at = uu => shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH);
+    const KT = at(u + 0.07 * pre + 0.14 * post), KH = at(u + 0.17 * pre + 0.24 * post), KA = at(u - 0.05 * pre), KR = at(u - 0.11 * pre);
+    Kf = { tw: KT.tw, cr: KT.cr, lean: KT.lean, rh: KA.rh, lh: KA.lh, two: KA.two, dir: KR.dir };
+    hipLead = KH.tw - KT.tw;
+  }
   const spd = p.mv, runAmt = clamp(spd / 4, 0, 1);
   const swinging = ps.k !== 'ready' && ps.u < 2.3;
   const ph = p.run, sn = Math.sin(ph);
-  if (!swinging && runAmt > 0.05) {
+  const runW = runAmt * 0.9 * (ps.k === 'ready' ? 1 : clamp((ps.u - 2.0) / 0.5, 0, 1));   // fades in as the follow-through ends
+  if (runW > 0.04) {
     const RUN = K(0, [0.27, 1.02 + Math.abs(sn) * 0.05, 0.12 + 0.22 * sn], [-0.25, 1.05 + Math.abs(sn) * 0.05, 0.1 - 0.25 * sn], 0, [0.2, 0.9, 0.35], 0.13, 0.14);
-    Kf = lerpK(Kf, RUN, runAmt * 0.9);
+    Kf = lerpK(Kf, RUN, runW);
   }
   if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * ps.c), cr: Kf.cr + 0.05 * ps.c });
   const vs = (p.vs && !(typeof L !== 'undefined' && L.replay)) ? p.vs : null, idleK = ps.k === 'ready' && !dv && !bs.lg;
@@ -1593,24 +1624,50 @@ function skeleton(p, tNow) {
   const load = ground ? bump(ps.u, 0.35, 0.7, 0.95, 1.2) : 0;
   const shD = 0.075 * wt * (ps.k[0] === 'v' ? 1.3 : 1);
   // running: shoulders counter-rotate against the hips, the way arms and legs swing in opposition
+  // make the racket meet the ball. The game lets you hit balls up to ~1.85 m away, further than an arm and
+  // a racket reach, so around contact the body leans/steps toward the ball and the hand is pulled so the
+  // strings arrive at it (purely visual: where the ball goes is decided elsewhere)
+  let cA = 0, cX = 0, cY = 0, cD = 0, oX = 0, oD = 0, crX = 0;
+  if ((ground || ps.k === 'oh') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
+    let C = null;
+    if (ps.u < 1) { if (p._cpT == null || Math.abs(S.time - p._cpT) > 0.04) { p._cp = predictContact(p, 0.45); p._cpT = S.time; } C = p._cp; }
+    else if (p.cHit && S.time - p.cHit.t < 0.6) C = p.cHit;
+    if (C) {
+      const kb = farK(S.local === 1 ? -p.z : p.z), rs = rightSign(p), fw = fwdSign(p);
+      cX = (C.x - p.x) * rs / kb; cD = (C.z - p.z) * fw / kb; cY = C.y / kb;
+      cA = ps.u < 1 ? ease(clamp((ps.u - 0.62) / 0.36, 0, 1)) : 1 - ease(clamp((ps.u - 1) / 0.45, 0, 1));
+      crX = clamp((0.85 - cY) * 0.45, 0, 0.2) * cA;   // bend the knees for a low ball
+      const dist = Math.hypot(cX, cD), ex = Math.min(0.85, Math.max(0, dist - 1.0));
+      if (dist > 1e-3) { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
+    }
+  }
   const latR = runAmt > 0.05 ? Math.abs(p.vbx || 0) / (Math.hypot(p.vbx || 0, p.vbd || 0) || 1) : 0;
   const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
   const runBob = runAmt * Math.abs(Math.sin(ph)) * 0.035;
-  const hipY = 0.93 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load;
-  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * 0.45 + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
-  const pel = V(ls * 0.16 * la, hipY, lean * 0.25 + shD);
+  const hipY = 0.93 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX;
+  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * 0.45 + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
+  const pel = V(ls * 0.16 * la + 0.6 * oX, hipY, lean * 0.25 + shD + 0.6 * oD);
+  // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
+  const accX = clamp((p.aX || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((p.aD || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
+  const sxU = sx0 + 0.9 * oX + accX, shU = shD + 0.9 * oD + accD;
   const hw = fem ? 0.113 : 0.11;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
   const shY = hipY + 0.54;
-  const shR = V(sx0 + shW * Math.cos(twS), shY, lean + shD - shW * Math.sin(twS));
-  const shL = V(sx0 - shW * Math.cos(twS), shY, lean + shD + shW * Math.sin(twS));
-  const neck = V(sx0, shY + 0.05, lean + shD + 0.01);
-  const head = V(sx0 * 1.1, shY + 0.23 - 0.05 * headDrop * relaxK, lean + shD + 0.04 + 0.08 * headDrop * relaxK);
+  const shR = V(sxU + shW * Math.cos(twS), shY, lean + shU - shW * Math.sin(twS));
+  const shL = V(sxU - shW * Math.cos(twS), shY, lean + shU + shW * Math.sin(twS));
+  const neck = V(sxU, shY + 0.05, lean + shU + 0.01);
+  const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1, shY + 0.23 - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.08 * headDrop * relaxK);
   const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
   const highElbow = (ps.k === 'sv' || ps.k === 'oh') && ps.u > 0.35 && ps.u < 1.1;
-  const R = ik(shR, V(Kf.rh[0], Kf.rh[1] - (Kf.cr - 0.11) * 0.6, Kf.rh[2]), 0.3, 0.29, highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25));
+  const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
+  let R = ik(shR, V(Kf.rh[0], Kf.rh[1] - (Kf.cr - 0.11) * 0.6, Kf.rh[2]), 0.3, 0.29, rPole);
+  // move the hand by the gap between the string bed's centre and the ball (twice: the arm may run out of reach)
+  for (let it = 0; cA > 0 && it < 2; it++) {
+    const Hd = vadd(R.h, dir, 0.47);
+    R = ik(shR, V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), 0.3, 0.29, rPole);
+  }
   const grip = R.h;
   const attach = vadd(grip, dir, 0.11);
   const lhT = V(lerp(Kf.lh[0], attach.x, Kf.two), lerp(Kf.lh[1] - (Kf.cr - 0.11) * 0.6, attach.y, Kf.two), lerp(Kf.lh[2], attach.d, Kf.two));
@@ -1669,6 +1726,10 @@ function skeleton(p, tNow) {
     if (ls > 0) htL = Math.max(htL, 0.7 * la); else htR = Math.max(htR, 0.7 * la);
     if (ls > 0) { fR = V(fR.x + 0.55 * la, fR.y, fR.d + 0.22 * la); fL = V(fL.x - 0.08 * la, fL.y, fL.d - 0.05 * la); }
     else { fL = V(fL.x - 0.55 * la, fL.y, fL.d + 0.22 * la); fR = V(fR.x + 0.08 * la, fR.y, fR.d - 0.05 * la); }
+  }
+  if (oX || oD) {   // step toward the ball: the near foot goes with the body, the far one lags
+    const kR = oX >= 0 ? 1 : 0.25, kL = oX >= 0 ? 0.25 : 1;
+    fR = V(fR.x + oX * kR, fR.y, fR.d + oD * kR); fL = V(fL.x + oX * kL, fL.y, fL.d + oD * kL);
   }
   if (dv) { fL = V(-0.15, 0.08, 0); fR = V(0.15, 0.08, 0); htL = htR = 0; }
   // pivoting on the ball of the foot lifts the ankle; a foot in the air points its toe down a little
@@ -2374,7 +2435,10 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
   let ty = 0, tp = -0.08;
   const bp = (typeof S !== 'undefined' && S) ? ballPos() : null;
-  if (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) {
+  if (p.cHit && S.time - p.cHit.t < 0.2 && S.time >= p.cHit.t) {   // eyes stay on the contact point for a moment
+    const d = V3(p.cHit.x, p.cHit.y, p.cHit.z).sub(J.head), lx = d.dot(xv), ly = d.dot(yv), lz = d.dot(zv);
+    ty = clamp(Math.atan2(lx, lz), -1.15, 1.15); tp = clamp(Math.atan2(ly, Math.hypot(lx, lz)), -0.65, 0.75);
+  } else if (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) {
     const d = V3(bp.x, bp.y, bp.z).sub(J.head), lx = d.dot(xv), ly = d.dot(yv), lz = d.dot(zv);
     ty = clamp(Math.atan2(lx, lz), -1.15, 1.15); tp = clamp(Math.atan2(ly, Math.hypot(lx, lz)), -0.65, 0.75);
   }
@@ -2434,6 +2498,7 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   _m.makeBasis(ac.clone().multiplyScalar(kb), dirW.clone().multiplyScalar(kb), n.clone().multiplyScalar(kb)); _m.setPosition(gp);
   P.racket.matrix.copy(_m); P.racket.matrixWorldNeedsUpdate = true;
   P.headW = gp.clone().addScaledVector(dirW, 0.47 * kb);
+  P.rkA = gp.clone().addScaledVector(dirW, 0.3 * kb); P.rkB = gp.clone().addScaledVector(dirW, 0.64 * kb);
   P.headTop = J.head.clone(); P.headTop.y += 0.2 * kb;
   // charge ring
   if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); P.chgRing.material.color.set(cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; }
@@ -2455,6 +2520,118 @@ const blobTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradien
 const ballBlob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); ballBlob.rotation.x = -Math.PI / 2; scene.add(ballBlob);
 const trailMeshes = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 10, 8), new THREE.MeshBasicMaterial({ color: '#d8ef3a', transparent: true, opacity: 0.1, depthWrite: false })); m.visible = false; scene.add(m); trailMeshes.push(m); }
 const ballSpin = new THREE.Quaternion();
+trailMeshes.forEach(m => m.material.opacity = 0);   // replaced by the ribbon streak below
+
+/* ---- 3D hit effects ----
+   Everything additive (black = invisible), so fading is just darkening the colour. Pools are fixed-size. */
+const glowTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const addMat = o => new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }, o));
+const FX = { glows: [], rings: [], live: [] };
+for (let i = 0; i < 6; i++) {
+  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); g.visible = false; scene.add(g); FX.glows.push(g);
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48), addMat({})); r.visible = false; scene.add(r); FX.rings.push(r);
+}
+// felt fuzz / chips: one Points cloud, colours fade to black
+const FUZZ_N = 120, fuzzPos = new Float32Array(FUZZ_N * 3), fuzzCol = new Float32Array(FUZZ_N * 3), fuzz = [];
+const fuzzGeo = new THREE.BufferGeometry(); fuzzGeo.setAttribute('position', new THREE.BufferAttribute(fuzzPos, 3)); fuzzGeo.setAttribute('color', new THREE.BufferAttribute(fuzzCol, 3));
+const fuzzPts = new THREE.Points(fuzzGeo, new THREE.PointsMaterial({ size: 0.045, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+fuzzPts.frustumCulled = false; scene.add(fuzzPts);
+for (let i = 0; i < FUZZ_N; i++) fuzz.push({ t: 1, life: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, c: new THREE.Color() });
+let fuzzNext = 0;
+function fxBurst(x, y, z, dir, n, spd, spread, col, life = 0.4) {
+  const c = new THREE.Color(col);
+  for (let i = 0; i < n; i++) {
+    const q = fuzz[fuzzNext]; fuzzNext = (fuzzNext + 1) % FUZZ_N;
+    const v = spd * (0.45 + Math.random() * 0.75);
+    q.x = x; q.y = y; q.z = z; q.vx = dir.x * v + randn() * spread; q.vy = dir.y * v + randn() * spread + 0.8; q.vz = dir.z * v + randn() * spread;
+    q.t = 0; q.life = life * (0.6 + Math.random() * 0.7); q.c.copy(c).multiplyScalar(0.7 + Math.random() * 0.5);
+  }
+}
+// ribbons: a strip of quads whose vertices are rewritten every frame (racket swoosh x2, ball streak)
+function makeRibbon(n, col) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 2 * 3), colr = new Float32Array(n * 2 * 3), idx = [];
+  for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(colr, 3));
+  const m = new THREE.Mesh(g, addMat({ vertexColors: true })); m.frustumCulled = false; m.visible = false; scene.add(m);
+  return { m, n, pos, colr, col: new THREE.Color(col), pts: [] };
+}
+const swoosh = [makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff')], streak = makeRibbon(12, '#d8ef3a');
+// the hit itself: a short glow where strings meet ball, a pressure ring along the ball's new path, felt fuzz
+function fxHit(b, cls, type, big, mine) {
+  const v = V3(b.vx, b.vy, b.vz), sp = v.length(); if (sp > 1e-3) v.multiplyScalar(1 / sp); else v.set(0, 0, 1);
+  const col = cls === 'perfect' ? '#e8ff6a' : type === 'smash' ? '#ffb45a' : cls === 'poor' ? '#ffcf9a' : '#ffffff';
+  const k = (big ? 1.4 : 1) * (mine ? 1 : 0.75), pw = clamp(sp / 40, 0.4, 1.3);
+  FX.live.push({ kind: 'glow', o: FX.glows.find(g => !g.visible) || FX.glows[0], x: b.x, y: b.y, z: b.z, t: 0, T: 0.13, s: 0.55 * k, col: new THREE.Color(col) });
+  FX.live.push({ kind: 'ring', o: FX.rings.find(r => !r.visible) || FX.rings[0], x: b.x, y: b.y, z: b.z, dir: v.clone(), t: 0, T: 0.15, s: (0.26 + 0.2 * pw) * k, col: new THREE.Color(col) });
+  if (big) FX.live.push({ kind: 'ring', o: FX.rings.find(r => !r.visible && r !== FX.live[FX.live.length - 1].o) || FX.rings[1], x: b.x, y: b.y, z: b.z, dir: v.clone(), t: -0.03, T: 0.19, s: 0.5 * k, col: new THREE.Color(col) });
+  fxBurst(b.x, b.y, b.z, v, Math.round((big ? 20 : 10) * (mine ? 1 : 0.7)), 5 + 5 * pw, 1.3, '#e6ff7a', 0.38);
+  fxBurst(b.x, b.y, b.z, v.clone().multiplyScalar(-0.3), big ? 6 : 3, 2, 1.0, '#ffffff', 0.25);
+}
+function updateFX(dt) {
+  for (const g of FX.glows) g.visible = false; for (const r of FX.rings) r.visible = false;
+  for (let i = FX.live.length - 1; i >= 0; i--) {
+    const f = FX.live[i]; f.t += dt;
+    if (f.t >= f.T) { FX.live.splice(i, 1); continue; }
+    if (f.t < 0) continue;
+    const k = f.t / f.T, o = f.o; o.visible = true; o.position.set(f.x, f.y, f.z);
+    if (f.kind === 'glow') { const s = f.s * (0.7 + 0.6 * k); o.scale.set(s, s, 1); o.material.color.copy(f.col).multiplyScalar((1 - k) * (1 - k) * 1.6); }
+    else { o.quaternion.setFromUnitVectors(_zA, f.dir); const s = f.s * (0.15 + 0.85 * (1 - (1 - k) * (1 - k))); o.scale.set(s, s, s); o.material.color.copy(f.col).multiplyScalar((1 - k) * (1 - k) * 0.55); }
+  }
+  for (let i = 0; i < FUZZ_N; i++) {
+    const q = fuzz[i];
+    if (q.t < q.life) {
+      q.t += dt; const dr = Math.exp(-2.2 * dt); q.vx *= dr; q.vy = q.vy * dr - 9.8 * dt; q.vz *= dr;
+      q.x += q.vx * dt; q.y = Math.max(0.01, q.y + q.vy * dt); q.z += q.vz * dt;
+      const a = Math.max(0, 1 - q.t / q.life);
+      fuzzPos[i * 3] = q.x; fuzzPos[i * 3 + 1] = q.y; fuzzPos[i * 3 + 2] = q.z;
+      fuzzCol[i * 3] = q.c.r * a; fuzzCol[i * 3 + 1] = q.c.g * a; fuzzCol[i * 3 + 2] = q.c.b * a;
+    } else { fuzzPos[i * 3 + 1] = -9; fuzzCol[i * 3] = fuzzCol[i * 3 + 1] = fuzzCol[i * 3 + 2] = 0; }
+  }
+  fuzzGeo.attributes.position.needsUpdate = true; fuzzGeo.attributes.color.needsUpdate = true;
+}
+const _zA = V3(0, 0, 1), _camL = V3(0, 0, 0);
+// racket swoosh: the swept band between the throat and the tip of the frame over the last frames
+function updateSwoosh(i, P, fast, dt) {
+  const R = swoosh[i];
+  if (fast && P.rkA) {
+    const last = R.pts[R.pts.length - 1];
+    const v = last && dt > 0 ? P.rkB.distanceTo(last.b) / dt : 0;
+    const now = performance.now();
+    R.pts.push({ a: P.rkA.clone(), b: P.rkB.clone(), v, t: now });
+    while (R.pts.length > R.n || (R.pts.length > 2 && now - R.pts[0].t > 90)) R.pts.shift();   // last ~0.09 s of the swing
+  } else if (R.pts.length) R.pts.splice(0, 2);
+  const n = R.pts.length; R.m.visible = n >= 3; if (!R.m.visible) return;
+  for (let j = 0; j < R.n; j++) {
+    const q = R.pts[Math.max(0, n - R.n + j)] || R.pts[0], age = (R.n - 1 - j) / (R.n - 1);
+    const vis = j >= R.n - n ? clamp((q.v - 6) / 14, 0, 1) * (1 - age) ** 1.6 * 0.42 : 0;
+    R.pos.set([q.a.x, q.a.y, q.a.z, q.b.x, q.b.y, q.b.z], j * 6);
+    R.colr.set([R.col.r * vis * 0.25, R.col.g * vis * 0.25, R.col.b * vis * 0.25, R.col.r * vis, R.col.g * vis, R.col.b * vis], j * 6);
+  }
+  R.m.geometry.attributes.position.needsUpdate = true; R.m.geometry.attributes.color.needsUpdate = true;
+}
+// ball streak: a camera-facing ribbon along the ball's recent path, wide at the ball and tapering away
+function updateStreak(pts, col, power, maxLen) {
+  // keep only the last maxLen metres of path so the streak is the same length at any frame rate
+  let len = 0, k = pts.length - 1;
+  while (k > 0) { const a = pts[k], b = pts[k - 1], d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (len + d > maxLen) break; len += d; k--; }
+  pts = pts.slice(k);
+  const R = streak, n = Math.min(pts.length, R.n);
+  R.m.visible = n >= 3 && power > 0.02; if (!R.m.visible) return;
+  _camL.copy(camera.position); scene.worldToLocal(_camL);
+  const c = new THREE.Color(col);
+  for (let j = 0; j < R.n; j++) {
+    const i = Math.max(0, pts.length - R.n + j), q = pts[i], nx = pts[Math.min(pts.length - 1, i + 1)], pv = pts[Math.max(0, i - 1)];
+    const dx = nx[0] - pv[0], dy = nx[1] - pv[1], dz = nx[2] - pv[2];
+    const tx = _camL.x - q[0], ty = _camL.y - q[1], tz = _camL.z - q[2];
+    let sx = dy * tz - dz * ty, sy = dz * tx - dx * tz, sz = dx * ty - dy * tx; const m = Math.hypot(sx, sy, sz) || 1;
+    const t = j >= R.n - n ? (j - (R.n - n)) / Math.max(1, n - 1) : 0, w = BALL_R * 0.95 * t;
+    sx *= w / m; sy *= w / m; sz *= w / m;
+    R.pos.set([q[0] + sx, q[1] + sy, q[2] + sz, q[0] - sx, q[1] - sy, q[2] - sz], j * 6);
+    const a = power * t * t;
+    R.colr.set([c.r * a, c.g * a, c.b * a, c.r * a, c.g * a, c.b * a], j * 6);
+  }
+  R.m.geometry.attributes.position.needsUpdate = true; R.m.geometry.attributes.color.needsUpdate = true;
+}
 
 /* ---- projection used by the 2D overlay ---- */
 const _pv = V3(0, 0, 0), _pv2 = V3(0, 0, 0);
@@ -2637,12 +2814,16 @@ function updateCamera(dt) {
   if (L.shake > 0) { L.shake = Math.max(0, L.shake - dt); const a = L.shake * 0.5; camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }
   if (L.kick && L.kick.t > 0) { L.kick.t -= dt; const q = Math.max(0, L.kick.t / L.kick.T); camera.position.x -= L.kick.dx * q * q * 0.012 * -side; camera.position.y -= L.kick.dy * q * q * 0.012; }
   camera.lookAt(-CAM.cur.tgt.x, CAM.cur.tgt.y, CAM.cur.tgt.z);
-  if (Math.abs(camera.fov - CAM.cur.fov) > 0.01) { camera.fov = CAM.cur.fov; camera.updateProjectionMatrix(); }
+  let fovW = CAM.cur.fov;
+  if (L.fovKick) { L.fovKick.t -= dt; const q = Math.max(0, L.fovKick.t / L.fovKick.T); fovW -= L.fovKick.k * Math.sin(q * Math.PI) * q; if (L.fovKick.t <= 0) L.fovKick = null; }
+  if (Math.abs(camera.fov - fovW) > 0.01) { camera.fov = fovW; camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld();
 }
 // low-pass the skeleton so pose switches, remote updates and blends never pop;
 // fast phases (swing through contact, dives, split-steps, running legs) stay nearly raw
-const SK_ARM = ['shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'grip'], SK_LEG = ['hipL', 'hipR', 'pel', 'knL', 'anL', 'knR', 'anR'];
+// [joint, parent, filter rate] in parent-first order
+const SK_TREE = (t, a, l) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'pel', t], ['shR', 'pel', t], ['neck', 'pel', t], ['head', 'neck', t],
+  ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'hR', a], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
 function smoothSk(p, raw, dt) {
   const ps = raw.ps, sm = p._sm || (p._sm = {}), h = Math.min(dt, 0.1);
   const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh';
@@ -2650,9 +2831,19 @@ function smoothSk(p, raw, dt) {
   const moving = (p.mv || 0) > 0.6;
   const aArm = 1 - Math.exp(-(swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
   const out = { ps };
-  const mix = (k, a) => { const r = raw[k], q = sm[k]; if (!q || !sm.ok) sm[k] = { x: r.x, y: r.y, d: r.d }; else { q.x += (r.x - q.x) * a; q.y += (r.y - q.y) * a; q.d += (r.d - q.d) * a; } out[k] = sm[k]; };
-  for (const k of SK_ARM) mix(k, aArm);
-  for (const k of SK_LEG) mix(k, aLeg);
+  // filter each joint relative to its parent (pelvis -> hips/shoulders/neck -> elbows/knees -> hands/ankles),
+  // so the body stays connected: before, shoulders and hips were filtered separately at different speeds
+  // and the torso visibly stretched and squashed while running
+  const aRoot = 1 - Math.exp(-(moving || body || swingFast ? 55 : 16) * h), aTor = 1 - Math.exp(-(swingFast || body ? 45 : 20) * h);
+  if (!sm.ok || !sm.rel) sm.rel = {};
+  const rq = sm.root;
+  if (!rq || !sm.ok) sm.root = { x: raw.pel.x, y: raw.pel.y, d: raw.pel.d }; else { rq.x += (raw.pel.x - rq.x) * aRoot; rq.y += (raw.pel.y - rq.y) * aRoot; rq.d += (raw.pel.d - rq.d) * aRoot; }
+  out.pel = { x: sm.root.x, y: sm.root.y, d: sm.root.d };
+  for (const [k, par, a] of SK_TREE(aTor, aArm, aLeg)) {
+    const r = raw[k], rp = raw[par], tx = r.x - rp.x, ty = r.y - rp.y, td = r.d - rp.d, q = sm.rel[k];
+    if (!q || !sm.ok) sm.rel[k] = { x: tx, y: ty, d: td }; else { q.x += (tx - q.x) * a; q.y += (ty - q.y) * a; q.d += (td - q.d) * a; }
+    const o = out[par], v = sm.rel[k]; out[k] = { x: o.x + v.x, y: o.y + v.y, d: o.d + v.d };
+  }
   const d = raw.dir, q = sm.dir;
   if (!q || !sm.ok) sm.dir = { x: d.x, y: d.y, d: d.d }; else { q.x += (d.x - q.x) * aArm; q.y += (d.y - q.y) * aArm; q.d += (d.d - q.d) * aArm; }
   out.dir = vnorm(sm.dir);
@@ -2661,7 +2852,7 @@ function smoothSk(p, raw, dt) {
   return out;
 }
 function update3D(dt) {
-  if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; trailMeshes.forEach(m => m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
+  if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; swoosh.forEach(r => r.m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
   ensurePlayerMeshes();
   for (const p of S.players) {
     const ddx = p.x - p.px, ddz = p.z - p.pz;
@@ -2669,6 +2860,13 @@ function update3D(dt) {
     p.mv = lerp(p.mv, Math.min(inst, 9), Math.min(1, dt * 10));
     if (inst > 0.2) { const bx = ddx * rightSign(p), bd = ddz * fwdSign(p), m = Math.hypot(bx, bd); p.vbx = lerp(p.vbx, bx / m, 0.3); p.vbd = lerp(p.vbd, bd / m, 0.3); }
     p.run += p.mv * dt * 3.6; p.px = p.x; p.pz = p.z;
+    // smoothed acceleration in body space (for leaning into starts and stops)
+    if (dt > 0) {
+      const kv = Math.min(1, dt * 14), vx = ddx / dt, vz = ddz / dt;
+      const ovx = p.vwx || 0, ovz = p.vwz || 0; p.vwx = lerp(ovx, Math.abs(vx) < 15 ? vx : ovx, kv); p.vwz = lerp(ovz, Math.abs(vz) < 15 ? vz : ovz, kv);
+      const ka = Math.min(1, dt * 7);
+      p.aX = lerp(p.aX || 0, clamp((p.vwx - ovx) / dt, -40, 40) * rightSign(p), ka); p.aD = lerp(p.aD || 0, clamp((p.vwz - ovz) / dt, -40, 40) * fwdSign(p), ka);
+    }
     p.vibT = Math.max(0, (p.vibT || 0) - dt);
     visState(p, dt, inst);
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
@@ -2676,7 +2874,8 @@ function update3D(dt) {
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
     // racket trail (overlay)
-    const tr = L.rtrail[p.i], ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.82 && ps.u < 1.45;
+    const tr = L.rtrail[p.i], ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
+    if (!L.paused) updateSwoosh(p.i, P, fast, dt);
     if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
   }
   // ball
@@ -2693,12 +2892,9 @@ function update3D(dt) {
     ballBlob.visible = true; const hgt = Math.max(0, bp.y); ballBlob.position.set(bp.x, 0.008, bp.z); const bs = 0.19 + hgt * 0.045; ballBlob.scale.set(bs, bs, 1); ballBlob.material.opacity = clamp(0.9 - hgt * 0.18, 0.15, 0.9);
     if (real && !b.dead) { L.trail.push([bp.x, bp.y, bp.z]); if (L.trail.length > 9) L.trail.shift(); } else if (L.trail.length) L.trail.shift();
     const col = b.w > 0.5 ? '#ffbe3c' : b.w < -0.2 ? '#96d2ff' : '#d8ef3a';
-    trailMeshes.forEach((m, i) => {
-      const q = L.trail[L.trail.length - 1 - (trailMeshes.length - i)];
-      if (q && (sp > 9 || L.replay)) { m.visible = true; m.position.set(q[0], q[1], q[2]); m.material.color.set(col); m.material.opacity = 0.05 + i * 0.035; m.scale.setScalar(0.5 + i * 0.06); }
-      else m.visible = false;
-    });
-  } else { ballMesh.visible = false; ballBlob.visible = false; trailMeshes.forEach(m => m.visible = false); L.trail = []; }
+    updateStreak(real && !b.dead ? L.trail.concat([[bp.x, bp.y, bp.z]]) : L.trail, col, L.replay ? 0.45 : clamp((sp - 9) / 22, 0, 1) * 0.85, clamp(sp * 0.05, 0.6, 2.2));
+  } else { ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; L.trail = []; }
+  updateFX(L.paused ? 0 : dt);
   // guides
   const me = S.players[S.local], b = S.ball;
   const incoming = settings.guides === '1' && !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== me.i;
@@ -2741,7 +2937,6 @@ function render(dt) {
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!S) return;
   drawCrowdFlashes(c, dt);
-  drawRacketTrails(c);
   const bb = S.ball, me = S.players[S.local];
   if (bb.act && !bb.dead && bb.lh >= 0 && bb.lh !== me.i && L.passSeq !== S.hitSeq && Math.hypot(bb.vx, bb.vy, bb.vz) > 16 && Math.hypot(bb.x - me.x, bb.z - me.z) < 1.1) { L.passSeq = S.hitSeq; sfx.whoosh(0.45); }
   drawFX(c, dt);
@@ -3120,7 +3315,18 @@ const sfx = (() => {
     }
   };
 })();
-function vibrate(p) { if (settings.vib === '1' && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+// Safari on iPhone has no navigator.vibrate. Its only haptic is toggling a "switch" checkbox
+// (iOS 18+; reported to be blocked again from iOS 26.5), so use that there, best effort.
+const hapSw = (() => { try { const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); return l; } catch (e) { return null; } })();
+let hapLast = 0;
+function vibrate(p) {
+  if (settings.vib !== '1') return;
+  if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} return; }
+  const now = performance.now(); if (hapSw && now - hapLast > 45) { hapLast = now; try { hapSw.click(); } catch (e) {} }
+}
+// a tap you can feel at the moment the swing starts (inside the touch event, where iOS is most willing)
+function swingTap() { if (!navigator.vibrate) vibrate(1); }
 
 /* ================= NETWORKING ================= */
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
@@ -3471,7 +3677,7 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
     const dx = e.clientX - x0, dy = e.clientY - y0;
     setChargeType(dy < -34 ? 'lob' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : Math.abs(dx) > 40 ? 'flat' : 'drive');
   });
-  const up = e => { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) localRelease(side); cancelled = false; };
+  const up = e => { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) { swingTap(); localRelease(side); } cancelled = false; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
 // taunt = tap; smash = hold ~0.35 s (the ring fills) so a stray thumb can't cost you a point
@@ -3526,20 +3732,36 @@ if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynt
 addEventListener('resize', () => { resize(); joyHome(); });
 resize(); joyHome();
 let acc = 0, last = performance.now();
+// physics runs in fixed 1/120 s steps, but screen frames don't line up with them (and vary in length), so a
+// fast ball would jump by up to one step. Draw everything at the exact frame time instead: blend between
+// the state before and after the last step.
+const IP = { ok: false, b: [0, 0, 0], p: [[0, 0], [0, 0]], cur: null };
+function ipSave() { const b = S.ball; IP.b[0] = b.x; IP.b[1] = b.y; IP.b[2] = b.z; S.players.forEach((p, i) => { IP.p[i][0] = p.x; IP.p[i][1] = p.z; }); IP.ok = true; }
+function ipApply(a) {
+  if (!IP.ok || a >= 0.999) return false;
+  const b = S.ball, c = IP.cur = { b: [b.x, b.y, b.z], p: S.players.map(p => [p.x, p.z]) };
+  if (Math.hypot(b.x - IP.b[0], b.y - IP.b[1], b.z - IP.b[2]) < 1) { b.x = lerp(IP.b[0], c.b[0], a); b.y = lerp(IP.b[1], c.b[1], a); b.z = lerp(IP.b[2], c.b[2], a); }
+  S.players.forEach((p, i) => { const q = IP.p[i]; if (Math.hypot(p.x - q[0], p.z - q[1]) < 1) { p.x = lerp(q[0], c.p[i][0], a); p.z = lerp(q[1], c.p[i][1], a); } });
+  return true;
+}
+function ipRestore() { const c = IP.cur, b = S.ball; b.x = c.b[0]; b.y = c.b[1]; b.z = c.b[2]; S.players.forEach((p, i) => { p.x = c.p[i][0]; p.z = c.p[i][1]; }); IP.cur = null; }
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const h = 1 / 120; let alpha = 1;
   if (S && !L.paused && !L.replay) {
     if (L.hitStop > 0) L.hitStop -= dt;
-    else { acc += dt; const h = 1 / 120; let n = 0; while (acc >= h && n < 12) { tick(h); acc -= h; n++; } if (n >= 12) acc = 0; }
-  }
+    else { acc += dt; let n = 0; while (acc >= h && n < 12) { ipSave(); tick(h); acc -= h; n++; } if (n >= 12) acc = 0; alpha = acc / h; }
+  } else IP.ok = false;
   if (S) sfx.ambient(S.phase === 'inPlay' || S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
+  const ip = !!S && !L.replay && !L.paused && L.hitStop <= 0 && ipApply(alpha);
   try { render(dt); } catch (e) { console.error(e); }
+  if (ip && S && IP.cur) ipRestore();
 }
 requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-window.__tennis = { emote, cancelCharge, get S() { return S; }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
