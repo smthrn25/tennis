@@ -112,6 +112,14 @@
     background:radial-gradient(circle at 40% 32%,rgba(120,150,50,.92),rgba(30,50,20,.88))}
   #bBH{width:calc(96px*var(--bs));height:calc(96px*var(--bs));right:calc(118px*var(--bs));bottom:0;
     background:radial-gradient(circle at 40% 32%,rgba(60,110,160,.92),rgba(15,35,60,.88))}
+  .gbtn.emo{width:calc(54px*var(--bs));height:calc(54px*var(--bs));bottom:calc(4px*var(--bs));
+    background:radial-gradient(circle at 40% 32%,rgba(120,120,135,.85),rgba(30,30,42,.85))}
+  .gbtn.emo .lb{font-size:calc(13px*var(--bs))}
+  .gbtn.emo small{font-size:9px;margin-top:1px}
+  #bTaunt{right:calc(182px*var(--bs))}
+  body.mirror #bTaunt{right:calc(-104px*var(--bs))}
+  body.mirror #bSmash{right:calc(-166px*var(--bs))}
+  #bSmash{right:calc(244px*var(--bs));--rc:#ff5a4a;background:radial-gradient(circle at 40% 32%,rgba(175,62,50,.9),rgba(60,15,10,.88))}
   #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
   body.mirror #swHint{right:auto;left:0;text-align:left}
   #rotate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
@@ -140,6 +148,8 @@
     <div id="swHint">按住蓄力・放開揮拍<br>↑高吊 ↓切球 ↓↓小球 ←→平擊</div>
     <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
     <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
+    <div class="gbtn emo" id="bTaunt"><span class="lb">挑釁</span><small>T</small></div>
+    <div class="gbtn emo" id="bSmash"><span class="lb">摔拍</span><small>按住・Y</small></div>
   </div>
 </div>
 <div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">直向時操作空間不夠</div></div>
@@ -250,6 +260,7 @@
   <p><b>發球（2K 罰球式）</b>：按住擊球鍵拋球，在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
   <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
   <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
+  <p><b>挑釁／摔拍</b>：擊球鍵左邊的小按鈕，隨時都能按（對打中按會中斷揮拍）。<b>摔拍</b>要按住約 0.35 秒，而且照真實規則：第一次裁判警告，之後每摔一次罰一分。連線時對手看得到，AI 也會這樣做。電腦：T 挑釁、按住 Y 摔拍。</p>
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
 
@@ -385,7 +396,7 @@ const input = { mx: 0, my: 0, jx: 0, jy: 0, keys: {} };
 function mkPlayer(i, s) {
   return { i, s, x: 0, z: s * (HL + 0.4), tx: null, tz: null, sw: null, chg: null, rp: null, toss: 0, run: 0, px: 0, pz: 0, mv: 0, vbx: 0, vbd: 0,
     seenSeq: -1, reactT: 0, plan: null, planT: 0, errX: 0, errZ: 0, letGo: false, remote: false, rush: false,
-    lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null };
+    lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null, emo: null };
 }
 const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, max: 0 });
 function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
@@ -397,7 +408,7 @@ function newMatch(cfg, firstServer) {
     players: [mkPlayer(0, -1), mkPlayer(1, 1)], ball: mkBall(), time: 0,
     score: { pts: [0, 0], games: [0, 0], sets: [], setsWon: [0, 0], tb: false, tbFirst: 0, tbTo: 7, done: false, winner: -1 },
     st: [mkStat(), mkStat()], longest: 0,
-    chal: [3, 3], lastCall: null, prevPhase: null, prevTimer: 0,
+    chal: [3, 3], cv: [0, 0], lastCall: null, prevPhase: null, prevTimer: 0,
     server: firstServer, serveNum: 1, phase: 'serveReady', timer: 0, hitSeq: 0, pending: null, rally: 0,
     local: cfg.mode === 'guest' ? 1 : 0, aiServeDelay: 1, lastServeSpeed: 0, adapt: 0,
     pals: looks.map(palFrom), looks
@@ -407,7 +418,7 @@ function newMatch(cfg, firstServer) {
   if (S.fmt.quick) { S.score.tb = true; S.score.tbTo = S.fmt.quick; S.score.tbFirst = firstServer; }
   Object.assign(L, { flip: S.local === 1, meterOn: false, meterRes: null, msg: null, trail: [], myHs: 0, heardHs: -1, ended: false, paused: false,
     parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rec: [], replay: null, hawk: null,
-    impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, lastTiming: null, passSeq: -1,
+    impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, lastTiming: null, passSeq: -1, aiEmo: null,
     stats: { perfect: 0, good: 0, poor: 0, miss: 0, aces: 0, fastest: 0, wrong: 0 } });
   setupPoint();
 }
@@ -601,7 +612,7 @@ function fault(reason) {
     umpire('Fault', '發球失誤'); syncScore();
   } else awardPoint(1 - S.server, 'double');
 }
-const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤' };
+const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤', penalty: '罰一分' };
 function awardPoint(w, reason, prefix) {
   const sc = S.score;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
@@ -628,10 +639,16 @@ function awardPoint(w, reason, prefix) {
   showMsg(a || `${pname(w)} 得分`, bline || `${pname(w)} 得分`);
   if (reason === 'out') umpire('Out', '出界');
   if (reason === 'double') umpire('Double fault', '雙發失誤');
-  clearTimeout(L.umpT); L.umpT = setTimeout(() => { if (S) umpireScore(ev, w); }, reason === 'out' || reason === 'double' ? 900 : 500);
+  clearTimeout(L.umpT); L.umpT = setTimeout(() => { if (S) umpireScore(ev, w); }, reason === 'penalty' ? 2800 : reason === 'out' || reason === 'double' ? 900 : 500);
   const rallyBoost = Math.min(0.9, S.rally * 0.07);
   sfx.crowd(reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 + rallyBoost * 0.5);
   if (S.cfg.mode === 'host') Net.send({ t: 'crowd', v: reason === 'ace' || reason === 'winner' ? 0.8 + rallyBoost : 0.35 });
+  // the AI has feelings too: taunts after a winner, sometimes smashes its racket after its own error
+  // (only while it has no warning yet, so it never hands you penalty points)
+  if (S.cfg.mode === 'ai' && !ev.match && reason !== 'penalty') {
+    if (w === 1 && (reason === 'winner' || reason === 'ace') && Math.random() < 0.3) L.aiEmo = { k: 'tnt', t: 0.5 };
+    else if (w === 0 && (reason === 'out' || reason === 'net' || reason === 'double') && S.cv[1] === 0 && Math.random() < (ev.game ? 0.35 : 0.1)) L.aiEmo = { k: 'brk', t: 0.6 };
+  }
   syncScore(!!ev.game);
 }
 function scorePoint(w) {
@@ -794,7 +811,7 @@ function predictLanding() {
 }
 
 /* ================= PLAYERS / SWINGS ================= */
-function swingSlow(p) { if (p.chg) return 0.6; if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
+function swingSlow(p) { if (p.emo) return p.emo.k === 'brk' ? 0.15 : 0.45; if (p.chg) return 0.6; if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
 function movePlayer(p, mx, my, speed, dt) {
   if (p.down) return;
   let dx = -p.s * mx, dz = -p.s * my;
@@ -835,6 +852,7 @@ function localPress(side) {
   if (!S || L.paused || L.ended || L.replay) return;
   sfx.init();
   const p = S.players[S.local];
+  if (p.emo) return;
   if (S.phase === 'serveReady' && S.server === S.local) { serveHold(); return; }
   if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return;
   if (p.chg || p.down) return;
@@ -978,6 +996,67 @@ function hitFeedback(p, type, cls, mine, c) {
     if (S.cfg.mode === 'ai') L.hitStop = type === 'smash' ? 0.09 : cls === 'perfect' ? 0.06 : cls === 'good' ? 0.03 : 0;
   }
   if (kmh > 140) sfx.gasp(0.6);
+}
+/* ---- taunt & racket smash ----
+   racket abuse is a code violation, as in real tennis: a warning first, then a point penalty every time */
+const EMO_T = { tnt: 1.6, brk: 1.9 };
+const TAUNTS = ['來啊！', 'Come on!', '就這樣？', '太簡單了', '再來啊'];
+function emoU(e) { return clamp(e.t / EMO_T[e.k], 0, 1) * 2.6; }
+function canEmote(p) { return !!S && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down; }
+function startEmote(p, k, n) {
+  p.emo = { k, t: 0, hit: false };
+  p.chg = null; if (p.sw && !p.sw.serve) p.sw = null;
+  if (p.i === S.local) L.meterOn = false;
+  if (k === 'tnt') { addPop(p, TAUNTS[clamp(n | 0, 0, TAUNTS.length - 1)], '', '#ffd23a', true); sfx.gasp(0.45); }
+  else addPop(p, '摔拍！', '', '#ff6b5b', true);
+}
+function updateEmote(p, dt) {
+  const e = p.emo; if (!e) return;
+  e.t += dt;
+  if (e.k === 'brk' && !e.hit && emoU(e) >= 0.85) {
+    e.hit = true;
+    const x = p.x + rightSign(p) * 0.2, z = p.z + fwdSign(p) * 0.55;
+    sfx.smash(); addDust(x, z, 1.2); addSparks(x, 0.08, z, 14, '#e8e8e8');
+    L.shake = Math.max(L.shake, p.i === S.local ? 0.12 : 0.05);
+    if (p.i === S.local) vibrate([30, 20, 40]);
+  }
+  if (e.t >= EMO_T[e.k]) p.emo = null;
+}
+// the local player's taunt / smash buttons
+function emote(k) {
+  if (!S || L.paused) return;
+  const p = S.players[S.local]; if (!canEmote(p)) return;
+  const n = Math.floor(Math.random() * TAUNTS.length);
+  startEmote(p, k, n);
+  if (S.cfg.mode === 'guest') { Net.send({ t: 'emo', k, n }); return; }
+  if (S.cfg.mode === 'host') Net.send({ t: 'emo', k, n });
+  if (k === 'brk') racketAbuse(p.i);
+}
+function aiEmote(k) {
+  const p = S.players[1]; if (!canEmote(p)) return;
+  startEmote(p, k, Math.floor(Math.random() * TAUNTS.length));
+  if (k === 'brk') racketAbuse(1);
+}
+// the opponent's taunt / smash arriving over the network (the host decides any penalty)
+function remoteEmote(m) {
+  // the sender already checked its own state; its animation clock can run ahead of ours,
+  // so only drop exact repeats here instead of refusing while our copy of its animation plays
+  const p = S.players[1 - S.local];
+  if (L.ended || L.replay || L.hawk || S.phase === 'hawk' || S.score.done || (p.emo && p.emo.t < 0.3)) return;
+  const k = m.k === 'brk' ? 'brk' : 'tnt';
+  startEmote(p, k, m.n);
+  if (S.cfg.mode === 'host' && k === 'brk') racketAbuse(p.i);
+}
+function racketAbuse(i) {
+  const n = ++S.cv[i], en = enName(i), nm = pname(i);
+  S.lastCall = null; clearTimeout(L.umpT);
+  if (n === 1) {
+    showMsg('違反行為準則', `${nm} 摔拍・警告`);
+    umpire(`Code violation, racket abuse, warning${en ? ', ' + en : ''}`, `違反行為準則，摔拍，警告，${nm}`);
+  } else {
+    umpire(`Code violation, racket abuse, point penalty${en ? ', ' + en : ''}`, `違反行為準則，摔拍，罰一分，${nm}`);
+    awardPoint(1 - i, 'penalty', `${nm} 摔拍・`);
+  }
 }
 /* ---- lunge & dive ---- */
 function startLunge(p, b, d, reach) {
@@ -1223,6 +1302,8 @@ function tick(dt) {
   updateLocal(dt);
   if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt)) aiUpdate(S.players[1], dt);
   for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
+  for (const p of S.players) updateEmote(p, dt);
+  if (L.aiEmo) { L.aiEmo.t -= dt; if (L.aiEmo.t <= 0) { const k = L.aiEmo.k; L.aiEmo = null; if (S.phase === 'pointOver') aiEmote(k); } }
   stepBall(dt, true);
   if (S.pending) { S.pending.t -= dt; if (S.pending.t <= 0) { const pp = S.pending; S.pending = null; awardPoint(pp.w, pp.reason); } }
   // AI may challenge a close call on its own shot
@@ -1257,6 +1338,7 @@ function tick(dt) {
 function tickGuest(dt) {
   updateLocal(dt);
   updateSwing(S.players[1], dt); updateBody(S.players[1], dt);
+  for (const p of S.players) updateEmote(p, dt);
   if (S.phase !== 'hawk') stepBall(dt, false);
   const o = S.players[0];
   if (o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
@@ -1266,7 +1348,7 @@ function tickGuest(dt) {
     Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p) });
   }
 }
-const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh'];
+const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk'];
 const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
 // pose kind and shot type packed in one small number for the network and replays
 function kenc(ps) { return (KCODE[ps.k] || 0) + 10 * (TCODE[ps.t] || 0); }
@@ -1358,7 +1440,24 @@ const KEYS = {
     [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
-  oh: [[0, READY], [0.6, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]]
+  oh: [[0, READY], [0.6, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
+  // taunt: lean in with a "come on!" fist, then the racket goes up
+  tnt: [[0, READY],
+    [0.35, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.42, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
+    [0.6, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.2, 0.34], 0, [0.35, -0.35, 0.8], 0.22, 0.16)],
+    [0.85, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.45, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
+    [1.3, K(-0.2, [0.3, 2.0, 0.15], [-0.16, 1.4, 0.24], 0, [0.05, 1, 0.25], 0.08, 0.02)],
+    [2.1, K(-0.2, [0.3, 2.0, 0.15], [-0.16, 1.4, 0.24], 0, [0.05, 1, 0.25], 0.08, 0.02)],
+    [2.6, READY]],
+  // racket smash: wind up over the head, slam it into the court, one more angry hit
+  brk: [[0, READY],
+    [0.6, K(0.3, [0.2, 2.25, -0.15], [-0.15, 1.3, 0.1], 0, [0, 0.6, -0.8], 0.05, -0.05)],
+    [0.85, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
+    [1.2, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
+    [1.45, K(0, [0.2, 0.9, 0.45], [-0.25, 0.95, 0.2], 0, [0.05, -0.4, 0.9], 0.28, 0.28)],
+    [1.6, K(-0.1, [0.18, 0.3, 0.52], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.36, 0.34)],
+    [2.15, K(0.1, [0.26, 0.66, 0.06], [-0.22, 0.72, 0.04], 0, [0.3, -0.8, 0.2], 0.06, 0.22)],
+    [2.6, READY]]
 };
 function lerpArr(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
 function lerpK(A, B, t) {
@@ -1417,6 +1516,7 @@ function shapeSwing(Kf, ps, oneH) {
 }
 function poseOf(p) {
   if (p.remote && p.rp) return p.rp;
+  if (p.emo) return { k: p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
   if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: 0.58 * ease(Math.min(1, p.chg.t / 0.22)) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
   if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: swingU(p.sw), a: p.sw.amp || 1 };
   if (p.toss > 0) return { k: 'sv', u: 0.8 * Math.min(1, p.toss / 0.85), a: 1 };
@@ -2085,7 +2185,13 @@ function ballPos() {
 function addFlash(x, y, z, col, k) { L.flashes.push({ x, y, z, col, t: 0, k }); }
 function addSparks(x, y, z, n, col) { for (let i = 0; i < n; i++) L.parts.push({ x, y, z, vx: randn() * 2.2, vy: Math.random() * 2.5 + 0.5, vz: randn() * 2.2, life: 0.35 + Math.random() * 0.25, t: 0, col, r: 0.02 + Math.random() * 0.02 }); }
 function addDust(x, z, k) { if (!S) return; const col = S.cfg.surface === 'clay' ? '#d98a5a' : S.cfg.surface === 'grass' ? '#bfe3a0' : '#dfe8f0'; for (let i = 0; i < 6 * k + 2; i++) L.parts.push({ x, y: 0.03, z, vx: randn() * 0.8, vy: Math.random() * 0.8, vz: randn() * 0.8, life: 0.4 + Math.random() * 0.3, t: 0, col, r: 0.035 + Math.random() * 0.03, dust: true }); }
-function addPop(p, a, b, col) { const g = proj(p.x, 2.3, p.z); L.pops.push({ a, b, col, x: g.x, y: g.y, t: 0 }); if (L.pops.length > 4) L.pops.shift(); }
+// your own hit feedback sits beside the hit button (small, short) so it never covers the court;
+// head=true keeps a pop over the player (taunts, smashes, the opponent)
+function addPop(p, a, b, col, head) {
+  const side = !head && !!S && p.i === S.local;
+  if (side) L.pops = L.pops.filter(q => !q.side);
+  const g = proj(p.x, 2.3, p.z); L.pops.push({ a, b, col, x: g.x, y: g.y, t: 0, side }); if (L.pops.length > 4) L.pops.shift();
+}
 
 /* ---- replay ---- */
 function startReplay() {
@@ -2338,14 +2444,19 @@ function drawFX(c, dt) {
   }
   c.globalAlpha = 1;
   for (let i = L.pops.length - 1; i >= 0; i--) {
-    const q = L.pops[i]; q.t += dt; const T = 1.1;
+    const q = L.pops[i]; q.t += dt; const T = q.side ? 0.85 : 1.1;
     if (q.t > T) { L.pops.splice(i, 1); continue; }
+    let x = q.x, y0 = q.y, fs = 22, sub = 12, rise = 26;
+    if (q.side) {
+      const A = btnAnchor(); fs = 16; sub = 11; rise = 8;
+      if (A.ok) { x = clamp(A.mir ? A.r.right + 74 : A.r.left - 74, 70, W - 70); y0 = A.r.top - 52; } else { x = W / 2; y0 = H - 90; }
+    }
     const k = q.t / T, sc = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.55 : 1.15 - Math.min(0.15, (q.t - 0.12) * 0.6);
-    const y = q.y - 26 * ease(k);
+    const y = y0 - rise * ease(k);
     c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.textAlign = 'center';
-    c.font = `900 ${Math.round(22 * sc)}px system-ui,sans-serif`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)';
-    c.strokeText(q.a, q.x, y); c.fillStyle = q.col; c.fillText(q.a, q.x, y);
-    if (q.b) { c.font = '700 12px system-ui,sans-serif'; c.lineWidth = 3; c.strokeText(q.b, q.x, y + 16); c.fillStyle = '#fff'; c.fillText(q.b, q.x, y + 16); }
+    c.font = `900 ${Math.round(fs * sc)}px system-ui,sans-serif`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)';
+    c.strokeText(q.a, x, y); c.fillStyle = q.col; c.fillText(q.a, x, y);
+    if (q.b) { c.font = `700 ${sub}px system-ui,sans-serif`; c.lineWidth = 3; c.strokeText(q.b, x, y + sub + 4); c.fillStyle = '#fff'; c.fillText(q.b, x, y + sub + 4); }
     c.globalAlpha = 1;
   }
 }
@@ -2647,6 +2758,7 @@ const sfx = (() => {
       tone(120, 55, 0.11, (0.16 + c * 0.25 + (type === 'smash' || type === 'serve' ? 0.22 : 0)) * v);
       if (cls === 'perfect') { tone(2600, 2550, 0.12, 0.07, 'sine', 0.008); tone(1750, 1740, 0.16, 0.05, 'sine', 0.008); }
     },
+    smash() { if (!ok()) return; noise(0.07, 2800, 0.6, 0.7); tone(190, 70, 0.12, 0.5, 'square'); noise(0.3, 650, 0.8, 0.35, 0.03); swell(1.1, 520, 0.1, 0.15); },
     thud() { if (!ok()) return; tone(90, 45, 0.2, 0.4); noise(0.18, 400, 0.8, 0.3); },
     skid() { if (!ok()) return; noise(0.14, 3200, 0.7, 0.12); },
     whoosh(v = 1) { if (!ok()) return; noise(0.16, 1400, 0.6, 0.18 * v); },
@@ -2821,6 +2933,7 @@ function onNetMsg(m) {
       }
       break;
     case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
+    case 'emo': if (S) remoteEmote(m); break;
     case 'chal': if (role === 'host' && S) startChallenge(1); break;
     case 's': if (role === 'guest' && S) guestSnap(m); break;
     case 'sc': if (role === 'guest' && S && m.score) { S.score = m.score; S.server = m.server === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1; if (Array.isArray(m.chal)) S.chal = m.chal.map(n => num(n, 0)); if (Array.isArray(m.st) && m.st.length === 2) S.st = m.st.map(o => { const r = mkStat(); for (const k in r) r[k] = num(o && o[k], 0); return r; }); S.longest = num(m.lg, S.longest); if (m.ge) L.statCard = { t: 3.2 }; renderScoreboard(); } break;
@@ -3017,6 +3130,22 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
   const up = e => { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) localRelease(side); cancelled = false; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
+// taunt = tap; smash = hold ~0.35 s (the ring fills) so a stray thumb can't cost you a point
+const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), SMASH_HOLD = 0.35;
+bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));
+const smashHold = { on: false, t0: 0 };
+function smashTick() {
+  if (!smashHold.on) { bSmash.style.setProperty('--cd', '0'); return; }
+  const k = (performance.now() - smashHold.t0) / 1000 / SMASH_HOLD;
+  bSmash.style.setProperty('--cd', Math.min(1, k).toFixed(2));
+  if (k >= 1) { smashHold.on = false; bSmash.style.setProperty('--cd', '0'); emote('brk'); return; }
+  requestAnimationFrame(smashTick);
+}
+function smashDown() { if (smashHold.on) return; smashHold.on = true; smashHold.t0 = performance.now(); bSmash.classList.add('down'); requestAnimationFrame(smashTick); }
+function smashUp() { smashHold.on = false; bSmash.classList.remove('down'); bSmash.style.setProperty('--cd', '0'); }
+bSmash.addEventListener('pointerdown', e => { e.preventDefault(); try { bSmash.setPointerCapture(e.pointerId); } catch (er) {} smashDown(); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bSmash.addEventListener(ev, smashUp);
 function combineInput() {
   const k = input.keys;
   const kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0);
@@ -3035,12 +3164,15 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyM') setChargeType('drop');
   else if (e.code === 'KeyH') setChargeType('flat');
   else if (e.code === 'KeyL') cancelCharge();
+  else if (e.code === 'KeyT') emote('tnt');
+  else if (e.code === 'KeyY') smashDown();
   else if (e.code === 'Escape' && S) $('#pauseBtn').click();
 });
 addEventListener('keyup', e => {
   input.keys[e.code] = false; combineInput();
   if (e.code === 'KeyJ' || e.code === 'Space') { bFH.classList.remove('down'); localRelease('fh'); }
   else if (e.code === 'KeyK') { bFH.classList.remove('down'); localRelease('fh'); }
+  else if (e.code === 'KeyY') smashUp();
 });
 addEventListener('blur', () => { input.keys = {}; combineInput(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -3063,7 +3195,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-window.__tennis = { cancelCharge, get S() { return S; }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { emote, cancelCharge, get S() { return S; }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
