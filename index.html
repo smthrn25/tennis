@@ -851,6 +851,8 @@ function updateSwing(p, dt) {
   if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } }
   const w = p.sw; if (!w) return;
   w.t += dt;
+  // the serve's leg drive carries the server ~0.25 m into the court before landing
+  if (w.serve && w.hit && w.t - w.th < 0.2 && !p.remote) { p.z += fwdSign(p) * 1.25 * dt; clampPlayer(p); }
   if (!w.hit && w.t >= w.tc) {
     if (w.local && !w.noHit) attemptLocalHit(p);
     else if (!w.ai || w.noHit) { w.hit = true; w.th = w.t; }
@@ -1121,9 +1123,35 @@ function bounceY(u) { return u < 0.4 ? 0.95 - 0.91 * (u / 0.4) ** 2 : 0.04 + 0.9
 function visState(p, dt, inst) {
   const v = p.vs || (p.vs = { hs: S.hitSeq, ss: -1, relax: 0, mk: 0, ms: 0, moodT: 0, big: false, bnc: -1, slide: 0, slCd: 0, slX: 0, slD: 1, ph: S.phase, phT: 0 });
   if (v.ph !== S.phase) { v.ph = S.phase; v.phT = 0; } else v.phT += dt;
-  // split-step: small hop the moment the opponent strikes
-  if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay) v.ss = 0; }
-  if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.42) v.ss = -1; }
+  // split-step: good players leave the ground just before the opponent's contact (~40 ms) and land
+  // ~150 ms after it. We know when the opponent's racket will meet the ball, so start the hop then;
+  // for a remote opponent fall back to the moment the hit arrives.
+  const opp = S.players[1 - p.i];
+  if (opp && opp.sw && !opp.sw.hit && v.ssW !== opp.sw && opp.sw.tc - opp.sw.t <= 0.045 && !p.down && !L.replay && (S.phase === 'inPlay' || S.phase === 'serveReady')) { v.ssW = opp.sw; v.ss = 0; }
+  if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay && !(v.ss >= 0 && v.ss < 0.25)) v.ss = 0; }
+  if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.41) v.ss = -1; }
+  // unit turn: as soon as the incoming ball is read, shoulders and hips turn side-on and the racket goes
+  // back, before the bounce, instead of standing square until the button is pressed
+  let tg = 0, want = v.pk || 'fh', opn = 0;
+  const b = S.ball;
+  if (!L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i && !p.down && !p.dv && !p.emo) {
+    if (v.pcT == null || Math.abs(S.time - v.pcT) > 0.06) { v.pc = predictContact(p, 1.7); v.pcT = S.time; }
+    const pc = v.pc;
+    if (pc) {
+      const rel = (pc.x - p.x) * rightSign(p);
+      let side = want.replace('v', '') === 'bh' ? 'bh' : 'fh';
+      if (side === 'fh' && rel < -0.35) side = 'bh'; else if (side === 'bh' && rel > 0.15) side = 'fh';
+      want = pc.y > 2.05 ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
+      tg = v.ss >= 0 && v.ss < 0.15 ? 0 : 1;   // the turn starts as the split step lands
+      // stance: stretched wide, running sideways or a high ball -> open stance; otherwise step in (neutral)
+      const latRun = Math.abs(p.vbx || 0) * clamp(p.mv / 4, 0, 1);
+      opn = clamp(Math.max((Math.abs(rel) - 0.75) / 0.5, latRun * 1.6, (pc.y - 1.25) / 0.4), 0, 1);
+    }
+  } else v.pc = null;
+  if (want !== v.pk) { tg = 0; if ((v.prep || 0) < 0.06) v.pk = want; }   // switching sides: unwind first
+  v.prep = Math.max(0, Math.min(1, (v.prep || 0) + Math.sign(tg - (v.prep || 0)) * dt * (tg ? 2.7 : 4.5)));
+  if (!(p.sw && p.sw.hit)) v.open = lerp(v.open || 0, opn, Math.min(1, dt * 5));
+  p.prep = v.prep; p.prepK = v.pk; p.open = v.open;
   const over = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault' || S.phase === 'hawk');
   const tgt = over && v.phT > 0.12 ? 1 : 0;
   v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9)));
@@ -1237,7 +1265,7 @@ function aiUpdate(p, dt) {
         const est = p.plan.tAbs - S.time;
         if (!p.sw && est < 0.3 && est > -0.05) {
           const kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
-          p.sw = { kind, t: 0, tc: Math.max(0.1, est), hit: false, th: 0, amp: 1, ai: true };
+          p.sw = { kind, t: 0, tc: Math.max(0.1, est), hit: false, th: 0, amp: 1, ai: true, u0: p.prepK === kind ? prepU(p) : undefined };
         }
       }
     }
@@ -1445,21 +1473,24 @@ function syncScore(gameEnd) {
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
 const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.11, 0.08);
 const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
-const SV1 = K(0.85, [0.32, 1.6, -0.18], [-0.06, 2.08, 0.28], 0, [0.05, -0.6, -0.78], 0.2, 0.0);
+// trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
+const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.25, -0.02);
+// racket drop: legs drive up, shoulders start to open, the racket head falls behind the back pointing at the ground
+const SVD = K(0.5, [0.24, 1.55, -0.24], [-0.1, 1.72, 0.26], 0, [0.06, -0.95, -0.3], 0.1, 0.06);
 const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25], -0.05, 0.16);
 const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0.4], 0.13, 0.16);
 const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
 const KEYS = {
   fh: [[0, READY],
-    [0.55, K(0.95, [0.48, 1.28, -0.32], [-0.02, 1.22, 0.42], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
-    [0.85, K(0.75, [0.55, 0.88, -0.22], [-0.08, 1.15, 0.34], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
+    [0.55, K(1.25, [0.48, 1.28, -0.32], [-0.02, 1.22, 0.42], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
+    [0.85, K(1.0, [0.55, 0.88, -0.22], [-0.08, 1.15, 0.34], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
     [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.32, 1.12, 0.05], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
     [1.35, K(-0.55, [-0.12, 1.38, 0.38], [-0.36, 1.05, -0.1], 0, [-0.55, 0.62, -0.3], 0.08, 0.1)],
     [2.0, K(-0.85, [-0.3, 1.48, 0.06], [-0.3, 1.08, -0.18], 0, [-0.25, 0.25, -0.95], 0.07, 0.06)],
     [2.6, READY]],
   bh: [[0, READY],
-    [0.55, K(-1.0, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
-    [0.85, K(-0.8, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
+    [0.55, K(-1.3, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
+    [0.85, K(-1.05, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
     [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
     [1.35, K(0.55, [0.12, 1.35, 0.38], [0, 0, 0], 1, [0.55, 0.62, -0.3], 0.08, 0.1)],
     [2.0, K(0.85, [0.28, 1.48, 0.06], [0, 0, 0], 1, [0.28, 0.3, -0.9], 0.07, 0.06)],
@@ -1475,8 +1506,8 @@ const KEYS = {
     [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.2, 1.15, 0.15], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
     [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
-    [0.8, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
-  oh: [[0, READY], [0.6, SV1], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
+    [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
+  oh: [[0, READY], [0.6, SV1], [0.85, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
   // taunt: lean in with a "come on!" fist, then the racket goes up
   tnt: [[0, READY],
     [0.35, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.42, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
@@ -1565,12 +1596,16 @@ function shapeSwing(Kf, ps, oneH) {
   }
   return { tw, rh, lh, two, dir, cr: Kf.cr, lean };
 }
+function prepU(p) { return p.prep > 0 ? ease(p.prep) * (p.prepK && p.prepK[0] === 'v' ? 0.4 : 0.5) : 0; }
 function poseOf(p) {
   if (p.remote && p.rp) return p.rp;
   if (p.emo) return { k: p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
-  if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: 0.58 * ease(Math.min(1, p.chg.t / 0.22)) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
+  const pu = prepU(p);
+  if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: Math.max(p.prepK === p.chg.side ? pu : 0, 0.58 * ease(Math.min(1, p.chg.t / 0.22))) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
   if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: swingU(p.sw), a: p.sw.amp || 1 };
-  if (p.toss > 0) return { k: 'sv', u: 0.8 * Math.min(1, p.toss / 0.85), a: 1 };
+  // toss: reach the trophy position, then the racket starts to drop behind the back as the ball peaks
+  if (p.toss > 0) { const t = Math.min(1, p.toss); return { k: 'sv', u: t < 0.7 ? 0.8 * t / 0.7 : 0.8 + 0.08 * (t - 0.7) / 0.3, a: 1 }; }
+  if (pu > 0.01 && p.prepK) return { k: p.prepK, t: 'drive', u: pu, a: 1, prep: p.prep };
   return { k: 'ready', u: 0, a: 1 };
 }
 const V = (x, y, d) => ({ x, y, d });
@@ -1604,9 +1639,10 @@ function skeleton(p, tNow) {
     hipLead = KH.tw - KT.tw;
   }
   const spd = p.mv, runAmt = clamp(spd / 4, 0, 1);
-  const swinging = ps.k !== 'ready' && ps.u < 2.3;
+  const prep = ps.prep || 0, swinging = ps.k !== 'ready' && ps.u < 2.3 && !prep;
   const ph = p.run, sn = Math.sin(ph);
-  const runW = runAmt * 0.9 * (ps.k === 'ready' ? 1 : clamp((ps.u - 2.0) / 0.5, 0, 1));   // fades in as the follow-through ends
+  // fades in as the follow-through ends; while turned early the racket stays back as they run
+  const runW = runAmt * 0.9 * (ps.k === 'ready' ? 1 : prep ? 1 - 0.7 * prep : clamp((ps.u - 2.0) / 0.5, 0, 1));
   if (runW > 0.04) {
     const RUN = K(0, [0.27, 1.02 + Math.abs(sn) * 0.05, 0.12 + 0.22 * sn], [-0.25, 1.05 + Math.abs(sn) * 0.05, 0.1 - 0.25 * sn], 0, [0.2, 0.9, 0.35], 0.13, 0.14);
     Kf = lerpK(Kf, RUN, runW);
@@ -1670,9 +1706,16 @@ function skeleton(p, tNow) {
   const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
   const runBob = runAmt * Math.abs(Math.sin(ph)) * 0.035;
-  const hipY = 0.93 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX;
-  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * 0.45 + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
-  const pel = V(ls * 0.16 * la + 0.6 * oX, hipY, lean * 0.25 + shD + 0.6 * oD);
+  // serve / smash leg drive: both feet leave the ground just before contact, the body rises and travels
+  // forward, and the front foot lands first while the back leg kicks up behind for balance
+  const svk = ps.k === 'sv' ? 1 : ps.k === 'oh' ? 0.6 : 0, su = ps.u;
+  const jmp = svk && su > 0.9 && su < 1.75 ? svk * 0.15 * (su < 1.1 ? Math.sin((su - 0.9) / 0.2 * Math.PI / 2) : 1 - ((su - 1.1) / 0.65) ** 2) : 0;
+  const land = svk ? svk * bump(su, 1.62, 1.78, 1.9, 2.3) : 0;   // absorb the landing on the front leg
+  // open stance: weight sits on the outside leg during the backswing
+  const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
+  const hipY = 0.93 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
+  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
+  const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
   const accX = clamp((p.aX || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((p.aD || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
   const sxU = sx0 + 0.9 * oX + accX, shU = shD + 0.9 * oD + accD;
@@ -1704,18 +1747,31 @@ function skeleton(p, tNow) {
     const w = ease(Math.min(ps.u, 2.6 - ps.u) / 0.4) * 0.1;
     fL.x -= w; fR.x += w;
     const st = ease(clamp((ps.u - 0.3) / 0.6, 0, 1)) * (1 - ease(clamp((ps.u - 1.6) / 0.8, 0, 1)));
-    const lunge = ps.k[0] === 'v' ? 0.28 : 0.18;
-    if (ps.k === 'fh' || ps.k === 'vfh') { fL.d += lunge * st; fR.d -= 0.06 * st; } else { fR.d += lunge * st; fL.d -= 0.06 * st; }
-    const heel = (ps.k[0] === 'v' ? 0.6 : 1) * bump(ps.u, 0.95, 1.25, 1.85, 2.4);
+    const lunge = (ps.k[0] === 'v' ? 0.28 : 0.18) * (1 - op);
+    // neutral stance: the front foot steps toward the net. open stance: the outside foot plants wide and a
+    // little back and takes the load; after contact the hips rotate through and that leg swings round to
+    // land in front (the modern "left-right switch")
+    const ost = op * st, rot = op * bump(ps.u, 1.0, 1.3, 1.75, 2.35), hop = op * bump(ps.u, 1.0, 1.12, 1.18, 1.35);
+    if (ps.k === 'fh' || ps.k === 'vfh') {
+      fL.d += lunge * st; fR.d -= 0.06 * st * (1 - op);
+      fR = V(fR.x + 0.12 * ost - 0.1 * rot, fR.y + 0.09 * hop, fR.d - 0.12 * ost + 0.36 * rot); fL.d -= 0.12 * rot;
+    } else {
+      fR.d += lunge * st; fL.d -= 0.06 * st * (1 - op);
+      fL = V(fL.x - 0.12 * ost + 0.1 * rot, fL.y + 0.09 * hop, fL.d - 0.12 * ost + 0.36 * rot); fR.d -= 0.12 * rot;
+    }
+    const heel = (ps.k[0] === 'v' ? 0.6 : 1) * bump(ps.u, 0.95, 1.25, 1.85, 2.4) * (1 - 0.5 * op);
     if (ps.k === 'fh' || ps.k === 'vfh') htR = heel; else htL = heel;
   }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
     fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
-    const toes = Math.max(0, 1 - Math.abs(ps.u - 1.02) / 0.22);
-    fL.y += 0.11 * toes; fR.y += 0.11 * toes; htL = Math.max(htL, toes * 0.9); htR = Math.max(htR, toes * 0.9);
-    htR = Math.max(htR, 0.7 * bump(ps.u, 0.55, 0.85, 1.0, 1.1));   // trophy: back heel comes up as the legs drive
-    if (ps.u > 1.1) { const st = ease((ps.u - 1.1) / 0.4) * t; fR = V(lerp(fR.x, 0.06, st), 0.08 + Math.sin(st * Math.PI) * 0.12, lerp(fR.d, 0.42, st)); }
+    // push off the toes, both feet in the air, travel forward; land on the front foot (left), the back leg
+    // kicks up behind and then swings through to land beside it
+    const drive = bump(ps.u, 0.8, 0.9, 0.93, 1.0), fwd = 0.1 * ease(clamp((ps.u - 0.92) / 0.7, 0, 1)) * t;   // the body itself travels in updateSwing
+    htL = Math.max(htL, drive * 0.9 + (jmp > 0 ? 0.6 : 0)); htR = Math.max(htR, drive * 0.9, 0.7 * bump(ps.u, 0.55, 0.85, 1.0, 1.1));
+    fL = V(fL.x, fL.y + jmp * 0.75, fL.d + fwd);
+    const kick = bump(ps.u, 1.0, 1.2, 1.5, 1.85), thru = ease(clamp((ps.u - 1.7) / 0.4, 0, 1)) * t;
+    fR = V(lerp(fR.x, 0.1, thru), fR.y + jmp * 0.6 + 0.2 * kick * t, lerp(fR.d - 0.22 * kick * t + fwd * 0.6, 0.34, thru));
   }
   if (runAmt > 0.05) {
     const m = Math.hypot(p.vbx, p.vbd) || 1, bx = p.vbx / m, bd = p.vbd / m;
@@ -1756,6 +1812,7 @@ function skeleton(p, tNow) {
     const kR = oX >= 0 ? 1 : 0.25, kL = oX >= 0 ? 0.25 : 1;
     fR = V(fR.x + oX * kR, fR.y, fR.d + oD * kR); fL = V(fL.x + oX * kL, fL.y, fL.d + oD * kL);
   }
+  if (!swinging && !dv && relaxK < 0.3 && typeof S !== 'undefined' && S && S.phase === 'inPlay') { htL = Math.max(htL, 0.18); htR = Math.max(htR, 0.18); }   // on the balls of the feet
   if (dv) { fL = V(-0.15, 0.08, 0); fR = V(0.15, 0.08, 0); htL = htR = 0; }
   // pivoting on the ball of the foot lifts the ankle; a foot in the air points its toe down a little
   const ptL = Math.max(htL * 0.85, clamp((fL.y - 0.08) * 3, 0, 0.45)), ptR = Math.max(htR * 0.85, clamp((fR.y - 0.08) * 3, 0, 0.45));
