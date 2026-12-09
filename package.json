@@ -1,0 +1,15 @@
+{
+  "name": "tennis-duel-relay",
+  "version": "1.0.0",
+  "description": "網球對決的備援 WebSocket 轉送伺服器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
