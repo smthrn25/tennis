@@ -110,6 +110,9 @@
   .gbtn.serve{background:radial-gradient(circle at 40% 32%,rgba(70,120,200,.95),rgba(15,35,70,.9)) !important}
   .gbtn.hold{background:radial-gradient(circle at 40% 32%,rgba(240,200,60,.95),rgba(120,80,10,.9)) !important}
   .gbtn.full{--rc:#ffd23a}
+  .gbtn.overing{--rc:#ff7a3a}
+  .gbtn.over{--rc:#ff3a2a;animation:over .18s ease-in-out infinite alternate}
+  @keyframes over{from{filter:brightness(1.1)}to{filter:brightness(1.6) saturate(1.4)}}
   @keyframes hot{from{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 0 rgba(216,239,58,0),inset 0 0 0 3px rgba(216,239,58,.95)}
     to{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 22px 8px rgba(216,239,58,.55),inset 0 0 0 3px rgba(216,239,58,.95)}}
   #bFH{width:calc(124px*var(--bs));height:calc(124px*var(--bs));right:calc(6px*var(--bs));bottom:calc(14px*var(--bs));
@@ -273,7 +276,7 @@
   <h2>操作說明</h2>
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。電腦版可按 L 取消蓄力。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
   <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一點＝<b>平擊</b>（最快、最容易失誤）；往上滑到底＝<b>高吊</b>；往下滑＝<b>切球</b>（低、飄、彈得低）；往下滑到底＝<b>小球</b>。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
   <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
@@ -379,8 +382,8 @@ const SW = 4.115, DW = 5.485, HL = 11.885, SL = 6.40, POST = 6.4, GRAV = 9.8, BR
 const netH = x => 0.914 + 0.156 * Math.min(1, Math.abs(x) / POST);
 const SURF = {
   hard:  { name: '硬地', e: 0.74, f: 0.82, spin: 1.0, sliceLow: 1.0, rough: 0, acc: 26, dec: 30, inner: '#2c5e93', outer: '#3b7a57', line: '#f3f6f1' },
-  clay:  { name: '紅土', e: 0.81, f: 0.70, spin: 1.6, sliceLow: 1.05, rough: 0, acc: 18, dec: 11, inner: '#c4622f', outer: '#b85a2c', line: '#f6f0e6' },
-  grass: { name: '草地', e: 0.60, f: 0.90, spin: 0.6, sliceLow: 0.72, rough: 0.07, acc: 17, dec: 13, inner: '#4d9341', outer: '#46883a', line: '#ffffff' }
+  clay:  { name: '紅土', e: 0.81, f: 0.70, spin: 1.6, sliceLow: 1.05, rough: 0, acc: 20, dec: 17, inner: '#c4622f', outer: '#b85a2c', line: '#f6f0e6' },
+  grass: { name: '草地', e: 0.60, f: 0.90, spin: 0.6, sliceLow: 0.72, rough: 0.07, acc: 19, dec: 19, inner: '#4d9341', outer: '#46883a', line: '#ffffff' }
 };
 const FORMATS = {
   fast4: { name: '短盤', G: 4, TB: 3, sets: 1 },
@@ -543,8 +546,14 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   else if (type === 'dive') { depth = 6.0 + 3.5 * fwd; tx = aimW * 2.6; sp = 12 + 4 * q; margin = 0.6; w = 0.3; }
   else if (type === 'volley') { depth = 5.5 + 4.5 * fwd; tx = aimW * 3.2; sp = 14 + 7 * q + 3 * c; margin = 0.35; w = -0.35; }
   else { depth = 7.4 + 3.4 * fwd; tx = aimW * 3.3; sp = 18 + 9 * q + 9 * c; margin = 0.55; w = side === 'bh' ? 0.6 + 0.4 * c : 0.75 + 0.45 * c; }
+  // super shot (overcharged): much faster with heavy topspin so it still dips in; riskier
+  const sup = clamp((c - 1) / 0.7, 0, 1);
+  if (sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley')) {
+    sp *= 1 + 0.6 * sup; w += (type === 'flat' ? 0.9 : 1.45) * sup; margin *= 1 - 0.6 * sup;
+  }
+  c = Math.min(c, 1);
   const g = GRAV + MAG * w;
-  const err = errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : 1) + 0.12;
+  const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : 1) + 0.12;
   tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
   const tz = d * depth;
@@ -558,7 +567,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
     if (h >= netH(b.x + v.vx * tn) + netMargin) break;
     T += 0.035;
   }
-  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; return v;
+  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; v.heavy = sup; return v;
 }
 function canHit(p) {
   const b = S.ball;
@@ -572,7 +581,7 @@ function canHit(p) {
 function applyHitBall(i, v, isServe) {
   const b = S.ball;
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
-  b.g = num(v.g, GRAV); b.w = num(v.w, 0);
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false;
   b.serve = !!isServe; b.wasServe = !!isServe;
   L.trail = []; S.rally++;
@@ -791,7 +800,7 @@ function simStep(o, dt) {
     const sf = S.surf, w = (o.bnc ? o.w * 0.3 : o.w) * (sf.spin || 1);
     // clay grips the ball (topspin kicks up high), grass lets it skid (a slice stays very low)
     o.vy = sp * sf.e * (1 + 0.13 * w) * (w < 0 ? (sf.sliceLow || 1) : 1);
-    const fk = sf.f * (1 + 0.07 * w);
+    const fk = sf.f * (1 + 0.07 * w) * (o.heavy && !o.bnc ? 1 + 0.1 * o.heavy : 1);
     o.vx *= fk; o.vz *= fk;
     if (sf.rough && !o.bnc) {
       // grass: now and then a bad bounce off a worn patch (worse near the baselines); deterministic from the
@@ -844,7 +853,7 @@ function localBounce(b) {
   const side = b.z > 0 ? 1 : -1;
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; }
 }
-function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc }; }
+function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc, heavy: b.heavy }; }
 function predictContact(p, maxT) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
@@ -898,11 +907,18 @@ function clampServer(p) {
   p.z = clamp(p.z * p.s, HL + 0.2, HL + 1.6) * p.s;
 }
 function serverLocked(p) { return (S.phase === 'serveReady' || S.phase === 'fault') && S.server === p.i; }
-function reachOf() { return HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0); }
+// on clay and grass a player arriving at speed slides into the shot and gets a little further
+function reachOf(p) {
+  let r = HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0);
+  if (p && S.cfg.surface !== 'hard' && (p.sliding || (p.mv || 0) > 2.4)) r += 0.5;
+  return r;
+}
 function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
+// overcharge: holding on ~0.45 s past a full charge winds up a super shot
+function overOf(ch) { return clamp((ch.t - 0.99) / 0.45, 0, 1); }
 
 function updateSwing(p, dt) {
-  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } }
+  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.over && overOf(p.chg) >= 1 && p.i === S.local) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
   const w = p.sw; if (!w) return;
   w.t += dt;
   // the serve's leg drive carries the server ~0.25 m into the court before landing
@@ -970,9 +986,9 @@ function localRelease(side) {
   const p = S.players[S.local];
   if (!p.chg) return;
   side = p.chg.side = autoSide(p);
-  const c = chargeOf(p.chg), type = p.chg.type, u0 = poseOf(p).u;
+  const c = chargeOf(p.chg) + 0.7 * overOf(p.chg), type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot
   p.chg = null;
-  const reach = reachOf(), pc = predictContact(p, 0.6);
+  const reach = reachOf(p), pc = predictContact(p, 0.6);
   let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false;
   if (pc && pc.d < reach + 1.9) {
     if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
@@ -994,7 +1010,7 @@ function localRelease(side) {
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
 function attemptLocalHit(p) {
   const w = p.sw; w.hit = true; w.th = w.t;
-  const b = S.ball, reach = reachOf();
+  const b = S.ball, reach = reachOf(p);
   const d = Math.hypot(b.x - p.x, b.z - p.z);
   const smash = (w.type === 'drive' || w.type === 'flat') && b.y > SMASH_Y;
   const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
@@ -1054,6 +1070,12 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   } else type = doHit(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side);
   hitFeedback(p, type, cls, true, c);
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
+  if (c > 1.05 && type !== 'frame') {
+    const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
+    addPop(p, '超級重擊！', `${kk} km/h`, '#ff5a3a', true); sfx.boom(); sfx.gasp(1); L.shake = Math.max(L.shake, 0.28);
+    if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop, 0.12);
+    vibrate([30, 20, 50]);
+  }
   // consecutive perfect hits: a counter over the player's head and a chime that climbs
   L.pStreak = cls === 'perfect' ? (L.pStreak || 0) + 1 : 0;
   if (L.pStreak >= 2) { addPop(p, `完美 ×${L.pStreak}`, '', L.pStreak >= 5 ? '#ffb02e' : '#ffe14a', true); sfx.chime(L.pStreak); if (L.pStreak % 5 === 0) sfx.gasp(0.7); }
@@ -1268,12 +1290,13 @@ function visState(p, dt, inst) {
   // server bounces the ball before tossing
   const pb = v.bnc;
   v.bnc = -1;
-  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn) { const t = v.phT - 0.2; if (t > 0 && t < 1.4) v.bnc = (t / 0.7) % 1; }
+  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn && !p.rkG) { const t = v.phT - 0.2; if (t > 0 && t < 1.4) v.bnc = (t / 0.7) % 1; }
   if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
   // clay: slide into a hard stop
   v.slCd = Math.max(0, v.slCd - dt); v.slide = Math.max(0, v.slide - dt);
   const brakeA = -((p.aX || 0) * (p.vbx || 0) + (p.aD || 0) * (p.vbd || 0));
-  if (S.cfg.surface !== 'hard' && !L.replay && v.slCd <= 0 && p.mv > 2.6 && (p.sliding || brakeA > 5.5)) {
+  const slideHit = p.sw && !p.sw.hit && !p.sw.serve && p.mv > 2.2;
+  if (S.cfg.surface !== 'hard' && !L.replay && v.slCd <= 0 && ((p.mv > 2.6 && (p.sliding || brakeA > 5.5)) || slideHit)) {
     v.slide = 0.55; v.slCd = 0.75; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, S.cfg.surface === 'clay' ? 1.1 : 0.5); sfx.skid();
   } else if (v.slide > 0.15 && Math.random() < 0.5) addDust(p.x, p.z, S.cfg.surface === 'clay' ? 0.25 : 0.1);
 }
@@ -1452,7 +1475,8 @@ function aiHit(p, D, ST, tier, d) {
   if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
   if (tier === 2) { q = 0.3; startDive(p, b, d); }
   const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
-  const c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
+  let c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
+  if ((type === 'drive' || type === 'flat') && tier === 0 && Math.random() < (ST === STYLES.big ? 0.12 : 0.04) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; addPop(p, '超級重擊！', '', '#ff5a3a', true); sfx.boom(); }
   const kind = type === 'smash' ? 'oh' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   const amp = AMP[type] || 1;
   if (p.sw && !p.sw.hit) { p.sw.kind = kind; p.sw.amp = amp; p.sw.hit = true; p.sw.th = p.sw.t; p.sw.type = type; }
@@ -1797,7 +1821,8 @@ function skeleton(p, tNow) {
     const RUN = K(0, [0.26, 1.12 + Math.abs(sn) * 0.03, 0.24 + 0.08 * sn], [-0.24, 1.08 + 0.08 * Math.max(0, -sn), 0.1 - (0.24 + 0.1 * sprint) * sn], 0, [0.15, 0.85, 0.5], 0.12 + 0.03 * sprint, 0.14 + 0.08 * sprint);
     Kf = lerpK(Kf, RUN, runW);
   }
-  if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * ps.c), cr: Kf.cr + 0.05 * ps.c });
+  if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * Math.min(1, ps.c)), cr: Kf.cr + 0.05 * Math.min(1, ps.c) });
+  if (p.rkG && ps.k !== 'thr' && ps.k !== 'pick' && ps.k !== 'brk') Kf = Object.assign({}, Kf, { rh: [0.27, 0.86, 0.06], lh: [-0.27, 0.86, 0.06], two: 0, dir: [0.15, -0.95, 0.2] });
   const vs = (p.vs && !(typeof L !== 'undefined' && L.replay)) ? p.vs : null, idleK = ps.k === 'ready' && !dv && !bs.lg;
   let ssLift = 0, ssWide = 0, headDrop = 0, relaxK = 0, slideK = 0;
   if (vs) {
@@ -2873,7 +2898,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     const du = el.clone().sub(sh).normalize();
     const elbF = hd.clone().sub(el); elbF.addScaledVector(du, -elbF.dot(du));      // the elbow bends toward the forearm
     aimB('upperarm_' + s, el, elbF.lengthSq() > 1e-4 ? elbF : chestF);
-    const onR = s === 'r' || (sk.two || 0) > 0.5;
+    const onR = !p.rkG && (s === 'r' || (sk.two || 0) > 0.5);       // a hand on the racket (none while it lies on the court)
     const thumb = onR ? dirL : chestF.clone().add(up.clone().multiplyScalar(-0.3));
     const df = aimB('lowerarm_' + s, hd, thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.5) : chestF));
     const hdir = df.clone().addScaledVector(onR ? dirL : up, onR ? -0.25 : 0).normalize();
@@ -3262,7 +3287,7 @@ function placeRacket(P, p, sk, kb, gp, dirW, dt = 1 / 60) {
   P.rkA = gp.clone().addScaledVector(dirW, 0.3 * kb); P.rkB = gp.clone().addScaledVector(dirW, 0.64 * kb);
   throwRacket(P, p, kb, dt);
   // charge ring
-  if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); P.chgRing.material.color.set(cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; }
+  if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); const oc = overOf(p.chg); P.chgRing.material.color.set(oc >= 1 ? '#ff3a2a' : oc > 0 ? '#ff8a3a' : cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; if (oc > 0) P.chgRing.scale.setScalar(1.4 + oc * 0.4 + (oc >= 1 ? Math.sin(performance.now() * 0.03) * 0.08 : 0)); }
   else P.chgRing.visible = false;
 }
 
@@ -3490,6 +3515,7 @@ function ballPos() {
   if (b.act) return b;
   if (S.phase === 'serveReady' || (S.phase === 'fault' && S.timer < 0.3)) {
     const sp = S.players[S.server], t = sp.toss;
+    if (sp.rkG) return null;      // the server is off fetching the racket: the ball is in the pocket
     if (!(t > 0) && sp.vs && sp.vs.bnc >= 0) return { x: sp.x + rightSign(sp) * 0.02, y: bounceY(sp.vs.bnc), z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
     const y = t > 0 ? 1.05 + 1.95 * Math.sin(Math.min(1, t / 0.9) * Math.PI / 2) - (t > 0.95 ? (t - 0.95) * 6 : 0) : 1.0;
     return { x: sp.x + rightSign(sp) * 0.02, y, z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
@@ -3917,7 +3943,8 @@ function drawOverlay(c, dt) {
   else if (me.chg) {
     const k = 'fh', cc = chargeOf(me.chg), sd = me.chg.side === 'fh' ? '正拍' : '反拍';
     st[k].lb = TYPELABEL[me.chg.type] || '上旋';
-    st[k].sub = cc >= 1 ? `${sd} 蓄滿!` : `${sd} ${Math.round(cc * 100)}%`; st[k].cd = Math.max(0.04, cc); st[k].cls = cc >= 1 ? 'full' : '';
+    const oc = overOf(me.chg);
+    st[k].sub = oc >= 1 ? '超級重擊！放開' : cc >= 1 ? `${sd} 蓄滿・繼續按住` : `${sd} ${Math.round(cc * 100)}%`; st[k].cd = oc > 0 ? Math.max(0.04, oc) : Math.max(0.04, cc); st[k].cls = oc >= 1 ? 'over' : oc > 0 ? 'overing' : cc >= 1 ? 'full' : '';
   } else {
     const pc = S.phase === 'inPlay' ? predictContact(me, 0.5) : null;
     if (pc && pc.d < reachOf() + 0.35 && pc.t < 0.45) {
@@ -3988,7 +4015,7 @@ function setBtn(el, st) {
   const key = st.lb + st.sub + st.cls + st.hot + Math.round(st.cd * 25);
   if (el._k === key) return; el._k = key;
   el.querySelector('.lb').textContent = st.lb; el.querySelector('small').textContent = st.sub;
-  el.classList.toggle('serve', st.cls === 'serve'); el.classList.toggle('hold', st.cls === 'hold'); el.classList.toggle('full', st.cls === 'full');
+  el.classList.toggle('serve', st.cls === 'serve'); el.classList.toggle('hold', st.cls === 'hold'); el.classList.toggle('full', st.cls === 'full'); el.classList.toggle('over', st.cls === 'over'); el.classList.toggle('overing', st.cls === 'overing');
   el.classList.toggle('hot', !!st.hot && !st.cd);
   el.style.setProperty('--cd', st.cd.toFixed(2));
 }
@@ -4122,6 +4149,8 @@ const sfx = (() => {
     skid() { if (!ok()) return; noise(0.14, 3200, 0.7, 0.12); },
     whoosh(v = 1) { if (!ok()) return; noise(0.16, 1400, 0.6, 0.18 * v); },
     full() { if (!ok()) return; tone(1320, 1320, 0.06, 0.06); tone(1980, 1980, 0.08, 0.04, 'sine', 0.05); },
+    over() { if (!ok()) return; tone(220, 880, 0.25, 0.08, 'sawtooth'); tone(1760, 1760, 0.12, 0.05, 'sine', 0.22); },
+    boom() { if (!ok()) return; tone(70, 32, 0.4, 0.55); noise(0.25, 300, 0.7, 0.35); noise(0.06, 6000, 0.7, 0.3); },
     // rising hum while the shot is charged (pitch follows the charge), faded out on release
     hum(on, c = 0) {
       if (!ac) return;
@@ -4648,7 +4677,7 @@ function frame(now) {
   const dt0 = Math.min(0.05, (now - last) / 1000); last = now;
   winnerCam(dt0);
   const dt = dt0 * timeScale();
-  if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) : 0); } else sfx.hum(false);
+  if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + 0.8 * overOf(me.chg) : 0); } else sfx.hum(false);
   updateRallyTag();
   const h = 1 / 120; let alpha = 1;
   if (S && !L.paused && !L.replay) {
