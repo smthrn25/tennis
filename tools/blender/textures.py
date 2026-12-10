@@ -48,8 +48,10 @@ for name, lv in (('shirt', 0.9), ('shorts', 0.86)):
     g = lv * (0.4 + 0.6 * aoi)
     Image.fromarray((np.clip(np.repeat(g[..., None], 3, axis=2), 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, name + '.jpg'), quality=85)
 Image.open(os.path.join(sd, suitn + '_normal.png')).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(out, 'suit_n.jpg'), quality=90)
-hair = 'hair/short02/short02_diffuse.png' if male else 'hair/ponytail01/ponytail01_diffuse.png'
-norm(os.path.join(D, hair), 512, 0.8).save(os.path.join(out, 'hair.png'))
+for k, h in {'short': 'hair/short02/short02_diffuse.png' if male else 'hair/bob02/bob02_diffuse.png', 'pony': 'hair/ponytail01/ponytail01_diffuse.png', 'bun': 'hair/braid01/braid01_diffuse.png'}.items():
+    norm(os.path.join(D, h), 512, 0.8).save(os.path.join(out, 'hair_' + k + '.png'))
+Image.open(os.path.join(D, 'teeth/teeth_base/teeth.png')).convert('RGB').resize((256, 256)).save(os.path.join(out, 'teeth.jpg'), quality=85)
+Image.open(os.path.join(D, 'tongue/tongue01/tongue01_diffuse.png')).convert('RGB').resize((256, 256)).save(os.path.join(out, 'tongue.jpg'), quality=85)
 norm(os.path.join(D, 'eyebrows/eyebrow001/eyebrow001.png'), 256, 0.8).save(os.path.join(out, 'brows.png'))
 la = [f for f in os.listdir(os.path.join(D, 'eyelashes/eyelashes01')) if f.endswith('.png')][0]
 norm(os.path.join(D, 'eyelashes/eyelashes01', la), 256, 0.5).save(os.path.join(out, 'lashes.png'))
