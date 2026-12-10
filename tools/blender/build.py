@@ -23,7 +23,12 @@ parts = {}
 parts['eyes'] = add('eyes/low-poly/low-poly.mhclo', 'Eyes')
 parts['brows'] = add('eyebrows/eyebrow001/eyebrow001.mhclo', 'Eyebrows')
 parts['lashes'] = add('eyelashes/eyelashes01/eyelashes01.mhclo', 'Eyelashes')
-parts['hair'] = add('hair/short02/short02.mhclo' if male else 'hair/ponytail01/ponytail01.mhclo', 'Hair')
+# three hair styles, one shown at a time by the game: short, ponytail, and a braid for the "bun" choice
+HAIRS = {'short': 'hair/short02/short02.mhclo' if male else 'hair/bob02/bob02.mhclo', 'pony': 'hair/ponytail01/ponytail01.mhclo', 'bun': 'hair/braid01/braid01.mhclo'}
+for k, rel in HAIRS.items():
+    o = add(rel, 'Clothes'); o.name = 'hair_' + k; parts['hair_' + k] = o
+parts['teeth'] = add('teeth/teeth_base/teeth_base.mhclo', 'Teeth')
+parts['tongue'] = add('tongue/tongue01/tongue01.mhclo', 'Tongue')
 parts['shoes'] = add('clothes/shoes05/shoes05.mhclo')
 parts['suit'] = add('clothes/male_casualsuit06/male_casualsuit06.mhclo' if male else 'clothes/female_casualsuit02/female_casualsuit02.mhclo')
 print('PARTS', {k: (v.name, len(v.data.vertices)) for k, v in parts.items()})

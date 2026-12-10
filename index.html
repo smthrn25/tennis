@@ -2525,12 +2525,36 @@ function prepReal(root, SU) {
     for (const f of FINGERS) for (const j of ['01', '02', '03']) {
       const n = `${f}_${j}_${s}`, nx = `${f}_0${+j + 1}_${s}`;
       const d = rest[nx] ? P(nx).clone().sub(P(n)).normalize() : P(n).clone().sub(P(`${f}_0${+j - 1}_${s}`)).normalize();
-      const ax = d.clone().cross(f === 'thumb' ? hd : pn).normalize();
-      if (f === 'thumb') ax.negate();
+      const ax = d.clone().cross(pn).normalize();
       flex[n] = ax.applyQuaternion(rest[n].q.clone().invert());
     }
   }
-  return { root, SU, rest, dims, aim, flex, hipOff: P('pelvis').clone().sub(hipC) };
+  const head = headShapes(root, rest);
+  return { root, SU, rest, dims, aim, flex, head, hipOff: P('pelvis').clone().sub(hipC) };
+}
+// measure the head from the mesh: top of the skull and the oval at headband height, for the skin alone and with
+// each hair style (vertices bound mostly to the head bone), in the head bone's rest frame
+function headShapes(root, rest) {
+  const hp = rest.head.p, pts = {}, v = new THREE.Vector3();
+  root.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const nm = o.material.name; if (nm !== 'skin' && !nm.startsWith('hair_')) return;
+    const hi = o.skeleton.bones.findIndex(b => b.name === 'head'), P = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+    const arr = pts[nm] = [];
+    for (let i = 0; i < P.count; i++) {
+      let w = 0; for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === hi) w += sw.getComponent(i, c);
+      if (w < 0.5) continue;
+      v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).sub(hp); arr.push(v.clone());
+    }
+  });
+  const skin = pts.skin || [], top = skin.reduce((m, q) => Math.max(m, q.y), 0);
+  const oval = (arr, y) => {
+    let xs = 0, zf = -1, zb = 1; for (const q of arr) if (Math.abs(q.y - y) < 0.012) { xs = Math.max(xs, Math.abs(q.x)); zf = Math.max(zf, q.z); zb = Math.min(zb, q.z); }
+    return { rx: xs, zc: (zf + zb) / 2, rz: (zf - zb) / 2 };
+  };
+  const bandY = top - 0.065, out = { top, bandY, skin: oval(skin, bandY) };
+  for (const k in pts) if (k.startsWith('hair_')) { const o = oval(skin.concat(pts[k]), bandY); out[k] = o; }
+  return out;
 }
 // rotation whose y axis is d and z axis is f (f perpendicular to d)
 const _bm = new THREE.Matrix4(), _bx = new THREE.Vector3();
@@ -2563,19 +2587,66 @@ function styleRealMat(m, pal) {
     m.customProgramCacheKey = () => 'realskin';
   } else if (n === 'shirt') { m.color.set(pal.shirt).multiplyScalar(1.12); m.side = THREE.DoubleSide; m.roughness = 0.85; }
   else if (n === 'shorts') { m.color.set(pal.shorts).multiplyScalar(1.15); m.side = THREE.DoubleSide; m.roughness = 0.85; }
-  else if (n === 'hair' || n === 'brows' || n === 'lashes') {
+  else if (n.startsWith('hair') || n === 'brows' || n === 'lashes') {
     m.color.set(n === 'lashes' ? '#1a1410' : n === 'brows' ? shade(pal.hair, 0.1) : pal.hair);
     m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true; m.side = THREE.DoubleSide;
   } else if (n === 'eyes') m.roughness = 0.12;
+  else if (n === 'teeth') { m.map = null; m.roughness = 0.3; m.color.set('#e6e0d2'); }
+  else if (n === 'tongue') { m.roughness = 0.45; }
 }
 function buildRealBody(P, pal, R) {
   const body = R.SU.clone(R.root), cont = new THREE.Group(); cont.add(body); P.g.add(cont);
-  const bones = {};
+  const bones = {}, morph = [], hairK = 'hair_' + (pal.hs || 'short');
   body.traverse(o => {
     if (o.isBone) bones[o.name] = o;
-    if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; o.material = o.material.clone(); styleRealMat(o.material, pal); }
+    if (o.isMesh) {
+      o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; o.material = o.material.clone(); styleRealMat(o.material, pal);
+      if (o.material.name.startsWith('hair_')) o.visible = o.material.name === hairK;           // one hair style at a time
+      if (o.material.name === 'teeth' || o.material.name === 'tongue') o.castShadow = false;
+      if (o.morphTargetDictionary) morph.push(o);
+    }
   });
-  P.real = { R, cont, bones, wq: {}, wp: {} };
+  P.real = { R, cont, bones, morph, wq: {}, wp: {}, face: { blinkT: 1 + Math.random() * 2, blink: 0, effort: 0, smile: 0, shout: 0, frown: 0 } };
+  // headband or cap, sized to this head and hair style, riding on the head bone
+  // a band/cap presses the hair down: size it from the skull, not from the fluffed-out hair
+  const sk0 = R.head.skin, hs = { rx: sk0.rx + 0.013, rz: sk0.rz + 0.013, zc: sk0.zc }, hb = bones.head, inv = R.rest.head.q.clone().invert();
+  const acc = stdMat(pal.acc, { roughness: 0.75 }); acc.userData.real = true;
+  if (pal.head === 'band') {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.036, 32, 1, true), acc); acc.side = THREE.DoubleSide;
+    band.scale.set(hs.rx, 1, hs.rz); band.position.set(0, R.head.bandY, hs.zc); band.rotation.x = 0.12;
+    const pv = new THREE.Group(); pv.add(band); hb.add(pv); P.headwear = pv;
+  } else if (pal.head === 'cap') {
+    const g = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), acc);
+    const hh = R.head[hairK] || sk0;   // a cap sits over the hair
+    dome.scale.set(Math.max(hs.rx, hh.rx) + 0.006, R.head.top - R.head.bandY + 0.03, Math.max(hs.rz, hh.rz) + 0.006); dome.position.set(0, R.head.bandY - 0.004, hs.zc); g.add(dome);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.008, 24, 1, false, -Math.PI / 2, Math.PI), acc);
+    brim.scale.set(Math.max(hs.rx, hh.rx), 1, 0.075); brim.position.set(0, R.head.bandY - 0.002, hs.zc + Math.max(hs.rz, hh.rz) * 0.92); brim.rotation.x = 0.12; g.add(brim);
+    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), acc); btn.position.set(0, R.head.top + 0.028, hs.zc); g.add(btn);
+    hb.add(g); P.headwear = g;
+  }
+  if (P.headwear) { P.headwear.quaternion.copy(inv); P.headwear.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+}
+// facial expressions: blinking, gritted teeth through the stroke, smile / frown after the point, shouting in a taunt
+function updateFace(P, p, sk, dt) {
+  const F = P.real.face, ps = sk.ps || {}, vs = p.vs || {};
+  F.blinkT -= dt;
+  if (F.blinkT <= 0) { F.blinkT = 1.8 + Math.random() * 3.5; F.bl = 0; }
+  if (F.bl != null) { F.bl += dt; F.blink = F.bl < 0.06 ? F.bl / 0.06 : Math.max(0, 1 - (F.bl - 0.06) / 0.1); if (F.bl > 0.2) F.bl = null; } else F.blink = 0;
+  const u = ps.u || 0, k = ps.k;
+  const stroke = k && k !== 'ready' && !ps.prep && k !== 'tnt' && k !== 'brk' ? bump(u, 0.6, 0.9, 1.25, 1.7) : 0;
+  const tgt = {
+    effort: Math.max(stroke, p.dv ? 0.8 : 0, k === 'brk' ? 0.6 : 0),
+    smile: vs.ms > 0 ? (vs.mk || 0) : 0,
+    shout: k === 'tnt' ? bump(u, 0.1, 0.35, 1.2, 1.6) : vs.ms > 0 && vs.big ? (vs.mk || 0) * 0.8 : 0,
+    frown: vs.ms < 0 ? (vs.mk || 0) : k === 'brk' ? bump(u, 0.2, 0.6, 2.0, 2.5) * 0.7 : 0,
+  };
+  const a = 1 - Math.exp(-14 * Math.min(dt, 0.1));
+  for (const e in tgt) F[e] += (tgt[e] - F[e]) * a;
+  for (const m of P.real.morph) {
+    const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
+    for (const e of ['blink', 'effort', 'smile', 'shout', 'frown']) if (d[e] != null) inf[d[e]] = Math.min(1, F[e] * (e === 'blink' ? 1 : 0.9));
+  }
 }
 const _rq = new THREE.Quaternion(), _rq2 = new THREE.Quaternion(), _rv = new THREE.Vector3(), _rv2 = new THREE.Vector3();
 function updateRealPlayer(P, p, sk, kb, dt) {
@@ -2644,7 +2715,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     const grip = onR ? [1.25, 1.35, 0.9] : [0.35, 0.45, 0.3];
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
-      const a = f === 'thumb' ? (onR ? [0.25, 0.4, 0.35] : [0.1, 0.15, 0.1])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : 1);
+      const a = f === 'thumb' ? (onR ? [0.45, 0.6, 0.5] : [0.15, 0.25, 0.2])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : 1);
       B[n].quaternion.copy(rest[n].lq).multiply(_rq.setFromAxisAngle(R.flex[n], a));
     }
   }
@@ -2672,6 +2743,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   const dirW = V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize();
   placeRacket(P, p, sk, kb, gp, dirW);
   P.headTop = G(wp.head).add(V3(0, 0.25 * kb, 0));
+  updateFace(P, p, sk, dt);
 }
 function makePlayerMesh(pal) {
   const fem = pal.fig === 'f';
