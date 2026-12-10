@@ -78,6 +78,8 @@
   #netTag{position:absolute;right:max(58px,calc(env(safe-area-inset-right) + 58px));top:max(18px,calc(env(safe-area-inset-top) + 10px));font-size:11px;color:rgba(255,255,255,.55)}
   #rallyTag{position:absolute;left:50%;top:max(52px,calc(env(safe-area-inset-top) + 44px));transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe14a;text-shadow:0 2px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
   #rallyTag.on{opacity:1}
+  #hintTag{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:70%;padding:6px 14px;border-radius:12px;background:rgba(10,40,60,.85);color:#bfefff;font-weight:700;font-size:14px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+  #hintTag.on{opacity:1}
   #kpTag{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:3px 12px;border-radius:12px;background:rgba(150,20,20,.8);color:#fff;font-weight:900;font-size:14px;letter-spacing:1px;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 12px rgba(255,60,40,.6)}
   #kpTag.on{opacity:1;animation:kpp 1.2s ease-in-out infinite}
   @keyframes kpp{50%{box-shadow:0 0 20px rgba(255,80,50,.95)}}
@@ -166,6 +168,7 @@
   <span id="netTag"></span>
   <div id="rallyTag"></div>
   <div id="kpTag"></div>
+  <div id="hintTag"></div>
   <button id="pauseBtn" aria-label="暫停">❚❚</button>
 </div>
 <div id="ctl">
@@ -2022,28 +2025,41 @@ function skeleton(p, tNow) {
     const m = Math.hypot(p.vbx, p.vbd) || 1, bx = p.vbx / m, bd = p.vbd / m;
     const lat = Math.abs(bx), sg = Math.sign(bx) || 1;
     const lift = (1 - 0.55 * relaxK) * runAmt;
-    if (lat > 0.65 && spd < 5.4 && relaxK < 0.5) {
+    if (lat > 0.65 && spd < 2.6 && relaxK < 0.5) {
       // side shuffle: wide base, lead foot reaches, trail foot follows, feet never cross
-      const amp = 0.17 * clamp(spd / 1.3, 0, 1) * (swinging ? 0.5 : 1);
-      const lead = Math.sin(ph) * amp, trail = Math.sin(ph - 1.2) * amp;
-      const oR = sg > 0 ? lead : trail, oL = sg > 0 ? trail : lead;
-      fL = V(fL.x - 0.06 + oL, fL.y + Math.max(0, Math.cos(ph - (sg > 0 ? 1.2 : 0))) * 0.07 * lift, fL.d + bd * oL * 0.5);
-      fR = V(fR.x + 0.06 + oR, fR.y + Math.max(0, Math.cos(ph - (sg > 0 ? 0 : 1.2))) * 0.07 * lift, fR.d + bd * oR * 0.5);
+      // each foot is planted for part of the cycle and moves sideways at exactly the body's speed while it is
+      // (no skating); short quick steps so the feet do not cross
+      const cad = runCadence(spd), kbG = typeof S !== 'undefined' && S ? farK(S.local === 1 ? -p.z : p.z) : 1, duty = 0.42;
+      const Lc = spd * duty * (2 / cad) / kbG;
+      const step = (phase) => { const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
+        if (u < duty) return [Lc / 2 - (u / duty) * Lc, 0];
+        const s2 = (u - duty) / (1 - duty); return [-Lc / 2 + Lc * s2 * s2 * (3 - 2 * s2), Math.sin(Math.PI * s2) * 0.07 * lift]; };
+      const [oL, yL] = step(ph), [oR, yR] = step(ph + Math.PI);
+      fL = V(fL.x - 0.06 + bx * oL, fL.y + yL, fL.d + bd * oL);
+      fR = V(fR.x + 0.06 + bx * oR, fR.y + yR, fR.d + bd * oR);
       if (fR.x - fL.x < 0.2) { const c = (fR.x + fL.x) / 2; fL.x = c - 0.1; fR.x = c + 0.1; }
     } else {
       // stride from speed and cadence (half a stride each way, so the planted foot moves back at running speed
       // and does not skate); the swing foot comes up behind first (heel recovery), more when sprinting
-      const cad = runCadence(spd), spr = clamp((spd - 3) / 3, 0, 1);
-      const amp = Math.min(0.46, spd / (2 * cad) * 1.05) * (swinging ? 0.5 : 1) * (1 - 0.3 * relaxK);
-      const oL = Math.sin(ph) * amp, oR = Math.sin(ph + Math.PI) * amp;
+      // a real gait: each foot is on the ground for only part of its cycle (about 60% walking, 30% sprinting -
+      // the rest is a swing, with both feet in the air when running fast). While on the ground the foot moves
+      // back exactly at running speed, so it never skates; in the air it swings forward over a smooth arc.
+      const cad = runCadence(spd), spr = clamp((spd - 3) / 3, 0, 1), kbG = typeof S !== 'undefined' && S ? farK(S.local === 1 ? -p.z : p.z) : 1;
+      const duty = spd < 2 ? lerp(0.62, 0.42, clamp((spd - 0.5) / 1.5, 0, 1)) : lerp(0.42, 0.3, spr);
+      const Lc = spd * duty * (2 / cad) / kbG * (1 - 0.3 * relaxK);        // ground-contact length, body units
       const up = (0.11 + 0.13 * spr) * lift, kick = 0.1 * spr * lift;
-      const swL = Math.max(0, Math.cos(ph + 0.35)), swR = Math.max(0, Math.cos(ph + Math.PI + 0.35));
-      fL = V(fL.x + bx * oL, fL.y + swL * up, fL.d + bd * oL - kick * swL * Math.max(0, -Math.sin(ph)));
-      fR = V(fR.x + bx * oR, fR.y + swR * up, fR.d + bd * oR - kick * swR * Math.max(0, -Math.sin(ph + Math.PI)));
-      // push-off: the trailing foot rolls onto its toes before it leaves the ground
-      if (amp > 0.01) { htL = Math.max(htL, clamp(-oL / amp, 0, 1) * 0.75 * lift); htR = Math.max(htR, clamp(-oR / amp, 0, 1) * 0.75 * lift); }
-      if (lat > 0.65) { // fast lateral run: crossover step passes in front
-        if (sg > 0 && oL > 0) fL.d += 0.12 * Math.min(1, oL / amp); if (sg < 0 && oR < 0) fR.d += 0.12 * Math.min(1, -oR / amp);
+      const leg = (phase, f) => {
+        const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
+        let o, y = 0, ht = 0;
+        if (u < duty) { const s2 = u / duty; o = Lc / 2 - s2 * Lc; ht = clamp((s2 - 0.6) / 0.4, 0, 1) * 0.75 * lift; }
+        else { const s2 = (u - duty) / (1 - duty), e = s2 * s2 * (3 - 2 * s2); o = -Lc / 2 + Lc * e; y = Math.sin(Math.PI * s2) * up; o -= kick * Math.sin(Math.PI * Math.min(1, s2 * 1.6)) * (1 - s2); }
+        return [V(f.x + bx * o, f.y + y, f.d + bd * o), ht, o];
+      };
+      let htA, htB, oL, oR;
+      [fL, htA, oL] = leg(ph, fL); [fR, htB, oR] = leg(ph + Math.PI, fR);
+      htL = Math.max(htL, htA); htR = Math.max(htR, htB);
+      if (lat > 0.65 && Lc > 0.01) { // fast lateral run: crossover step passes in front
+        if (sg > 0 && oL > 0) fL.d += 0.12 * Math.min(1, oL / (Lc / 2)); if (sg < 0 && oR < 0) fR.d += 0.12 * Math.min(1, -oR / (Lc / 2));
       }
     }
   }
@@ -2077,6 +2093,26 @@ function skeleton(p, tNow) {
     fR = V(fR.x + oX * kR, fR.y, fR.d + oD * kR); fL = V(fL.x + oX * kL, fL.y, fL.d + oD * kL);
   }
   if (!swinging && !dv && relaxK < 0.3 && typeof S !== 'undefined' && S && S.phase === 'inPlay') { htL = Math.max(htL, 0.18); htR = Math.max(htR, 0.18); }   // on the balls of the feet
+  // foot locking: while moving, a foot that is on the ground is pinned to the spot where it landed, so it
+  // cannot glide; when it lifts, the jump back to the gait path is eased out over the swing
+  if (typeof S !== 'undefined' && S) {
+    const kbF = farK(S.local === 1 ? -p.z : p.z), rsF = rightSign(p), fwF = fwdSign(p);
+    const dtF = clamp(tNow - (p._fkT ?? tNow), 0, 0.1); p._fkT = tNow;
+    const lockOK = (p.mv || 0) > 0.25 && !dv && !bs.lg && !(slideK > 0) && ps.k !== 'sv' && ps.k !== 'oh' && !p.pick;
+    const fk = p.fk || (p.fk = {}), fo = p.fo || (p.fo = {});
+    for (const [key, f, hip] of [['L', fL, hipL], ['R', fR, hipR]]) {
+      const planted = f.y <= 0.085;
+      if (lockOK && planted) {
+        if (!fk[key]) fk[key] = { x: p.x + f.x * rsF * kbF, z: p.z + f.d * fwF * kbF };
+        const lx = (fk[key].x - p.x) * rsF / kbF, ld = (fk[key].z - p.z) * fwF / kbF;
+        if (Math.hypot(lx - hip.x, f.y - hip.y, ld - hip.d) > (D.thigh + D.shin) * 0.97) { fk[key] = null; }
+        else { fo[key] = { x: lx - f.x, d: ld - f.d }; f.x = lx; f.d = ld; continue; }
+      } else fk[key] = null;
+      // swinging foot: start from where it left the ground and blend onto the gait path
+      const o = fo[key];
+      if (o) { const k = Math.exp(-11 * dtF); o.x *= k; o.d *= k; f.x += o.x; f.d += o.d; if (Math.abs(o.x) + Math.abs(o.d) < 0.002) fo[key] = null; }
+    }
+  }
   if (dv) { fL = V(-0.15, 0.08, 0); fR = V(0.15, 0.08, 0); htL = htR = 0; }
   // pivoting on the ball of the foot lifts the ankle; a foot in the air points its toe down a little
   const ptL = Math.max(htL * 0.85, clamp((fL.y - 0.08) * 3, 0, 0.45)), ptR = Math.max(htR * 0.85, clamp((fR.y - 0.08) * 3, 0, 0.45));
@@ -2796,7 +2832,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v31';
+const VERSION_TAG = 'v32';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -4854,17 +4890,23 @@ const HINTS = { lob: '對手在網前 → 往上滑到底＝高吊過頂', slice
 function shotHint(dt) {
   if (!S || S.cfg.mode !== 'ai' || S.phase !== 'inPlay' || L.replay) return;
   const b = S.ball, me = S.players[S.local], o = S.players[1 - S.local];
-  if (!b.act || b.lh === S.local || L.hintCd > 0) { L.hintCd = Math.max(0, (L.hintCd || 0) - dt); return; }
+  if (!b.act || b.lh === S.local || L.hintCd > 0 || L.hintPending) { L.hintCd = Math.max(0, (L.hintCd || 0) - dt); return; }
   let k = null;
   if (Math.abs(o.z) < 5.5) k = 'lob';
   else if (Math.abs(me.z) > HL + 1.4) k = 'slice';
   else if (Math.abs(o.z) > HL + 1.6 && Math.abs(me.z) < 8) k = 'drop';
   if (!k) return;
   const n = +store.get('hint_' + k, 0); if (n >= 3) return;
-  store.set('hint_' + k, n + 1); L.hintCd = 25; addPop(me, '提示', HINTS[k], '#9fe7ff', true);
+  store.set('hint_' + k, n + 1); L.hintCd = 25; L.hintPending = k;     // shown after the point, when there is time to read it
+}
+function showHintAfterPoint(dt) {
+  const el = document.getElementById('hintTag'); if (!el) return;
+  if (S && L.hintPending && S.phase === 'pointOver' && !L.replay) { L.hintShow = { k: L.hintPending, t: 3.2 }; L.hintPending = null; el.textContent = '剛才可以試試：' + HINTS[L.hintShow.k]; }
+  if (L.hintShow) { L.hintShow.t -= dt; if (L.hintShow.t <= 0 || !S) L.hintShow = null; }
+  el.classList.toggle('on', !!L.hintShow);
 }
 function updateRallyTag() {
-  updateTauntBar(); shotHint(1 / 60);
+  updateTauntBar(); shotHint(1 / 60); showHintAfterPoint(1 / 60);
   const el = document.getElementById('rallyTag'); if (!el) return;
   const n = S && !L.replay && (S.phase === 'inPlay' || S.phase === 'pointOver') ? S.rally : 0;
   if (n === rallyShown) return; rallyShown = n;
@@ -4908,7 +4950,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { LG, dbg: { applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
