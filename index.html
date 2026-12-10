@@ -302,8 +302,8 @@
   <h2>操作說明</h2>
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
-  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一點＝<b>平擊</b>（最快、最容易失誤）；往上滑到底＝<b>高吊</b>；往下滑＝<b>切球</b>（低、飄、彈得低）；往下滑到底＝<b>小球</b>。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：<b>球發綠光、響一聲</b>時就是放開的時機（黃光＝快到了）。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
+  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
   <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
   <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
@@ -419,9 +419,9 @@ const FORMATS = {
   tb10:  { name: '搶十', G: 99, TB: -1, sets: 1, quick: 10 }
 };
 const DIFF = {
-  easy:   { name: '簡單', speed: 4.4, react: 0.40, q: 0.56, err: 2.3, serve: 0.52, drop: 0.03, posErr: 0.85, judge: 0.3, whiff: 0.1, shank: 0.17, float: 0.3 },
-  normal: { name: '普通', speed: 5.4, react: 0.25, q: 0.73, err: 2.0, serve: 0.68, drop: 0.06, posErr: 0.42, judge: 0.65, whiff: 0.03, shank: 0.06, float: 0.18 },
-  hard:   { name: '困難', speed: 6.3, react: 0.14, q: 0.87, err: 1.8, serve: 0.79, drop: 0.10, posErr: 0.14, judge: 0.92, whiff: 0.006, shank: 0.02, float: 0.1 }
+  easy:   { name: '簡單', speed: 4.4, react: 0.40, q: 0.56, err: 2.3, serve: 0.52, drop: 0.03, posErr: 0.85, judge: 0.3, whiff: 0.1, shank: 0.17, float: 0.3, lobSmash: 0.25 },
+  normal: { name: '普通', speed: 5.4, react: 0.25, q: 0.73, err: 2.0, serve: 0.68, drop: 0.06, posErr: 0.42, judge: 0.65, whiff: 0.03, shank: 0.03, float: 0.18, lobSmash: 0.4 },
+  hard:   { name: '困難', speed: 6.3, react: 0.14, q: 0.87, err: 1.8, serve: 0.79, drop: 0.10, posErr: 0.14, judge: 0.92, whiff: 0.006, shank: 0.02, float: 0.1, lobSmash: 0.75 }
 };
 const STYLES = {
   base: { name: '底線型', rush: 0.05, svv: 0, spin: 1.2, serveAdd: 0, agg: 0.35, cons: 0.05, errK: 0.9 },
@@ -565,7 +565,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   if (type === 'frame') return frameShot(p);
   if (type === 'smash') { depth = 8.4 + 2.2 * fwd; tx = aimW * 3.3; sp = 30 + 6 * q + 5 * c; margin = 0.22; w = 0.1; }
   else if (type === 'float') { depth = 5.6 + 2.6 * fwd; tx = aimW * 2.6; T = 1.55; margin = 1.1; w = 0.2; }
-  else if (type === 'lob') { depth = 9.4 + 1.8 * fwd; tx = aimW * 3.0; T = 1.9 + 0.35 * fwd - 0.3 * c; margin = 1.6; w = 0.45 + 0.5 * c; }
+  else if (type === 'lob') { depth = 9.9 + 1.4 * fwd; tx = aimW * 3.0; T = 1.75 + 0.3 * fwd - 0.25 * c; margin = 2.0; w = 0.5 + 0.5 * c; }
   else if (type === 'drop') { depth = 2.0 + 2.2 * fwd; tx = aimW * 3.1; T = 0.95 + Math.abs(b.z) * 0.012; margin = 0.36; w = -0.9; }
   else if (type === 'flat') { depth = 7.6 + 3.4 * fwd; tx = aimW * 3.4; sp = 21 + 10 * q + 10 * c; margin = 0.4; w = 0.1; }
   else if (type === 'slice') { depth = 6.4 + 3.6 * fwd; tx = aimW * 3.2; sp = 15 + 6 * q + 4 * c; margin = 0.45; w = -0.65; }
@@ -593,7 +593,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
     if (h >= netH(b.x + v.vx * tn) + netMargin) break;
     T += 0.035;
   }
-  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; v.heavy = sup; return v;
+  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; v.heavy = sup; v.lob = type === 'lob' ? 1 : 0; return v;
 }
 function canHit(p) {
   const b = S.ball;
@@ -607,7 +607,7 @@ function canHit(p) {
 function applyHitBall(i, v, isServe) {
   const b = S.ball;
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
-  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0);
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false;
   b.serve = !!isServe; b.wasServe = !!isServe;
   L.trail = []; S.rally++;
@@ -983,7 +983,7 @@ function swingU(w) {
 const GROUND_TYPES = ['drive', 'flat', 'slice'];
 const AMP = { drop: 0.45, lob: 0.8, slice: 0.7, flat: 1, drive: 1, float: 0.6, frame: 1 };
 // timing window for a clean hit: wider for beginners, tighter for experts (online games use the standard one)
-function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.085 : a === 'pro' ? 0.032 : 0.05; }
+function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.1 : a === 'pro' ? 0.04 : 0.07; }
 function greenZone(second) { const z = GREEN[second ? 1 : 0], a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist, k = a === 'easy' ? 0.035 : a === 'pro' ? -0.02 : 0; return [z[0] - k, z[1] + k]; }
 function meterPos(t) { return clamp(1 - (t - SWING_T) / 0.6, 0, 1.25) / 1.25; }
 function localPress(side) {
@@ -1044,7 +1044,7 @@ function localRelease(side) {
     L.lastTiming = { f: meterPos(pc.t), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
   }
   const kind = high ? 'oh' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true };
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -1084,7 +1084,7 @@ function attemptLocalHit(p) {
 }
 function grade(q, w, awkward) {
   if (awkward) return ['彆扭', '#ffb347', 'poor', w.side === 'fh' ? '該用反拍' : '該用正拍'];
-  if (w.timing !== 'ok' && w.pen > 0.1) return [w.timing === 'early' ? '太早' : '太晚', '#ffb347', 'poor', null];
+  if (w.timing !== 'ok' && w.pen > 0.1) return [w.timing === 'early' ? '太早' : '太晚', '#ffb347', 'poor', w.off ? `${w.timing === 'early' ? '早' : '晚'} ${Math.abs(w.off).toFixed(2)} 秒` : null];
   if (q >= 0.86) return ['完美', '#d8ef3a', 'perfect', null];
   if (q >= 0.66) return ['好球', '#ffffff', 'good', null];
   return ['勉強', '#ffb347', 'poor', null];
@@ -1099,7 +1099,7 @@ function shotLabel(type, side, c) {
 function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
   const [lbl, col, cls, sub] = grade(q, w, awkward);
-  if (cls === 'poor' && !tier && type !== 'smash' && Math.random() < 0.3) type = 'frame';
+  if (cls === 'poor' && !tier && type !== 'smash' && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';
   LG.hit(cls, type, w.timing, c > 1.05);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
@@ -1470,7 +1470,8 @@ function aiUpdate(p, dt) {
   const dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz);
   if (!p.down) {
     // the AI moves with the same momentum as a player (it slides on clay and grass too)
-    const sp = dist > 0.05 ? Math.min(spd * swingSlow(p), dist * 4) : 0;
+    const back = dist > 0.05 && (dz * p.s) > 0.6 * dist && b.lob && b.lh !== p.i;   // retreating toward its own baseline under a lob
+    const sp = dist > 0.05 ? Math.min(spd * swingSlow(p) * (back ? 0.72 : 1), dist * 4) : 0;
     stepMove(p, dist > 0.05 ? dx / dist * sp : 0, dist > 0.05 ? dz / dist * sp : 0, dt);
   } else { p.mvx = p.mvz = 0; }
   if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve && p.missSeq !== S.hitSeq && !p.rkG) {
@@ -1492,7 +1493,8 @@ function aiHit(p, D, ST, tier, d) {
   const b = S.ball, opp = S.players[1 - p.i];
   // not every ball comes back: the weaker the AI, the more it swings through air or catches the frame,
   // more so against fast balls and when it is stretched
-  const kmhIn = Math.hypot(b.vx, b.vy, b.vz) * 3.6, press = 1 + clamp((kmhIn - 80) / 70, 0, 1.2) + (tier === 1 ? 0.9 : 0);
+  const kmhIn = Math.hypot(b.vx, b.vy, b.vz) * 3.6, lobOver = !!b.lob && b.y > 1.9;   // answering a lob (in the air or off the bounce) after running back
+  const press = Math.min(2, 1 + clamp((kmhIn - 80) / 70, 0, 0.8) + (tier === 1 ? 0.6 : 0) + (lobOver ? 0.6 : 0));
   const r0 = Math.random(), side0 = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   if (tier < 2 && r0 < (D.whiff || 0) * press) {
     p.missSeq = S.hitSeq; p.sw = { kind: side0, t: 0, tc: 0, hit: true, th: 0, amp: 1, ai: true, type: 'drive' };
@@ -1505,7 +1507,7 @@ function aiHit(p, D, ST, tier, d) {
   }
   let type = 'drive';
   const vol = b.bounces === 0;
-  if (b.y > 2.05 && tier < 2) type = 'smash';
+  if (b.y > 2.05 && tier < 2) type = lobOver && Math.random() > (D.lobSmash ?? 0.5) ? 'float' : 'smash';
   else if (vol) type = Math.random() < D.drop * 2 ? 'drop' : 'volley';
   else if (Math.abs(opp.z) < 6 && Math.random() < 0.35) type = 'lob';
   else if (Math.abs(opp.z) > HL - 0.6 && Math.abs(p.z) < HL - 1.5 && Math.random() < D.drop) type = 'drop';
@@ -2794,7 +2796,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v30';
+const VERSION_TAG = 'v31';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3857,6 +3859,12 @@ function update3D(dt) {
   const bp = ballPos();
   if (bp) {
     ballMesh.visible = true; ballMesh.position.set(bp.x, Math.max(BALL_R * 0.6, bp.y), bp.z);
+    {
+      const me = S.players[S.local]; let cue = 0;
+      if (me.chg && !bp.virt && S.phase === 'inPlay') { const pc = predictContact(me, 0.6); if (pc && pc.d < reachOf(me) + 1.9) { const ad = Math.abs(pc.t - SWING_T); cue = ad <= TW() ? 2 : ad <= 0.14 ? 1 : 0; } }
+      const m = ballMesh.material; m.emissive.set(cue === 2 ? '#30ff50' : cue === 1 ? '#ffd23a' : '#3a4400'); m.emissiveIntensity = cue === 2 ? 1.1 : cue === 1 ? 0.45 : 0.22;
+      if (cue === 2 && L.cueLast !== 2) sfx.tick(); L.cueLast = cue;
+    }
     const b = S.ball, real = !bp.virt && b.act;
     const sp = real ? Math.hypot(b.vx, b.vy, b.vz) : 0;
     if (real) { const ax = V3(b.vz, 0, -b.vx); if (ax.lengthSq() > 1e-6) { ax.normalize(); ballSpin.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, dt * (8 + Math.abs(b.w) * 40) * Math.sign(b.w || 1))); } }
@@ -4301,6 +4309,7 @@ const sfx = (() => {
     // sneaker on a hard court
     squeak(v = 1) { if (!ok()) return; const r = 1 + (Math.random() - 0.5) * 0.2; tone(2100 * r, 2900 * r, 0.07, 0.035 * v, 'square'); tone(2500 * r, 3300 * r, 0.06, 0.028 * v, 'sawtooth', 0.045); },
     // perfect-hit streak: a bright chime that climbs with the streak
+    tick() { if (!ok()) return; tone(1900, 1900, 0.035, 0.07); },
     heart() { if (!ok()) return; tone(62, 45, 0.12, 0.35); tone(58, 42, 0.1, 0.25, 'sine', 0.2); },
     chime(n) { if (!ok()) return; const f = 1320 * Math.pow(2, Math.min(n - 2, 8) / 12); tone(f, f, 0.12, 0.06); tone(f * 1.5, f * 1.5, 0.16, 0.04, 'sine', 0.06); },
     toss() { if (!ok()) return; noise(0.05, 600, 1, 0.12); },
@@ -4679,7 +4688,7 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
   el.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
-    setChargeType(dy < -80 ? 'lob' : dy < -34 ? 'flat' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : 'drive');
+    setChargeType(dy < -125 ? 'lob' : dy < -30 ? 'flat' : dy > 125 ? 'drop' : dy > 30 ? 'slice' : 'drive');
     // sideways = where the ball goes (overrides the stick's left/right until the next press)
     if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1);
   });
@@ -4841,8 +4850,21 @@ function keyPointWatch(dt) {
   L.kpPhase = S.phase;
   const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
 }
+const HINTS = { lob: '對手在網前 → 往上滑到底＝高吊過頂', slice: '被壓在底線後 → 往下滑＝切球（低、穩、爭取時間）', drop: '對手退到底線後 → 往下滑到底＝小球' };
+function shotHint(dt) {
+  if (!S || S.cfg.mode !== 'ai' || S.phase !== 'inPlay' || L.replay) return;
+  const b = S.ball, me = S.players[S.local], o = S.players[1 - S.local];
+  if (!b.act || b.lh === S.local || L.hintCd > 0) { L.hintCd = Math.max(0, (L.hintCd || 0) - dt); return; }
+  let k = null;
+  if (Math.abs(o.z) < 5.5) k = 'lob';
+  else if (Math.abs(me.z) > HL + 1.4) k = 'slice';
+  else if (Math.abs(o.z) > HL + 1.6 && Math.abs(me.z) < 8) k = 'drop';
+  if (!k) return;
+  const n = +store.get('hint_' + k, 0); if (n >= 3) return;
+  store.set('hint_' + k, n + 1); L.hintCd = 25; addPop(me, '提示', HINTS[k], '#9fe7ff', true);
+}
 function updateRallyTag() {
-  updateTauntBar();
+  updateTauntBar(); shotHint(1 / 60);
   const el = document.getElementById('rallyTag'); if (!el) return;
   const n = S && !L.replay && (S.phase === 'inPlay' || S.phase === 'pointOver') ? S.rally : 0;
   if (n === rallyShown) return; rallyShown = n;
@@ -4886,7 +4908,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { LG, dbg: { computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { LG, dbg: { applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
