@@ -257,6 +257,14 @@
   <button class="btn pri" data-go="scMenu">完成</button>
 </div></div>
 
+<div class="screen" id="scData"><div class="card">
+  <h2>數據報告</h2>
+  <p class="tiny">只存在這支手機（不會上傳）。玩幾場後按「複製報告」，貼給開發者就能依數字調整。</p>
+  <pre id="dataTxt" style="white-space:pre-wrap;font-size:11px;line-height:1.4;max-height:45vh;overflow:auto;background:rgba(0,0,0,.35);padding:8px;border-radius:8px;user-select:text;-webkit-user-select:text"></pre>
+  <div class="row"><button class="btn pri" id="copyData">複製報告</button><button class="btn" id="clearData">清除數據</button></div>
+  <button class="btn" data-go="scSet">返回</button>
+</div></div>
+
 <div class="screen" id="scSet"><div class="card">
   <h2>設定</h2>
   <label class="f">裁判報分語音</label>
@@ -286,6 +294,7 @@
   <label class="f">備援伺服器網址（伺服器模式用，wss:// 開頭）</label>
   <input class="txt" id="inWs" placeholder="wss://你的服務名稱.onrender.com" autocapitalize="off" autocomplete="off" spellcheck="false">
   <button class="btn pri" id="saveSet">儲存</button>
+  <button class="btn" data-go="scData" id="goData">數據報告</button>
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
 
@@ -695,7 +704,7 @@ function momOnPoint(w, reason) {
 }
 function awardPoint(w, reason, prefix) {
   const sc = S.score;
-  momOnPoint(w, reason); L.lastReason = reason;
+  LG.point(w, reason); momOnPoint(w, reason); L.lastReason = reason;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
   if (S.cfg.mode === 'host') Net.send({ t: 'pw', w });
   if (reason === 'ace' && w === S.local && L.stats) L.stats.aces++;
@@ -855,6 +864,7 @@ function stepBall(dt, auth) {
         b.z = dz * 0.06; b.y = top + 0.01; b.vz *= 0.32 - 0.25 * clip; b.vx *= 0.55; b.vy = Math.abs(b.vy) * 0.25 + 1.1 - clip; b.w *= 0.3;
         sfx.net(); L.shake = Math.max(L.shake, 0.05);
         if (auth && !b.serve) showMsg('擦網！', 'Net cord');
+        LG.c('netcord');
       } else {
         b.z = pz < 0 ? -0.06 : 0.06;
         b.vz = -b.vz * 0.12; b.vx *= 0.35; b.vy = Math.min(b.vy, 0) * 0.4;
@@ -1090,6 +1100,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
   const [lbl, col, cls, sub] = grade(q, w, awkward);
   if (cls === 'poor' && !tier && type !== 'smash' && Math.random() < 0.3) type = 'frame';
+  LG.hit(cls, type, w.timing, c > 1.05);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
     if ((type === 'drive' || type === 'flat') && S.ball.y > SMASH_Y) type = 'smash';
@@ -1485,12 +1496,12 @@ function aiHit(p, D, ST, tier, d) {
   const r0 = Math.random(), side0 = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   if (tier < 2 && r0 < (D.whiff || 0) * press) {
     p.missSeq = S.hitSeq; p.sw = { kind: side0, t: 0, tc: 0, hit: true, th: 0, amp: 1, ai: true, type: 'drive' };
-    addPop(p, '揮空', '', '#ff8a6b', true); sfx.whoosh(0.7); return;
+    addPop(p, '揮空', '', '#ff8a6b', true); sfx.whoosh(0.7); LG.c('aiWhiff'); return;
   }
   if (tier < 2 && r0 < ((D.whiff || 0) + (D.shank || 0)) * press) {
     p.sw = { kind: side0, t: 0, tc: 0, hit: true, th: 0, amp: 1, ai: true, type: 'frame' };
     doHit(p, 'frame', 0, 0, 0.3, 1, 0, 0, side0); hitFeedback(p, 'frame', 'poor', false, 0);
-    addPop(p, '打到框！', '', '#ffb070', true); return;
+    addPop(p, '打到框！', '', '#ffb070', true); LG.c('aiFrame'); return;
   }
   let type = 'drive';
   const vol = b.bounces === 0;
@@ -2704,6 +2715,86 @@ function makeHead(P, pal, mats) {
     hm(new THREE.SphereGeometry(0.012, 8, 6), mats.acc, 0, 0.14, -0.004);
   }
 }
+/* ================= PLAY DATA (stays on this phone) =================
+   Counts what happens in matches so problems can be judged from numbers: how points end, timing, shot use,
+   super shots, rally length, AI misses, net cords, frame rate, and whether the fixes for stuck controls and the
+   dark strip kicked in. Kept in localStorage only; "copy report" puts a text summary on the clipboard. */
+const LG = (() => {
+  const KEY = 'tennisduel_log';
+  let db; try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
+  if (!db || db.v !== 1) db = { v: 1, matches: [], meta: {} };
+  let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, saveT = 0;
+  const blank = () => ({ t0: Date.now(), mode: '', diff: '', surf: '', fmt: '', assist: '', end: null, dur: 0, pts: 0,
+    how: {}, hit: { perfect: 0, good: 0, poor: 0, early: 0, late: 0 }, types: {}, sup: 0, supWin: 0, rally: [], aiWhiff: 0, aiFrame: 0,
+    netcord: 0, ctlFix: 0, vpFix: 0, fps: 0, lowPct: 0, won: 0, lost: 0 });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+  function begin() {
+    if (cur && !cur.end) finish('abandoned');
+    curS = S; cur = blank();
+    cur.mode = S.cfg.mode; cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
+    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; fT = fN = f30 = f20 = 0;
+  }
+  function finish(how) {
+    if (!cur) return;
+    cur.end = how; cur.dur = Math.round((Date.now() - cur.t0) / 1000);
+    cur.fps = fT > 0 ? Math.round(fN / fT) : 0; cur.lowPct = fT > 0 ? Math.round(f30 / fT * 100) : 0; cur.vlowPct = fT > 0 ? Math.round(f20 / fT * 100) : 0;
+    const hits = cur.hit.perfect + cur.hit.good + cur.hit.poor;
+    if (cur.pts > 0 || hits > 0 || how !== 'abandoned') { db.matches.push(cur); if (db.matches.length > 30) db.matches.shift(); }
+    cur = null; save();
+  }
+  return {
+    get cur() { return cur; },
+    tick(dt) {
+      if (S && S !== curS) begin();
+      if (!S && cur && !cur.end) finish('abandoned');
+      if (!cur || L.paused || !(dt > 0)) return;
+      fT += dt; fN++; if (dt > 1 / 30 + 0.004) f30 += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
+      saveT += dt; if (saveT > 20) { saveT = 0; save(); }
+    },
+    c(k, n = 1) { if (cur) cur[k] = (cur[k] || 0) + n; },
+    point(w, reason) {
+      if (!cur) return; cur.pts++; cur.how[reason || 'other'] = (cur.how[reason || 'other'] || 0) + 1; cur.rally.push(S.rally);
+      if (w === S.local) cur.won++; else cur.lost++;
+      if (L.lastSuper != null && L.lastSuper === S.hitSeq && w === S.local && (reason === 'winner' || reason === 'ace')) cur.supWin++;
+    },
+    hit(cls, type, timing, sup) {
+      if (!cur) return; cur.hit[cls] = (cur.hit[cls] || 0) + 1; if (timing === 'early' || timing === 'late') cur.hit[timing]++;
+      cur.types[type] = (cur.types[type] || 0) + 1; if (sup) cur.sup++;
+    },
+    end(w) { if (cur) finish(w === S.local ? 'won' : 'lost'); },
+    meta(k, v) { db.meta[k] = v; save(); },
+    clear() { db = { v: 1, matches: [], meta: db.meta }; save(); },
+    report() {
+      const ms = db.matches.slice(-15), m = db.meta, ua = navigator.userAgent;
+      const dev = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'Desktop';
+      const ios = (ua.match(/OS (\d+[_\d]*)/) || [])[1];
+      const L1 = [`網球對決 數據報告 · ${VERSION_TAG} · ${new Date().toISOString().slice(0, 10)}`,
+        `裝置：${dev}${ios ? ' iOS ' + ios.replace(/_/g, '.') : ''} · 畫面 ${innerWidth}x${innerHeight} @${devicePixelRatio || 1}x · 螢幕 ${screen.width}x${screen.height} · 主畫面App：${standaloneApp() ? '是' : '否'}`,
+        `真人模型：${m.modelFail ? '載入失敗' : m.modelLoad != null ? '載入 ' + m.modelLoad + ' 秒' : '未記錄'}`, ''];
+      if (!ms.length) return L1.concat(['還沒有比賽紀錄。打完一場（或中途離開）後再來看。']).join('\n');
+      const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
+      const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
+      L1.push(`最近 ${ms.length} 場：`);
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%）`));
+      const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
+      ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
+      const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+      const rallies = ms.flatMap(x => x.rally || []);
+      L1.push('', '彙總：',
+        ` 分數怎麼結束：${Object.keys(how).map(k => `${NM[k] || k} ${how[k]}`).join('、')}`,
+        ` 擊球時機（${[...new Set(ms.map(x => x.assist))].join('/')}）：完美 ${pct(sum(x => x.hit.perfect), hits)}、好 ${pct(sum(x => x.hit.good), hits)}、差 ${pct(sum(x => x.hit.poor), hits)}；太早 ${sum(x => x.hit.early)}、太晚 ${sum(x => x.hit.late)}（共 ${hits} 拍）`,
+        ` 球種：${Object.keys(types).map(k => `${SHOTNAME[k] || k} ${types[k]}`).join('、')}`,
+        ` 超級重擊：打出 ${sum(x => x.sup)} 次，直接得分 ${sum(x => x.supWin)} 次`,
+        ` 回合：平均 ${rallies.length ? (rallies.reduce((a, b) => a + b, 0) / rallies.length).toFixed(1) : '-'} 拍，最長 ${rallies.length ? Math.max(...rallies) : '-'} 拍`,
+        ` AI 失誤：揮空 ${sum(x => x.aiWhiff)}、打到框 ${sum(x => x.aiFrame)}`,
+        ` 擦網：${sum(x => x.netcord)} 次（每 100 拍 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'} 次）`,
+        ` 修正觸發：按鍵卡住自動放開 ${sum(x => x.ctlFix)} 次、黑邊修正 ${sum(x => x.vpFix)} 次`,
+        '', 'JSON：' + JSON.stringify({ meta: m, ua: ua.slice(0, 160), matches: ms }));
+      return L1.join('\n');
+    }
+  };
+})();
+const VERSION_TAG = 'v30';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -2719,10 +2810,12 @@ async function loadRealModels() {
   try {
     const [{ GLTFLoader }, SU] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')]);
     const ld = new GLTFLoader();
+    const t0 = performance.now();
     const [gm, gf] = await Promise.all(['m', 'f'].map(k => ld.loadAsync(`models/player_${k}.glb`)));
+    LG.meta('modelLoad', +((performance.now() - t0) / 1000).toFixed(1)); LG.meta('modelFail', false);
     REAL.m = prepReal(gm.scene, SU); REAL.f = prepReal(gf.scene, SU);
     for (let i = 0; i < 2; i++) if (playerMeshes[i]) { disposePlayerMesh(playerMeshes[i]); playerMeshes[i] = null; }   // rebuilt next frame
-  } catch (e) { console.warn('player models unavailable, using the built-in figures', e); }
+  } catch (e) { console.warn('player models unavailable, using the built-in figures', e); LG.meta('modelFail', true); }
 }
 const AIMS = [['clavicle_l', 'upperarm_l'], ['clavicle_r', 'upperarm_r'], ['upperarm_l', 'lowerarm_l'], ['upperarm_r', 'lowerarm_r'],
   ['lowerarm_l', 'hand_l'], ['lowerarm_r', 'hand_r'], ['hand_l', 'middle_01_l'], ['hand_r', 'middle_01_r'],
@@ -3510,13 +3603,13 @@ function fitCamera(side) {
 // iOS home-screen app bug: after rotating to landscape the page sometimes keeps a viewport that is short by the
 // status-bar height, leaving a dark strip under the game (and the controls squeezed above it). In the
 // standalone app the real window is the whole screen, so trust the screen size when the gap is that small.
-function standaloneApp() { try { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
+function standaloneApp() { try { return !!navigator.standalone || ((matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) && /iPhone|iPad|Android/.test(navigator.userAgent)); } catch (e) { return false; } }
 function viewSize() {
   let w = innerWidth, h = innerHeight;
   if (standaloneApp() && screen.width && screen.height) {
     const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
     const sw = w > h ? big : small, sh = w > h ? small : big;
-    if (h < sh && sh - h < 90) h = sh;
+    if (h < sh && sh - h < 90) { h = sh; if (!L.vpFixed) { L.vpFixed = true; LG.c('vpFix'); } }
     if (w < sw && sw - w < 90) w = sw;
   }
   return [w, h];
@@ -4398,7 +4491,7 @@ function onNetMsg(m) {
     case 'reset': if (role === 'guest' && S) guestReset(m); break;
     case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
     case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
-    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; momOnPoint(S.lastW, ''); } break;
+    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; LG.point(S.lastW, ''); momOnPoint(S.lastW, ''); } break;
     case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
@@ -4408,7 +4501,7 @@ function onNetMsg(m) {
 }
 
 /* ================= FLOW ================= */
-const screens = ['scMenu', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook'];
+const screens = ['scMenu', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook', 'scData'];
 function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); if (id === 'scLook') drawLookPreview(); }
 function enterGame() {
   show(null); document.body.classList.add('ingame');
@@ -4444,6 +4537,7 @@ function startGuest(m) {
 }
 function endMatch() {
   L.ended = true; L.meterOn = false;
+  LG.end(S.score.winner);
   const sc = S.score, w = sc.winner;
   if (S.cfg.mode === 'host') Net.send({ t: 'end', w });
   $('#endTitle').textContent = w === S.local ? '你贏了！🎾' : `${pname(w)} 獲勝`;
@@ -4599,6 +4693,7 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
 // any more, everything held is let go.
 let touchesOn = 0, touchFreeT = 0;
 function releaseAllControls() {
+  if (joyId !== null || holdBtns.some(b => b.held())) LG.c('ctlFix');
   if (joyId !== null) joyEnd();
   for (const b of holdBtns) if (b.held()) b.release();
   if (typeof smashUp === 'function') smashUp();
@@ -4665,6 +4760,15 @@ addEventListener('keyup', e => {
 });
 addEventListener('blur', () => { input.keys = {}; combineInput(); releaseAllControls(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
+// play data screen
+$('#goData').addEventListener('click', () => { $('#dataTxt').textContent = LG.report().split('\nJSON：')[0]; });
+$('#copyData').addEventListener('click', async () => {
+  const t = LG.report();
+  try { await navigator.clipboard.writeText(t); $('#copyData').textContent = '已複製！'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); $('#copyData').textContent = '已複製！'; } catch (er) { $('#copyData').textContent = '複製失敗'; } ta.remove(); }
+  setTimeout(() => { $('#copyData').textContent = '複製報告'; }, 1600);
+});
+$('#clearData').addEventListener('click', () => { if (confirm('清除所有比賽數據？')) { LG.clear(); $('#dataTxt').textContent = LG.report(); } });
 // any tap skips an automatic highlight
 addEventListener('pointerdown', () => { if (L.replay && L.replay.auto) endReplay(); }, true);
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
@@ -4765,7 +4869,7 @@ function frame(now) {
   winnerCam(dt0);
   const dt = dt0 * timeScale();
   if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + (momOK(me) ? 0.8 * overOf(me.chg) : 0) : 0); } else sfx.hum(false);
-  updateRallyTag(); keyPointWatch(dt0);
+  updateRallyTag(); keyPointWatch(dt0); LG.tick(dt0);
   const h = 1 / 120; let alpha = 1;
   if (S && !L.paused && !L.replay) {
     if (L.hitStop > 0) L.hitStop -= dt;
@@ -4782,7 +4886,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { dbg: { computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { LG, dbg: { computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
