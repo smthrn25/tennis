@@ -2241,11 +2241,28 @@ function makeHand(mat, lk) {
   const part = (geo, px, py, pz, sx, sy, sz, rx = 0, rz = 0) => { const m = shadowed(new THREE.Mesh(geo, mat), true, false); m.position.set(px, py, pz); m.scale.set(sx, sy, sz); m.rotation.set(rx, 0, rz); h.add(m); return m; };
   const sp = new THREE.SphereGeometry(1, 14, 10), cp = new THREE.CapsuleGeometry(1, 1, 4, 10);
   part(sp, 0, 0.032, -0.006, 0.042 * lk, 0.05 * lk, 0.022 * lk);                       // palm and back of the hand
-  part(cp, 0, 0.066, 0.016, 0.0165 * lk, 0.05 * lk, 0.019 * lk, 0, Math.PI / 2);        // curled fingers, knuckles forward
-  part(cp, 0, 0.05, 0.03, 0.014 * lk, 0.044 * lk, 0.014 * lk, 0, Math.PI / 2);          // finger tips wrapped back toward the palm
+  // fingers stacked along the handle (x): each goes out from its knuckle, then curls back round toward the palm
+  [[-0.026, 0.9], [-0.009, 1.0], [0.008, 0.97], [0.024, 0.82]].forEach(([fx, L]) => {
+    part(cp, fx * lk, 0.07, 0.012, 0.0085 * lk, 0.017 * lk * L, 0.0085 * lk, Math.PI / 2 - 0.25, 0);   // first segment
+    part(cp, fx * lk, 0.058, 0.03, 0.0076 * lk, 0.013 * lk * L, 0.0076 * lk, -0.3, 0);                // curled tip
+    part(sp, fx * lk, 0.068, -0.004, 0.0095 * lk, 0.008 * lk, 0.008 * lk);                            // knuckle
+  });
   part(cp, 0.03 * lk, 0.034, 0.02, 0.0125 * lk, 0.022 * lk, 0.0125 * lk, 0.5, -0.7);    // thumb
   return h;
 }
+// hair strands: thin lighter and darker streaks running from the crown to the hairline (v direction of the
+// sphere UVs), so the cap reads as hair instead of a painted helmet; also used as a bump map
+const hairTex = (() => {
+  const W = 256, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, W, H);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) {
+    const x = rnd() * W, w = 0.6 + rnd() * 1.4, l = rnd() < 0.5 ? 255 : 40, a = 0.08 + rnd() * 0.22, wob = (rnd() - 0.5) * 6;
+    g.strokeStyle = `rgba(${l},${l},${l},${a})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, 0);
+    g.bezierCurveTo(x + wob, H * 0.35, x - wob, H * 0.7, x + wob * 0.5, H); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 // woven fabric with a few soft folds, as a tangent-space normal map (shared by all clothes)
 const fabricNormal = (() => {
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N);
@@ -2261,14 +2278,25 @@ const fabricNormal = (() => {
 })();
 // soft rim light: skin glows warm at grazing angles (a cheap stand-in for light scattering under the skin),
 // cloth gets a faint sheen. The colour lives in a uniform so palette changes update it.
-function addRim(mat, col) {
+function addRim(mat, col, sss = false) {
   mat.userData.rim = { value: new THREE.Color(col) };
   mat.onBeforeCompile = sh => {
     sh.uniforms.uRim = mat.userData.rim;
-    sh.fragmentShader = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+    let fs = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += uRim * fr * fr * fr; }');
+    // skin: light scatters under the surface, so the shadow edge is soft and warm (red) instead of a hard
+    // plastic terminator; kept weak, too much reads as wax
+    if (sss) fs = fs.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+      for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+        float nl = dot(normal, directionalLights[i].direction);
+        float w = saturate((nl + 0.5) / 1.5) - saturate(nl);
+        reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[i].color * w * vec3(0.8, 0.38, 0.26) * 0.38;
+      }
+#endif`);
+    sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'rim';
+  mat.customProgramCacheKey = () => sss ? 'rim-sss' : 'rim';
   return mat;
 }
 const skinRim = c => new THREE.Color(c).lerp(new THREE.Color('#ff5a3c'), 0.45).multiplyScalar(0.42);
@@ -2294,8 +2322,8 @@ function torsoGeo(fem) {
 }
 // shorts body (unit size, scaled by the hip basis) and a pleated tennis skirt hanging from the waist
 function shortsGeo(fem) {
-  const prof = fem ? [[0, 0.5], [0.92, 0.5], [0.97, 0.44], [1.02, 0.2], [1.1, -0.18], [1.08, -0.4], [0.88, -0.5], [0, -0.53]]
-                   : [[0, 0.5], [0.93, 0.5], [0.97, 0.44], [1.0, 0.2], [1.04, -0.2], [1.02, -0.42], [0.85, -0.5], [0, -0.53]];
+  const prof = fem ? [[0, 0.5], [0.72, 0.5], [0.8, 0.38], [0.94, 0.1], [1.1, -0.18], [1.08, -0.4], [0.88, -0.5], [0, -0.53]]
+                   : [[0, 0.5], [0.72, 0.5], [0.8, 0.38], [0.92, 0.1], [1.04, -0.2], [1.02, -0.42], [0.85, -0.5], [0, -0.53]];
   return new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 24);
 }
 function skirtGeo() {
@@ -2330,7 +2358,7 @@ function makeShoe(mats) {
 }
 // skull and face as one surface: a sphere with a tapered jaw, a longer lower face and a forward chin
 function headGeo(fem) {
-  const g = new THREE.SphereGeometry(0.11, 112, 84), pos = g.attributes.position;
+  const g = new THREE.SphereGeometry(0.11, 112, 84), pos = g.attributes.position, col = [];
   const G = (v, s) => Math.exp(-((v / s) ** 2));
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
@@ -2352,13 +2380,26 @@ function headGeo(fem) {
       dz += 0.0055 * G(ax - 0.012, 0.0055) * G(y + 0.033, 0.0065);                     // nostril wings
       dz += 0.0045 * G(y - 0.027, 0.009) * G(x, 0.05) * (fem ? 0.6 : 1);               // brow ridge
       dz += 0.004 * G(ax - 0.052, 0.018) * G(y + 0.012, 0.014);                        // cheekbones
-      dz -= 0.0045 * G(ax - 0.036, 0.014) * G(y - 0.007, 0.011);                       // eye sockets
+      dz -= 0.0035 * G(ax - 0.036, 0.014) * G(y - 0.006, 0.011);                       // eye sockets
       dz += 0.004 * G(x, 0.017) * G(y + 0.057, 0.0075);                                // lips
       dz -= 0.0025 * G(x, 0.02) * G(y + 0.07, 0.006);                                  // fold under the lower lip
       z += dz * cz;
     }
     pos.setXYZ(i, x, y, z);
+    // skin tone isn't one flat colour: warmer cheeks, nose and lips, a touch of shadow around the eyes,
+    // and (men) a faint beard shadow on the jaw
+    const ax = Math.abs(x), fr = z > 0 ? Math.min(1, z / 0.06) : 0;
+    let r = 1, gg = 1, bb = 1;
+    const blush = fr * (0.09 * G(ax - 0.048, 0.02) * G(y + 0.02, 0.018) + 0.07 * G(x, 0.012) * G(y + 0.03, 0.012));
+    r -= blush * 0.2; gg -= blush; bb -= blush;
+    const lips = fr * G(x, 0.016) * G(y + 0.057, 0.0065);
+    r -= lips * 0.12; gg -= lips * 0.32; bb -= lips * 0.28;
+    const eyes = fr * 0.08 * G(ax - 0.036, 0.016) * G(y + 0.004, 0.01);
+    r -= eyes; gg -= eyes * 1.05; bb -= eyes * 0.8;
+    if (!fem) { const beard = 0.04 * clamp((-y - 0.05) / 0.03, 0, 1) * clamp((z + 0.02) / 0.05, 0, 1) * (1 - 0.7 * lips); r -= beard; gg -= beard * 0.95; bb -= beard * 0.8; }
+    col.push(r, gg, bb);
   }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return smoothNormals(g);
 }
 // computeVertexNormals leaves a crease on the sphere's seam (duplicated vertices): average them
@@ -2373,19 +2414,28 @@ function makeHead(P, pal, mats) {
   const head = new THREE.Group(); P.g.add(head); P.head = head;
   const hm = (geo, mat, px, py, pz, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.scale.set(sx, sy, sz); m.castShadow = true; head.add(m); return m; };
   const fem = pal.fig === 'f';
-  hm(headGeo(fem), mats.skin, 0, 0.004, -0.004);                                                       // one smooth skull + face
+  hm(headGeo(fem), mats.face, 0, 0.004, -0.004);                                                       // one smooth skull + face
   for (const sx of [-1, 1]) {
-    hm(new THREE.SphereGeometry(0.026, 10, 8), mats.skin, sx * 0.098, -0.008, -0.006, 0.45, 1, 0.78);  // ear
-    hm(new THREE.SphereGeometry(0.0135, 12, 8), mats.eyeW, sx * 0.036, 0.01, 0.093, 1.1, 0.8, 0.55);   // eye white
-    hm(new THREE.SphereGeometry(0.0082, 10, 8), mats.iris, sx * 0.036, 0.01, 0.099, 1, 1, 0.5);        // iris
-    hm(new THREE.SphereGeometry(0.0152, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.34), mats.skin, sx * 0.036, 0.0108, 0.0932, 1.12, 0.85, 0.66).rotation.x = 0.12; // upper eyelid
+    // ear: a shell tilted back and flared out, with the curled rim (helix) and an earlobe
+    const ear = new THREE.Group(); ear.position.set(sx * 0.096, -0.012, -0.01); ear.rotation.set(-0.18, sx * 0.42, 0); head.add(ear);
+    const ea = (geo, px, py, pz, sx2, sy2, sz2) => { const m = new THREE.Mesh(geo, mats.skin); m.position.set(px, py, pz); m.scale.set(sx2, sy2, sz2); m.castShadow = true; ear.add(m); return m; };
+    ea(new THREE.SphereGeometry(0.024, 14, 10), 0, 0, 0, 0.32, 1, 0.72);
+    const helix = ea(new THREE.TorusGeometry(0.0195, 0.0042, 6, 18, Math.PI * 1.45), sx * 0.003, 0.002, -0.001, 1, 1.15, 0.8);
+    helix.rotation.set(0, Math.PI / 2, -Math.PI * 0.62);
+    ea(new THREE.SphereGeometry(0.008, 10, 8), sx * 0.002, -0.022, 0.004, 0.8, 1, 0.9);   // lobe
+    hm(new THREE.SphereGeometry(0.0135, 14, 10), mats.eyeW, sx * 0.036, 0.009, 0.0885, 1.05, 0.78, 0.55); // eye white
+    hm(new THREE.SphereGeometry(0.0092, 14, 10), mats.iris, sx * 0.036, 0.0085, 0.0935, 1, 1, 0.45);       // iris
+    hm(new THREE.SphereGeometry(0.0036, 8, 6), mats.pupil, sx * 0.036, 0.0085, 0.0975, 1, 1, 0.4);         // pupil
+    hm(new THREE.SphereGeometry(0.0152, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.34), mats.skin, sx * 0.036, 0.0098, 0.0888, 1.1, 0.85, 0.66).rotation.x = 0.12; // upper eyelid
+    const lash = hm(new THREE.TorusGeometry(0.0128, 0.0011, 4, 14, Math.PI * 0.8), mats.lash, sx * 0.036, 0.0095, 0.093, 1.08, 0.72, 1);   // upper lash line
+    lash.rotation.set(-0.35, 0, Math.PI * 0.1);
     // eyebrow: a thin tapered arch lying on the brow ridge
     for (const [ox, oy, rz, len] of [[0.026, 0.0285, 0.05, 0.016], [0.043, 0.029, -0.2, 0.014]]) {
       const b = hm(new THREE.CapsuleGeometry(fem ? 0.002 : 0.0026, len, 4, 8), mats.brow, sx * ox, oy, 0.1035 - 0.004 * (ox - 0.026) / 0.017, 1, 1, 0.45);
       b.rotation.set(0, sx * 0.35 * (ox - 0.02) / 0.02, Math.PI / 2 - sx * rz);
     }
   }
-  const lp = hm(new THREE.CapsuleGeometry(0.0042, 0.026, 4, 10), mats.lip, 0, -0.0525, 0.1035, 1, 1, 0.5); lp.rotation.z = Math.PI / 2;   // lip line
+  const lp = hm(new THREE.CapsuleGeometry(0.0026, 0.026, 4, 10), mats.lip, 0, -0.0525, 0.1035, 1, 0.8, 0.5); lp.rotation.z = Math.PI / 2;   // lip line
   // hair: cap, back, sides; long styles add a ponytail or a bun
   const hair = hm(new THREE.SphereGeometry(0.117, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), mats.hair, 0, 0.006, -0.01, 0.93, 1.03, 1.03); hair.rotation.x = -0.82;   // hairline above the forehead hair.castShadow = true;
   hm(new THREE.SphereGeometry(0.116, 18, 10, Math.PI * 1.02, Math.PI * 0.96, Math.PI * 0.4, Math.PI * (pal.hs === 'short' ? 0.22 : 0.3)), mats.hair, 0, 0.004, -0.012).rotation.x = 0.18;
@@ -2418,14 +2468,15 @@ function makeHead(P, pal, mats) {
 function makePlayerMesh(pal) {
   const fem = pal.fig === 'f';
   const mats = {
-    skin: addRim(stdMat(pal.skin, { roughness: 0.55, emissive: pal.skin, emissiveIntensity: 0.03 }), skinRim(pal.skin)),
+    skin: addRim(stdMat(pal.skin, { roughness: 0.55, emissive: pal.skin, emissiveIntensity: 0.03 }), skinRim(pal.skin), true),
+    face: addRim(stdMat(pal.skin, { roughness: 0.5, emissive: pal.skin, emissiveIntensity: 0.03, vertexColors: true }), skinRim(pal.skin), true),
     shirt: addRim(stdMat(pal.shirt, { roughness: 0.85, normalMap: fabricNormal, normalScale: new THREE.Vector2(0.55, 0.55) }), clothRim(pal.shirt)),
     shorts: addRim(stdMat(pal.shorts, { roughness: 0.85, normalMap: fabricNormal, normalScale: new THREE.Vector2(0.45, 0.45) }), clothRim(pal.shorts)),
     sock: stdMat('#f4f4f2', { roughness: 0.9 }), shoe: stdMat(pal.shoe, { roughness: 0.5 }), sole: stdMat(pal.sole, { roughness: 0.6 }),
-    hair: stdMat(pal.hair, { roughness: 0.75 }), acc: stdMat(pal.acc, { roughness: 0.7 }), frame: stdMat(pal.frame, { roughness: 0.35, metalness: 0.2 }),
+    hair: stdMat(pal.hair, { roughness: 0.6, map: hairTex, bumpMap: hairTex, bumpScale: 1.2 }), acc: stdMat(pal.acc, { roughness: 0.7 }), frame: stdMat(pal.frame, { roughness: 0.35, metalness: 0.2 }),
     frame2: stdMat(pal.frame2, { roughness: 0.4 }), grip: stdMat('#1e1e1e', { roughness: 0.9 }), dark: stdMat('#24170f', { roughness: 0.5 }),
     brow: stdMat(shade(pal.hair, 0.16), { roughness: 0.9 }), mid: stdMat('#ecebe6', { roughness: 0.55 }), out: stdMat('#3b3b3b', { roughness: 0.9 }),
-    eyeW: stdMat('#f2efe8', { roughness: 0.3 }), iris: stdMat('#2a1d14', { roughness: 0.2 }), lip: stdMat(shade(pal.skin, -0.22), { roughness: 0.5 }),
+    eyeW: stdMat('#dfd8cc', { roughness: 0.25 }), iris: stdMat('#4a3220', { roughness: 0.15 }), pupil: stdMat('#050505', { roughness: 0.1 }), lash: stdMat('#151010', { roughness: 0.9 }), lip: stdMat(shade(pal.skin, -0.22), { roughness: 0.5 }),
     strings: new THREE.MeshStandardMaterial({ color: '#f2f2e6', map: stringTex, alphaMap: stringTex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.6 })
   };
   mats.shirt.side = THREE.DoubleSide; mats.shorts.side = THREE.DoubleSide;
@@ -2444,23 +2495,23 @@ function makePlayerMesh(pal) {
     P['leg' + s].bonesList.forEach(b => g.add(b));
     P['sock' + s] = add(limbGeo([[0, 0.034], [0.05, 0.036], [0.1, 0.037], [0.11, 0.037]], 0.11), mats.sock);
     P['shoe' + s] = makeShoe(mats); g.add(P['shoe' + s]);
-    P['shortL' + s] = add(limbGeo([[-0.02, 0.09 * lk], [0.08, 0.104 * lk], [0.17, 0.112 * lk], [0.18, 0.112 * lk]], 0.18, {}, 18), mats.shorts);
+    P['shortL' + s] = add(limbGeo([[-0.02, 0.085 * lk], [0.08, 0.104 * lk], [0.17, 0.112 * lk], [0.18, 0.112 * lk]], 0.18, {}, 18), mats.shorts);
     // whole arm: upper arm 0.30 m + forearm 0.29 m, biceps in front, triceps and elbow point behind
     P['arm' + s] = addM(skinLimb(prof([[-0.012, 0], [-0.004, 0.034], [0.02, 0.048], [0.05, 0.051], [0.12, 0.047], [0.2, 0.041], [0.27, 0.035], [0.3, 0.034], [0.33, 0.038],
       [0.37, 0.043], [0.44, 0.037], [0.53, 0.029], [0.575, 0.026], [0.6, 0]]), 0.3, 0.29,
       { front: [[0.13, 0.06, 0.12]], back: [[0.1, 0.07, 0.1], [0.315, 0.03, 0.14]] }, 0.035, mats.skin));
     P['arm' + s].bonesList.forEach(b => g.add(b));
-    P['sleeve' + s] = add(limbGeo([[-0.02, 0], [-0.015, 0.04 * lk], [0, 0.058 * lk], [0.06, 0.064 * lk], [0.12, 0.068 * lk], [0.125, 0.067 * lk]], 0.12), mats.shirt);
+    P['sleeve' + s] = add(limbGeo([[-0.02, 0], [-0.015, 0.04 * lk], [0, 0.056 * lk], [0.06, 0.06 * lk], [0.12, 0.063 * lk], [0.125, 0.062 * lk]], 0.12), mats.shirt);
     P['hand' + s] = makeHand(mats.skin, lk); g.add(P['hand' + s]);
     P['shoulder' + s] = add(new THREE.SphereGeometry(0.038 * lk, 16, 12), mats.shirt);
   }
   P.wrist = add(new THREE.CylinderGeometry(0.036, 0.036, 1, 14), mats.acc);
-  P.hem = add(new THREE.CylinderGeometry(0.86, 1.0, 1, 28, 1, true), mats.shirt);
+  P.hem = add(new THREE.CylinderGeometry(0.66, 1.0, 1, 32, 3, true), mats.shirt);
   P.torso = add(torsoGeo(fem), mats.shirt);
-  P.collar = add(new THREE.TorusGeometry(0.066, 0.013, 8, 20), mats.shirt);
+  P.collar = add(new THREE.TorusGeometry(0.074, 0.012, 8, 24), mats.shirt);
   P.hips = add(shortsGeo(fem), mats.shorts);
   if (pal.bot === 'skirt') { P.skirt = add(skirtGeo(), mats.shorts); P.skirt.matrixAutoUpdate = false; }
-  P.neck = add(limbGeo([[-0.02, 0.05 * lk], [0.05, 0.047 * lk], [0.11, 0.046 * lk], [0.12, 0]], 0.11), mats.skin);
+  P.neck = add(limbGeo([[-0.03, 0.072 * lk], [0.0, 0.066 * lk], [0.04, 0.058 * lk], [0.08, 0.055 * lk], [0.11, 0.053 * lk], [0.12, 0]], 0.11), mats.skin);
   makeHead(P, pal, mats);
   // racket (local frame: y = shaft direction, x = across, z = face normal)
   const rk = new THREE.Group(); g.add(rk); P.racket = rk;
@@ -2479,7 +2530,7 @@ function makePlayerMesh(pal) {
 }
 function setPlayerPal(P, pal) {
   const m = P.mats;
-  m.skin.color.set(pal.skin); m.shirt.color.set(pal.shirt); m.shorts.color.set(pal.shorts); m.shoe.color.set(pal.shoe); m.sole.color.set(pal.sole);
+  m.skin.color.set(pal.skin); if (m.face) { m.face.color.set(pal.skin); m.face.emissive.set(pal.skin); if (m.face.userData.rim) m.face.userData.rim.value.copy(skinRim(pal.skin)); } m.shirt.color.set(pal.shirt); m.shorts.color.set(pal.shorts); m.shoe.color.set(pal.shoe); m.sole.color.set(pal.sole);
   m.hair.color.set(pal.hair); if (m.brow) m.brow.color.set(shade(pal.hair, 0.16)); m.acc.color.set(pal.acc); m.frame.color.set(pal.frame); m.frame2.color.set(pal.frame2);
   if (m.lip) m.lip.color.set(shade(pal.skin, -0.22));
   if (m.skin.userData.rim) m.skin.userData.rim.value.copy(skinRim(pal.skin));
@@ -2552,7 +2603,7 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   setBasis(P.hips, hx.clone().multiplyScalar(0.19 * kb * (0.4 + 0.6 * BD[1]) * (P.fem ? 1.05 : 1) * (1 + 0.025 * Math.sin((p.run || 0) * 2.1 + 1) * clamp((p.mv || 0) / 4, 0, 1))), yv.clone().multiplyScalar(0.22 * kb), hz.clone().multiplyScalar(0.135 * kb), J.pel.clone().addScaledVector(yv, -0.03 * kb));
   setLimb(P.neck, J.neck.clone().addScaledVector(yv, -0.03 * kb), J.neck.clone().lerp(J.head, 0.6), kb * (P.fem ? 0.9 : 1), zv);
   // head orientation: look toward the net (body forward) using torso frame
-  P.head.position.copy(J.head); P.head.scale.setScalar(kb);
+  P.head.position.copy(J.head); P.head.scale.set(kb * 0.86, kb, kb * 0.97);
   _m.makeBasis(xv, yv, zv); P.head.quaternion.setFromRotationMatrix(_m);
   // eyes on the ball: turn the head toward it (within what a neck can do), otherwise look ahead
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
@@ -2580,10 +2631,11 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   if (sp.off.length() > 0.09) sp.off.setLength(0.09);
   const runA = clamp((p.mv || 0) / 4, 0, 1), flut = 1 + 0.035 * Math.sin((p.run || 0) * 2.1) * runA;
   // shirt hem swings behind the body
-  const hy = yv.clone().multiplyScalar(0.1).addScaledVector(sp.off, -0.7).normalize();
+  const hy = yv.clone().addScaledVector(sp.off, -1.5).normalize();   // the hem only tilts a few degrees as the body accelerates
   const hxv = hx.clone().lerp(xv, 0.3).addScaledVector(hy, -hx.dot(hy)).normalize(), hzv = hxv.clone().cross(hy).normalize();
-  const hemTop = J.pel.clone().addScaledVector(yv, 0.075 * kb);
-  setBasis(P.hem, hxv.multiplyScalar(0.212 * kb * flut * (0.4 + 0.6 * BD[1])), hy.clone().multiplyScalar(0.1 * kb), hzv.multiplyScalar(0.153 * kb * flut * (0.4 + 0.6 * BD[1])), hemTop.addScaledVector(hy, -0.05 * kb));
+  // the lower shirt: starts inside the torso shell (no visible seam) and flares out over the shorts' waistband
+  const hemTop = J.pel.clone().addScaledVector(yv, 0.1 * kb);
+  setBasis(P.hem, hxv.multiplyScalar(0.214 * kb * flut * (0.4 + 0.6 * BD[1])), hy.clone().multiplyScalar(0.14 * kb), hzv.multiplyScalar(0.15 * kb * flut * (0.4 + 0.6 * BD[1])), hemTop.addScaledVector(hy, -0.07 * kb));
   // tennis skirt: hangs from the waist, flares and swings with the hips
   if (P.skirt) {
     const sy = yv.clone().addScaledVector(sp.off, -4).normalize();
