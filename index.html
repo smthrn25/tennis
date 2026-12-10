@@ -76,6 +76,10 @@
   #pauseBtn{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));pointer-events:auto;
     width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(8,20,15,.75);font-size:16px}
   #netTag{position:absolute;right:max(58px,calc(env(safe-area-inset-right) + 58px));top:max(18px,calc(env(safe-area-inset-top) + 10px));font-size:11px;color:rgba(255,255,255,.55)}
+  #rallyTag{position:absolute;left:50%;top:max(52px,calc(env(safe-area-inset-top) + 44px));transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe14a;text-shadow:0 2px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
+  #rallyTag.on{opacity:1}
+  #rallyTag.bump{animation:rbump .25s ease-out}
+  @keyframes rbump{from{transform:translateX(-50%) scale(1.45)}to{transform:translateX(-50%) scale(1)}}
   #actBar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
   #actBar button{display:none;padding:9px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(8,20,15,.85);font-size:14px;font-weight:700}
   #actBar button.on{display:block}
@@ -142,6 +146,7 @@
   </tbody></table></div>
   <div id="actBar"><button id="bChal">挑戰鷹眼</button><button id="bReplay">▶ 重播</button></div>
   <span id="netTag"></span>
+  <div id="rallyTag"></div>
   <button id="pauseBtn" aria-label="暫停">❚❚</button>
 </div>
 <div id="ctl">
@@ -1002,6 +1007,9 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
     Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls });
   } else type = doHit(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side);
   hitFeedback(p, type, cls, true, c);
+  // consecutive perfect hits: a counter over the player's head and a chime that climbs
+  L.pStreak = cls === 'perfect' ? (L.pStreak || 0) + 1 : 0;
+  if (L.pStreak >= 2) { addPop(p, `完美 ×${L.pStreak}`, '', L.pStreak >= 5 ? '#ffb02e' : '#ffe14a', true); sfx.chime(L.pStreak); if (L.pStreak % 5 === 0) sfx.gasp(0.7); }
   const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
   const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
   if (tier === 2) addPop(p, '飛撲！', '救回來了，快爬起來', '#7fd8ff');
@@ -1880,7 +1888,7 @@ function skeleton(p, tNow) {
   const kp = s => V(s * 0.1 + Math.sin(twH) * 0.6, 0, Math.cos(twH));
   const LL = ik(hipL, fL, D.thigh, D.shin, kp(-1)), LR = ik(hipR, fR, D.thigh, D.shin, kp(1));
   const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps,
-    two: Kf.two, ptL, ptR, twH,
+    two: Kf.two, ptL, ptR, twH, brake,
     // strings face the target through contact; otherwise the face is held side-on, as a real grip holds it
     face: ps.k === 'ready' || prep ? 0 : bump(ps.u, 0.72, 0.92, 1.12, 1.45) };
   if (dv) {
@@ -3513,7 +3521,7 @@ function smoothSk(p, raw, dt) {
   const d = raw.dir, q = sm.dir;
   if (!q || !sm.ok) sm.dir = { x: d.x, y: d.y, d: d.d }; else { q.x += (d.x - q.x) * aArm; q.y += (d.y - q.y) * aArm; q.d += (d.d - q.d) * aArm; }
   out.dir = vnorm(sm.dir);
-  for (const k of ['two', 'ptL', 'ptR', 'twH']) { const r = raw[k] || 0; sm[k] = sm.ok && sm[k] != null ? sm[k] + (r - sm[k]) * aLeg : r; out[k] = sm[k]; }
+  for (const k of ['two', 'ptL', 'ptR', 'twH', 'face', 'brake']) { const r = raw[k] || 0; sm[k] = sm.ok && sm[k] != null ? sm[k] + (r - sm[k]) * aLeg : r; out[k] = sm[k]; }
   sm.ok = true;
   return out;
 }
@@ -3536,6 +3544,9 @@ function update3D(dt) {
     p.vibT = Math.max(0, (p.vibT || 0) - dt);
     visState(p, dt, inst);
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
+    p.sqT = Math.max(0, (p.sqT || 0) - dt);
+    const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && p.lg.t < 0.05);
+    if (hardStop && !p.sqT && !L.paused) { p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.skid(); else sfx.squeak(vol); }
     const P = playerMeshes[p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
@@ -3914,7 +3925,7 @@ function umpireScore(ev, w) {
 
 /* ================= AUDIO / HAPTICS ================= */
 const sfx = (() => {
-  let ac = null, nb = null, amb = null;
+  let ac = null, nb = null, amb = null, humO = null, humG = null;
   const ok = () => settings.sfx === '1' && ac;
   function init() {
     if (!ac) {
@@ -3958,20 +3969,36 @@ const sfx = (() => {
     hit(type = 'drive', cls = 'good', c = 0, kmh = 90) {
       if (!ok()) return;
       if (typeof type === 'number') { kmh = type * 100; type = 'drive'; }
-      const v = clamp(0.55 + kmh / 260, 0.5, 1.25);
-      if (cls === 'poor') { noise(0.09, 850, 1.4, 0.45 * v); tone(380, 150, 0.09, 0.3 * v, 'triangle'); tone(95, 60, 0.08, 0.22 * v); return; }
-      const soft = type === 'slice' || type === 'drop' || type === 'volley' || type === 'dive';
-      noise(soft ? 0.05 : 0.07, soft ? 1600 : 2400, 1.1, 0.55 * v);
-      tone(type === 'flat' || type === 'smash' || type === 'serve' ? 1350 : 1050, 230, 0.06, 0.3 * v, 'triangle');
-      noise(0.018, 5200, 0.8, 0.22 * v);
-      tone(120, 55, 0.11, (0.16 + c * 0.25 + (type === 'smash' || type === 'serve' ? 0.22 : 0)) * v);
-      if (cls === 'perfect') { tone(2600, 2550, 0.12, 0.07, 'sine', 0.008); tone(1750, 1740, 0.16, 0.05, 'sine', 0.008); }
+      const v = clamp(0.55 + kmh / 260, 0.5, 1.25), j = () => 1 + (Math.random() - 0.5) * 0.09;   // no two hits sound exactly alike
+      if (cls === 'poor') { noise(0.09, 850 * j(), 1.4, 0.45 * v); tone(380 * j(), 150, 0.09, 0.3 * v, 'triangle'); tone(95, 60, 0.08, 0.22 * v); return; }
+      const soft = type === 'slice' || type === 'drop' || type === 'volley' || type === 'dive', hard = type === 'flat' || type === 'smash' || type === 'serve';
+      noise(soft ? 0.05 : 0.07, (soft ? 1600 : 2400) * j(), 1.1, 0.55 * v);
+      tone((hard ? 1350 : 1050) * j(), 230, 0.06, 0.3 * v, 'triangle');
+      noise(0.018, 5200 * j(), 0.8, 0.22 * v);
+      tone(120 * j(), 55, 0.11, (0.16 + c * 0.25 + (type === 'smash' || type === 'serve' ? 0.22 : 0)) * v);
+      // the string bed rings for a moment after the ball leaves it
+      const r = j(); tone(640 * r, 615 * r, 0.16, 0.06 * v); tone(965 * r, 940 * r, 0.11, 0.035 * v);
+      if (cls === 'perfect') { noise(0.012, 7200, 0.7, 0.32 * v); tone(2600, 2550, 0.12, 0.07, 'sine', 0.008); tone(1750, 1740, 0.16, 0.05, 'sine', 0.008); tone(80, 42, 0.16, 0.3 * v); }
     },
     smash() { if (!ok()) return; noise(0.07, 2800, 0.6, 0.7); tone(190, 70, 0.12, 0.5, 'square'); noise(0.3, 650, 0.8, 0.35, 0.03); swell(1.1, 520, 0.1, 0.15); },
     thud() { if (!ok()) return; tone(90, 45, 0.2, 0.4); noise(0.18, 400, 0.8, 0.3); },
     skid() { if (!ok()) return; noise(0.14, 3200, 0.7, 0.12); },
     whoosh(v = 1) { if (!ok()) return; noise(0.16, 1400, 0.6, 0.18 * v); },
-    full() { if (!ok()) return; tone(1320, 1320, 0.06, 0.06); },
+    full() { if (!ok()) return; tone(1320, 1320, 0.06, 0.06); tone(1980, 1980, 0.08, 0.04, 'sine', 0.05); },
+    // rising hum while the shot is charged (pitch follows the charge), faded out on release
+    hum(on, c = 0) {
+      if (!ac) return;
+      if (on && ok() && !humO) { humO = ac.createOscillator(); humO.type = 'triangle'; humG = ac.createGain(); humG.gain.value = 0; humO.connect(humG).connect(ac.destination); humO.start(); }
+      if (!humO) return;
+      const t = ac.currentTime;
+      humO.frequency.setTargetAtTime(170 + 300 * c, t, 0.05);
+      humG.gain.setTargetAtTime(on && ok() ? 0.018 + 0.03 * c : 0, t, on ? 0.06 : 0.04);
+      if (!on) { const o = humO; humO = null; setTimeout(() => { try { o.stop(); } catch (e) {} }, 300); }
+    },
+    // sneaker on a hard court
+    squeak(v = 1) { if (!ok()) return; const r = 1 + (Math.random() - 0.5) * 0.2; tone(2100 * r, 2900 * r, 0.07, 0.035 * v, 'square'); tone(2500 * r, 3300 * r, 0.06, 0.028 * v, 'sawtooth', 0.045); },
+    // perfect-hit streak: a bright chime that climbs with the streak
+    chime(n) { if (!ok()) return; const f = 1320 * Math.pow(2, Math.min(n - 2, 8) / 12); tone(f, f, 0.12, 0.06); tone(f * 1.5, f * 1.5, 0.16, 0.04, 'sine', 0.06); },
     toss() { if (!ok()) return; noise(0.05, 600, 1, 0.12); },
     catchBall() { if (!ok()) return; noise(0.05, 500, 1, 0.18); tone(300, 200, 0.05, 0.1); },
     bounce(v = 0.5) { if (!ok()) return; const clay = S && S.cfg.surface === 'clay', grass = S && S.cfg.surface === 'grass';
@@ -4450,15 +4477,44 @@ function ipApply(a) {
   return true;
 }
 function ipRestore() { const c = IP.cur, b = S.ball; b.x = c.b[0]; b.y = c.b[1]; b.z = c.b[2]; S.players.forEach((p, i) => { p.x = c.p[i][0]; p.z = c.p[i][1]; }); IP.cur = null; }
+// a clean winner (single player): once the ball has landed in and the opponent cannot get to it even with a
+// dive, time slows to ~1/3 for a moment so you can watch it go past
+let rallyShown = -1;
+function updateRallyTag() {
+  const el = document.getElementById('rallyTag'); if (!el) return;
+  const n = S && !L.replay && (S.phase === 'inPlay' || S.phase === 'pointOver') ? S.rally : 0;
+  if (n === rallyShown) return; rallyShown = n;
+  el.classList.toggle('on', n >= 5);
+  if (n >= 5) { el.textContent = `${n} 拍`; el.style.color = n >= 15 ? '#ff7a4a' : n >= 10 ? '#ffb02e' : '#ffe14a'; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function winnerCam(dt) {
+  if (L.slow) { L.slow.t -= dt; if (L.slow.t <= 0) L.slow = null; }
+  if (!S || S.cfg.mode !== 'ai' || L.replay || L.paused || S.phase !== 'inPlay') return;
+  const b = S.ball, o = S.players[1 - S.local];
+  if (!b.act || b.dead || b.lh !== S.local || b.bounces < 1 || L.slowSeq === S.hitSeq) return;
+  const pc = predictContact(o, 1.2);
+  if (pc && pc.d < reachOf() + 1.6 + 5.5 * pc.t) return;     // reachable: in range of a dive once it has run there
+  L.slowSeq = S.hitSeq; L.slow = { t: 0.75, T: 0.75 }; L.fovKick = { t: 0.4, T: 0.4, k: 3 }; sfx.gasp(0.9); vibrate([10, 20, 10]);
+}
+function timeScale() {
+  if (!L.slow) return 1;
+  const u = 1 - L.slow.t / L.slow.T;                     // 0 -> 1 over the effect
+  return u < 0.1 ? lerp(1, 0.3, u / 0.1) : u > 0.75 ? lerp(0.3, 1, (u - 0.75) / 0.25) : 0.3;
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt0 = Math.min(0.05, (now - last) / 1000); last = now;
+  winnerCam(dt0);
+  const dt = dt0 * timeScale();
+  if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) : 0); } else sfx.hum(false);
+  updateRallyTag();
   const h = 1 / 120; let alpha = 1;
   if (S && !L.paused && !L.replay) {
     if (L.hitStop > 0) L.hitStop -= dt;
     else { acc += dt; let n = 0; while (acc >= h && n < 12) { ipSave(); tick(h); acc -= h; n++; } if (n >= 12) acc = 0; alpha = acc / h; }
   } else IP.ok = false;
-  if (S) sfx.ambient(S.phase === 'inPlay' || S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
+  // the crowd murmur builds as a rally gets longer
+  if (S) sfx.ambient(S.phase === 'inPlay' ? 0.004 + Math.min(0.03, Math.max(0, S.rally - 3) * 0.0035) : S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
   const ip = !!S && !L.replay && !L.paused && L.hitStop <= 0 && ipApply(alpha);
   controlsWatchdog(dt); viewportCheck(dt);
   try { render(dt); } catch (e) { console.error(e); }
