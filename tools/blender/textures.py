@@ -32,6 +32,18 @@ a = a / mean * 0.8
 lum = a.mean(axis=2, keepdims=True)
 a = lum + (a - lum) * 1.2             # keep the relative redness of lips/cheeks
 Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, 'skin.jpg'), quality=88)
+# skin micro-relief: the system skins have no normal map, so one is derived from the colour map - the fine detail
+# (pores, creases, stubble) is taken as height (high-pass of the luminance) and turned into normals
+from PIL import ImageFilter
+L0 = Image.open(os.path.join(D, skin)).convert('L').resize((1024, 1024), Image.LANCZOS)
+h = np.asarray(L0).astype(np.float32) / 255
+lo = np.asarray(L0.filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+hp = np.clip(h - lo, -0.12, 0.12)
+gx = np.zeros_like(hp); gy = np.zeros_like(hp)
+gx[:, 1:-1] = (hp[:, 2:] - hp[:, :-2]) * 0.5; gy[1:-1, :] = (hp[2:, :] - hp[:-2, :]) * 0.5
+k = 6.0
+n = np.stack([-gx * k, gy * k, np.ones_like(hp)], axis=2); n /= np.linalg.norm(n, axis=2, keepdims=True)
+Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8)).save(os.path.join(out, 'skin_n.jpg'), quality=90)
 suitn = 'male_casualsuit06' if male else 'female_casualsuit02'
 sd = os.path.join(D, 'clothes', suitn)
 base = os.path.join(sd, suitn + '_diffuse.png'); ao = os.path.join(sd, suitn + '_ao.png')
@@ -48,7 +60,7 @@ for name, lv in (('shirt', 0.9), ('shorts', 0.86)):
     g = lv * (0.4 + 0.6 * aoi)
     Image.fromarray((np.clip(np.repeat(g[..., None], 3, axis=2), 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, name + '.jpg'), quality=85)
 Image.open(os.path.join(sd, suitn + '_normal.png')).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(out, 'suit_n.jpg'), quality=90)
-for k, h in {'short': 'hair/short02/short02_diffuse.png' if male else 'hair/bob02/bob02_diffuse.png', 'pony': 'hair/ponytail01/ponytail01_diffuse.png', 'bun': 'hair/braid01/braid01_diffuse.png'}.items():
+for k, h in {'short': 'hair/short02/short02_diffuse.png' if male else 'hair/bob02/bob02_diffuse.png', 'pony': 'hair/ponytail01/ponytail01_diffuse.png', 'bun': 'hair/braid01/braid01_diffuse.png', 'swept': 'hair/short04/short04_diffuse.png'}.items():
     norm(os.path.join(D, h), 512, 0.8).save(os.path.join(out, 'hair_' + k + '.png'))
 Image.open(os.path.join(D, 'teeth/teeth_base/teeth.png')).convert('RGB').resize((256, 256)).save(os.path.join(out, 'teeth.jpg'), quality=85)
 Image.open(os.path.join(D, 'tongue/tongue01/tongue01_diffuse.png')).convert('RGB').resize((256, 256)).save(os.path.join(out, 'tongue.jpg'), quality=85)

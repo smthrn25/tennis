@@ -307,7 +307,7 @@
   <label class="f">難度</label>
   <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
   <label class="f">AI 打法</label>
-  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button></div>
+  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button></div>
   <label class="f">賽制</label>
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">場地</label>
@@ -345,18 +345,20 @@
 <div class="screen" id="scLook"><div class="card wide">
   <h2>球員外觀</h2>
   <canvas id="lookPrev" width="300" height="340"></canvas>
+  <button class="btn pri" id="lookLegend">套用「傳奇單反」造型（致敬型）</button>
+  <p class="tiny">致敬經典草地冠軍的風格：全白球衣、往後梳的頭髮配頭巾、精瘦身形、單手反拍，擊球後頭會長時間停在擊球點。不是任何真人的臉或名字。</p>
   <label class="f">上衣</label><div class="sw" data-look="shirt"></div>
   <label class="f">褲子／裙子</label><div class="sw" data-look="shorts"></div>
   <label class="f">膚色</label><div class="sw" data-look="skin"></div>
   <label class="f">髮色</label><div class="sw" data-look="hair"></div>
   <label class="f">頭飾</label>
-  <div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
+  <div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="bandana">頭巾</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
   <label class="f">體型</label>
   <div class="seg" data-lookseg="build"><button data-v="slim">精瘦</button><button data-v="std">標準</button><button data-v="strong">壯碩</button></div>
   <label class="f">體態</label>
   <div class="seg" data-lookseg="fig"><button data-v="m">男</button><button data-v="f">女</button></div>
   <label class="f">髮型</label>
-  <div class="seg" data-lookseg="hs"><button data-v="short">短髮</button><button data-v="pony">馬尾</button><button data-v="bun">包頭</button></div>
+  <div class="seg" data-lookseg="hs"><button data-v="short">短髮</button><button data-v="swept">往後梳</button><button data-v="pony">馬尾</button><button data-v="bun">包頭</button></div>
   <label class="f">下身</label>
   <div class="seg" data-lookseg="bot"><button data-v="shorts">短褲</button><button data-v="skirt">網球裙</button></div>
   <label class="f">反拍</label>
@@ -478,14 +480,18 @@ function sanitizeLook(l, def) {
   l = (l && typeof l === 'object') ? l : {};
   const o = {};
   for (const k of ['shirt', 'shorts', 'skin', 'hair']) o[k] = HEX.test(l[k] || '') ? l[k] : def[k];
-  o.head = ['band', 'cap', 'none'].includes(l.head) ? l.head : def.head;
+  o.head = ['band', 'bandana', 'cap', 'none'].includes(l.head) ? l.head : def.head;
   o.bh = ['1', '2'].includes(l.bh) ? l.bh : (def.bh || '2');
   o.build = ['slim', 'std', 'strong'].includes(l.build) ? l.build : (def.build || 'std');
   o.fig = ['m', 'f'].includes(l.fig) ? l.fig : (def.fig || 'm');
-  o.hs = ['short', 'pony', 'bun'].includes(l.hs) ? l.hs : (def.hs || 'short');
+  o.hs = ['short', 'swept', 'pony', 'bun'].includes(l.hs) ? l.hs : (def.hs || 'short');
+  o.leg = l.leg === '1' ? '1' : undefined;
   o.bot = ['shorts', 'skirt'].includes(l.bot) ? l.bot : (def.bot || 'shorts');
   return o;
 }
+// "legend" archetype - an elegant all-court player with a one-handed backhand, in the spirit of the classic
+// Wimbledon champions: all-white kit, swept hair under a bandana, tall and lean. No real player's face, name or logo.
+const LEGEND_LOOK = { shirt: '#f4f4ef', shorts: '#f4f4ef', skin: '#e6bf9c', hair: '#4a3324', head: 'bandana', bh: '1', build: 'slim', fig: 'm', hs: 'swept', bot: 'shorts', leg: '1' };
 const LOOK_DEF = { shirt: '#d63f37', shorts: '#f3f3f1', skin: '#d9a07a', hair: '#24180f', head: 'band', bh: '2', build: 'std', fig: 'm', hs: 'short', bot: 'shorts' };
 let myLook = sanitizeLook(store.get('look', null), LOOK_DEF);
 const _sc = {};
@@ -500,9 +506,11 @@ function lum(hex) { const [r, g, b] = rgbOf(hex); return (0.299 * r + 0.587 * g 
 function colDist(a, b) { const A = rgbOf(a), B = rgbOf(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
 function palFrom(lk) {
   const dark = lum(lk.shirt) < 0.3, light = lum(lk.shirt) > 0.85;
-  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts',
-    acc: light ? '#2a2a2a' : '#ffffff', shoe: '#f6f6f6', sole: light ? '#2f6fd8' : lk.shirt, frame: dark ? '#e8e8e8' : '#1d1d1d', frame2: light ? '#2f6fd8' : lk.shirt };
+  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts', leg: lk.leg === '1',
+    acc: lk.leg === '1' ? '#f2f2ec' : light ? '#2a2a2a' : '#ffffff', shoe: '#f6f6f6', sole: light ? '#2f6fd8' : lk.shirt, frame: dark ? '#e8e8e8' : '#1d1d1d', frame2: light ? '#2f6fd8' : lk.shirt };
 }
+// the legend as the opponent: in white, unless you are in white too - then a dark kit
+function legendOpp(me) { const l = Object.assign({}, LEGEND_LOOK); if (colDist(me.shirt, l.shirt) < 110) { l.shirt = '#1f2a44'; l.shorts = '#1f2a44'; l.leg = '1'; } return l; }
 function contrastLook(base) {
   const presets = [
     { shirt: '#2f6fd8', shorts: '#1b2742', skin: '#c58a62', hair: '#3a2617', head: 'cap' },
@@ -537,7 +545,9 @@ const STYLES = {
   base: { name: '底線型', rush: 0.05, svv: 0, spin: 1.2, serveAdd: 0, agg: 0.35, cons: 0.05, errK: 0.9 },
   net:  { name: '上網型', rush: 0.55, svv: 0.6, spin: 0.7, serveAdd: 0.03, agg: 0.4, cons: 0, errK: 1 },
   big:  { name: '發球型', rush: 0.15, svv: 0.15, spin: 0.55, serveAdd: 0.13, agg: 0.8, cons: -0.05, errK: 1.15 },
-  all:  { name: '全能型', rush: 0.3, svv: 0.2, spin: 0.9, serveAdd: 0.05, agg: 0.5, cons: 0.02, errK: 1 }
+  all:  { name: '全能型', rush: 0.3, svv: 0.2, spin: 0.9, serveAdd: 0.05, agg: 0.5, cons: 0.02, errK: 1 },
+  // the legend: comes forward a lot, very accurate first serve, slices the backhand, few errors
+  leg:  { name: '傳奇單反', rush: 0.38, svv: 0.3, spin: 0.95, serveAdd: 0.09, agg: 0.58, cons: 0.06, errK: 0.85 }
 };
 const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead
 const POST_DRAG = 0.45, PLAYER_SPEED = 6.2, HUMAN_REACH = 1.85, HUMAN_ERR = 2.0;
@@ -617,6 +627,7 @@ function setupPoint() {
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
+  for (const p of S.players) p.fat = Math.min(p.fat || 0, 0.9);
   for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
   for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
@@ -1475,6 +1486,10 @@ function visState(p, dt, inst) {
   if (opp && opp.sw && !opp.sw.hit && v.ssW !== opp.sw && opp.sw.tc - opp.sw.t <= 0.045 && !p.down && !L.replay && (S.phase === 'inPlay' || S.phase === 'serveReady')) { v.ssW = opp.sw; v.ss = 0; }
   if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay && !(v.ss >= 0 && v.ss < 0.25)) v.ss = 0; }
   if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.41) v.ss = -1; }
+  // fatigue builds with running and hitting and recovers at rest; sweat builds over the match
+  p.fat = clamp((p.fat || 0) + dt * ((p.mv || 0) > 4 ? 0.07 : (p.mv || 0) > 2 ? 0.025 : -0.045), 0, 1);
+  p.brPh = (p.brPh || 0) + dt * Math.PI * 2 * (0.28 + 0.42 * p.fat);
+  p.sweat = Math.min(1, (p.sweat || 0) + dt * ((p.mv || 0) > 2 ? 0.0035 : 0.0004));
   {
     // chasing a ball that has gone over and is running away: turn and sprint with the back to the net
     const b = S.ball, back = -(p.vbd || 0) * (p.mv || 0);
@@ -1708,6 +1723,7 @@ function aiHit(p, D, ST, tier, d) {
     else if (ST === STYLES.net && r < 0.35) type = 'slice';
     else if (ST === STYLES.all && r < 0.22) type = r < 0.11 ? 'flat' : 'slice';
     else if (ST === STYLES.base && r < 0.08) type = 'slice';
+    else if (ST === STYLES.leg && r < 0.3) type = (b.x - p.x) * rightSign(p) < -0.12 ? 'slice' : r < 0.12 ? 'flat' : 'drive';
   }
   const twk = b.bounces >= 1 && b.y < 1.35 && ((p.sw && !p.sw.hit && p.sw.kind === 'tw') || (p.twPlan && b.vz * p.s > 0.5 && (b.z - p.z) * p.s > -0.6));
   if (twk) type = 'tweener';
@@ -1876,10 +1892,10 @@ function syncScore(gameEnd) {
 
 /* ================= POSE / SKELETON ================= */
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
-const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.11, 0.08);
+const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.035, 0.08);
 const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
-const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.29, -0.04);
+const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.2, -0.04);
 // racket drop: legs drive up, shoulders start to open, the racket head falls behind the back pointing at the ground
 const SVD = K(0.5, [0.24, 1.55, -0.24], [-0.1, 1.72, 0.26], 0, [0.06, -0.95, -0.3], 0.1, 0.06);
 const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25], -0.05, 0.16);
@@ -1887,30 +1903,30 @@ const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0
 const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
 const KEYS = {
   fh: [[0, READY],
-    [0.55, K(1.25, [0.48, 1.28, -0.32], [0.28, 1.3, 0.4], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
+    [0.55, K(1.25, [0.48, 1.28, -0.32], [0.3, 1.3, 0.56], 0, [0.15, 0.75, -0.6], 0.12, 0.06)],
     [0.85, K(1.0, [0.55, 0.88, -0.22], [0.12, 1.24, 0.42], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
-    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.3, 1.16, 0.14], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
-    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.38, 1.1, 0.0], 0, [-0.5, 0.82, 0.12], 0.09, 0.12)],
+    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.12, 1.2, 0.34], 0, [0.93, 0.12, 0.35], 0.09, 0.12)],
+    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.28, 1.15, 0.24], 0, [-0.5, 0.82, 0.12], 0.08, 0.12)],
     [2.0, K(-0.9, [-0.36, 1.36, 0.22], [-0.3, 1.26, 0.14], 0.3, [-0.2, -0.15, -0.97], 0.08, 0.08)],
     [2.3, K(-0.45, [-0.1, 1.12, 0.32], [-0.1, 1.1, 0.3], 0.85, [-0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   bh: [[0, READY],
-    [0.55, K(-1.3, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
-    [0.85, K(-1.05, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
+    [0.55, K(-1.3, [-0.5, 1.16, -0.12], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.12, 0.06)],
+    [0.85, K(-1.05, [-0.58, 0.88, 0.0], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.12, 0.08)],
     [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
     [1.35, K(0.55, [0.04, 1.3, 0.5], [0, 0, 0], 1, [0.5, 0.8, 0.12], 0.09, 0.12)],
-    [2.0, K(0.9, [0.36, 1.36, 0.22], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
-    [2.3, K(0.4, [0.12, 1.12, 0.32], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
+    [2.0, K(0.9, [0.34, 1.34, 0.38], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
+    [2.3, K(0.4, [0.12, 1.12, 0.4], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   vfh: [[0, READY],
     [0.55, K(0.45, [0.42, 1.25, 0.05], [-0.1, 1.2, 0.36], 0, [0.3, 0.85, 0.2], 0.17, 0.1)],
-    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.25, 1.15, 0.2], 0, [0.55, 0.6, 0.5], 0.17, 0.16)],
-    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.25, 1.1, 0.15], 0, [0.45, 0.7, 0.45], 0.15, 0.14)],
+    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.14, 1.2, 0.38], 0, [0.55, 0.6, 0.5], 0.13, 0.16)],
+    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.18, 1.16, 0.34], 0, [0.45, 0.7, 0.45], 0.12, 0.14)],
     [2.0, READY], [2.6, READY]],
   vbh: [[0, READY],
     [0.55, K(-0.65, [-0.36, 1.25, 0.08], [-0.24, 1.26, 0.2], 0.55, [-0.35, 0.85, 0.25], 0.17, 0.1)],
-    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [0.05, 1.15, -0.15], 0, [-0.6, 0.6, 0.5], 0.17, 0.16)],
-    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [0.08, 1.12, -0.18], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
+    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [-0.62, 1.12, -0.08], 0, [-0.6, 0.6, 0.5], 0.13, 0.16)],
+    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.6, 1.1, -0.06], 0, [-0.5, 0.7, 0.45], 0.12, 0.14)],
     [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
@@ -1927,9 +1943,9 @@ const KEYS = {
   // pendulum, racket head up in front, then down and back between the legs; contact under the body or just
   // behind it, a snap of the wrist instead of a follow-through, and the player keeps running
   tw: [[0, READY],
-    [0.55, K(0.1, [0.14, 1.42, 0.32], [-0.36, 1.05, 0.3], 0, [0.1, 0.95, 0.3], 0.12, 0.24)],
-    [0.85, K(0.03, [0.03, 0.9, 0.22], [-0.4, 1.0, 0.25], 0, [0.0, -0.55, 0.84], 0.22, 0.36)],
-    [1.0, K(0.0, [0.0, 0.6, 0.02], [-0.42, 0.95, 0.18], 0, [0.0, -0.86, -0.5], 0.28, 0.42)],
+    [0.55, K(0.1, [0.3, 1.3, 0.3], [-0.36, 1.05, 0.3], 0, [0.4, 0.85, 0.25], 0.12, 0.24)],
+    [0.85, K(0.03, [0.1, 0.86, 0.36], [-0.4, 1.0, 0.25], 0, [0.05, -0.55, 0.84], 0.22, 0.36)],
+    [1.0, K(0.0, [0.02, 0.52, 0.12], [-0.42, 0.95, 0.18], 0, [0.0, -0.86, -0.5], 0.3, 0.42)],
     [1.2, K(0.0, [0.0, 0.62, -0.06], [-0.42, 0.98, 0.15], 0, [0.0, -0.2, -0.98], 0.26, 0.4)],
     [1.8, K(0.15, [0.2, 0.9, 0.12], [-0.32, 1.0, 0.22], 0, [0.15, 0.4, 0.9], 0.14, 0.2)],
     [2.6, READY]],
@@ -1954,8 +1970,8 @@ const KEYS = {
   tn3: [[0, READY],
     [0.45, K(0.2, [0.42, 2.0, 0.08], [-0.42, 2.0, 0.08], 0, [0.15, 1, 0.1], 0.06, -0.04)],
     [0.85, K(0.3, [0.44, 2.02, 0.05], [-0.44, 2.02, 0.05], 0, [0.15, 1, 0.1], 0.04, -0.06)],
-    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
-    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
+    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
+    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
     [2.6, READY]],
   // picking the racket up off the court
   pick: [[0, READY],
@@ -1965,18 +1981,18 @@ const KEYS = {
   // racket throw: wind up over the shoulder, let it go forward and down, then hands on the hips
   thr: [[0, READY],
     [0.55, K(0.55, [0.34, 1.78, -0.22], [-0.2, 1.15, 0.32], 0, [0.15, 0.55, -0.82], 0.06, -0.06)],
-    [0.85, K(-0.35, [0.16, 1.35, 0.62], [-0.28, 1.0, 0.05], 0, [0.0, 0.2, 0.98], 0.14, 0.2)],
-    [1.25, K(-0.55, [-0.05, 1.0, 0.45], [-0.3, 0.95, -0.05], 0, [0.0, -0.6, 0.8], 0.18, 0.3)],
+    [0.85, K(-0.35, [0.16, 1.35, 0.62], [-0.26, 1.02, 0.36], 0, [0.0, 0.2, 0.98], 0.14, 0.2)],
+    [1.25, K(-0.55, [-0.05, 1.0, 0.45], [-0.28, 0.98, 0.32], 0, [0.0, -0.6, 0.8], 0.18, 0.3)],
     [1.7, K(0.0, [0.21, 0.98, -0.07], [-0.21, 0.98, -0.07], 0, [0.2, -0.8, 0.2], 0.05, 0.06)],
     [2.25, K(0.0, [0.21, 0.98, -0.07], [-0.21, 0.98, -0.07], 0, [0.2, -0.8, 0.2], 0.05, 0.1)],
     [2.6, READY]],
   // racket smash: wind up over the head, slam it into the court, one more angry hit
   brk: [[0, READY],
-    [0.6, K(0.3, [0.2, 2.25, -0.15], [-0.15, 1.3, 0.1], 0, [0, 0.6, -0.8], 0.05, -0.05)],
-    [0.85, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
-    [1.2, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
-    [1.45, K(0, [0.2, 0.9, 0.45], [-0.25, 0.95, 0.2], 0, [0.05, -0.4, 0.9], 0.28, 0.28)],
-    [1.6, K(-0.1, [0.18, 0.3, 0.52], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.36, 0.34)],
+    [0.6, K(0.3, [0.2, 2.25, 0.05], [-0.15, 1.3, 0.1], 0, [0, 0.6, -0.8], 0.05, -0.05)],
+    [0.85, K(-0.1, [0.1, 0.36, 0.62], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.34, 0.32)],
+    [1.2, K(-0.1, [0.1, 0.36, 0.62], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.34, 0.32)],
+    [1.45, K(0, [0.2, 0.9, 0.45], [-0.25, 0.98, 0.42], 0, [0.05, -0.4, 0.9], 0.28, 0.28)],
+    [1.6, K(-0.1, [0.1, 0.34, 0.64], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.36, 0.34)],
     [2.15, K(0.1, [0.26, 0.66, 0.06], [-0.22, 0.72, 0.04], 0, [0.3, -0.8, 0.2], 0.06, 0.22)],
     [2.6, READY]]
 };
@@ -2048,7 +2064,7 @@ function shapeSwing(Kf, ps, oneH) {
       const let_go = ease(clamp((u - 0.88) / 0.14, 0, 1)) * (1 - ease(clamp((u - 2.1) / 0.45, 0, 1)));
       two = two * (1 - let_go);
       const open = bump(u, 0.95, 1.25, 2.0, 2.5);
-      lh = [lerp(lh[0], -0.5, open), lerp(lh[1], 1.12, open), lerp(lh[2], -0.32, open)];
+      lh = [lerp(lh[0], -0.66, open), lerp(lh[1], 1.15, open), lerp(lh[2], -0.22, open)];
       if (oneH) {
         tw = lerp(tw, -1.25, back * 0.6); tw = lerp(tw, 0.15, fin * 0.7);
         if (t !== 'slice' && t !== 'drop') { rh = [lerp(rh[0], 0.22, fin * 0.7), lerp(rh[1], 1.58, fin * 0.6), lerp(rh[2], 0.42, fin * 0.7)]; dir = [lerp(dir[0], 0.2, fin * 0.6), lerp(dir[1], 0.9, fin * 0.6), lerp(dir[2], 0.1, fin * 0.6)]; }
@@ -2121,7 +2137,11 @@ function skeleton(p, tNow) {
   if (runW > 0.04) {
     const sprint = clamp((spd - 3) / 3, 0, 1);
     // racket arm: racket carried up in front, swinging only a little; free arm bent at ~90° and pumping with the legs
-    const RUN = K(0, [0.26, 1.12 + Math.abs(sn) * 0.03, 0.24 + 0.08 * sn], [-0.24, 1.08 + 0.08 * Math.max(0, -sn), 0.1 - (0.24 + 0.1 * sprint) * sn], 0, [0.15, 0.85, 0.5], 0.12 + 0.03 * sprint, 0.14 + 0.08 * sprint);
+    // moving a few steps (split step, shuffle): both hands stay on the racket in front; sprinting: the free hand
+    // lets go and the arms swing (a hand half on the grip had ended up on the hip)
+    const SPR = K(0, [0.24, 0.98 + Math.abs(sn) * 0.03, 0.3 + 0.07 * sn], [-0.27, 0.98 + 0.1 * Math.max(0, -sn), 0.14 - (0.26 + 0.1 * sprint) * sn], 0, [0.2, 0.55, 0.8], 0.06 + 0.03 * sprint, 0.16 + 0.1 * sprint);
+    const CARRY = K(0, [0.16, 1.0, 0.34], [0, 1, 0.36], 1, [0.05, 0.6, 0.8], 0.07, 0.12);
+    const go = clamp((spd - 2.6) / 1.4, 0, 1), RUN = go <= 0 ? CARRY : go >= 1 ? SPR : Object.assign(lerpK(CARRY, SPR, go), { two: go < 0.5 ? 1 : 0 });
     Kf = lerpK(Kf, RUN, runW);
   }
   if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * Math.min(1, ps.c)), cr: Kf.cr + 0.05 * Math.min(1, ps.c) });
@@ -2192,6 +2212,9 @@ function skeleton(p, tNow) {
       if (dist > 1e-3 && ps.k !== 'tw') { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
     }
   }
+  // breathing: slow and shallow at rest, faster and deeper after running (the shoulders heave between points)
+  const fat = p.fat || 0, brA = (0.004 + 0.014 * fat) * (swinging ? 0.3 : 1), brPh = (p.brPh || 0);
+  const brY = brA * (0.5 + 0.5 * Math.sin(brPh));
   const latR = runAmt > 0.05 ? Math.abs(vbX || 0) / (Math.hypot(vbX || 0, vbD || 0) || 1) : 0;
   const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
@@ -2205,7 +2228,7 @@ function skeleton(p, tNow) {
   const land = svk ? svk * bump(su, 1.62, 1.78, 1.9, 2.3) : 0;   // absorb the landing on the front leg
   // open stance: weight sits on the outside leg during the backswing
   const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
-  const hipY = D.hipY - 0.07 * brake - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
+  const hipY = D.hipY - 0.07 * brake - Kf.cr * (ground ? 0.8 : 1) - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
   const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
   const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
@@ -2214,7 +2237,7 @@ function skeleton(p, tNow) {
   const hw = D.hw;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
-  const shY = hipY + D.shUp;
+  const shY = hipY + D.shUp + brY;
   const shR = V(sxU + shW * Math.cos(twS), shY - tilt, lean + shU - shW * Math.sin(twS));
   const shL = V(sxU - shW * Math.cos(twS), shY + tilt, lean + shU + shW * Math.sin(twS));
   const neck = V(sxU, shY + D.neckUp, lean + shU + 0.01);
@@ -2223,16 +2246,61 @@ function skeleton(p, tNow) {
   const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
   const rhA = adjH(Kf.rh), lhA = adjH(Kf.lh);
-  let R = ik(shR, V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), D.upper, D.fore, rPole);
+  // Anatomical limits for a hand target (checked by sweeping every pose): the free hand stays in front of the
+  // chest - in the chest's own frame, which turns with the shoulders (the keys are written facing the net, so
+  // once the shoulders turn 60-70 deg a "forward" target ended up beside or behind the back); no hand inside the
+  // torso; the elbow never folds past ~140 deg.
+  const cF = V(Math.sin(twS), 0, Math.cos(twS)), cL = V(Math.cos(twS), 0, -Math.sin(twS));
+  const chestC = V(sxU, shY - 0.14, lean + shU), bellyC = V(pel.x, hipY + 0.1, pel.d);
+  const vsub = (a, b) => V(a.x - b.x, a.y - b.y, a.d - b.d), vdot = (a, b) => a.x * b.x + a.y * b.y + a.d * b.d, vlen = a => Math.sqrt(vdot(a, a));
+  const dMin = Math.sqrt(D.upper * D.upper + D.fore * D.fore - 2 * D.upper * D.fore * Math.cos(40 * Math.PI / 180));
+  // which side of the chest a hand target is on (+ = the right side); a hand reaching across to the other side
+  // must pass in front of the chest - an arm cannot cross behind the back
+  const sideOf = T => vdot(vsub(T, chestC), cL);
+  const reach = (D.upper + D.fore) * 0.97;
+  const safeHand = (T, sh, free, right, rMin = 0.2) => {
+    let t = T;
+    // the rules are applied to where the hand can actually get to: an out-of-reach target leaves the arm pointing
+    // straight at it, and for a far reach across the body that straight line ran through the chest
+    for (let it = 0; it < 4; it++) {
+      const st0 = vsub(t, sh), sl0 = vlen(st0); if (sl0 > reach) t = vadd(sh, st0, reach / sl0);
+      const a = sideOf(t), cross = right ? -a : a, f = vdot(vsub(t, chestC), cF);
+      if (cross > -0.05 && f < 0.32) t = vadd(t, cF, (0.32 - f) * clamp((cross + 0.05) / 0.15, 0, 1)); else break;
+    }
+    { const rel = vsub(t, chestC), f = vdot(rel, cF), a = vdot(rel, cL), need = free && t.y > chestC.y ? 0.16 : 0.26;
+      if (((free && t.y < shY + 0.05) || t.y < shY - 0.05) && f < need && Math.abs(a) < 0.46) t = vadd(t, cF, (need - f) * (1 - Math.max(0, Math.abs(a) - 0.34) / 0.12)); }
+    const ab = vsub(bellyC, chestC), q = clamp(vdot(vsub(t, chestC), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(chestC, ab, q), off = vsub(t, c), dl = vlen(off);
+    if (dl < rMin) t = vadd(c, dl > 1e-3 ? off : cF, rMin / Math.max(dl, 1e-3) * (dl > 1e-3 ? 1 : rMin));
+    const st = vsub(t, sh), sl = vlen(st);
+    if (sl < dMin) t = vadd(sh, st, dMin / Math.max(sl, 1e-3));
+    return t;
+  };
+  // elbow direction: out and back for a hand on its own side; down and forward when the hand reaches across
+  const crossPole = (T, right, base) => { const k = clamp(((right ? -1 : 1) * sideOf(T) + 0.05) / 0.2, 0, 1); return k > 0 ? vnorm(V(lerp(base.x, right ? 0.2 : -0.2, k), lerp(base.y, -1, k), lerp(base.d, 0.75, k))) : base; };
+  // an elbow that would end up inside the chest is pushed out: solve again with the elbow aimed away from the torso
+  const armIK = (sh, T, pole) => {
+    let r = ik(sh, T, D.upper, D.fore, pole);
+    const top = V(chestC.x, shY - 0.03, chestC.d);      // the ribcage reaches up to the collarbones
+    const ab = vsub(bellyC, top), q = clamp(vdot(vsub(r.e, top), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(top, ab, q), off = vsub(r.e, c), dl = vlen(off);
+    if (dl < 0.17) { const out = dl > 1e-3 ? off : cF; r = ik(sh, T, D.upper, D.fore, vnorm(vadd(out, cF, 0.6))); }
+    return r;
+  };
+  const rMinR = 0.2 + 0.1 * clamp(Kf.two, 0, 1);
+  const rT0 = safeHand(V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), shR, false, true, rMinR);
+  let R = armIK(shR, rT0, highElbow ? rPole : crossPole(rT0, true, rPole));
   // move the hand by the gap between the string bed's centre and the ball (twice: the arm may run out of reach)
   for (let it = 0; cA > 0 && it < 2; it++) {
     const Hd = vadd(R.h, dir, 0.47);
-    R = ik(shR, V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), D.upper, D.fore, rPole);
+    const rT = safeHand(V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), shR, false, true, rMinR);
+    R = armIK(shR, rT, highElbow ? rPole : crossPole(rT, true, rPole));
   }
   const grip = R.h;
   const attach = vadd(grip, dir, 0.11);
   const lhT = V(lerp(lhA[0], attach.x, Kf.two), lerp(lhA[1] - (Kf.cr - 0.11) * 0.6, attach.y, Kf.two), lerp(lhA[2], attach.d, Kf.two));
-  const Lf = ik(shL, lhT, D.upper, D.fore, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : V(-0.75, -1, -0.15));
+  // on the grip (two-handed) the left hand goes wherever the racket is; only a free hand gets the limits
+  const lT = Kf.two > 0.5 ? lhT : safeHand(lhT, shL, true, false);
+  // a free arm hangs from the shoulder: the elbow points down (and only a little out), never sticking out sideways
+  const Lf = armIK(shL, lT, crossPole(lT, false, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : vnorm(V(-0.3, -1, -0.05))));
   let fL = V(-0.22 - ssWide, 0.08, 0.03), fR = V(0.22 + ssWide, 0.08, 0.03);
   // heel raise (0..1, the foot pivots on its ball) and toe-down pitch of a lifted foot, per foot
   let htL = 0, htR = 0;
@@ -2263,7 +2331,7 @@ function skeleton(p, tNow) {
   if (ps.k === 'tw') { const w = bump(ps.u, 0.6, 0.9, 1.15, 1.5); fL = V(fL.x - 0.11 * w, fL.y, fL.d); fR = V(fR.x + 0.11 * w, fR.y, fR.d); }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
-    fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
+    fL = V(lerp(fL.x, -0.07, t), 0.08, lerp(fL.d, 0.2, t)); fR = V(lerp(fR.x, 0.15, t), 0.08, lerp(fR.d, -0.17, t));
     // push off the toes, both feet in the air, travel forward; land on the front foot (left), the back leg
     // kicks up behind and then swings through to land beside it
     const drive = bump(ps.u, 0.8, 0.9, 0.93, 1.0), fwd = 0.1 * ease(clamp((ps.u - 0.92) / 0.7, 0, 1)) * t;   // the body itself travels in updateSwing
@@ -3012,7 +3080,7 @@ function makeHead(P, pal, mats) {
     const s3 = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.06, 8), mats.hair), true, false); s3.position.y = -0.11; s3.rotation.x = Math.PI; mid.add(s3);
     P.pony = { base, mid };
   }
-  if (pal.head === 'band') {
+  if (pal.head === 'band' || pal.head === 'bandana') {
     const band = hm(new THREE.CylinderGeometry(0.105, 0.108, 0.034, 24, 1, true), mats.acc, 0, 0.046, -0.004); band.material.side = THREE.DoubleSide;
     P.tails = [];
     for (const sx of [-1, 1]) {
@@ -3109,7 +3177,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v36';
+const VERSION_TAG = 'v39';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3136,6 +3204,7 @@ const AIMS = [['clavicle_l', 'upperarm_l'], ['clavicle_r', 'upperarm_r'], ['uppe
   ['lowerarm_l', 'hand_l'], ['lowerarm_r', 'hand_r'], ['hand_l', 'middle_01_l'], ['hand_r', 'middle_01_r'],
   ['thigh_l', 'calf_l'], ['thigh_r', 'calf_r'], ['calf_l', 'foot_l'], ['calf_r', 'foot_r']];
 const FINGERS = ['index', 'middle', 'ring', 'pinky', 'thumb'];
+const THUMB_ADD = 0.8;   // the rest pose has the thumb spread out at right angles; relaxed, it hangs by the index finger
 function prepReal(root, SU) {
   root.updateMatrixWorld(true);
   const rest = {};
@@ -3169,6 +3238,7 @@ function prepReal(root, SU) {
       const d = rest[nx] ? P(nx).clone().sub(P(n)).normalize() : P(n).clone().sub(P(`${f}_0${+j - 1}_${s}`)).normalize();
       const ax = d.clone().cross(pn).normalize();
       flex[n] = ax.applyQuaternion(rest[n].q.clone().invert());
+      if (n === `thumb_01_${s}`) flex['add_' + n] = d.clone().cross(hd).normalize().applyQuaternion(rest[n].q.clone().invert());   // swings the thumb in toward the fingers
     }
   }
   const head = headShapes(root, rest);
@@ -3217,24 +3287,33 @@ function styleRealMat(m, pal) {
       sh.uniforms.uHair = uH; sh.uniforms.uRim = uR;
       sh.fragmentShader = 'uniform vec3 uHair;\nuniform vec3 uRim;\n' + sh.fragmentShader
         .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vColor.r);')   // scalp under the hair
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += uRim * fr * fr * fr * 0.6; }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += uRim * fr * fr * fr * 0.2; }')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
         for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
           float nl = dot(normal, directionalLights[i].direction);
-          reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[i].color * (saturate((nl + 0.5) / 1.5) - saturate(nl)) * vec3(0.8, 0.38, 0.26) * 0.38;
+          reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[i].color * (saturate((nl + 0.5) / 1.5) - saturate(nl)) * vec3(0.8, 0.38, 0.26) * 0.3;
         }
 #endif`);
     };
     m.customProgramCacheKey = () => 'realskin';
+    if (m.normalMap) m.normalScale.set(0.28, -0.28);     // pores and fine creases (derived from the skin texture)
   } else if (n === 'shirt') { m.color.set(pal.shirt).multiplyScalar(1.12); m.side = THREE.DoubleSide; m.roughness = 0.85; }
   else if (n === 'shorts') { m.color.set(pal.shorts).multiplyScalar(1.15); m.side = THREE.DoubleSide; m.roughness = 0.85; }
   else if (n.startsWith('hair') || n === 'brows' || n === 'lashes') {
     m.color.set(n === 'lashes' ? '#1a1410' : n === 'brows' ? shade(pal.hair, 0.1) : pal.hair);
-    m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true; m.side = THREE.DoubleSide;
-  } else if (n === 'eyes') m.roughness = 0.12;
+    // soft strand edges: with multisampling, alpha-to-coverage blends the card edges instead of a hard cut-out
+    m.transparent = false; m.alphaTest = 0.35; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide;
+  } else if (n === 'eyes') { m.roughness = 0.03; m.metalness = 0; m.color.setScalar(1.25); m.emissive = new THREE.Color('#141210'); m.emissiveMap = m.map; m.envMapIntensity = 1.5; }
   else if (n === 'teeth') { m.map = null; m.roughness = 0.3; m.color.set('#e6e0d2'); }
   else if (n === 'tongue') { m.roughness = 0.45; }
+}
+// hair: a physical material so the light runs along the strands (anisotropic highlight) with a soft sheen
+function hairPhysical(m) {
+  const h = new THREE.MeshPhysicalMaterial({ name: m.name, map: m.map, color: m.color.clone(), roughness: 0.42, metalness: 0,
+    anisotropy: 0.75, anisotropyRotation: Math.PI / 2, sheen: 0.35, sheenRoughness: 0.45, sheenColor: m.color.clone().lerp(new THREE.Color('#ffffff'), 0.35),
+    alphaTest: m.alphaTest, alphaToCoverage: true, side: THREE.DoubleSide });
+  h.userData.real = true; return h;
 }
 function buildRealBody(P, pal, R) {
   const body = R.SU.clone(R.root), cont = new THREE.Group(); cont.add(body); P.g.add(cont);
@@ -3243,6 +3322,8 @@ function buildRealBody(P, pal, R) {
     if (o.isBone) bones[o.name] = o;
     if (o.isMesh) {
       o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; o.material = o.material.clone(); styleRealMat(o.material, pal);
+      if (o.material.name.startsWith('hair_')) o.material = hairPhysical(o.material);
+      if (o.material.name === 'skin') P.skinMat = o.material;
       if (o.material.name.startsWith('hair_')) o.visible = o.material.name === hairK;           // one hair style at a time
       if (o.material.name === 'teeth' || o.material.name === 'tongue') o.castShadow = false;
       if (o.morphTargetDictionary) morph.push(o);
@@ -3253,10 +3334,31 @@ function buildRealBody(P, pal, R) {
   // a band/cap presses the hair down: size it from the skull, not from the fluffed-out hair
   const sk0 = R.head.skin, hs = { rx: sk0.rx + 0.013, rz: sk0.rz + 0.013, zc: sk0.zc }, hb = bones.head, inv = R.rest.head.q.clone().invert();
   const acc = stdMat(pal.acc, { roughness: 0.75 }); acc.userData.real = true;
-  if (pal.head === 'band') {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.036, 32, 1, true), acc); acc.side = THREE.DoubleSide;
-    band.scale.set(hs.rx, 1, hs.rz); band.position.set(0, R.head.bandY, hs.zc); band.rotation.x = 0.12;
-    const pv = new THREE.Group(); pv.add(band); hb.add(pv); P.headwear = pv;
+  if (pal.head === 'band' || pal.head === 'bandana') {
+    // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
+    // knotted at the back with two tails that swing as the head moves
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.04, th = bd ? 0.004 : 0.008;
+    acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
+    // cross-section: a flattened rounded rectangle; the inner face sits on the skull (the band presses the hair flat)
+    const rx = sk0.rx + 0.007, rz = sk0.rz + 0.009, prof = [];   // a little clearance: the forehead slopes forward under the band
+    for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI * 2; prof.push(new THREE.Vector2(1 + (th / rx) * (0.5 + 0.5 * Math.cos(a)), (hgt / 2) * Math.max(-1, Math.min(1, Math.sin(a) * 1.3)))); }
+    const ring = new THREE.LatheGeometry(prof, 48);
+    const band = new THREE.Mesh(ring, acc);
+    band.scale.set(rx, 1, rz); band.position.z += 0.002; band.position.set(0, R.head.bandY - 0.006, hs.zc); band.rotation.x = 0.14;
+    const pv = new THREE.Group(); pv.add(band);
+    if (bd) {
+      const by = R.head.bandY - 0.01, bz = hs.zc - (sk0.rz + 0.004 + th) - 0.004;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), acc); knot.scale.set(1.2, 0.85, 0.7); knot.position.set(0, by, bz); pv.add(knot);
+      P.tails = [];
+      for (const sx of [-1, 1]) {
+        const piv = new THREE.Group(); piv.position.set(sx * 0.008, by - 0.004, bz - 0.004);
+        const tg = new THREE.BoxGeometry(0.022, 0.1, 0.003, 1, 4, 1); tg.translate(0, -0.05, 0);
+        { const pa = tg.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setX(i, pa.getX(i) * (1 + y / 0.1 * 0.45)); pa.setZ(i, pa.getZ(i) - 0.012 * (y / 0.1) * (y / 0.1)); } tg.computeVertexNormals(); }
+        const tail = new THREE.Mesh(tg, acc); tail.rotation.z = sx * 0.18; piv.add(tail); pv.add(piv);
+        P.tails.push({ piv, sx, a: 0, v: 0, b: 0, vb: 0 });
+      }
+    }
+    hb.add(pv); P.headwear = pv;
   } else if (pal.head === 'cap') {
     const g = new THREE.Group();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), acc);
@@ -3275,6 +3377,7 @@ function updateFace(P, p, sk, dt) {
   F.blinkT -= dt;
   if (F.blinkT <= 0) { F.blinkT = 1.8 + Math.random() * 3.5; F.bl = 0; }
   if (F.bl != null) { F.bl += dt; F.blink = F.bl < 0.06 ? F.bl / 0.06 : Math.max(0, 1 - (F.bl - 0.06) / 0.1); if (F.bl > 0.2) F.bl = null; } else F.blink = 0;
+  if (P.pal && P.pal.leg && p.cHit && typeof S !== 'undefined' && S && S.time - p.cHit.t < 0.45 && S.time >= p.cHit.t - 0.05) F.blink = Math.max(F.blink, 0.42);   // eyes narrow at contact
   const u = ps.u || 0, k = ps.k;
   const stroke = k && k !== 'ready' && !ps.prep && k !== 'tnt' && k !== 'brk' && k !== 'thr' ? bump(u, 0.6, 0.9, 1.25, 1.7) : 0;
   const tgt = {
@@ -3288,6 +3391,30 @@ function updateFace(P, p, sk, dt) {
   for (const m of P.real.morph) {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
     for (const e of ['blink', 'effort', 'smile', 'shout', 'frown']) if (d[e] != null) inf[d[e]] = Math.min(1, F[e] * (e === 'blink' ? 1 : 0.9));
+  }
+}
+// toweling: a small tiling bump texture of loops
+let _terry = null;
+function terryTex() {
+  if (_terry) return _terry;
+  _terry = canvasTex(64, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; const v = 128 + 60 * Math.sin(x * 1.6) * Math.sin(y * 1.6) + (Math.random() - 0.5) * 90; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } c.putImageData(im, 0, 0); }, { repeat: true });
+  _terry.colorSpace = THREE.NoColorSpace; _terry.repeat.set(6, 1); return _terry;
+}
+// the bandana's tails hang under gravity and lag behind the head (a damped spring per tail, two axes)
+function updateTails(P, dt) {
+  if (!P.tails || !P.headwear) return;
+  const hw = P.headwear; hw.updateWorldMatrix(true, false);
+  const pos = new THREE.Vector3().setFromMatrixPosition(hw.matrixWorld);
+  const prev = P._tailP || pos.clone(); P._tailP = pos.clone();
+  const vel = pos.clone().sub(prev).divideScalar(Math.max(dt, 1e-3));
+  const q = new THREE.Quaternion().setFromRotationMatrix(hw.matrixWorld).invert();
+  const lv = vel.applyQuaternion(q);                   // head velocity in the band's frame
+  const h = Math.min(dt, 0.05);
+  for (const T of P.tails) {
+    const ta = clamp(-lv.z * 0.09, -0.9, 0.9) + 0.12, tb = clamp(lv.x * 0.06, -0.6, 0.6) + T.sx * 0.05;
+    T.v += ((ta - T.a) * 90 - T.v * 9) * h; T.a += T.v * h;
+    T.vb += ((tb - T.b) * 90 - T.vb * 9) * h; T.b += T.vb * h;
+    T.piv.rotation.set(T.a, 0, T.b);
   }
 }
 const _rq = new THREE.Quaternion(), _rq2 = new THREE.Quaternion(), _rv = new THREE.Vector3(), _rv2 = new THREE.Vector3();
@@ -3307,13 +3434,15 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
   let ty = 0, tp = -0.08;
   const bp = (typeof S !== 'undefined' && S) ? ballPos() : null;
-  const tgt = p.cHit && S.time - p.cHit.t < 0.2 && S.time >= p.cHit.t ? p.cHit : (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) ? bp : null;
+  const hold = P.pal && P.pal.leg ? 0.5 : 0.25;      // coaches' frame-by-frame: still from ~0.1 s before contact to ~0.1 s after (the classic one-hander: far longer)
+  const tgt = p.cHit && S.time - p.cHit.t < hold && S.time >= p.cHit.t ? p.cHit : (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) ? bp : null;
   if (tgt) {
     const d = new THREE.Vector3((tgt.x - p.x) / -kb, tgt.y / kb, (tgt.z - p.z) / kb).sub(J.head);
     const lx = d.dot(new THREE.Vector3(1, 0, 0).applyQuaternion(qChest)), ly = d.dot(up), lz = d.dot(chestF);
     ty = clamp(Math.atan2(lx, lz), -1.15, 1.15); tp = clamp(Math.atan2(ly, Math.hypot(lx, lz)), -0.65, 0.75);
   }
-  const la = 1 - Math.exp(-12 * clamp(dt, 0, 0.1));
+  const still = p.cHit && S.time - p.cHit.t < hold && S.time >= p.cHit.t;
+  const la = 1 - Math.exp(-(still ? 30 : 12) * clamp(dt, 0, 0.1));
   lk.yaw += (ty - lk.yaw) * la; lk.pitch += (tp - lk.pitch) * la;
   const qHead = qChest.clone().multiply(_rq.setFromEuler(new THREE.Euler(-lk.pitch, lk.yaw, 0, 'YXZ')));
   // forward kinematics through the rig, setting each bone's local rotation from the world rotation we want
@@ -3354,11 +3483,15 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     const hdir = df.clone().addScaledVector(onR ? dirL : up, onR ? -0.25 : 0).normalize();
     aimB('hand_' + s, hdir, thumb, true);
     // fingers: wrapped round the handle, or loosely curled
-    const grip = onR ? [1.25, 1.35, 0.9] : [0.35, 0.45, 0.3];
+    const fist = !onR && s === 'l' && (sk.ps && (sk.ps.k === 'tnt' || sk.ps.k === 'tn2'));
+    const grip = onR || fist ? [1.25, 1.35, 0.9] : [0.55, 0.8, 0.45];
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
-      const a = f === 'thumb' ? (onR ? [0.45, 0.6, 0.5] : [0.15, 0.25, 0.2])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : 1);
-      B[n].quaternion.copy(rest[n].lq).multiply(_rq.setFromAxisAngle(R.flex[n], a));
+      const a = f === 'thumb' ? (onR || fist ? [0.45, 0.6, 0.5] : [0.55, 0.45, 0.35])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : f === 'index' ? 0.8 : f === 'pinky' && !onR ? 1.15 : 1);
+      B[n].quaternion.copy(rest[n].lq);
+      // a relaxed thumb lies along the index finger (the rest pose has it spread out)
+      if (f === 'thumb' && j === 1 && !onR && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], THUMB_ADD));
+      B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], a));
     }
   }
   for (const [s, S2] of [['l', 'L'], ['r', 'R']]) {
@@ -4167,6 +4300,7 @@ function update3D(dt) {
     const P = playerMeshes[p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    if (P.real) { updateTails(P, dt); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
     if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
     { const bp = P.racket && P.racket.userData.bend; if (bp) { const k = bp.userData.k = lerp(bp.userData.k || 0, p.rkBent ? 1 : 0, Math.min(1, dt * 30)); bp.rotation.set(0.55 * k, 0.12 * k, 0.24 * k); } }
@@ -4920,7 +5054,7 @@ function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
   newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface,
-    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
 function startHost() {
@@ -4991,8 +5125,9 @@ document.querySelectorAll('.sw[data-look]').forEach(sw => {
   for (const col of LOOK_OPTS[sw.dataset.look]) { const b = document.createElement('button'); b.dataset.v = col; b.style.background = col; b.setAttribute('aria-label', col); sw.appendChild(b); }
   sw.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; myLook[sw.dataset.look] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview(); });
 });
+document.getElementById('lookLegend').addEventListener('click', () => { myLook = sanitizeLook(LEGEND_LOOK, LOOK_DEF); store.set('look', myLook); syncSegs(); drawLookPreview(); });
 document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview();
+  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; if (seg.dataset.lookseg === 'bh' && b.dataset.v !== '1') delete myLook.leg; store.set('look', myLook); syncSegs(); drawLookPreview();
 }));
 let prevR = null;
 function drawLookPreview() {
