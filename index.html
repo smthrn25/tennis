@@ -866,9 +866,11 @@ function swingU(w) {
     const k = Math.min(w.ai ? 0.93 : 1, Math.pow(clamp(w.t / Math.max(0.01, w.tc), 0, 1), 1.5));
     return w.u0 != null ? w.u0 + (1 - w.u0) * k : k;
   }
-  // after contact: fast at first, then the follow-through decelerates
-  const x = clamp((w.t - w.th) / 0.6, 0, 1);
-  return 1 + 1.6 * (1 - Math.pow(1 - x, 1.7));
+  // after contact: fast through to the finish (~0.26 s), hold it for a beat, then a relaxed recovery
+  const x = Math.max(0, w.t - w.th);
+  if (x < 0.26) return 1 + (1 - Math.pow(1 - x / 0.26, 1.6));
+  if (x < 0.38) return 2 + 0.08 * (x - 0.26) / 0.12;
+  return 2.08 + 0.52 * ease(Math.min(1, (x - 0.38) / 0.36));
 }
 
 /* ---- local input: press = start charge, release = swing ---- */
@@ -1482,18 +1484,20 @@ const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0
 const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
 const KEYS = {
   fh: [[0, READY],
-    [0.55, K(1.25, [0.48, 1.28, -0.32], [-0.02, 1.22, 0.42], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
-    [0.85, K(1.0, [0.55, 0.88, -0.22], [-0.08, 1.15, 0.34], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
-    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.32, 1.12, 0.05], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
-    [1.35, K(-0.55, [-0.12, 1.38, 0.38], [-0.36, 1.05, -0.1], 0, [-0.55, 0.62, -0.3], 0.08, 0.1)],
-    [2.0, K(-0.85, [-0.3, 1.48, 0.06], [-0.3, 1.08, -0.18], 0, [-0.25, 0.25, -0.95], 0.07, 0.06)],
+    [0.55, K(1.25, [0.48, 1.28, -0.32], [0.28, 1.3, 0.4], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
+    [0.85, K(1.0, [0.55, 0.88, -0.22], [0.12, 1.24, 0.42], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
+    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.3, 1.16, 0.14], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
+    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.38, 1.1, 0.0], 0, [-0.5, 0.82, 0.12], 0.09, 0.12)],
+    [2.0, K(-0.9, [-0.36, 1.36, 0.22], [-0.3, 1.26, 0.14], 0.3, [-0.2, -0.15, -0.97], 0.08, 0.08)],
+    [2.3, K(-0.45, [-0.1, 1.12, 0.32], [-0.1, 1.1, 0.3], 0.85, [-0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   bh: [[0, READY],
     [0.55, K(-1.3, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
     [0.85, K(-1.05, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
     [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
-    [1.35, K(0.55, [0.12, 1.35, 0.38], [0, 0, 0], 1, [0.55, 0.62, -0.3], 0.08, 0.1)],
-    [2.0, K(0.85, [0.28, 1.48, 0.06], [0, 0, 0], 1, [0.28, 0.3, -0.9], 0.07, 0.06)],
+    [1.35, K(0.55, [0.04, 1.3, 0.5], [0, 0, 0], 1, [0.5, 0.8, 0.12], 0.09, 0.12)],
+    [2.0, K(0.9, [0.36, 1.36, 0.22], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
+    [2.3, K(0.4, [0.12, 1.12, 0.32], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   vfh: [[0, READY],
     [0.55, K(0.45, [0.42, 1.25, 0.05], [-0.1, 1.2, 0.36], 0, [0.3, 0.85, 0.2], 0.17, 0.1)],
@@ -1573,7 +1577,7 @@ function shapeSwing(Kf, ps, oneH) {
   let rh = Kf.rh.slice(), lh = Kf.lh.slice(), dir = Kf.dir.slice(), tw = Kf.tw, two = Kf.two, lean = Kf.lean;
   const sx = k === 'bh' || k === 'vbh' ? -1 : 1;
   if (ground) {
-    if (t === 'drive') { rh[1] -= 0.14 * back; rh[1] += 0.16 * fin; dir[1] += 0.35 * fin; rh[0] += sx * 0.06 * fin; }
+    if (t === 'drive') { rh[1] -= 0.14 * back; rh[1] += 0.08 * fin; dir[1] += 0.2 * fin; }
     else if (t === 'flat') { rh[1] += 0.05 * back; rh[1] -= 0.12 * fin; rh[2] += 0.2 * fin; tw *= 1 - 0.15 * fin; }
     else if (t === 'slice' || t === 'drop') { const k2 = t === 'drop' ? 0.7 : 1;
       rh[1] += 0.3 * back * k2; rh[1] -= 0.34 * fin * k2; rh[2] += 0.22 * fin * k2; dir[1] += 0.45 * back - 0.2 * fin; tw *= 1 - 0.35 * fin; lean += 0.04 * fin; }
@@ -1684,6 +1688,11 @@ function skeleton(p, tNow) {
   const wt = ground ? ease(clamp((ps.u - 0.72) / 0.38, 0, 1)) * (1 - ease(clamp((ps.u - 1.7) / 0.7, 0, 1))) : 0;
   const load = ground ? bump(ps.u, 0.35, 0.7, 0.95, 1.2) : 0;
   const shD = 0.075 * wt * (ps.k[0] === 'v' ? 1.3 : 1);
+  // the trunk side-bends: hitting shoulder dips under the ball on the way in and rises through the finish;
+  // the hips keep turning through to face the net and beyond, dragging the back foot round
+  const gfh = ps.k === 'fh' || ps.k === 'vfh', hitSide = gfh || ps.k === 'sv' || ps.k === 'oh' ? 1 : -1;
+  const thru = ground ? bump(ps.u, 1.0, 1.45, 2.1, 2.55) : 0;
+  const tilt = ground ? hitSide * (0.05 * bump(ps.u, 0.4, 0.8, 1.0, 1.3) - 0.045 * thru) : 0;
   // running: shoulders counter-rotate against the hips, the way arms and legs swing in opposition
   // make the racket meet the ball. The game lets you hit balls up to ~1.85 m away, further than an arm and
   // a racket reach, so around contact the body leans/steps toward the ball and the hand is pulled so the
@@ -1714,7 +1723,7 @@ function skeleton(p, tNow) {
   // open stance: weight sits on the outside leg during the backswing
   const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
   const hipY = 0.93 - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
-  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
+  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
   const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
   const accX = clamp((p.aX || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((p.aD || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
@@ -1723,8 +1732,8 @@ function skeleton(p, tNow) {
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
   const shY = hipY + 0.54;
-  const shR = V(sxU + shW * Math.cos(twS), shY, lean + shU - shW * Math.sin(twS));
-  const shL = V(sxU - shW * Math.cos(twS), shY, lean + shU + shW * Math.sin(twS));
+  const shR = V(sxU + shW * Math.cos(twS), shY - tilt, lean + shU - shW * Math.sin(twS));
+  const shL = V(sxU - shW * Math.cos(twS), shY + tilt, lean + shU + shW * Math.sin(twS));
   const neck = V(sxU, shY + 0.05, lean + shU + 0.01);
   const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1, shY + 0.23 - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.08 * headDrop * relaxK);
   const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
@@ -1760,6 +1769,9 @@ function skeleton(p, tNow) {
       fL = V(fL.x - 0.12 * ost + 0.1 * rot, fL.y + 0.09 * hop, fL.d - 0.12 * ost + 0.36 * rot); fR.d -= 0.12 * rot;
     }
     const heel = (ps.k[0] === 'v' ? 0.6 : 1) * bump(ps.u, 0.95, 1.25, 1.85, 2.4) * (1 - 0.5 * op);
+    // back foot: up on the toe and dragged a little forward and inward as the hips come round
+    const drag = thru * (1 - op) * (ps.k[0] === 'v' ? 0.4 : 1);
+    if (gfh) fR = V(fR.x - 0.06 * drag, fR.y, fR.d + 0.1 * drag); else fL = V(fL.x + 0.06 * drag, fL.y, fL.d + 0.1 * drag);
     if (ps.k === 'fh' || ps.k === 'vfh') htR = heel; else htL = heel;
   }
   if (ps.k === 'sv' && ps.u < 2.4) {
@@ -1822,7 +1834,9 @@ function skeleton(p, tNow) {
   const kp = s => V(s * 0.1 + Math.sin(twH) * 0.6, 0, Math.cos(twH));
   const LL = ik(hipL, fL, 0.44, 0.43, kp(-1)), LR = ik(hipR, fR, 0.44, 0.43, kp(1));
   const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps,
-    two: Kf.two, ptL, ptR, twH };
+    two: Kf.two, ptL, ptR, twH,
+    // strings face the target through contact; otherwise the face is held side-on, as a real grip holds it
+    face: ps.k === 'ready' || prep ? 0 : bump(ps.u, 0.72, 0.92, 1.12, 1.45) };
   if (dv) {
     // fall toward the dive direction (dvX, dvD): rotate the body about the horizontal axis across it,
     // pivoting just behind the feet
@@ -2302,18 +2316,22 @@ function makeShoe(mats) {
   const sole = new THREE.ExtrudeGeometry(fp, { depth: 0.026, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 8 });
   sole.rotateX(Math.PI / 2); sole.translate(0, 0.032, 0);
   const add = (geo, mat, px, py, pz, sx, sy, sz) => { const m = shadowed(new THREE.Mesh(geo, mat), true, false); m.position.set(px, py, pz); if (sx) m.scale.set(sx, sy, sz); sg.add(m); return m; };
-  add(sole, mats.sole, 0, 0, 0);
-  const sp = new THREE.SphereGeometry(1, 16, 12);
-  add(sp, mats.shoe, 0, 0.05, 0.135, 0.046, 0.05, 0.118);     // vamp
-  add(sp, mats.shoe, 0, 0.066, 0.055, 0.044, 0.058, 0.056);   // heel counter
-  add(sp, mats.shoe, 0, 0.042, 0.214, 0.043, 0.03, 0.062);    // toe box
-  const stripe = add(new THREE.BoxGeometry(0.097, 0.013, 0.085), mats.sole, 0, 0.056, 0.125); stripe.rotation.x = 0.35;
-  add(new THREE.CylinderGeometry(0.03, 0.034, 0.012, 14), mats.sock, 0, 0.098, 0.07);      // ankle opening
+  add(sole, mats.mid, 0, 0, 0);                                                 // midsole
+  add(sole, mats.out, 0, -0.022, 0, 1.01, 0.28, 1.005);                          // thin rubber outsole
+  const sp = new THREE.SphereGeometry(1, 20, 14);
+  add(sp, mats.shoe, 0, 0.056, 0.135, 0.047, 0.056, 0.12);    // vamp
+  add(sp, mats.shoe, 0, 0.07, 0.055, 0.045, 0.062, 0.058);    // heel counter
+  add(sp, mats.shoe, 0, 0.046, 0.214, 0.043, 0.032, 0.062);   // toe box
+  add(sp, mats.sole, 0, 0.05, 0.035, 0.047, 0.03, 0.038);     // heel accent
+  const stripe = add(new THREE.BoxGeometry(0.098, 0.01, 0.07), mats.sole, 0, 0.062, 0.13); stripe.rotation.x = 0.42;   // side swoosh band
+  const tongue = add(new THREE.BoxGeometry(0.04, 0.008, 0.06), mats.shoe, 0, 0.108, 0.1); tongue.rotation.x = -0.5;
+  add(new THREE.CylinderGeometry(0.03, 0.034, 0.012, 14), mats.sock, 0, 0.102, 0.07);      // ankle opening
   return sg;
 }
 // skull and face as one surface: a sphere with a tapered jaw, a longer lower face and a forward chin
 function headGeo(fem) {
-  const g = new THREE.SphereGeometry(0.11, 28, 22), pos = g.attributes.position;
+  const g = new THREE.SphereGeometry(0.11, 112, 84), pos = g.attributes.position;
+  const G = (v, s) => Math.exp(-((v / s) ** 2));
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const ny = y / 0.11;
@@ -2325,6 +2343,20 @@ function headGeo(fem) {
       if (z > 0) z += 0.018 * Math.pow(d, 2) * (z / 0.11);           // chin forward
       else z *= 1 - 0.25 * d;                                       // no "back of the jaw" bulge
     } else if (z < 0) z *= 1 + 0.06 * ny;                            // fuller back of the skull
+    if (z > 0) {
+      // facial relief, pushed out along +z: nose (narrow bridge widening to the tip and wings), brow ridge,
+      // cheekbones, eye sockets and lips - part of the skin instead of shapes stuck on top of it
+      const cz = Math.min(1, z / 0.07), ax = Math.abs(x);
+      const t = clamp((0.012 - y) / 0.047, 0, 1), along = y > 0.012 ? G(y - 0.012, 0.008) : y < -0.035 ? G(y + 0.035, 0.0065) : 1;
+      let dz = (0.003 + (fem ? 0.014 : 0.017) * t ** 1.5) * G(x, 0.0075 + 0.007 * t) * along;
+      dz += 0.0055 * G(ax - 0.012, 0.0055) * G(y + 0.033, 0.0065);                     // nostril wings
+      dz += 0.0045 * G(y - 0.027, 0.009) * G(x, 0.05) * (fem ? 0.6 : 1);               // brow ridge
+      dz += 0.004 * G(ax - 0.052, 0.018) * G(y + 0.012, 0.014);                        // cheekbones
+      dz -= 0.0045 * G(ax - 0.036, 0.014) * G(y - 0.007, 0.011);                       // eye sockets
+      dz += 0.004 * G(x, 0.017) * G(y + 0.057, 0.0075);                                // lips
+      dz -= 0.0025 * G(x, 0.02) * G(y + 0.07, 0.006);                                  // fold under the lower lip
+      z += dz * cz;
+    }
     pos.setXYZ(i, x, y, z);
   }
   return smoothNormals(g);
@@ -2347,11 +2379,13 @@ function makeHead(P, pal, mats) {
     hm(new THREE.SphereGeometry(0.0135, 12, 8), mats.eyeW, sx * 0.036, 0.01, 0.093, 1.1, 0.8, 0.55);   // eye white
     hm(new THREE.SphereGeometry(0.0082, 10, 8), mats.iris, sx * 0.036, 0.01, 0.099, 1, 1, 0.5);        // iris
     hm(new THREE.SphereGeometry(0.0152, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.34), mats.skin, sx * 0.036, 0.0108, 0.0932, 1.12, 0.85, 0.66).rotation.x = 0.12; // upper eyelid
-    const br = hm(new THREE.BoxGeometry(0.034, fem ? 0.0055 : 0.0075, 0.008), mats.hair, sx * 0.037, 0.031, 0.099); br.rotation.z = -sx * 0.13;
+    // eyebrow: a thin tapered arch lying on the brow ridge
+    for (const [ox, oy, rz, len] of [[0.026, 0.0285, 0.05, 0.016], [0.043, 0.029, -0.2, 0.014]]) {
+      const b = hm(new THREE.CapsuleGeometry(fem ? 0.002 : 0.0026, len, 4, 8), mats.brow, sx * ox, oy, 0.1035 - 0.004 * (ox - 0.026) / 0.017, 1, 1, 0.45);
+      b.rotation.set(0, sx * 0.35 * (ox - 0.02) / 0.02, Math.PI / 2 - sx * rz);
+    }
   }
-  const nose = hm(new THREE.CylinderGeometry(0.006, 0.011, 0.034, 8), mats.skin, 0, -0.016, 0.1); nose.rotation.x = -0.38;
-  hm(new THREE.SphereGeometry(0.011, 10, 8), mats.skin, 0, -0.031, 0.108, 1.35, 0.85, 1);                 // nose tip
-  hm(new THREE.CapsuleGeometry(0.0065, 0.024, 4, 8), mats.lip, 0, -0.054, 0.094, 1, 1, 0.7).rotation.z = Math.PI / 2;
+  const lp = hm(new THREE.CapsuleGeometry(0.0042, 0.026, 4, 10), mats.lip, 0, -0.0525, 0.1035, 1, 1, 0.5); lp.rotation.z = Math.PI / 2;   // lip line
   // hair: cap, back, sides; long styles add a ponytail or a bun
   const hair = hm(new THREE.SphereGeometry(0.117, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), mats.hair, 0, 0.006, -0.01, 0.93, 1.03, 1.03); hair.rotation.x = -0.82;   // hairline above the forehead hair.castShadow = true;
   hm(new THREE.SphereGeometry(0.116, 18, 10, Math.PI * 1.02, Math.PI * 0.96, Math.PI * 0.4, Math.PI * (pal.hs === 'short' ? 0.22 : 0.3)), mats.hair, 0, 0.004, -0.012).rotation.x = 0.18;
@@ -2390,6 +2424,7 @@ function makePlayerMesh(pal) {
     sock: stdMat('#f4f4f2', { roughness: 0.9 }), shoe: stdMat(pal.shoe, { roughness: 0.5 }), sole: stdMat(pal.sole, { roughness: 0.6 }),
     hair: stdMat(pal.hair, { roughness: 0.75 }), acc: stdMat(pal.acc, { roughness: 0.7 }), frame: stdMat(pal.frame, { roughness: 0.35, metalness: 0.2 }),
     frame2: stdMat(pal.frame2, { roughness: 0.4 }), grip: stdMat('#1e1e1e', { roughness: 0.9 }), dark: stdMat('#24170f', { roughness: 0.5 }),
+    brow: stdMat(shade(pal.hair, 0.16), { roughness: 0.9 }), mid: stdMat('#ecebe6', { roughness: 0.55 }), out: stdMat('#3b3b3b', { roughness: 0.9 }),
     eyeW: stdMat('#f2efe8', { roughness: 0.3 }), iris: stdMat('#2a1d14', { roughness: 0.2 }), lip: stdMat(shade(pal.skin, -0.22), { roughness: 0.5 }),
     strings: new THREE.MeshStandardMaterial({ color: '#f2f2e6', map: stringTex, alphaMap: stringTex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.6 })
   };
@@ -2417,7 +2452,7 @@ function makePlayerMesh(pal) {
     P['arm' + s].bonesList.forEach(b => g.add(b));
     P['sleeve' + s] = add(limbGeo([[-0.02, 0], [-0.015, 0.04 * lk], [0, 0.058 * lk], [0.06, 0.064 * lk], [0.12, 0.068 * lk], [0.125, 0.067 * lk]], 0.12), mats.shirt);
     P['hand' + s] = makeHand(mats.skin, lk); g.add(P['hand' + s]);
-    P['shoulder' + s] = add(new THREE.SphereGeometry(0.041 * lk, 16, 12), mats.shirt);
+    P['shoulder' + s] = add(new THREE.SphereGeometry(0.038 * lk, 16, 12), mats.shirt);
   }
   P.wrist = add(new THREE.CylinderGeometry(0.036, 0.036, 1, 14), mats.acc);
   P.hem = add(new THREE.CylinderGeometry(0.86, 1.0, 1, 28, 1, true), mats.shirt);
@@ -2445,7 +2480,7 @@ function makePlayerMesh(pal) {
 function setPlayerPal(P, pal) {
   const m = P.mats;
   m.skin.color.set(pal.skin); m.shirt.color.set(pal.shirt); m.shorts.color.set(pal.shorts); m.shoe.color.set(pal.shoe); m.sole.color.set(pal.sole);
-  m.hair.color.set(pal.hair); m.acc.color.set(pal.acc); m.frame.color.set(pal.frame); m.frame2.color.set(pal.frame2);
+  m.hair.color.set(pal.hair); if (m.brow) m.brow.color.set(shade(pal.hair, 0.16)); m.acc.color.set(pal.acc); m.frame.color.set(pal.frame); m.frame2.color.set(pal.frame2);
   if (m.lip) m.lip.color.set(shade(pal.skin, -0.22));
   if (m.skin.userData.rim) m.skin.userData.rim.value.copy(skinRim(pal.skin));
   if (m.shirt.userData.rim) m.shirt.userData.rim.value.copy(clothRim(pal.shirt));
@@ -2507,7 +2542,7 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
     const hk = kb * BD[0] ** 0.5;
     _m.makeBasis(hxv.multiplyScalar(hk), hy.clone().multiplyScalar(hk), hzv.multiplyScalar(hk)); _m.setPosition(hd.clone().addScaledVector(hy, -0.03 * kb));
     P['hand' + s].matrix.copy(_m); P['hand' + s].matrixWorldNeedsUpdate = true;
-    P['shoulder' + s].position.copy(sh).addScaledVector(yv, -0.008 * kb).addScaledVector(xv, (s === 'L' ? 0.022 : -0.022) * kb); P['shoulder' + s].scale.set(kb * BD[1], kb * BD[1] * 0.9, kb * BD[1]);
+    P['shoulder' + s].position.copy(sh).addScaledVector(yv, -0.016 * kb).addScaledVector(xv, (s === 'L' ? 0.028 : -0.028) * kb); P['shoulder' + s].scale.set(kb * BD[1], kb * BD[1] * 0.9, kb * BD[1]);
   }
   setSeg(P.wrist, J.hR.clone().lerp(J.elR, 0.2), J.hR.clone().lerp(J.elR, 0.08), kb);
   const tmid = J.pel.clone().addScaledVector(yv, tl * 0.5);
@@ -2546,9 +2581,9 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   const runA = clamp((p.mv || 0) / 4, 0, 1), flut = 1 + 0.035 * Math.sin((p.run || 0) * 2.1) * runA;
   // shirt hem swings behind the body
   const hy = yv.clone().multiplyScalar(0.1).addScaledVector(sp.off, -0.7).normalize();
-  const hxv = xv.clone().addScaledVector(hy, -xv.dot(hy)).normalize(), hzv = hxv.clone().cross(hy).normalize();
+  const hxv = hx.clone().lerp(xv, 0.3).addScaledVector(hy, -hx.dot(hy)).normalize(), hzv = hxv.clone().cross(hy).normalize();
   const hemTop = J.pel.clone().addScaledVector(yv, 0.075 * kb);
-  setBasis(P.hem, hxv.multiplyScalar(0.2 * kb * flut), hy.clone().multiplyScalar(0.1 * kb), hzv.multiplyScalar(0.125 * kb * flut), hemTop.addScaledVector(hy, -0.05 * kb));
+  setBasis(P.hem, hxv.multiplyScalar(0.212 * kb * flut * (0.4 + 0.6 * BD[1])), hy.clone().multiplyScalar(0.1 * kb), hzv.multiplyScalar(0.153 * kb * flut * (0.4 + 0.6 * BD[1])), hemTop.addScaledVector(hy, -0.05 * kb));
   // tennis skirt: hangs from the waist, flares and swings with the hips
   if (P.skirt) {
     const sy = yv.clone().addScaledVector(sp.off, -4).normalize();
@@ -2578,8 +2613,10 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   }
   if (P.hairM) P.hairM.position.y = P.hairY + clamp(sp.ov.y * -0.004, -0.006, 0.006);
   // racket
-  let ac = V3(dirW.z, 0, -dirW.x); if (ac.lengthSq() < 0.04) ac.set(1, 0, 0); ac.normalize();
-  const n = V3().crossVectors(ac, dirW).normalize(); ac.crossVectors(dirW, n).normalize();
+  const fc = sk.face || 0, nRef = V3(rs * (1 - fc), -0.12 * fc, fw * fc);   // face normal: sideways at rest, to the target at contact
+  const n = nRef.addScaledVector(dirW, -nRef.dot(dirW));
+  if (n.lengthSq() < 0.02) n.set(dirW.z, 0, -dirW.x).cross(dirW);
+  n.normalize(); const ac = V3().crossVectors(dirW, n).normalize();
   const jit = (p.vibT || 0) > 0 ? Math.sin(performance.now() * 0.14) * p.vibT * 0.08 : 0;
   const gp = J.grip.clone().addScaledVector(ac, jit * kb);
   P.racket.matrixAutoUpdate = false;
