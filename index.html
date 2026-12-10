@@ -17,11 +17,11 @@
   html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
     touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  #gl,#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-  #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
+  #gl,#cv{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:block}
+  #vig{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
   button{font:inherit;color:inherit;cursor:pointer}
   input{font:inherit}
-  .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;
+  .screen{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:none;align-items:center;justify-content:center;z-index:30;
     background:linear-gradient(180deg,rgba(6,16,12,.55),rgba(6,16,12,.85));overflow-y:auto;touch-action:pan-y;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
   .screen.on{display:flex}
@@ -81,7 +81,7 @@
   #actBar button.on{display:block}
   #bChal{color:#8fd3ff;border-color:#8fd3ff !important}
   /* controls */
-  #ctl{position:fixed;inset:0;z-index:9;display:none;pointer-events:none}
+  #ctl{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:9;display:none;pointer-events:none}
   #joyZone{position:absolute;left:0;bottom:0;width:46%;height:72%;pointer-events:auto;touch-action:none}
   body.mirror #joyZone{left:auto;right:0}
   #joyBase{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.22);
@@ -122,7 +122,7 @@
   #bSmash{right:calc(244px*var(--bs));--rc:#ff5a4a;background:radial-gradient(circle at 40% 32%,rgba(175,62,50,.9),rgba(60,15,10,.88))}
   #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
   body.mirror #swHint{right:auto;left:0;text-align:left}
-  #rotate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
+  #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
   #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
@@ -3057,8 +3057,28 @@ function fitCamera(side) {
   CAM.base.pos.copy(C); CAM.base.tgt.copy(C).addScaledVector(f, 20); CAM.base.fov = THREE.MathUtils.radToDeg(vhalf * 2);
   CAM.side = side;
 }
+// iOS home-screen app bug: after rotating to landscape the page sometimes keeps a viewport that is short by the
+// status-bar height, leaving a dark strip under the game (and the controls squeezed above it). In the
+// standalone app the real window is the whole screen, so trust the screen size when the gap is that small.
+function standaloneApp() { try { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
+function viewSize() {
+  let w = innerWidth, h = innerHeight;
+  if (standaloneApp() && screen.width && screen.height) {
+    const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
+    const sw = w > h ? big : small, sh = w > h ? small : big;
+    if (h < sh && sh - h < 90) h = sh;
+    if (w < sw && sw - w < 90) w = sw;
+  }
+  return [w, h];
+}
+let vpT = 0;
+function viewportCheck(dt) {
+  vpT += dt; if (vpT < 0.5) return; vpT = 0;
+  const [w, h] = viewSize(); if (w !== W || h !== H) { resize(); joyHome(); }
+}
 function resize() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+  [W, H] = viewSize(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  document.documentElement.style.setProperty('--app-w', W + 'px'); document.documentElement.style.setProperty('--app-h', H + 'px');
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W, H, false);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   camera.aspect = W / Math.max(1, H);
@@ -4046,7 +4066,7 @@ syncSegs();
 const joyZone = $('#joyZone'), joyBase = $('#joyBase'), joyKnob = $('#joyKnob'), bFH = $('#bFH'), bBH = $('#bBH');
 let joyId = null, joyO = { x: 0, y: 0 };
 function joyHome() {
-  const w = innerWidth * 0.46, h = innerHeight * 0.72, x = Math.max(95, Math.min(150, w * 0.35));
+  const w = W * 0.46, h = H * 0.72, x = Math.max(95, Math.min(150, w * 0.35));
   joyBase.style.left = (settings.layout === 'mir' ? w - x : x) + 'px'; joyBase.style.top = (h - 100) + 'px'; joyKnob.style.transform = ''; joyBase.classList.remove('act');
 }
 joyZone.addEventListener('pointerdown', e => {
@@ -4063,10 +4083,12 @@ joyZone.addEventListener('pointermove', e => {
   input.jx = dx / R; input.jy = -dy / R; if (Math.hypot(input.jx, input.jy) < 0.12) { input.jx = 0; input.jy = 0; }
   combineInput(); e.preventDefault();
 });
-const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; input.jx = input.jy = 0; combineInput(); joyHome(); };
-joyZone.addEventListener('pointerup', joyEnd); joyZone.addEventListener('pointercancel', joyEnd);
+const joyEnd = e => { if (e && e.pointerId !== joyId) return; joyId = null; input.jx = input.jy = 0; combineInput(); joyHome(); };
+joyZone.addEventListener('pointerup', joyEnd); joyZone.addEventListener('pointercancel', joyEnd); joyZone.addEventListener('lostpointercapture', joyEnd);
+const holdBtns = [];
 for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
   let pid = null, y0 = 0, x0 = 0, cancelled = false;
+  holdBtns.push({ held: () => pid !== null, release: () => { if (pid !== null) up({ pointerId: pid }); } });
   el.addEventListener('pointerdown', e => {
     e.preventDefault(); if (pid !== null) return; pid = e.pointerId; y0 = e.clientY; x0 = e.clientX; cancelled = false;
     el.classList.add('down');
@@ -4078,10 +4100,33 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
     const dx = e.clientX - x0, dy = e.clientY - y0;
     setChargeType(dy < -34 ? 'lob' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : Math.abs(dx) > 40 ? 'flat' : 'drive');
   });
-  const up = e => { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) { swingTap(); localRelease(side); } cancelled = false; };
+  function up(e) { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) { swingTap(); localRelease(side); } cancelled = false; }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
 }
 // taunt = tap; smash = hold ~0.35 s (the ring fills) so a stray thumb can't cost you a point
+// safety net: iOS sometimes never delivers the pointerup/pointercancel of a touch (system edge gestures, a
+// second finger landing, the app being backgrounded). Then the stick stayed pushed (e.g. stuck running
+// forward) and the hit button stayed "held", so later presses were ignored. When no finger is on the screen
+// any more, everything held is let go.
+let touchesOn = 0, touchFreeT = 0;
+function releaseAllControls() {
+  if (joyId !== null) joyEnd();
+  for (const b of holdBtns) if (b.held()) b.release();
+  if (typeof smashUp === 'function') smashUp();
+}
+for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
+  addEventListener(ev, e => { touchesOn = e.touches ? e.touches.length : 0; if (!touchesOn && ev !== 'touchstart' && ev !== 'touchmove') releaseAllControls(); }, { passive: true, capture: true });
+addEventListener('pointerup', e => { if (e.pointerType === 'touch' && e.pointerId === joyId) joyEnd(e); }, true);
+addEventListener('pointercancel', e => { if (e.pointerId === joyId) joyEnd(e); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { touchesOn = 0; releaseAllControls(); } });
+addEventListener('pagehide', () => { touchesOn = 0; releaseAllControls(); });
+// last resort, checked every frame: something is held although no finger has touched the screen for 0.4 s
+function controlsWatchdog(dt) {
+  if (!('ontouchstart' in window)) return;
+  const held = joyId !== null || holdBtns.some(b => b.held());
+  touchFreeT = held && touchesOn === 0 ? touchFreeT + dt : 0;
+  if (touchFreeT > 0.4) { touchFreeT = 0; releaseAllControls(); }
+}
 const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), SMASH_HOLD = 0.35;
 bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));
@@ -4125,12 +4170,17 @@ addEventListener('keyup', e => {
   else if (e.code === 'KeyK') { bFH.classList.remove('down'); localRelease('fh'); }
   else if (e.code === 'KeyY') smashUp();
 });
-addEventListener('blur', () => { input.keys = {}; combineInput(); });
+addEventListener('blur', () => { input.keys = {}; combineInput(); releaseAllControls(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
 
 /* ================= LOOP ================= */
 addEventListener('resize', () => { resize(); joyHome(); });
+// rotation and returning to the app: the new size often arrives late, so measure again a few times
+const resizeSoon = () => { for (const t of [60, 300, 800, 1600]) setTimeout(() => { resize(); joyHome(); }, t); };
+addEventListener('orientationchange', resizeSoon); addEventListener('pageshow', resizeSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resizeSoon(); });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { resize(); joyHome(); });
 resize(); joyHome();
 let acc = 0, last = performance.now();
 // physics runs in fixed 1/120 s steps, but screen frames don't line up with them (and vary in length), so a
@@ -4156,6 +4206,7 @@ function frame(now) {
   } else IP.ok = false;
   if (S) sfx.ambient(S.phase === 'inPlay' || S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
   const ip = !!S && !L.replay && !L.paused && L.hitStop <= 0 && ipApply(alpha);
+  controlsWatchdog(dt); viewportCheck(dt);
   try { render(dt); } catch (e) { console.error(e); }
   if (ip && S && IP.cur) ipRestore();
 }
