@@ -1892,7 +1892,7 @@ function syncScore(gameEnd) {
 
 /* ================= POSE / SKELETON ================= */
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
-const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.11, 0.08);
+const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.08, 0.08);
 const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
 const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.29, -0.04);
@@ -1903,30 +1903,30 @@ const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0
 const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
 const KEYS = {
   fh: [[0, READY],
-    [0.55, K(1.25, [0.48, 1.28, -0.32], [0.28, 1.3, 0.4], 0, [0.15, 0.75, -0.6], 0.14, 0.06)],
+    [0.55, K(1.25, [0.48, 1.28, -0.32], [0.3, 1.3, 0.56], 0, [0.15, 0.75, -0.6], 0.12, 0.06)],
     [0.85, K(1.0, [0.55, 0.88, -0.22], [0.12, 1.24, 0.42], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
-    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.3, 1.16, 0.14], 0, [0.93, 0.12, 0.35], 0.11, 0.12)],
-    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.38, 1.1, 0.0], 0, [-0.5, 0.82, 0.12], 0.09, 0.12)],
+    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.12, 1.2, 0.34], 0, [0.93, 0.12, 0.35], 0.09, 0.12)],
+    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.28, 1.15, 0.24], 0, [-0.5, 0.82, 0.12], 0.08, 0.12)],
     [2.0, K(-0.9, [-0.36, 1.36, 0.22], [-0.3, 1.26, 0.14], 0.3, [-0.2, -0.15, -0.97], 0.08, 0.08)],
     [2.3, K(-0.45, [-0.1, 1.12, 0.32], [-0.1, 1.1, 0.3], 0.85, [-0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   bh: [[0, READY],
-    [0.55, K(-1.3, [-0.45, 1.18, -0.3], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.14, 0.06)],
-    [0.85, K(-1.05, [-0.5, 0.88, -0.18], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.15, 0.08)],
+    [0.55, K(-1.3, [-0.5, 1.16, -0.12], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.12, 0.06)],
+    [0.85, K(-1.05, [-0.58, 0.88, 0.0], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.12, 0.08)],
     [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
     [1.35, K(0.55, [0.04, 1.3, 0.5], [0, 0, 0], 1, [0.5, 0.8, 0.12], 0.09, 0.12)],
-    [2.0, K(0.9, [0.36, 1.36, 0.22], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
-    [2.3, K(0.4, [0.12, 1.12, 0.32], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
+    [2.0, K(0.9, [0.34, 1.34, 0.38], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
+    [2.3, K(0.4, [0.12, 1.12, 0.4], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
     [2.6, READY]],
   vfh: [[0, READY],
     [0.55, K(0.45, [0.42, 1.25, 0.05], [-0.1, 1.2, 0.36], 0, [0.3, 0.85, 0.2], 0.17, 0.1)],
-    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.25, 1.15, 0.2], 0, [0.55, 0.6, 0.5], 0.17, 0.16)],
-    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.25, 1.1, 0.15], 0, [0.45, 0.7, 0.45], 0.15, 0.14)],
+    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.14, 1.2, 0.38], 0, [0.55, 0.6, 0.5], 0.13, 0.16)],
+    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.18, 1.16, 0.34], 0, [0.45, 0.7, 0.45], 0.12, 0.14)],
     [2.0, READY], [2.6, READY]],
   vbh: [[0, READY],
     [0.55, K(-0.65, [-0.36, 1.25, 0.08], [-0.24, 1.26, 0.2], 0.55, [-0.35, 0.85, 0.25], 0.17, 0.1)],
-    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [0.05, 1.15, -0.15], 0, [-0.6, 0.6, 0.5], 0.17, 0.16)],
-    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [0.08, 1.12, -0.18], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
+    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [-0.62, 1.12, -0.08], 0, [-0.6, 0.6, 0.5], 0.13, 0.16)],
+    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.6, 1.1, -0.06], 0, [-0.5, 0.7, 0.45], 0.12, 0.14)],
     [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
@@ -1943,9 +1943,9 @@ const KEYS = {
   // pendulum, racket head up in front, then down and back between the legs; contact under the body or just
   // behind it, a snap of the wrist instead of a follow-through, and the player keeps running
   tw: [[0, READY],
-    [0.55, K(0.1, [0.14, 1.42, 0.32], [-0.36, 1.05, 0.3], 0, [0.1, 0.95, 0.3], 0.12, 0.24)],
-    [0.85, K(0.03, [0.03, 0.9, 0.22], [-0.4, 1.0, 0.25], 0, [0.0, -0.55, 0.84], 0.22, 0.36)],
-    [1.0, K(0.0, [0.0, 0.6, 0.02], [-0.42, 0.95, 0.18], 0, [0.0, -0.86, -0.5], 0.28, 0.42)],
+    [0.55, K(0.1, [0.3, 1.3, 0.3], [-0.36, 1.05, 0.3], 0, [0.4, 0.85, 0.25], 0.12, 0.24)],
+    [0.85, K(0.03, [0.1, 0.86, 0.36], [-0.4, 1.0, 0.25], 0, [0.05, -0.55, 0.84], 0.22, 0.36)],
+    [1.0, K(0.0, [0.02, 0.52, 0.12], [-0.42, 0.95, 0.18], 0, [0.0, -0.86, -0.5], 0.3, 0.42)],
     [1.2, K(0.0, [0.0, 0.62, -0.06], [-0.42, 0.98, 0.15], 0, [0.0, -0.2, -0.98], 0.26, 0.4)],
     [1.8, K(0.15, [0.2, 0.9, 0.12], [-0.32, 1.0, 0.22], 0, [0.15, 0.4, 0.9], 0.14, 0.2)],
     [2.6, READY]],
@@ -1970,8 +1970,8 @@ const KEYS = {
   tn3: [[0, READY],
     [0.45, K(0.2, [0.42, 2.0, 0.08], [-0.42, 2.0, 0.08], 0, [0.15, 1, 0.1], 0.06, -0.04)],
     [0.85, K(0.3, [0.44, 2.02, 0.05], [-0.44, 2.02, 0.05], 0, [0.15, 1, 0.1], 0.04, -0.06)],
-    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
-    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
+    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
+    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
     [2.6, READY]],
   // picking the racket up off the court
   pick: [[0, READY],
@@ -1981,18 +1981,18 @@ const KEYS = {
   // racket throw: wind up over the shoulder, let it go forward and down, then hands on the hips
   thr: [[0, READY],
     [0.55, K(0.55, [0.34, 1.78, -0.22], [-0.2, 1.15, 0.32], 0, [0.15, 0.55, -0.82], 0.06, -0.06)],
-    [0.85, K(-0.35, [0.16, 1.35, 0.62], [-0.28, 1.0, 0.05], 0, [0.0, 0.2, 0.98], 0.14, 0.2)],
-    [1.25, K(-0.55, [-0.05, 1.0, 0.45], [-0.3, 0.95, -0.05], 0, [0.0, -0.6, 0.8], 0.18, 0.3)],
+    [0.85, K(-0.35, [0.16, 1.35, 0.62], [-0.26, 1.02, 0.36], 0, [0.0, 0.2, 0.98], 0.14, 0.2)],
+    [1.25, K(-0.55, [-0.05, 1.0, 0.45], [-0.28, 0.98, 0.32], 0, [0.0, -0.6, 0.8], 0.18, 0.3)],
     [1.7, K(0.0, [0.21, 0.98, -0.07], [-0.21, 0.98, -0.07], 0, [0.2, -0.8, 0.2], 0.05, 0.06)],
     [2.25, K(0.0, [0.21, 0.98, -0.07], [-0.21, 0.98, -0.07], 0, [0.2, -0.8, 0.2], 0.05, 0.1)],
     [2.6, READY]],
   // racket smash: wind up over the head, slam it into the court, one more angry hit
   brk: [[0, READY],
-    [0.6, K(0.3, [0.2, 2.25, -0.15], [-0.15, 1.3, 0.1], 0, [0, 0.6, -0.8], 0.05, -0.05)],
-    [0.85, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
-    [1.2, K(-0.1, [0.18, 0.32, 0.5], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.34, 0.32)],
-    [1.45, K(0, [0.2, 0.9, 0.45], [-0.25, 0.95, 0.2], 0, [0.05, -0.4, 0.9], 0.28, 0.28)],
-    [1.6, K(-0.1, [0.18, 0.3, 0.52], [-0.25, 0.9, 0.2], 0, [0.05, -0.95, 0.3], 0.36, 0.34)],
+    [0.6, K(0.3, [0.2, 2.25, 0.05], [-0.15, 1.3, 0.1], 0, [0, 0.6, -0.8], 0.05, -0.05)],
+    [0.85, K(-0.1, [0.1, 0.36, 0.62], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.34, 0.32)],
+    [1.2, K(-0.1, [0.1, 0.36, 0.62], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.34, 0.32)],
+    [1.45, K(0, [0.2, 0.9, 0.45], [-0.25, 0.98, 0.42], 0, [0.05, -0.4, 0.9], 0.28, 0.28)],
+    [1.6, K(-0.1, [0.1, 0.34, 0.64], [-0.24, 0.92, 0.46], 0, [0.05, -0.9, 0.42], 0.36, 0.34)],
     [2.15, K(0.1, [0.26, 0.66, 0.06], [-0.22, 0.72, 0.04], 0, [0.3, -0.8, 0.2], 0.06, 0.22)],
     [2.6, READY]]
 };
@@ -2064,7 +2064,7 @@ function shapeSwing(Kf, ps, oneH) {
       const let_go = ease(clamp((u - 0.88) / 0.14, 0, 1)) * (1 - ease(clamp((u - 2.1) / 0.45, 0, 1)));
       two = two * (1 - let_go);
       const open = bump(u, 0.95, 1.25, 2.0, 2.5);
-      lh = [lerp(lh[0], -0.5, open), lerp(lh[1], 1.12, open), lerp(lh[2], -0.32, open)];
+      lh = [lerp(lh[0], -0.66, open), lerp(lh[1], 1.15, open), lerp(lh[2], -0.22, open)];
       if (oneH) {
         tw = lerp(tw, -1.25, back * 0.6); tw = lerp(tw, 0.15, fin * 0.7);
         if (t !== 'slice' && t !== 'drop') { rh = [lerp(rh[0], 0.22, fin * 0.7), lerp(rh[1], 1.58, fin * 0.6), lerp(rh[2], 0.42, fin * 0.7)]; dir = [lerp(dir[0], 0.2, fin * 0.6), lerp(dir[1], 0.9, fin * 0.6), lerp(dir[2], 0.1, fin * 0.6)]; }
@@ -2137,7 +2137,11 @@ function skeleton(p, tNow) {
   if (runW > 0.04) {
     const sprint = clamp((spd - 3) / 3, 0, 1);
     // racket arm: racket carried up in front, swinging only a little; free arm bent at ~90° and pumping with the legs
-    const RUN = K(0, [0.26, 1.12 + Math.abs(sn) * 0.03, 0.24 + 0.08 * sn], [-0.24, 1.08 + 0.08 * Math.max(0, -sn), 0.1 - (0.24 + 0.1 * sprint) * sn], 0, [0.15, 0.85, 0.5], 0.12 + 0.03 * sprint, 0.14 + 0.08 * sprint);
+    // moving a few steps (split step, shuffle): both hands stay on the racket in front; sprinting: the free hand
+    // lets go and the arms swing (a hand half on the grip had ended up on the hip)
+    const SPR = K(0, [0.24, 0.98 + Math.abs(sn) * 0.03, 0.3 + 0.07 * sn], [-0.27, 0.98 + 0.1 * Math.max(0, -sn), 0.14 - (0.26 + 0.1 * sprint) * sn], 0, [0.2, 0.55, 0.8], 0.06 + 0.03 * sprint, 0.16 + 0.1 * sprint);
+    const CARRY = K(0, [0.16, 1.0, 0.34], [0, 1, 0.36], 1, [0.05, 0.6, 0.8], 0.07, 0.12);
+    const go = clamp((spd - 2.6) / 1.4, 0, 1), RUN = go <= 0 ? CARRY : go >= 1 ? SPR : Object.assign(lerpK(CARRY, SPR, go), { two: go < 0.5 ? 1 : 0 });
     Kf = lerpK(Kf, RUN, runW);
   }
   if (ps.c) Kf = Object.assign({}, Kf, { tw: Kf.tw * (1 + 0.18 * Math.min(1, ps.c)), cr: Kf.cr + 0.05 * Math.min(1, ps.c) });
@@ -2242,16 +2246,61 @@ function skeleton(p, tNow) {
   const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
   const rhA = adjH(Kf.rh), lhA = adjH(Kf.lh);
-  let R = ik(shR, V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), D.upper, D.fore, rPole);
+  // Anatomical limits for a hand target (checked by sweeping every pose): the free hand stays in front of the
+  // chest - in the chest's own frame, which turns with the shoulders (the keys are written facing the net, so
+  // once the shoulders turn 60-70 deg a "forward" target ended up beside or behind the back); no hand inside the
+  // torso; the elbow never folds past ~140 deg.
+  const cF = V(Math.sin(twS), 0, Math.cos(twS)), cL = V(Math.cos(twS), 0, -Math.sin(twS));
+  const chestC = V(sxU, shY - 0.14, lean + shU), bellyC = V(pel.x, hipY + 0.1, pel.d);
+  const vsub = (a, b) => V(a.x - b.x, a.y - b.y, a.d - b.d), vdot = (a, b) => a.x * b.x + a.y * b.y + a.d * b.d, vlen = a => Math.sqrt(vdot(a, a));
+  const dMin = Math.sqrt(D.upper * D.upper + D.fore * D.fore - 2 * D.upper * D.fore * Math.cos(40 * Math.PI / 180));
+  // which side of the chest a hand target is on (+ = the right side); a hand reaching across to the other side
+  // must pass in front of the chest - an arm cannot cross behind the back
+  const sideOf = T => vdot(vsub(T, chestC), cL);
+  const reach = (D.upper + D.fore) * 0.97;
+  const safeHand = (T, sh, free, right, rMin = 0.2) => {
+    let t = T;
+    // the rules are applied to where the hand can actually get to: an out-of-reach target leaves the arm pointing
+    // straight at it, and for a far reach across the body that straight line ran through the chest
+    for (let it = 0; it < 4; it++) {
+      const st0 = vsub(t, sh), sl0 = vlen(st0); if (sl0 > reach) t = vadd(sh, st0, reach / sl0);
+      const a = sideOf(t), cross = right ? -a : a, f = vdot(vsub(t, chestC), cF);
+      if (cross > -0.05 && f < 0.32) t = vadd(t, cF, (0.32 - f) * clamp((cross + 0.05) / 0.15, 0, 1)); else break;
+    }
+    { const rel = vsub(t, chestC), f = vdot(rel, cF), a = vdot(rel, cL), need = free && t.y > chestC.y ? 0.16 : 0.26;
+      if (((free && t.y < shY + 0.05) || t.y < shY - 0.05) && f < need && Math.abs(a) < 0.46) t = vadd(t, cF, (need - f) * (1 - Math.max(0, Math.abs(a) - 0.34) / 0.12)); }
+    const ab = vsub(bellyC, chestC), q = clamp(vdot(vsub(t, chestC), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(chestC, ab, q), off = vsub(t, c), dl = vlen(off);
+    if (dl < rMin) t = vadd(c, dl > 1e-3 ? off : cF, rMin / Math.max(dl, 1e-3) * (dl > 1e-3 ? 1 : rMin));
+    const st = vsub(t, sh), sl = vlen(st);
+    if (sl < dMin) t = vadd(sh, st, dMin / Math.max(sl, 1e-3));
+    return t;
+  };
+  // elbow direction: out and back for a hand on its own side; down and forward when the hand reaches across
+  const crossPole = (T, right, base) => { const k = clamp(((right ? -1 : 1) * sideOf(T) + 0.05) / 0.2, 0, 1); return k > 0 ? vnorm(V(lerp(base.x, right ? 0.2 : -0.2, k), lerp(base.y, -1, k), lerp(base.d, 0.75, k))) : base; };
+  // an elbow that would end up inside the chest is pushed out: solve again with the elbow aimed away from the torso
+  const armIK = (sh, T, pole) => {
+    let r = ik(sh, T, D.upper, D.fore, pole);
+    const top = V(chestC.x, shY - 0.03, chestC.d);      // the ribcage reaches up to the collarbones
+    const ab = vsub(bellyC, top), q = clamp(vdot(vsub(r.e, top), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(top, ab, q), off = vsub(r.e, c), dl = vlen(off);
+    if (dl < 0.17) { const out = dl > 1e-3 ? off : cF; r = ik(sh, T, D.upper, D.fore, vnorm(vadd(out, cF, 0.6))); }
+    return r;
+  };
+  const rMinR = 0.2 + 0.1 * clamp(Kf.two, 0, 1);
+  const rT0 = safeHand(V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), shR, false, true, rMinR);
+  let R = armIK(shR, rT0, highElbow ? rPole : crossPole(rT0, true, rPole));
   // move the hand by the gap between the string bed's centre and the ball (twice: the arm may run out of reach)
   for (let it = 0; cA > 0 && it < 2; it++) {
     const Hd = vadd(R.h, dir, 0.47);
-    R = ik(shR, V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), D.upper, D.fore, rPole);
+    const rT = safeHand(V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), shR, false, true, rMinR);
+    R = armIK(shR, rT, highElbow ? rPole : crossPole(rT, true, rPole));
   }
   const grip = R.h;
   const attach = vadd(grip, dir, 0.11);
   const lhT = V(lerp(lhA[0], attach.x, Kf.two), lerp(lhA[1] - (Kf.cr - 0.11) * 0.6, attach.y, Kf.two), lerp(lhA[2], attach.d, Kf.two));
-  const Lf = ik(shL, lhT, D.upper, D.fore, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : V(-0.75, -1, -0.15));
+  // on the grip (two-handed) the left hand goes wherever the racket is; only a free hand gets the limits
+  const lT = Kf.two > 0.5 ? lhT : safeHand(lhT, shL, true, false);
+  // a free arm hangs from the shoulder: the elbow points down (and only a little out), never sticking out sideways
+  const Lf = armIK(shL, lT, crossPole(lT, false, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : vnorm(V(-0.3, -1, -0.05))));
   let fL = V(-0.22 - ssWide, 0.08, 0.03), fR = V(0.22 + ssWide, 0.08, 0.03);
   // heel raise (0..1, the foot pivots on its ball) and toe-down pitch of a lifted foot, per foot
   let htL = 0, htR = 0;
@@ -3128,7 +3177,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v37';
+const VERSION_TAG = 'v38';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
