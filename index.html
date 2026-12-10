@@ -116,12 +116,12 @@
     background:radial-gradient(circle at 40% 32%,rgba(120,120,135,.85),rgba(30,30,42,.85))}
   .gbtn.emo .lb{font-size:calc(13px*var(--bs))}
   .gbtn.emo small{font-size:9px;margin-top:1px}
-  #bTaunt{right:calc(182px*var(--bs))}
-  body.mirror #bTaunt{right:calc(-104px*var(--bs))}
-  body.mirror #bSmash{right:calc(-166px*var(--bs))}
-  #bSmash{right:calc(244px*var(--bs));--rc:#ff5a4a;background:radial-gradient(circle at 40% 32%,rgba(175,62,50,.9),rgba(60,15,10,.88))}
-  #bThrow{right:calc(306px*var(--bs));--rc:#ff9a3a;background:radial-gradient(circle at 40% 32%,rgba(180,100,40,.9),rgba(70,30,8,.88))}
-  body.mirror #bThrow{right:calc(-228px*var(--bs))}
+  #emoBar{position:absolute;left:max(10px,env(safe-area-inset-left));top:var(--sbB,84px);display:flex;gap:10px;pointer-events:none}
+  #emoBar .gbtn{position:relative;right:auto;bottom:auto;width:46px;height:46px}
+  #emoBar .gbtn .lb{font-size:12px}
+  #emoBar .gbtn small{font-size:8px}
+  #bSmash{--rc:#ff5a4a;background:radial-gradient(circle at 40% 32%,rgba(175,62,50,.9),rgba(60,15,10,.88))}
+  #bThrow{--rc:#ff9a3a;background:radial-gradient(circle at 40% 32%,rgba(180,100,40,.9),rgba(70,30,8,.88))}
   #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
   body.mirror #swHint{right:auto;left:0;text-align:left}
   #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
@@ -147,9 +147,11 @@
 <div id="ctl">
   <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
   <div id="btnPad">
-    <div id="swHint">按住蓄力・放開揮拍<br>↑高吊 ↓切球 ↓↓小球 ←→平擊</div>
+    <div id="swHint">按住蓄力・放開揮拍<br>←→瞄準 ↑平擊 ↑↑高吊 ↓切球 ↓↓小球</div>
     <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
     <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
+  </div>
+  <div id="emoBar">
     <div class="gbtn emo" id="bTaunt"><span class="lb">挑釁</span><small>T</small></div>
     <div class="gbtn emo" id="bSmash"><span class="lb">摔拍</span><small>按住・Y</small></div>
     <div class="gbtn emo" id="bThrow"><span class="lb">丟拍</span><small>按住・G</small></div>
@@ -263,9 +265,9 @@
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
   <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。電腦版可按 L 取消蓄力。</p>
-  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑＝<b>高吊</b>；往下滑＝<b>切球</b>（低、飄、彈得低）；往下滑到底＝<b>小球</b>；左右滑＝<b>平擊</b>（最快、最容易失誤）。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。</p>
+  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一點＝<b>平擊</b>（最快、最容易失誤）；往上滑到底＝<b>高吊</b>；往下滑＝<b>切球</b>（低、飄、彈得低）；往下滑到底＝<b>小球</b>。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
-  <p><b>方向</b>：觸球時搖桿左右決定落點，往前推打深、往後拉打短。</p>
+  <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
   <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
   <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
   <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
@@ -938,6 +940,8 @@ function localRelease(side) {
   const kind = high ? 'oh' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true };
 }
+// left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
+function aimX() { return L.swAim != null ? L.swAim : input.mx; }
 function attemptLocalHit(p) {
   const w = p.sw; w.hit = true; w.th = w.t;
   const b = S.ball, reach = reachOf();
@@ -992,11 +996,11 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
     if ((type === 'drive' || type === 'flat') && S.ball.y > 2.0) type = 'smash';
-    const v = computeShot(p, type, input.mx, input.my, q, HUMAN_ERR, bias, c, side);
+    const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side);
     applyHitBall(p.i, v, false);
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls });
-  } else type = doHit(p, type, input.mx, input.my, q, HUMAN_ERR, bias, c, side);
+  } else type = doHit(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side);
   hitFeedback(p, type, cls, true, c);
   const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
   const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
@@ -3318,6 +3322,7 @@ function viewSize() {
 let vpT = 0;
 function viewportCheck(dt) {
   vpT += dt; if (vpT < 0.5) return; vpT = 0;
+  const sb = document.getElementById('sb'); if (sb && sb.offsetHeight) document.documentElement.style.setProperty('--sbB', Math.round(sb.getBoundingClientRect().bottom + 10) + 'px');
   const [w, h] = viewSize(); if (w !== W || h !== H) { resize(); joyHome(); }
 }
 function resize() {
@@ -3566,7 +3571,7 @@ function update3D(dt) {
   if (srvAim) {
     const a = serveAimPoint(me.i, S.serveNum === 2 ? 0.72 : 0.93, input.mx, input.my);
     aimRing.position.set(a.tx, 0.012, a.tz); aimDot.position.set(a.tx, 0.013, a.tz);
-  } else if (incoming) { const fwd = (clamp(input.my, -1, 1) + 1) / 2, tx = -me.s * input.mx * 3.3, tz = -me.s * (7.4 + 3.4 * fwd); aimRing.position.set(tx, 0.012, tz); aimDot.position.set(tx, 0.013, tz); }
+  } else if (incoming) { const fwd = (clamp(input.my, -1, 1) + 1) / 2, tx = -me.s * aimX() * 3.3, tz = -me.s * (7.4 + 3.4 * fwd); aimRing.position.set(tx, 0.012, tz); aimDot.position.set(tx, 0.013, tz); }
   // net, crowd, umpire, marks
   netWobble(dt); updateCrowd(dt); syncMarks();
   // the umpire's head follows the ball (his body faces the court, +x)
@@ -4337,12 +4342,14 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
     e.preventDefault(); if (pid !== null) return; pid = e.pointerId; y0 = e.clientY; x0 = e.clientX; cancelled = false;
     el.classList.add('down');
     try { el.setPointerCapture(e.pointerId); } catch (er) {}
-    vibrate(5); localPress(side);
+    L.swAim = null; vibrate(5); localPress(side);
   });
   el.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
-    setChargeType(dy < -34 ? 'lob' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : Math.abs(dx) > 40 ? 'flat' : 'drive');
+    setChargeType(dy < -80 ? 'lob' : dy < -34 ? 'flat' : dy > 80 ? 'drop' : dy > 34 ? 'slice' : 'drive');
+    // sideways = where the ball goes (overrides the stick's left/right until the next press)
+    if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1);
   });
   function up(e) { if (e.pointerId !== pid) return; pid = null; el.classList.remove('down'); if (!cancelled) { swingTap(); localRelease(side); } cancelled = false; }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
