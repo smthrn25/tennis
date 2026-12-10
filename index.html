@@ -78,6 +78,9 @@
   #netTag{position:absolute;right:max(58px,calc(env(safe-area-inset-right) + 58px));top:max(18px,calc(env(safe-area-inset-top) + 10px));font-size:11px;color:rgba(255,255,255,.55)}
   #rallyTag{position:absolute;left:50%;top:max(52px,calc(env(safe-area-inset-top) + 44px));transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe14a;text-shadow:0 2px 6px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
   #rallyTag.on{opacity:1}
+  #kpTag{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:3px 12px;border-radius:12px;background:rgba(150,20,20,.8);color:#fff;font-weight:900;font-size:14px;letter-spacing:1px;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 12px rgba(255,60,40,.6)}
+  #kpTag.on{opacity:1;animation:kpp 1.2s ease-in-out infinite}
+  @keyframes kpp{50%{box-shadow:0 0 20px rgba(255,80,50,.95)}}
   #rallyTag.bump{animation:rbump .25s ease-out}
   @keyframes rbump{from{transform:translateX(-50%) scale(1.45)}to{transform:translateX(-50%) scale(1)}}
   #actBar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
@@ -133,6 +136,14 @@
   #emoBar .gbtn small,#tauntBar .gbtn small{font-size:8px}
   #bSmash{--rc:#ff5a4a;background:radial-gradient(circle at 40% 32%,rgba(175,62,50,.9),rgba(60,15,10,.88))}
   #bThrow{--rc:#ff9a3a;background:radial-gradient(circle at 40% 32%,rgba(180,100,40,.9),rgba(70,30,8,.88))}
+  #momBar{position:absolute;right:0;bottom:calc(186px*var(--bs));width:calc(150px*var(--bs));height:22px;display:flex;align-items:center;gap:6px;pointer-events:none}
+  #momBar .t{font-size:11px;font-weight:800;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000}
+  #momBar i{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);position:relative;overflow:hidden}
+  #momBar i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--m,0%);background:linear-gradient(90deg,#ffb02e,#ff5a3a);transition:width .3s}
+  #momBar i::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6);z-index:1}
+  #momBar b{font-size:10px;color:#ff7a4a;min-width:42px;text-shadow:0 1px 2px #000}
+  #momBar.ok i{box-shadow:inset 0 0 0 1px #ffb02e,0 0 8px rgba(255,120,40,.8)}
+  body.mirror #momBar{right:auto;left:0}
   #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
   body.mirror #swHint{right:auto;left:0;text-align:left}
   #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
@@ -154,11 +165,13 @@
   <div id="actBar"><button id="bChal">挑戰鷹眼</button><button id="bReplay">▶ 重播</button></div>
   <span id="netTag"></span>
   <div id="rallyTag"></div>
+  <div id="kpTag"></div>
   <button id="pauseBtn" aria-label="暫停">❚❚</button>
 </div>
 <div id="ctl">
   <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
   <div id="btnPad">
+    <div id="momBar"><span class="t">氣勢</span><i></i><b></b></div>
     <div id="swHint">按住蓄力・放開揮拍<br>←→瞄準 ↑平擊 ↑↑高吊 ↓切球 ↓↓小球</div>
     <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
     <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
@@ -264,6 +277,10 @@
   <div class="seg" data-key="layout"><button data-v="std">搖桿左・按鍵右</button><button data-v="mir">搖桿右・按鍵左</button></div>
   <label class="f">擊球時機條</label>
   <div class="seg" data-key="meter"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
+  <label class="f">擊球時機（完美判定的寬度；連線對戰固定用標準）</label>
+  <div class="seg" data-key="assist"><button data-v="easy">寬鬆</button><button data-v="std">標準</button><button data-v="pro">專業</button></div>
+  <label class="f">精華重播（超級重擊致勝、長回合、關鍵分，最多每 4 分一次，點一下跳過）</label>
+  <div class="seg" data-key="hl"><button data-v="1">自動</button><button data-v="0">關</button></div>
   <label class="f">落點與瞄準提示</label>
   <div class="seg" data-key="guides"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
   <label class="f">備援伺服器網址（伺服器模式用，wss:// 開頭）</label>
@@ -329,7 +346,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voice', 'zh'), light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
+  assist: store.get('assist', 'std'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 const LOOK_OPTS = {
@@ -669,8 +686,16 @@ function fault(reason) {
   } else awardPoint(1 - S.server, 'double');
 }
 const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤', penalty: '罰一分' };
+// momentum (0..1 per player): built by points, winners, perfect hits and showing off; lost on errors and code
+// violations. Half a bar pays for a super shot.
+function addMom(i, d) { if (!S) return; S.mom = S.mom || [0, 0]; S.mom[i] = clamp(S.mom[i] + d, 0, 1); }
+function momOnPoint(w, reason) {
+  addMom(w, 0.12 + (reason === 'winner' || reason === 'ace' ? 0.1 : 0) + Math.min(0.1, Math.max(0, S.rally - 6) * 0.015));
+  addMom(1 - w, reason === 'out' || reason === 'net' || reason === 'double' ? -0.1 : -0.04);
+}
 function awardPoint(w, reason, prefix) {
   const sc = S.score;
+  momOnPoint(w, reason); L.lastReason = reason;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
   if (S.cfg.mode === 'host') Net.send({ t: 'pw', w });
   if (reason === 'ace' && w === S.local && L.stats) L.stats.aces++;
@@ -916,9 +941,10 @@ function reachOf(p) {
 function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
 // overcharge: holding on ~0.45 s past a full charge winds up a super shot
 function overOf(ch) { return clamp((ch.t - 0.99) / 0.45, 0, 1); }
+function momOK(p) { return !!S && (S.mom ? S.mom[p.i] : 0) >= 0.5; }
 
 function updateSwing(p, dt) {
-  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.over && overOf(p.chg) >= 1 && p.i === S.local) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
+  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.over && overOf(p.chg) >= 1 && p.i === S.local && momOK(p)) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
   const w = p.sw; if (!w) return;
   w.t += dt;
   // the serve's leg drive carries the server ~0.25 m into the court before landing
@@ -946,6 +972,9 @@ function swingU(w) {
 /* ---- local input: press = start charge, release = swing ---- */
 const GROUND_TYPES = ['drive', 'flat', 'slice'];
 const AMP = { drop: 0.45, lob: 0.8, slice: 0.7, flat: 1, drive: 1, float: 0.6, frame: 1 };
+// timing window for a clean hit: wider for beginners, tighter for experts (online games use the standard one)
+function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.085 : a === 'pro' ? 0.032 : 0.05; }
+function greenZone(second) { const z = GREEN[second ? 1 : 0], a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist, k = a === 'easy' ? 0.035 : a === 'pro' ? -0.02 : 0; return [z[0] - k, z[1] + k]; }
 function meterPos(t) { return clamp(1 - (t - SWING_T) / 0.6, 0, 1.25) / 1.25; }
 function localPress(side) {
   if (!S || L.paused || L.ended || L.replay) return;
@@ -986,7 +1015,8 @@ function localRelease(side) {
   const p = S.players[S.local];
   if (!p.chg) return;
   side = p.chg.side = autoSide(p);
-  const c = chargeOf(p.chg) + 0.7 * overOf(p.chg), type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot
+  const sup0 = momOK(p) ? overOf(p.chg) : 0;
+  const c = chargeOf(p.chg) + 0.7 * sup0, type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot (costs half the momentum bar)
   p.chg = null;
   const reach = reachOf(p), pc = predictContact(p, 0.6);
   let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false;
@@ -994,14 +1024,14 @@ function localRelease(side) {
     if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
     else {
       tc = clamp(pc.t, 0.05, 0.24);
-      const off = pc.t - SWING_T, a = Math.abs(off) - 0.05;
+      const off = pc.t - SWING_T, a = Math.abs(off) - TW();
       pen = a > 0 ? clamp(a / 0.25, 0, 1) * 0.45 : 0;
-      timing = off > 0.05 ? 'early' : off < -0.05 ? 'late' : 'ok';
+      timing = off > TW() ? 'early' : off < -TW() ? 'late' : 'ok';
     }
     high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
     vol = !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
     const ad = Math.abs(pc.t - SWING_T);
-    L.lastTiming = { f: meterPos(pc.t), col: ad <= 0.05 ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
+    L.lastTiming = { f: meterPos(pc.t), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
   }
   const kind = high ? 'oh' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true };
@@ -1071,6 +1101,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   hitFeedback(p, type, cls, true, c);
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
   if (c > 1.05 && type !== 'frame') {
+    addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
     const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
     addPop(p, '超級重擊！', `${kk} km/h`, '#ff5a3a', true); sfx.boom(); sfx.gasp(1); L.shake = Math.max(L.shake, 0.28);
     if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop, 0.12);
@@ -1078,6 +1109,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   }
   // consecutive perfect hits: a counter over the player's head and a chime that climbs
   L.pStreak = cls === 'perfect' ? (L.pStreak || 0) + 1 : 0;
+  if (cls === 'perfect') addMom(p.i, 0.04);
   if (L.pStreak >= 2) { addPop(p, `完美 ×${L.pStreak}`, '', L.pStreak >= 5 ? '#ffb02e' : '#ffe14a', true); sfx.chime(L.pStreak); if (L.pStreak % 5 === 0) sfx.gasp(0.7); }
   const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
   const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
@@ -1120,7 +1152,7 @@ function startEmote(p, k, n) {
   p.emo = { k, t: 0, hit: false };
   p.chg = null; if (p.sw && !p.sw.serve) p.sw = null;
   if (p.i === S.local) L.meterOn = false;
-  if (k === 'tnt') { addPop(p, TAUNTS[clamp(n | 0, 0, TAUNTS.length - 1)], '', '#ffd23a', true); sfx.gasp(0.45); }
+  if (k === 'tnt') { addPop(p, TAUNTS[clamp(n | 0, 0, TAUNTS.length - 1)], '', '#ffd23a', true); sfx.gasp(0.45); addMom(p.i, 0.12); }
   else addPop(p, k === 'thr' ? '丟拍！' : '摔拍！', '', '#ff6b5b', true);
 }
 function updateEmote(p, dt) {
@@ -1163,7 +1195,15 @@ function updateRacketDrop(p, dt) {
       if (Math.hypot(R.vx, R.vy, R.vz) < 0.7) R.rest = true;
     }
     if (minY < 0.03) { const fr = Math.max(0, 1 - 5 * dt); R.vx *= fr; R.vz *= fr; R.w.multiplyScalar(fr); if (Math.hypot(R.vx, R.vz) < 0.35 && Math.abs(R.vy) < 0.6) R.rest = true; }   // scraping along the court
+  } else if (R.kid) {
+    // the ball kid tosses it back in an arc to the player's hand
+    const K = R.kid; K.t += dt; const u = Math.min(1, K.t / 0.7), tx = p.x + rightSign(p) * 0.3, tz = p.z + fwdSign(p) * 0.2;
+    R.x = lerp(K.x, tx, u); R.z = lerp(K.z, tz, u); R.y = lerp(0.02, 1.0, u) + Math.sin(u * Math.PI) * 1.4;
+    R.q.premultiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), dt * 10));
+    if (u >= 1) { p.rkG = null; p.pick = null; sfx.catchBall(); return; }
   } else {
+    R.restT = (R.restT || 0) + dt;
+    if (S.phase !== 'inPlay' && R.restT > 2.0) { R.kid = { t: 0, x: R.x, z: R.z }; addPop(p, '球童把拍子丟回來', '', '#9fd3ff', true); return; }
     const n = V3(0, 0, 1).applyQuaternion(R.q), tgt = n.y >= 0 ? V3(0, 1, 0) : V3(0, -1, 0);
     R.q.premultiply(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(n, tgt), Math.min(1, dt * 8)));
     R.y += (0.014 - R.y) * Math.min(1, dt * 8);
@@ -1201,6 +1241,7 @@ function remoteEmote(m) {
   if (S.cfg.mode === 'host' && k !== 'tnt') racketAbuse(p.i);
 }
 function racketAbuse(i) {
+  addMom(i, -0.35);
   const n = ++S.cv[i], en = enName(i), nm = pname(i);
   S.lastCall = null; clearTimeout(L.umpT);
   if (n === 1) {
@@ -1318,7 +1359,7 @@ function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.
 function serveRelease() {
   if (!L.meterOn || !S) return;
   const v = meterVal(); L.meterOn = false;
-  const second = S.serveNum === 2, z = GREEN[second ? 1 : 0], top = second ? 0.72 : 0.93;
+  const second = S.serveNum === 2, z = greenZone(second), top = second ? 0.72 : 0.93;
   let power, risk, lbl, col, cls;
   if (v >= z[0] && v <= z[1]) { power = top; risk = 0.06; lbl = '完美發球'; col = '#d8ef3a'; cls = 'perfect'; }
   else if (v < z[0]) { const k = z[0] - v; power = Math.max(0.12, top - k * 1.2); risk = 0.13 + k * 0.8; lbl = k > 0.22 ? '太早放' : '稍早'; col = '#ffb347'; cls = 'poor'; }
@@ -1476,13 +1517,14 @@ function aiHit(p, D, ST, tier, d) {
   if (tier === 2) { q = 0.3; startDive(p, b, d); }
   const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   let c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
-  if ((type === 'drive' || type === 'flat') && tier === 0 && Math.random() < (ST === STYLES.big ? 0.12 : 0.04) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; addPop(p, '超級重擊！', '', '#ff5a3a', true); sfx.boom(); }
+  if ((type === 'drive' || type === 'flat') && tier === 0 && momOK(p) && Math.random() < (ST === STYLES.big ? 0.3 : 0.12) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; addMom(p.i, -0.5); L.lastSuper = S.hitSeq + 1; addPop(p, '超級重擊！', '', '#ff5a3a', true); sfx.boom(); }
   const kind = type === 'smash' ? 'oh' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   const amp = AMP[type] || 1;
   if (p.sw && !p.sw.hit) { p.sw.kind = kind; p.sw.amp = amp; p.sw.hit = true; p.sw.th = p.sw.t; p.sw.type = type; }
   else p.sw = { kind, t: 0, tc: 0, hit: true, th: 0, amp, ai: true, type };
   const t2 = doHit(p, type, mx, my, q, D.err * ST.errK, 0, c, side);
   hitFeedback(p, t2, q > 0.8 ? 'perfect' : 'good', false, c);
+  if (q > 0.8) addMom(p.i, 0.02);
   if (!p.rush && (type === 'drive' || type === 'slice') && Math.random() < ST.rush * (Math.abs(p.z) < HL - 2 ? 1.4 : 0.6)) p.rush = true;
   if (type === 'lob' || Math.abs(p.z) > HL + 1.5) p.rush = p.rush && Math.random() < 0.5;
 }
@@ -3287,7 +3329,7 @@ function placeRacket(P, p, sk, kb, gp, dirW, dt = 1 / 60) {
   P.rkA = gp.clone().addScaledVector(dirW, 0.3 * kb); P.rkB = gp.clone().addScaledVector(dirW, 0.64 * kb);
   throwRacket(P, p, kb, dt);
   // charge ring
-  if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); const oc = overOf(p.chg); P.chgRing.material.color.set(oc >= 1 ? '#ff3a2a' : oc > 0 ? '#ff8a3a' : cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; if (oc > 0) P.chgRing.scale.setScalar(1.4 + oc * 0.4 + (oc >= 1 ? Math.sin(performance.now() * 0.03) * 0.08 : 0)); }
+  if (p.chg) { const cc = chargeOf(p.chg); P.chgRing.visible = true; P.chgRing.position.set(p.x, 0.01, p.z); P.chgRing.scale.setScalar(0.9 + cc * 0.5); const oc = momOK(p) ? overOf(p.chg) : 0; P.chgRing.material.color.set(oc >= 1 ? '#ff3a2a' : oc > 0 ? '#ff8a3a' : cc >= 1 ? '#ffd23a' : '#d8ef3a'); P.chgRing.material.opacity = 0.35 + cc * 0.5; if (oc > 0) P.chgRing.scale.setScalar(1.4 + oc * 0.4 + (oc >= 1 ? Math.sin(performance.now() * 0.03) * 0.08 : 0)); }
   else P.chgRing.visible = false;
 }
 
@@ -3545,12 +3587,13 @@ function addPop(p, a, b, col, head) {
 }
 
 /* ---- replay ---- */
-function startReplay() {
-  L.celebrate = null;
+function startReplay(auto) {
   if (!S || S.cfg.mode !== 'ai' || S.phase !== 'pointOver' || L.rec.length < 20 || L.replay) return;
+  L.celebrate = null;
   const saved = { players: S.players.map(p => ({ x: p.x, z: p.z, remote: p.remote, rp: p.rp, sw: p.sw, toss: p.toss, rbd: p.rbd, lg: p.lg, dv: p.dv })),
     ball: Object.assign({}, S.ball) };
-  L.replay = { t: 0, frames: L.rec.slice(-120), saved, speed: 0.6 };
+  L.replay = auto ? { t: 0, frames: L.rec.slice(-54), saved, speed: 0.75, auto: true } : { t: 0, frames: L.rec.slice(-120), saved, speed: 0.6 };
+  if (auto) S.timer = Math.max(S.timer, 3.4);
   L.trail = [];
 }
 function applyReplayFrame() {
@@ -3856,7 +3899,7 @@ function drawTimingMeter(c, me, frozen) {
   c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x, y, w, h);
   const X = t => x + w * meterPos(t);
   c.fillStyle = 'rgba(255,210,58,.6)'; c.fillRect(X(SWING_T + 0.12), y, X(SWING_T - 0.12) - X(SWING_T + 0.12), h);
-  c.fillStyle = 'rgba(90,230,100,.95)'; c.fillRect(X(SWING_T + 0.05), y, X(SWING_T - 0.05) - X(SWING_T + 0.05), h);
+  c.fillStyle = 'rgba(90,230,100,.95)'; c.fillRect(X(SWING_T + TW()), y, X(SWING_T - TW()) - X(SWING_T + TW()), h);
   if (frozen) {
     const mx = x + w * frozen.f;
     c.fillStyle = frozen.col; c.fillRect(mx - 2, y - 5, 4, h + 10);
@@ -3915,7 +3958,7 @@ function drawOverlay(c, dt) {
     const bh = Math.min(130, H * 0.34), bw = 16;
     const x = A.ok ? clamp(A.mir ? A.r.right + 16 : A.r.left - bw - 22, 10, W - 40) : W - 60;
     const y = A.ok ? clamp(A.r.top + A.r.height / 2 - bh / 2 - 10, 50, H - bh - 10) : H / 2 - bh / 2;
-    const second = S.serveNum === 2, z = GREEN[second ? 1 : 0];
+    const second = S.serveNum === 2, z = greenZone(second);
     const v = L.meterOn ? Math.min(1, meterVal()) : (L.meterRes ? Math.min(1, L.meterRes.v) : 0);
     c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, x - 4, y - 4, bw + 8, bh + 8, 7); c.fill();
     c.fillStyle = 'rgba(255,255,255,.12)'; roundRect(c, x, y, bw, bh, 4); c.fill();
@@ -3944,7 +3987,8 @@ function drawOverlay(c, dt) {
     const k = 'fh', cc = chargeOf(me.chg), sd = me.chg.side === 'fh' ? '正拍' : '反拍';
     st[k].lb = TYPELABEL[me.chg.type] || '上旋';
     const oc = overOf(me.chg);
-    st[k].sub = oc >= 1 ? '超級重擊！放開' : cc >= 1 ? `${sd} 蓄滿・繼續按住` : `${sd} ${Math.round(cc * 100)}%`; st[k].cd = oc > 0 ? Math.max(0.04, oc) : Math.max(0.04, cc); st[k].cls = oc >= 1 ? 'over' : oc > 0 ? 'overing' : cc >= 1 ? 'full' : '';
+    const mOK = momOK(me), oc2 = mOK ? oc : 0;
+    st[k].sub = oc2 >= 1 ? '超級重擊！放開' : cc >= 1 ? (mOK ? `${sd} 蓄滿・繼續按住` : `${sd} 蓄滿`) : `${sd} ${Math.round(cc * 100)}%`; st[k].cd = oc2 > 0 ? Math.max(0.04, oc2) : Math.max(0.04, cc); st[k].cls = oc2 >= 1 ? 'over' : oc2 > 0 ? 'overing' : cc >= 1 ? 'full' : '';
   } else {
     const pc = S.phase === 'inPlay' ? predictContact(me, 0.5) : null;
     if (pc && pc.d < reachOf() + 0.35 && pc.t < 0.45) {
@@ -4164,6 +4208,7 @@ const sfx = (() => {
     // sneaker on a hard court
     squeak(v = 1) { if (!ok()) return; const r = 1 + (Math.random() - 0.5) * 0.2; tone(2100 * r, 2900 * r, 0.07, 0.035 * v, 'square'); tone(2500 * r, 3300 * r, 0.06, 0.028 * v, 'sawtooth', 0.045); },
     // perfect-hit streak: a bright chime that climbs with the streak
+    heart() { if (!ok()) return; tone(62, 45, 0.12, 0.35); tone(58, 42, 0.1, 0.25, 'sine', 0.2); },
     chime(n) { if (!ok()) return; const f = 1320 * Math.pow(2, Math.min(n - 2, 8) / 12); tone(f, f, 0.12, 0.06); tone(f * 1.5, f * 1.5, 0.16, 0.04, 'sine', 0.06); },
     toss() { if (!ok()) return; noise(0.05, 600, 1, 0.12); },
     catchBall() { if (!ok()) return; noise(0.05, 500, 1, 0.18); tone(300, 200, 0.05, 0.1); },
@@ -4353,7 +4398,7 @@ function onNetMsg(m) {
     case 'reset': if (role === 'guest' && S) guestReset(m); break;
     case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
     case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
-    case 'pw': if (role === 'guest' && S) S.lastW = m.w === 1 ? 1 : 0; break;
+    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; momOnPoint(S.lastW, ''); } break;
     case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
@@ -4620,6 +4665,8 @@ addEventListener('keyup', e => {
 });
 addEventListener('blur', () => { input.keys = {}; combineInput(); releaseAllControls(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
+// any tap skips an automatic highlight
+addEventListener('pointerdown', () => { if (L.replay && L.replay.auto) endReplay(); }, true);
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
 
 /* ================= LOOP ================= */
@@ -4650,6 +4697,46 @@ let rallyShown = -1;
 // the show-off button only appears right after you won a point
 function tauntAllowed() { return !!S && S.phase === 'pointOver' && S.lastW === S.local && !L.replay && !S.score.done; }
 function updateTauntBar() { const el = document.getElementById('tauntBar'); if (el) el.classList.toggle('on', tauntAllowed()); }
+// what is at stake in the coming point: break / set / match point (computed on a copy of the score)
+function pointStakes(w) {
+  const sc = JSON.parse(JSON.stringify(S.score)), srv = S.server, ch = S.chal && S.chal.slice();
+  const ev = scorePoint(w);
+  S.score = sc; S.server = srv; if (ch) S.chal = ch;
+  return ev;
+}
+function keyPointWatch(dt) {
+  if (!S || L.replay) return;
+  if (S.phase === 'serveReady' && !S.score.done) {
+    const key = JSON.stringify([S.score.pts, S.score.games, S.score.setsWon, S.serveNum]);
+    if (key !== L.kpKey) {
+      L.kpKey = key; L.kp = null;
+      for (const w of [0, 1]) {
+        const ev = pointStakes(w);
+        const lb = ev.match ? '賽末點' : ev.set ? '盤末點' : ev.brk ? '破發點' : null;
+        if (lb && (!L.kp || (lb === '賽末點') || (lb === '盤末點' && L.kp.lb === '破發點'))) L.kp = { lb, w };
+      }
+      if (L.kp) { sfx.gasp(0.5); L.hbT = 0; }
+    }
+  }
+  const tag = document.getElementById('kpTag');
+  const show = !!L.kp && (S.phase === 'serveReady' || S.phase === 'inPlay' || S.phase === 'fault');
+  if (tag) { tag.classList.toggle('on', show); if (show) tag.textContent = `${L.kp.lb} · ${pname(L.kp.w)}`; }
+  // heartbeat and a hushed crowd through the key point
+  if (show && S.phase === 'inPlay' && !L.paused) { L.hbT = (L.hbT || 0) - dt; if (L.hbT <= 0) { L.hbT = 0.85; sfx.heart(); } }
+  // the moment it ends
+  if (L.kpPhase === 'inPlay' && S.phase === 'pointOver' && L.kp) { sfx.crowd(1.3); spawnCrowdFlash(42); L.kpWon = L.kp; L.kp = null; }
+  // highlight replay: only for something special, at most once every 4 points, short and skippable
+  if (L.kpPhase === 'inPlay' && S.phase === 'pointOver') {
+    L.hlCool = (L.hlCool || 0) + 1;
+    const special = (L.lastSuper != null && L.lastSuper === S.hitSeq && (L.lastReason === 'winner' || L.lastReason === 'ace'))
+      || (S.rally >= 12 && L.lastReason === 'winner') || (L.kpWon && (L.lastReason === 'winner' || L.lastReason === 'ace'));
+    L.kpWon = null;
+    if (special && settings.hl === '1' && S.cfg.mode === 'ai' && L.hlCool >= 4 && !S.score.done) { L.hlCool = 0; L.hlAt = 0.7; }
+  }
+  if (L.hlAt != null && S.phase === 'pointOver') { L.hlAt -= dt; if (L.hlAt <= 0) { L.hlAt = null; startReplay(true); } }
+  L.kpPhase = S.phase;
+  const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
+}
 function updateRallyTag() {
   updateTauntBar();
   const el = document.getElementById('rallyTag'); if (!el) return;
@@ -4677,15 +4764,15 @@ function frame(now) {
   const dt0 = Math.min(0.05, (now - last) / 1000); last = now;
   winnerCam(dt0);
   const dt = dt0 * timeScale();
-  if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + 0.8 * overOf(me.chg) : 0); } else sfx.hum(false);
-  updateRallyTag();
+  if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + (momOK(me) ? 0.8 * overOf(me.chg) : 0) : 0); } else sfx.hum(false);
+  updateRallyTag(); keyPointWatch(dt0);
   const h = 1 / 120; let alpha = 1;
   if (S && !L.paused && !L.replay) {
     if (L.hitStop > 0) L.hitStop -= dt;
     else { acc += dt; let n = 0; while (acc >= h && n < 12) { ipSave(); tick(h); acc -= h; n++; } if (n >= 12) acc = 0; alpha = acc / h; }
   } else IP.ok = false;
-  // the crowd murmur builds as a rally gets longer
-  if (S) sfx.ambient(S.phase === 'inPlay' ? 0.004 + Math.min(0.03, Math.max(0, S.rally - 3) * 0.0035) : S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
+  // the crowd murmur builds as a rally gets longer (and goes quiet on a key point)
+  if (S) sfx.ambient(S.phase === 'inPlay' ? (L.kp ? 0.0015 : 0.004 + Math.min(0.03, Math.max(0, S.rally - 3) * 0.0035)) : S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
   const ip = !!S && !L.replay && !L.paused && L.hitStop <= 0 && ipApply(alpha);
   controlsWatchdog(dt); viewportCheck(dt);
   try { render(dt); } catch (e) { console.error(e); }
