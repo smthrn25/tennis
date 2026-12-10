@@ -396,6 +396,8 @@
   <div class="seg" data-key="meter"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
   <label class="f">擊球時機（完美判定的寬度；連線對戰固定用標準）</label>
   <div class="seg" data-key="assist"><button data-v="easy">寬鬆</button><button data-v="std">標準</button><button data-v="pro">專業</button></div>
+  <label class="f">時機校正（抵銷手機觸控延遲與固定習慣，最多 ±45 ms）</label>
+  <div class="seg" data-key="tcal"><button data-v="1">自動</button><button data-v="0">關</button></div>
   <label class="f">精華重播（超級重擊致勝、長回合、關鍵分，最多每 4 分一次，點一下跳過）</label>
   <div class="seg" data-key="hl"><button data-v="1">自動</button><button data-v="0">關</button></div>
   <label class="f">落點與瞄準提示</label>
@@ -411,7 +413,7 @@
   <h2>操作說明</h2>
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：<b>球發綠光、響一聲</b>時就是放開的時機（黃光＝快到了）。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
   <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
   <p><b>跳殺</b>：球在頭頂時把殺球<b>蓄滿</b>再放開，或球高到站著搆不到（約 2.6 公尺以上），球員會<b>跳起來殺</b>，空中剪刀腳。跳殺打得到更高的球（約 3.4 公尺），角度更陡、球速更快。蓄力時球員會先屈膝、手指著球。</p>
   <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
@@ -466,7 +468,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
+  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -1132,6 +1134,16 @@ function swingU(w) {
 const GROUND_TYPES = ['drive', 'flat', 'slice'];
 const AMP = { drop: 0.45, lob: 0.8, slice: 0.7, flat: 1, drive: 1, float: 0.6, frame: 1 };
 // timing window for a clean hit: wider for beginners, tighter for experts (online games use the standard one)
+// Timing calibration. Every release is compared with the ideal moment; a running mean of the error (s, + = early)
+// is kept on the phone. Part of it (at most +-45 ms) is taken as this device's touch latency and the player's
+// steady habit, and the judging is shifted by it. Off in the settings = judged against the raw ideal moment.
+const TCAL_MAX = 0.045;
+function timingBias() { return settings.tcal === '0' ? 0 : clamp((L.tMean ?? store.get('tmean', 0)) * 0.6, -TCAL_MAX, TCAL_MAX); }
+function noteTiming(raw) {
+  if (!(Math.abs(raw) < 0.3)) return;
+  L.tMean = (L.tMean ?? store.get('tmean', 0)) * 0.94 + raw * 0.06; store.set('tmean', +L.tMean.toFixed(4));
+  LG.timing(raw);
+}
 function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.1 : a === 'pro' ? 0.04 : 0.07; }
 function greenZone(second) { const z = GREEN[second ? 1 : 0], a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist, k = a === 'easy' ? 0.035 : a === 'pro' ? -0.02 : 0; return [z[0] - k, z[1] + k]; }
 // a jump serve is faster but its green zone is about a third narrower
@@ -1188,7 +1200,8 @@ function localRelease(side) {
     if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
     else {
       tc = clamp(pc.t, 0.05, 0.24);
-      const off = pc.t - SWING_T, a = Math.abs(off) - TW();
+      const raw = pc.t - SWING_T, off = raw - timingBias(), a = Math.abs(off) - TW();
+      noteTiming(raw);
       pen = a > 0 ? clamp(a / 0.25, 0, 1) * 0.45 : 0;
       timing = off > TW() ? 'early' : off < -TW() ? 'late' : 'ok';
     }
@@ -1197,12 +1210,12 @@ function localRelease(side) {
     jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
     tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
     vol = !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
-    const ad = Math.abs(pc.t - SWING_T);
-    L.lastTiming = { f: meterPos(pc.t), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
+    const ad = Math.abs(pc.t - SWING_T - timingBias());
+    L.lastTiming = { f: meterPos(pc.t - timingBias()), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
   }
   const kind = jump ? 'js' : high ? 'oh' : tween ? 'tw' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   if (jump) startJump(p);
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T : 0 };
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T - timingBias() : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -3137,6 +3150,7 @@ const LG = (() => {
       if (w === S.local) { cur.howMe = cur.howMe || {}; cur.howMe[reason || 'other'] = (cur.howMe[reason || 'other'] || 0) + 1; }
       if (L.lastSuper != null && L.lastSuper === S.hitSeq && w === S.local && (reason === 'winner' || reason === 'ace')) cur.supWin++;
     },
+    timing(raw) { if (!cur) return; cur.tN = (cur.tN || 0) + 1; cur.tSum = +((cur.tSum || 0) + raw).toFixed(4); cur.tAbs = +((cur.tAbs || 0) + Math.abs(raw)).toFixed(4); },
     hit(cls, type, timing, sup) {
       if (!cur) return; cur.hit[cls] = (cur.hit[cls] || 0) + 1; if (timing === 'early' || timing === 'late') cur.hit[timing]++;
       cur.types[type] = (cur.types[type] || 0) + 1; if (sup) cur.sup++;
@@ -3167,6 +3181,7 @@ const LG = (() => {
         ` 超級重擊：打出 ${sum(x => x.sup)} 次，直接得分 ${sum(x => x.supWin)} 次`,
         ` 回合：平均 ${rallies.length ? (rallies.reduce((a, b) => a + b, 0) / rallies.length).toFixed(1) : '-'} 拍，最長 ${rallies.length ? Math.max(...rallies) : '-'} 拍`,
         ` AI 失誤：揮空 ${sum(x => x.aiWhiff)}、打到框 ${sum(x => x.aiFrame)}`,
+        ` 放開時間（+ 早、- 晚，未校正）：平均 ${sum(x => x.tN) ? Math.round(sum(x => x.tSum) / sum(x => x.tN) * 1000) + ' ms' : '（v40 起記錄）'}、平均誤差 ${sum(x => x.tN) ? Math.round(sum(x => x.tAbs) / sum(x => x.tN) * 1000) + ' ms' : '-'}；目前校正 ${Math.round(timingBias() * 1000)} ms（${settings.tcal === '0' ? '關' : '自動'}）`,
         ` 擦網：${sum(x => x.netcord)} 次（雙方每 100 球 ${sum(x => x.balls) ? (sum(x => x.balls ? x.netcord : 0) / sum(x => x.balls) * 100).toFixed(1) + `（只算有記球數的 ${ms.filter(x => x.balls).length} 場）` : '-'} 次；舊算法＝除以你的擊球數 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'}）`,
         ` 擦網來源：${(() => { const o = {}; ms.forEach(x => { for (const k in x) if (k.startsWith('nc_')) o[k] = (o[k] || 0) + x[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => { const t = k.slice(3).replace('_opp', ''); return `${k.endsWith('_opp') ? '對手' : '你'}${t === 'serve' ? '發球' : SHOTNAME[t] || t} ${o[k]}`; }).join('、') : '（v34 起記錄）'; })()}`,
         ` 你的得分方式：${(() => { const o = {}; ms.forEach(x => { for (const k in (x.howMe || {})) o[k] = (o[k] || 0) + x.howMe[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => `${NM[k] || k} ${o[k]}`).join('、') : '（v34 起記錄）'; })()}`,
@@ -3177,7 +3192,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v39';
+const VERSION_TAG = 'v40';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -4315,9 +4330,20 @@ function update3D(dt) {
     ballMesh.visible = true; ballMesh.position.set(bp.x, Math.max(BALL_R * 0.6, bp.y), bp.z);
     {
       const me = S.players[S.local]; let cue = 0;
-      if (me.chg && !bp.virt && S.phase === 'inPlay') { const pc = predictContact(me, 0.6); if (pc && pc.d < reachOf(me) + 1.9) { const ad = Math.abs(pc.t - SWING_T); cue = ad <= TW() ? 2 : ad <= 0.14 ? 1 : 0; } }
-      const m = ballMesh.material; m.emissive.set(cue === 2 ? '#30ff50' : cue === 1 ? '#ffd23a' : '#3a4400'); m.emissiveIntensity = cue === 2 ? 1.1 : cue === 1 ? 0.45 : 0.22;
-      if (cue === 2 && L.cueLast !== 2) sfx.tick(); L.cueLast = cue;
+      // Reacting to a light or a beep takes 150-300 ms, longer than the whole perfect window, so a cue that only
+      // says "now" makes everyone late. Instead: two lead-in beats 0.15 s apart and the third on the ideal moment -
+      // a rhythm can be anticipated, so the release lands on the third beat instead of after it.
+      let rem = null;
+      if (me.chg && !bp.virt && S.phase === 'inPlay') { const pc = predictContact(me, 0.9); if (pc && pc.d < reachOf(me) + 1.9) { rem = pc.t - SWING_T - timingBias(); const ad = Math.abs(rem); cue = ad <= TW() ? 2 : ad <= 0.14 ? 1 : 0; } }
+      const pr = L.cueRem;
+      if (rem != null && pr != null && rem < pr + 0.05) {
+        for (const [th, k] of [[0.3, 1], [0.15, 2], [0, 3]]) if (pr > th && rem <= th) { sfx.beat(k); L.cueFlash = { k, t: 0.09 }; }
+      }
+      L.cueRem = rem;
+      if (L.cueFlash) { L.cueFlash.t -= dt; if (L.cueFlash.t <= 0) L.cueFlash = null; }
+      const fl = L.cueFlash && L.cueFlash.k < 3;
+      const m = ballMesh.material; m.emissive.set(cue === 2 ? '#30ff50' : fl || cue === 1 ? '#ffd23a' : '#3a4400'); m.emissiveIntensity = cue === 2 ? 1.1 : fl ? 0.8 : cue === 1 ? 0.45 : 0.22;
+      L.cueLast = cue;
     }
     const b = S.ball, real = !bp.virt && b.act;
     const sp = real ? Math.hypot(b.vx, b.vy, b.vz) : 0;
@@ -4461,7 +4487,7 @@ function drawTimingMeter(c, me, frozen) {
   } else {
     const pc = predictContact(me, 1.2);
     if (pc && pc.d < reachOf() + 1.9) {
-      const mx = X(pc.t); c.fillStyle = '#ffffff'; c.fillRect(mx - 1.5, y - 5, 3, h + 10);
+      const mx = X(pc.t - timingBias()); c.fillStyle = '#ffffff'; c.fillRect(mx - 1.5, y - 5, 3, h + 10);
       c.beginPath(); c.moveTo(mx, y - 6); c.lineTo(mx - 5, y - 12); c.lineTo(mx + 5, y - 12); c.closePath(); c.fill();
     } else { c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('等球過來', x + w / 2, y + h - 1); }
     const cc = chargeOf(me.chg);
@@ -4839,6 +4865,8 @@ const sfx = (() => {
     squeak(v = 1) { if (!ok()) return; const r = 1 + (Math.random() - 0.5) * 0.2; tone(2100 * r, 2900 * r, 0.07, 0.035 * v, 'square'); tone(2500 * r, 3300 * r, 0.06, 0.028 * v, 'sawtooth', 0.045); },
     // perfect-hit streak: a bright chime that climbs with the streak
     tick() { if (!ok()) return; tone(1900, 1900, 0.035, 0.07); },
+    // the timing beats: two light ticks, then a stronger, lower tock on the moment to release
+    beat(k) { if (!ok()) return; if (k < 3) tone(1500, 1500, 0.03, 0.06); else { tone(1050, 1000, 0.06, 0.12); tone(2100, 2000, 0.03, 0.05); } },
     heart() { if (!ok()) return; tone(62, 45, 0.12, 0.35); tone(58, 42, 0.1, 0.25, 'sine', 0.2); },
     chime(n) { if (!ok()) return; const f = 1320 * Math.pow(2, Math.min(n - 2, 8) / 12); tone(f, f, 0.12, 0.06); tone(f * 1.5, f * 1.5, 0.16, 0.04, 'sine', 0.06); },
     toss() { if (!ok()) return; noise(0.05, 600, 1, 0.12); },
