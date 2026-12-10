@@ -152,6 +152,51 @@
   #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
+  /* ---- tennis look ---- */
+  :root{--ball:radial-gradient(circle at 34% 28%,#f6ff9c 0,#dff23a 32%,#c2dc1c 62%,#94b00e 100%);--seam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M16 10 C42 32 42 68 16 90' fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M84 10 C58 32 58 68 84 90' fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E");--felt:#d8ef3a;--court:#2b5d97;--grass:#2c6a4c}
+  .screen{background:linear-gradient(180deg,rgba(6,18,14,.25),rgba(6,18,14,.72)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%230e2a20'/%3E%3Cpolygon points='-98640,60688 100240,60688 1056,276 544,276' fill='%232c6a4c'/%3E%3Cpolygon points='180,877 1420,877 956,311 644,311' fill='%232b5d97'/%3E%3Cline x1='180' y1='877' x2='644' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1420' y1='877' x2='956' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='335' y1='877' x2='683' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1265' y1='877' x2='917' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='180' y1='877' x2='1420' y2='877' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='644' y1='311' x2='956' y2='311' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='524' y1='569' x2='1076' y2='569' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='658' y1='350' x2='942' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='569' x2='800' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='877' x2='800' y2='850' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='800' y1='311' x2='800' y2='312' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cpolygon points='509,376 800,383 1091,376 1091,425 509,425' fill='%23000' opacity='.45'/%3E%3Cpolyline points='509,376 800,383 1091,376' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='509' y1='425' x2='509' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3Cline x1='1091' y1='425' x2='1091' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3C/svg%3E") center/cover no-repeat}
+  .card{background:linear-gradient(180deg,rgba(14,40,30,.94),rgba(9,26,20,.95));border:0;border-top:5px solid #f4f4f0;border-radius:6px 6px 16px 16px;position:relative;
+    box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(255,255,255,.22) 7px 8px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.22) 7px 8px);
+    -webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
+  h1{font-style:italic;font-weight:900;letter-spacing:.06em;font-size:34px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  h1 .ball{width:.8em;height:.8em;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 3px 6px rgba(0,0,0,.4);animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px)}55%{transform:translateY(-7px)}}
+  h2{font-style:italic;font-weight:900;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";flex:0 0 16px;height:16px;border-radius:50%;background:var(--seam) center/100% no-repeat,var(--ball)}
+  .btn{border-radius:10px;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.04);letter-spacing:.04em}
+  .btn.pri{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M8 -4 C34 18 34 42 8 64' fill='none' stroke='white' stroke-width='3' opacity='.75'/%3E%3Cpath d='M292 -4 C266 18 266 42 292 64' fill='none' stroke='white' stroke-width='3' opacity='.75'/%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(180deg,#ecff6e,#cfe82a 55%,#b4cf16);color:#16240a;border:0;
+    box-shadow:0 4px 0 #7f9410,0 8px 16px rgba(0,0,0,.3);font-weight:800}
+  .btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #7f9410,0 3px 8px rgba(0,0,0,.3)}
+  .seg{background:var(--court);border:2px solid rgba(255,255,255,.8);border-radius:6px;padding:2px;gap:2px}
+  .seg button{border-radius:3px;position:relative}
+  .seg button+button::before{content:"";position:absolute;left:-2px;top:20%;bottom:20%;width:2px;background:rgba(255,255,255,.55)}
+  .seg button.on{background:linear-gradient(180deg,#ecff6e,#cfe82a);color:#16240a}
+  .seg button.on::before,.seg button.on+button::before{display:none}
+  .code{font-style:italic;text-shadow:0 0 18px rgba(216,239,58,.5)}
+  /* scoreboard: broadcast style */
+  #sb{background:linear-gradient(180deg,#123527,#0b2219);border:0;border-left:4px solid var(--felt);border-radius:4px 8px 8px 4px;padding:3px 0 3px 2px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  #sb td{padding:3px 6px}
+  #sb tr+tr td{border-top:1px solid rgba(255,255,255,.1)}
+  #sb .srv i{width:9px;height:9px;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 0 6px rgba(216,239,58,.8)}
+  #sb .nm{font-weight:800;letter-spacing:.02em}
+  #sb .st{color:#fff;background:rgba(255,255,255,.08);font-weight:700}
+  #sb .gm{background:rgba(255,255,255,.16);font-weight:900;min-width:16px;text-align:center}
+  #sb .pt{border-radius:0 4px 4px 0;min-width:30px;font-style:italic;background:var(--felt)}
+  #fmtTag{font-style:italic;letter-spacing:.04em;color:var(--felt);opacity:.8}
+  #pauseBtn{border-radius:50%;background:var(--seam) center/100% no-repeat,var(--ball);color:#16240a;border:0;box-shadow:0 3px 8px rgba(0,0,0,.45);font-weight:900}
+  /* joystick: a racket head (frame + strings); the knob is a ball */
+  #joyBase{border-radius:50% / 56%;border:7px solid rgba(25,30,38,.72);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 0 2px rgba(255,255,255,.15);
+    background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.16) 9px 10px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.16) 9px 10px),radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+  #joyBase.act{border-color:rgba(40,50,60,.85);box-shadow:inset 0 0 0 2px rgba(216,239,58,.7),0 0 14px rgba(216,239,58,.35)}
+  #joyKnob{background:var(--seam) center/100% no-repeat,var(--ball);opacity:.92}
+  /* the hit button is a tennis ball */
+  #bFH{background:var(--seam) center/100% no-repeat,var(--ball);color:#16240a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+  #bFH small{opacity:.8}
+  #bFH.serve,#bFH.hold{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  #rotate .ph{border-radius:12px}
+  #rotate::after{content:"";width:22px;height:22px;border-radius:50%;margin-top:16px;background:var(--seam) center/100% no-repeat,var(--ball);animation:bob .8s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -307,6 +352,8 @@
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
   <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：<b>球發綠光、響一聲</b>時就是放開的時機（黃光＝快到了）。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
   <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
+  <p><b>跳殺</b>：球在頭頂時把殺球<b>蓄滿</b>再放開，或球高到站著搆不到（約 2.6 公尺以上），球員會<b>跳起來殺</b>，空中剪刀腳。跳殺打得到更高的球（約 3.4 公尺），角度更陡、球速更快。蓄力時球員會先屈膝、手指著球。</p>
+  <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
   <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
   <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
@@ -422,9 +469,9 @@ const FORMATS = {
   tb10:  { name: '搶十', G: 99, TB: -1, sets: 1, quick: 10 }
 };
 const DIFF = {
-  easy:   { name: '簡單', speed: 4.4, react: 0.40, q: 0.56, err: 2.3, serve: 0.52, drop: 0.03, posErr: 0.85, judge: 0.3, whiff: 0.1, shank: 0.17, float: 0.3, lobSmash: 0.25 },
-  normal: { name: '普通', speed: 5.4, react: 0.25, q: 0.73, err: 2.0, serve: 0.68, drop: 0.06, posErr: 0.42, judge: 0.65, whiff: 0.03, shank: 0.03, float: 0.18, lobSmash: 0.4 },
-  hard:   { name: '困難', speed: 6.3, react: 0.14, q: 0.87, err: 1.8, serve: 0.79, drop: 0.10, posErr: 0.14, judge: 0.92, whiff: 0.006, shank: 0.02, float: 0.1, lobSmash: 0.75 }
+  easy:   { name: '簡單', speed: 4.4, react: 0.40, q: 0.56, err: 2.3, serve: 0.52, drop: 0.03, posErr: 0.85, judge: 0.3, whiff: 0.1, shank: 0.17, float: 0.3, lobSmash: 0.25, jump: 0.15, tween: 0.15 },
+  normal: { name: '普通', speed: 5.4, react: 0.25, q: 0.73, err: 2.0, serve: 0.68, drop: 0.06, posErr: 0.42, judge: 0.65, whiff: 0.03, shank: 0.03, float: 0.18, lobSmash: 0.4, jump: 0.45, tween: 0.35 },
+  hard:   { name: '困難', speed: 6.3, react: 0.14, q: 0.87, err: 1.8, serve: 0.79, drop: 0.10, posErr: 0.14, judge: 0.92, whiff: 0.006, shank: 0.02, float: 0.1, lobSmash: 0.75, jump: 0.7, tween: 0.5 }
 };
 const STYLES = {
   base: { name: '底線型', rush: 0.05, svv: 0, spin: 1.2, serveAdd: 0, agg: 0.35, cons: 0.05, errK: 0.9 },
@@ -510,7 +557,7 @@ function setupPoint() {
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
-  for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
+  for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
   S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
   S.aiServeDelay = 2.5 + Math.random() * 0.6;
@@ -566,7 +613,9 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   const b = S.ball, d = -p.s, aimW = -p.s * mx, fwd = (clamp(my, -1, 1) + 1) / 2;
   let depth, tx, T = 1, sp = 0, margin, w;
   if (type === 'frame') return frameShot(p);
-  if (type === 'smash') { depth = 8.4 + 2.2 * fwd; tx = aimW * 3.3; sp = 30 + 6 * q + 5 * c; margin = 0.22; w = 0.1; }
+  if (type === 'smash') { depth = 8.4 + 2.2 * fwd; tx = aimW * 3.3; sp = 30 + 6 * q + 5 * c; margin = 0.22; w = 0.1;
+    if (p.jp) { depth -= 0.9; tx *= 1.08; sp += 6; margin = 0.2; } }      // jump smash: from higher up, steeper and faster
+  else if (type === 'tweener') { depth = 7.2 + 3.0 * fwd; tx = aimW * 2.5; sp = 14 + 7 * q; margin = 0.75; w = 0.35; }
   else if (type === 'float') { depth = 5.6 + 2.6 * fwd; tx = aimW * 2.6; T = 1.55; margin = 1.1; w = 0.2; }
   else if (type === 'lob') { depth = 9.9 + 1.4 * fwd; tx = aimW * 3.0; T = 1.75 + 0.3 * fwd - 0.25 * c; margin = 2.0; w = 0.5 + 0.5 * c; }
   else if (type === 'drop') { depth = 2.0 + 2.2 * fwd; tx = aimW * 3.1; T = 0.95 + Math.abs(b.z) * 0.012; margin = 0.36; w = -0.9; }
@@ -582,7 +631,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   }
   c = Math.min(c, 1);
   const g = GRAV + MAG * w;
-  const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : 1) + 0.12;
+  const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : type === 'tweener' ? 1.4 : 1) + 0.12;
   tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
   const tz = d * depth;
@@ -604,7 +653,7 @@ function canHit(p) {
   if (b.lh === p.i || b.lh < 0) return false;
   if (b.serve && b.bounces === 0) return false;
   if (b.z * p.s < -0.2) return false;
-  if (b.bounces > 1 || b.y > 3.0 || b.y < 0.02) return false;
+  if (b.bounces > 1 || b.y > (p.jp ? JUMP_TOP + 0.05 : 3.0) || b.y < 0.02) return false;
   return true;
 }
 function applyHitBall(i, v, isServe) {
@@ -892,14 +941,14 @@ function localBounce(b) {
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; }
 }
 function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc, heavy: b.heavy }; }
-function predictContact(p, maxT) {
+function predictContact(p, maxT, top = 2.95) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
   const o = cloneBall(); let bounces = b.bounces, serve = b.serve, best = null; const dt = 1 / 120;
   for (let t = 0; t <= maxT; t += dt) {
     if (t > 0 && simStep(o, dt) && o.z * p.s > 0) { if (serve) { serve = false; bounces = 1; } else bounces++; }
     if (bounces > 1) break;
-    if (o.z * p.s < -0.2 || (serve && bounces === 0) || o.y > 2.95 || o.y < 0.03) continue;
+    if (o.z * p.s < -0.2 || (serve && bounces === 0) || o.y > top || o.y < 0.03) continue;
     const d = Math.hypot(o.x - p.x, o.z - p.z);
     if (!best || d < best.d - 1e-4) best = { t, d, x: o.x, y: o.y, z: o.z, bounces };
   }
@@ -915,6 +964,7 @@ function predictLanding() {
 function swingSlow(p) { if (p.emo) return p.emo.k === 'tnt' ? 0.45 : 0.15; if (p.chg) return 0.6; if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
 function movePlayer(p, mx, my, speed, dt) {
   if (p.down) { p.mvx = p.mvz = 0; return; }
+  if (p.jp) { stepMove(p, p.mvx || 0, p.mvz || 0, dt); return; }      // in the air: carried by the take-off
   let dx = -p.s * mx, dz = -p.s * my;
   const m = Math.hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; }
   const k = swingSlow(p);
@@ -955,8 +1005,31 @@ function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
 // overcharge: holding on ~0.45 s past a full charge winds up a super shot
 function overOf(ch) { return clamp((ch.t - 0.99) / 0.45, 0, 1); }
 function momOK(p) { return !!S && (S.mom ? S.mom[p.i] : 0) >= 0.5; }
+/* ---- jump smash (Monfils-style): take off at the swing, scissor-kick in the air, reach balls up to ~3.4 m ---- */
+const JV0 = 3.4, JUMP_T = 2 * JV0 / GRAV, JUMP_TOP = 3.4;
+function jumpY(t) { return t >= 0 && t < JUMP_T ? JV0 * t - 0.5 * GRAV * t * t : 0; }
+function startJump(p) { p.jp = { t: 0 }; sfx.whoosh(0.35); }
+function updateJump(p, dt) {
+  const j = p.jp; if (!j) return;
+  j.t += dt;
+  if (j.t >= JUMP_T) {
+    p.jp = null; addDust(p.x, p.z, 1.0); sfx.thud();
+    if (p.i === S.local) { L.shake = Math.max(L.shake, 0.08); vibrate(12); }
+  }
+}
+/* ---- tweener: the ball has bounced and is running away to the back fence, past a player who is chasing it
+   with their back to the net. There is no time to turn round, so it goes back between the legs. ---- */
+function tweenerSpot(p, c) {
+  const b = S.ball;
+  if (!c || c.bounces < 1 || c.y > 1.2 || c.y < 0.12) return false;
+  const away = b.vz * p.s > 1.2;                                  // heading for this player's back fence
+  const past = (c.z - p.z) * p.s > -0.35;                         // level with the player or beyond
+  const back = (p.mvz || 0) * p.s > 1.4 || (p.vs && p.vs.tb > 0.5); // running back (or already turned round)
+  return away && past && back;
+}
 
 function updateSwing(p, dt) {
+  updateJump(p, dt);
   if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.over && overOf(p.chg) >= 1 && p.i === S.local && momOK(p)) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
   const w = p.sw; if (!w) return;
   w.t += dt;
@@ -1006,7 +1079,8 @@ function localPress(side) {
 function autoSide(p) {
   const b = S.ball;
   if (!b.act || b.lh === p.i) return p.chg ? p.chg.side : 'fh';
-  const pc = predictContact(p, 0.9);
+  const pc = predictContact(p, 0.9, JUMP_TOP);
+  if (p.chg) p.chg.hi = !!(pc && pc.y > 2.0);
   const bx = pc ? pc.x : b.x;
   const rel = (bx - p.x) * rightSign(p);
   const cur = p.chg ? p.chg.side : null;
@@ -1031,8 +1105,10 @@ function localRelease(side) {
   const sup0 = momOK(p) ? overOf(p.chg) : 0;
   const c = chargeOf(p.chg) + 0.7 * sup0, type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot (costs half the momentum bar)
   p.chg = null;
-  const reach = reachOf(p), pc = predictContact(p, 0.6);
-  let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false;
+  const reach = reachOf(p);
+  let pc = predictContact(p, 0.6);
+  if (!pc || pc.y > 2.3) { const pj = predictContact(p, 0.6, JUMP_TOP); if (pj && pj.y > 2.3 && (!pc || pj.d < pc.d - 0.05)) pc = pj; }
+  let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false, jump = false, tween = false;
   if (pc && pc.d < reach + 1.9) {
     if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
     else {
@@ -1042,12 +1118,16 @@ function localRelease(side) {
       timing = off > TW() ? 'early' : off < -TW() ? 'late' : 'ok';
     }
     high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
+    // jump smash: a full charge on a high ball, or a ball too high to reach standing
+    jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
+    tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
     vol = !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
     const ad = Math.abs(pc.t - SWING_T);
     L.lastTiming = { f: meterPos(pc.t), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
   }
-  const kind = high ? 'oh' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T : 0 };
+  const kind = jump ? 'js' : high ? 'oh' : tween ? 'tw' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
+  if (jump) startJump(p);
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -1057,7 +1137,7 @@ function attemptLocalHit(p) {
   const d = Math.hypot(b.x - p.x, b.z - p.z);
   const smash = (w.type === 'drive' || w.type === 'flat') && b.y > SMASH_Y;
   const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
-  if (!canHit(p) || b.y > 2.95 || tier === 3) {
+  if (!canHit(p) || b.y > (p.jp ? JUMP_TOP : 2.95) || tier === 3) {
     if (b.act && !b.dead && b.lh !== p.i && d < 4.5 && S.phase === 'inPlay') {
       addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
       if (L.stats) L.stats.miss++;
@@ -1068,7 +1148,8 @@ function attemptLocalHit(p) {
   const volley = !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);
   const rel = (b.x - p.x) * rightSign(p);
   let sidePen = 0;
-  if (!smash && tier < 2) { const tol = volley ? 0.15 : 0.22; const wrong = w.side === 'fh' ? -rel - tol : rel - tol; if (wrong > 0) sidePen = clamp(wrong / 0.55, 0, 1) * 0.6; }
+  const tw = w.kind === 'tw' && !smash && b.bounces >= 1 && b.y < 1.3;
+  if (!smash && !tw && tier < 2) { const tol = volley ? 0.15 : 0.22; const wrong = w.side === 'fh' ? -rel - tol : rel - tol; if (wrong > 0) sidePen = clamp(wrong / 0.55, 0, 1) * 0.6; }
   if (sidePen >= 0.55) {
     addPop(p, '揮空', w.side === 'fh' ? '這球在反拍邊' : '這球在正拍邊', '#ff8a6b');
     if (L.stats) { L.stats.miss++; L.stats.wrong++; }
@@ -1077,9 +1158,10 @@ function attemptLocalHit(p) {
   let q = 1 - 0.5 * Math.pow(Math.min(d, reach) / reach, 2) - w.pen - sidePen;
   if (!volley && w.type === 'drive' && b.y < 0.25) q -= 0.15;
   if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < 2.0) q -= 0.12;
-  let shot = smash ? 'smash' : volley ? 'volley' : w.type;
+  let shot = smash ? 'smash' : volley ? 'volley' : tw ? 'tweener' : w.type;
   if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
-  if (tier === 2) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
+  if (tier === 2 && !tw) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
+  if (tw && tier === 2) q = clamp(0.35 + randn() * 0.06, 0.2, 0.5);
   q = clamp(q, 0.15, 1);
   const bias = (w.timing === 'early' ? 1 : w.timing === 'late' ? -1 : 0) * w.pen * 2.2 * (w.side === 'bh' ? 1 : -1) * rightSign(p);
   if (sidePen > 0.1 && L.stats) L.stats.wrong++;
@@ -1092,7 +1174,7 @@ function grade(q, w, awkward) {
   if (q >= 0.66) return ['好球', '#ffffff', 'good', null];
   return ['勉強', '#ffb347', 'poor', null];
 }
-const SHOTNAME = { frame: '打到框', float: '高球', drive: '抽球', smash: '殺球', lob: '高吊', drop: '小球', volley: '截擊', serve: '發球', flat: '平擊', slice: '切球', dive: '飛撲' };
+const SHOTNAME = { tweener: '胯下球', frame: '打到框', float: '高球', drive: '抽球', smash: '殺球', lob: '高吊', drop: '小球', volley: '截擊', serve: '發球', flat: '平擊', slice: '切球', dive: '飛撲' };
 function shotLabel(type, side, c) {
   const sd = side === 'bh' ? '反拍' : '正拍';
   let s = type === 'drive' ? sd + '上旋' : type === 'flat' ? sd + '平擊' : type === 'slice' ? sd + '切球' : type === 'volley' ? sd + '截擊' : SHOTNAME[type];
@@ -1102,7 +1184,7 @@ function shotLabel(type, side, c) {
 function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
   const [lbl, col, cls, sub] = grade(q, w, awkward);
-  if (cls === 'poor' && !tier && type !== 'smash' && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';
+  if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';
   LG.hit(cls, type, w.timing, c > 1.05);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
@@ -1127,7 +1209,9 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   if (L.pStreak >= 2) { addPop(p, `完美 ×${L.pStreak}`, '', L.pStreak >= 5 ? '#ffb02e' : '#ffe14a', true); sfx.chime(L.pStreak); if (L.pStreak % 5 === 0) sfx.gasp(0.7); }
   const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
   const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
-  if (tier === 2) addPop(p, '飛撲！', '救回來了，快爬起來', '#7fd8ff');
+  if (type === 'tweener') { addPop(p, '胯下球！', cls === 'perfect' ? '完美胯下' : '背對球網救回來', '#ffe14a', true); sfx.gasp(1); L.lastTrick = S.hitSeq; LG.c('tweener'); }
+  else if (type === 'smash' && p.jp) { addPop(p, '跳殺！', (cls === 'perfect' ? '完美・' : '') + kmh + ' km/h', '#ff5a3a', true); sfx.gasp(0.8); L.lastTrick = S.hitSeq; LG.c('jsmash'); L.shake = Math.max(L.shake, 0.22); }
+  else if (tier === 2) addPop(p, '飛撲！', '救回來了，快爬起來', '#7fd8ff');
   else if (tier === 1) addPop(p, cls === 'perfect' ? '漂亮跨步' : '跨步救球', shotLabel(type, side, c) + spd, '#7fd8ff');
   else addPop(p, type === 'smash' ? '殺球！' : lbl, (sub || (type === 'smash' ? lbl : shotLabel(type, side, c))) + spd, type === 'smash' ? '#ff6b5b' : col);
 }
@@ -1311,6 +1395,14 @@ function visState(p, dt, inst) {
   if (opp && opp.sw && !opp.sw.hit && v.ssW !== opp.sw && opp.sw.tc - opp.sw.t <= 0.045 && !p.down && !L.replay && (S.phase === 'inPlay' || S.phase === 'serveReady')) { v.ssW = opp.sw; v.ss = 0; }
   if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay && !(v.ss >= 0 && v.ss < 0.25)) v.ss = 0; }
   if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.41) v.ss = -1; }
+  {
+    // chasing a ball that has gone over and is running away: turn and sprint with the back to the net
+    const b = S.ball, back = -(p.vbd || 0) * (p.mv || 0);
+    const chase = !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i && !p.down && !p.dv && !p.emo
+      && b.vz * p.s > 1.2 && (b.z - p.z) * p.s > -3 && !(p.sw && p.sw.kind !== 'tw') && !(p.chg && p.chg.hi);
+    const tgt = chase && (back > (v.tb > 0.3 ? 1.2 : 2.6) || (p.sw && p.sw.kind === 'tw')) ? 1 : 0;
+    v.tb = clamp((v.tb || 0) + Math.sign(tgt - (v.tb || 0)) * dt * (tgt ? 3.2 : 4.5), 0, 1);
+  }
   // unit turn: as soon as the incoming ball is read, shoulders and hips turn side-on and the racket goes
   // back, before the bounce, instead of standing square until the button is pressed
   let tg = 0, want = v.pk || 'fh', opn = 0;
@@ -1364,7 +1456,10 @@ function bodyState(p) {
   }
   return { lg: p.lg, dv: p.dv };
 }
-function bodyArr(p) { return [p.lg ? r3(p.lg.t) : -1, p.lg ? p.lg.side : 0, p.dv ? r3(p.dv.t) : -1, p.dv ? r3(p.dv.ang != null ? p.dv.ang : p.dv.side * Math.PI / 2) : 0]; }
+function bodyArr(p) { return [p.lg ? r3(p.lg.t) : -1, p.lg ? p.lg.side : 0, p.dv ? r3(p.dv.t) : -1, p.dv ? r3(p.dv.ang != null ? p.dv.ang : p.dv.side * Math.PI / 2) : 0, p.jp ? r3(p.jp.t) : -1]; }
+// how high a player is off the ground (jump smash), for local and remote players alike
+function jumpOf(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? jumpY(t) : 0; } return p.jp ? jumpY(p.jp.t) : 0; }
+function jumpT(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? t : -1; } return p.jp ? p.jp.t : -1; }
 function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)) }; }
 
 /* ---- 2K-style serve ---- */
@@ -1439,6 +1534,8 @@ function aiUpdate(p, dt) {
     p.seenSeq = S.hitSeq; p.reactT = 0; p.plan = null; p.planT = 0;
     p.errX = randn() * D.posErr; p.errZ = randn() * D.posErr * 0.6;
     p.letGo = false;
+    // a lob over its head while at the net: sometimes it chases with its back to the net for a tweener
+    p.twPlan = !!b.lob && b.lh !== p.i && Math.abs(p.z) < 7.5 && Math.random() < (D.tween ?? 0.5) * 0.6;
     if (b.lh !== p.i && b.act && !b.serve && Math.random() < D.judge) {
       const land = predictLanding(); if (land && (Math.abs(land.x) > SW + 0.25 || Math.abs(land.z) > HL + 0.25) && land.z * p.s > 0) p.letGo = true;
     }
@@ -1455,7 +1552,12 @@ function aiUpdate(p, dt) {
         tx = p.plan.x + p.errX * k; tz = p.plan.z + p.errZ * k;
         const est = p.plan.tAbs - S.time;
         if (!p.sw && est < 0.3 && est > -0.05) {
-          const kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          let kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          // jump smash when the ball is too high to reach standing, sometimes just for show
+          // a lob is decided here (smash it or float it back) so a jump is only ever followed by a smash
+          p.lobDec = b.lob ? Math.random() < (D.lobSmash ?? 0.5) : null;
+          if (kind === 'oh' && !p.jp && p.lobDec !== false && (p.plan.y > 2.7 || (p.plan.y > 2.3 && Math.random() < (D.jump ?? 0.4)))) { kind = 'js'; startJump(p); }
+          else if (kind !== 'oh' && p.plan.tw && b.bounces >= 1 && b.vz * p.s > 0.5 && p.plan.y < 1.35) kind = 'tw';
           p.sw = { kind, t: 0, tc: Math.max(0.1, est), hit: false, th: 0, amp: 1, ai: true, u0: p.prepK === kind ? prepU(p) : undefined };
         }
       }
@@ -1471,16 +1573,17 @@ function aiUpdate(p, dt) {
     tx = h.x - (srv.x - hs.x) * 0.45; tz = h.z; spd *= 0.45;
   } else if (S.phase !== 'serveReady') spd *= 0.4;
   const dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz);
-  if (!p.down) {
+  if (p.jp) stepMove(p, p.mvx || 0, p.mvz || 0, dt);
+  else if (!p.down) {
     // the AI moves with the same momentum as a player (it slides on clay and grass too)
     const back = dist > 0.05 && (dz * p.s) > 0.6 * dist && b.lob && b.lh !== p.i;   // retreating toward its own baseline under a lob
     const sp = dist > 0.05 ? Math.min(spd * swingSlow(p) * (back ? 0.72 : 1), dist * 4) : 0;
     stepMove(p, dist > 0.05 ? dx / dist * sp : 0, dist > 0.05 ? dz / dist * sp : 0, dt);
   } else { p.mvx = p.mvz = 0; }
-  if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve && p.missSeq !== S.hitSeq && !p.rkG) {
+  if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve && p.missSeq !== S.hitSeq && !p.rkG && !(p.twPlan && b.bounces === 0)) {
     const d = Math.hypot(b.x - p.x, b.z - p.z);
     const nearNet = Math.abs(p.z) < 7;
-    const okH = b.bounces >= 1 ? (b.y > 0.25 && b.y < 1.9) : (nearNet || b.y > 2.0) && b.y < 2.8;
+    const okH = b.bounces >= 1 ? (p.twPlan ? b.y > 0.25 && b.y < 1.3 && b.vy < 0 : b.y > 0.25 && b.y < 1.9) : (nearNet || b.y > 2.0) && b.y < (p.jp ? JUMP_TOP : 2.8);
     if (d < 1.45 && okH) aiHit(p, D, ST, 0, d);
     else if (d < 3.2 && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
       const pc = predictContact(p, 0.1);
@@ -1510,7 +1613,7 @@ function aiHit(p, D, ST, tier, d) {
   }
   let type = 'drive';
   const vol = b.bounces === 0;
-  if (b.y > 2.05 && tier < 2) type = lobOver && Math.random() > (D.lobSmash ?? 0.5) ? 'float' : 'smash';
+  if (b.y > 2.05 && tier < 2) type = p.jp ? 'smash' : lobOver && (p.lobDec != null ? !p.lobDec : Math.random() > (D.lobSmash ?? 0.5)) ? 'float' : 'smash';
   else if (vol) type = Math.random() < D.drop * 2 ? 'drop' : 'volley';
   else if (Math.abs(opp.z) < 6 && Math.random() < 0.35) type = 'lob';
   else if (Math.abs(opp.z) > HL - 0.6 && Math.abs(p.z) < HL - 1.5 && Math.random() < D.drop) type = 'drop';
@@ -1521,7 +1624,9 @@ function aiHit(p, D, ST, tier, d) {
     else if (ST === STYLES.all && r < 0.22) type = r < 0.11 ? 'flat' : 'slice';
     else if (ST === STYLES.base && r < 0.08) type = 'slice';
   }
-  if (tier === 2) type = 'dive';
+  const twk = b.bounces >= 1 && b.y < 1.35 && ((p.sw && !p.sw.hit && p.sw.kind === 'tw') || (p.twPlan && b.vz * p.s > 0.5 && (b.z - p.z) * p.s > -0.6));
+  if (twk) type = 'tweener';
+  else if (tier === 2) type = 'dive';
   // under pressure (stretched or a fast ball) it often just floats it back high and short: a smash chance
   else if (type !== 'smash' && !vol && (tier === 1 || press > 1.6 ? Math.random() < (D.float || 0) * 1.6 : Math.random() < (D.float || 0) * 0.35)) type = 'float';
   let aimW;
@@ -1530,16 +1635,19 @@ function aiHit(p, D, ST, tier, d) {
   const mx = -p.s * aimW, my = Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
   if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
-  if (tier === 2) { q = 0.3; startDive(p, b, d); }
+  if (tier === 2 && !twk) { q = 0.3; startDive(p, b, d); }
+  if (twk) q = clamp(q - 0.12, 0.3, 0.9);
   const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   let c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
   if ((type === 'drive' || type === 'flat') && tier === 0 && momOK(p) && Math.random() < (ST === STYLES.big ? 0.3 : 0.12) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; addMom(p.i, -0.5); L.lastSuper = S.hitSeq + 1; addPop(p, '超級重擊！', '', '#ff5a3a', true); sfx.boom(); }
-  const kind = type === 'smash' ? 'oh' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
+  const kind = type === 'smash' ? (p.jp ? 'js' : 'oh') : twk ? 'tw' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   const amp = AMP[type] || 1;
   if (p.sw && !p.sw.hit) { p.sw.kind = kind; p.sw.amp = amp; p.sw.hit = true; p.sw.th = p.sw.t; p.sw.type = type; }
   else p.sw = { kind, t: 0, tc: 0, hit: true, th: 0, amp, ai: true, type };
   const t2 = doHit(p, type, mx, my, q, D.err * ST.errK, 0, c, side);
   hitFeedback(p, t2, q > 0.8 ? 'perfect' : 'good', false, c);
+  if (twk) { addPop(p, '胯下球！', '', '#ffe14a', true); sfx.gasp(1); L.lastTrick = S.hitSeq; }
+  else if (t2 === 'smash' && p.jp) { addPop(p, '跳殺！', '', '#ff5a3a', true); sfx.gasp(0.7); L.lastTrick = S.hitSeq; }
   if (q > 0.8) addMom(p.i, 0.02);
   if (!p.rush && (type === 'drive' || type === 'slice') && Math.random() < ST.rush * (Math.abs(p.z) < HL - 2 ? 1.4 : 0.6)) p.rush = true;
   if (type === 'lob' || Math.abs(p.z) > HL + 1.5) p.rush = p.rush && Math.random() < 0.5;
@@ -1552,10 +1660,10 @@ function planIntercept(p, D) {
   for (let t = dt; t < 3.5; t += dt) {
     sinceB += dt;
     if (simStep(o, dt)) { sinceB = 0; if (o.z * p.s > 0) { bounces++; serve = false; } if (bounces >= 2) break; }
-    if (o.z * p.s < 0.4) continue;
+    if (o.z * p.s < 0.4 || (p.twPlan && bounces === 0)) continue;
     let ok;
-    if (bounces >= 1) ok = o.y > 0.35 && o.y < 1.6 && (sinceB > 0.16 || o.vy < 0);
-    else ok = !serve && ((nearNet && o.y > 0.5 && o.y < 2.4) || (o.y > 2.05 && o.y < 2.7));
+    if (bounces >= 1) ok = p.twPlan ? o.y > 0.3 && o.y < 1.3 && o.vy < 0 : o.y > 0.35 && o.y < 1.6 && (sinceB > 0.16 || o.vy < 0);
+    else ok = !serve && ((nearNet && o.y > 0.5 && o.y < 2.4) || (o.y > 2.05 && o.y < ((D.jump ?? 0.4) > 0.3 && !b.lob ? 3.3 : 2.7)));
     if (!ok) continue;
     const need = Math.max(0, Math.hypot(o.x - p.x, o.z - p.z) - 0.9) / D.speed + 0.04;
     const late = need - t;
@@ -1566,7 +1674,8 @@ function planIntercept(p, D) {
   const c = best || fb; if (!c) return null;
   const rs = rightSign(p);
   const side = (c.x - p.x) * rs >= -0.3 ? 1 : -1;
-  return { x: c.x - side * rs * 0.62, z: c.z + p.s * 0.3, t: c.t, y: c.y, side, vol: c.vol };
+  if (p.twPlan && !c.vol) return { x: c.x, z: c.z - p.s * 0.25, cz: c.z, t: c.t, y: c.y, side, vol: false, tw: true };   // run onto the ball's line, just short of it
+  return { x: c.x - side * rs * 0.62, z: c.z + p.s * 0.3, cz: c.z, t: c.t, y: c.y, side, vol: c.vol };
 }
 
 /* ================= MAIN TICK ================= */
@@ -1623,11 +1732,11 @@ function tickGuest(dt) {
     Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p) });
   }
 }
-const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick'];
+const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js'];
 const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
 // pose kind and shot type packed in one small number for the network and replays
-function kenc(ps) { return (KCODE[ps.k] || 0) + 10 * (TCODE[ps.t] || 0); }
-function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 10] || 'ready', t: TNAME[Math.floor(n / 10)] || 'drive' }; }
+function kenc(ps) { return (KCODE[ps.k] || 0) + 16 * (TCODE[ps.t] || 0); }
+function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 16] || 'ready', t: TNAME[Math.floor(n / 16)] || 'drive' }; }
 
 /* ---------------- network game handlers ---------------- */
 function hostRecvHit(m) {
@@ -1650,7 +1759,7 @@ function hostRecvHit(m) {
 function guestSnap(m) {
   const o = S.players[0], sp = m.p || [];
   o.tx = num(sp[0], o.x); o.tz = num(sp[1], o.z);
-  o.rp = Object.assign(kdec(sp[2]), { u: num(sp[3]), a: num(sp[4], 1) }); o.toss = num(sp[5]); o.rbd = sp.length >= 10 ? sp.slice(6, 10) : null;
+  o.rp = Object.assign(kdec(sp[2]), { u: num(sp[3]), a: num(sp[4], 1) }); o.toss = num(sp[5]); o.rbd = sp.length >= 10 ? sp.slice(6, 11) : null;
   S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
   const hs = m.hs | 0;
   const heard = hs > L.heardHs && L.heardHs >= 0 && m.b && m.b[7] === 0;
@@ -1721,6 +1830,21 @@ const KEYS = {
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
   oh: [[0, READY], [0.6, SV1], [0.85, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
+  // jump smash: deep load with the free arm pointing at the ball, full stretch at contact, a violent finish
+  js: [[0, READY],
+    [0.6, K(1.0, [0.36, 1.62, -0.16], [0.02, 2.15, 0.36], 0, [0.12, 0.72, -0.68], 0.3, -0.04)],
+    [0.85, K(0.6, [0.24, 1.6, -0.28], [-0.1, 1.8, 0.3], 0, [0.06, -0.95, -0.3], 0.05, 0.02)],
+    [1.0, K(-0.1, [0.12, 2.35, 0.36], [-0.2, 1.3, 0.1], 0, [0.05, 0.95, 0.28], -0.08, 0.14)],
+    [1.4, K(-0.75, [-0.26, 1.0, 0.45], [-0.3, 1.25, -0.05], 0, [-0.55, -0.6, 0.4], 0.1, 0.22)],
+    [2.0, SV4], [2.6, READY]],
+  // tweener (body turned to face the back fence): racket up in front, down through the legs, finish behind
+  tw: [[0, READY],
+    [0.55, K(0.15, [0.16, 1.5, 0.36], [-0.32, 1.05, 0.3], 0, [0.12, 0.95, 0.28], 0.12, 0.2)],
+    [0.85, K(0.05, [0.04, 0.95, 0.38], [-0.36, 1.0, 0.25], 0, [0.0, -0.45, 0.9], 0.22, 0.32)],
+    [1.0, K(0.0, [0.0, 0.62, 0.14], [-0.4, 0.95, 0.15], 0, [0.0, -0.78, -0.62], 0.3, 0.38)],
+    [1.35, K(0.0, [0.0, 0.66, -0.04], [-0.42, 1.0, 0.1], 0, [0.0, 0.25, -0.97], 0.26, 0.34)],
+    [2.0, K(0.2, [0.22, 0.95, 0.15], [-0.3, 1.0, 0.2], 0, [0.2, 0.3, 0.9], 0.14, 0.16)],
+    [2.6, READY]],
   // taunt: lean in with a "come on!" fist, then the racket goes up
   tnt: [[0, READY],
     [0.35, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.42, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
@@ -1828,6 +1952,7 @@ function poseOf(p) {
   if (p.emo) return { k: p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
   if (p.pick) return { k: 'pick', t: 'drive', u: clamp(p.pick.t / 0.55, 0, 1) * 1.3, a: 1 };
   const pu = prepU(p);
+  if (p.chg && p.chg.hi && !p.chg.over) { const c = chargeOf(p.chg); return { k: 'js', t: 'drive', u: 0.62 * ease(Math.min(1, p.chg.t / 0.3)), a: 1, c }; }   // high ball: trophy position, knees loaded
   if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: Math.max(p.prepK === p.chg.side ? pu : 0, 0.58 * ease(Math.min(1, p.chg.t / 0.22))) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
   if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: swingU(p.sw), a: p.sw.amp || 1 };
   // toss: reach the trophy position, then the racket starts to drop behind the back as the ball peaks
@@ -1853,6 +1978,15 @@ function ik(Sh, T, a, b, pole) {
 function runCadence(v) { return clamp(2.3 + 0.33 * v, 2.3, 4.1); }
 function skeleton(p, tNow) {
   const ps = poseOf(p);
+  // whole-body turn (sprinting back for a lob with the back to the net; the tweener) and jump height.
+  // Everything below is built facing the net and turned/lifted at the end, so the gait reads velocity
+  // as the turned body sees it
+  const inGame = typeof S !== 'undefined' && !!S;
+  const twk = ps.k === 'tw' ? ease(clamp(ps.u / 0.5, 0, 1)) * (1 - ease(clamp((ps.u - 1.9) / 0.6, 0, 1))) : 0;
+  const yawB = Math.PI * Math.max(twk, (p.vs && p.vs.tb) || 0), cyB = Math.cos(yawB), syB = Math.sin(yawB);
+  const kbJ = inGame ? farK(S.local === 1 ? -p.z : p.z) : 1, jyW = inGame ? jumpOf(p) : 0, jyB = jyW / kbJ, jtB = inGame ? jumpT(p) : -1;
+  const vbX = (p.vbx || 0) * cyB - (p.vbd || 0) * syB, vbD = (p.vbx || 0) * syB + (p.vbd || 0) * cyB;
+  const aXB = (p.aX || 0) * cyB - (p.aD || 0) * syB, aDB = (p.aX || 0) * syB + (p.aD || 0) * cyB;
   const bs = bodyState(p), la = bs.lg ? lungeAmt(bs.lg.t) : 0, ls = bs.lg ? bs.lg.side : 0, dv = bs.dv;
   // kinetic chain: in a real stroke the hips turn first, then the shoulders, then the arm, and the racket
   // comes last and whips through. Each segment reads the same keys a little earlier or later; at contact
@@ -1931,25 +2065,25 @@ function skeleton(p, tNow) {
   // a racket reach, so around contact the body leans/steps toward the ball and the hand is pulled so the
   // strings arrive at it (purely visual: where the ball goes is decided elsewhere)
   let cA = 0, cX = 0, cY = 0, cD = 0, oX = 0, oD = 0, crX = 0;
-  if ((ground || ps.k === 'oh') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
+  if ((ground || ps.k === 'oh' || ps.k === 'js') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
     let C = null;
     if (ps.u < 1) { if (p._cpT == null || Math.abs(S.time - p._cpT) > 0.04) { p._cp = predictContact(p, 0.45); p._cpT = S.time; } C = p._cp; }
     else if (p.cHit && S.time - p.cHit.t < 0.6) C = p.cHit;
     if (C) {
       const kb = farK(S.local === 1 ? -p.z : p.z), rs = rightSign(p), fw = fwdSign(p);
-      cX = (C.x - p.x) * rs / kb; cD = (C.z - p.z) * fw / kb; cY = C.y / kb;
+      cX = (C.x - p.x) * rs / kb; cD = (C.z - p.z) * fw / kb; cY = (C.y - jyW) / kb;
       cA = ps.u < 1 ? ease(clamp((ps.u - 0.62) / 0.36, 0, 1)) : 1 - ease(clamp((ps.u - 1) / 0.45, 0, 1));
       crX = clamp((0.85 - cY) * 0.45, 0, 0.2) * cA;   // bend the knees for a low ball
       const dist = Math.hypot(cX, cD), ex = Math.min(0.85, Math.max(0, dist - 1.0));
       if (dist > 1e-3) { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
     }
   }
-  const latR = runAmt > 0.05 ? Math.abs(p.vbx || 0) / (Math.hypot(p.vbx || 0, p.vbd || 0) || 1) : 0;
+  const latR = runAmt > 0.05 ? Math.abs(vbX || 0) / (Math.hypot(vbX || 0, vbD || 0) || 1) : 0;
   const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
   const runBob = runAmt * Math.abs(Math.sin(ph)) * 0.035;
   // how hard the player is stopping: acceleration against the direction of travel
-  const brake = runAmt > 0.15 && !dv ? clamp(-((p.aX || 0) * (p.vbx || 0) + (p.aD || 0) * (p.vbd || 0)) / 14, 0, 1) * clamp(spd / 2.5, 0, 1) : 0;
+  const brake = runAmt > 0.15 && !dv ? clamp(-((aXB || 0) * (vbX || 0) + (aDB || 0) * (vbD || 0)) / 14, 0, 1) * clamp(spd / 2.5, 0, 1) : 0;
   // serve / smash leg drive: both feet leave the ground just before contact, the body rises and travels
   // forward, and the front foot lands first while the back leg kicks up behind for balance
   const svk = ps.k === 'sv' ? 1 : ps.k === 'oh' ? 0.6 : 0, su = ps.u;
@@ -1961,7 +2095,7 @@ function skeleton(p, tNow) {
   const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
   const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
-  const accX = clamp((p.aX || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((p.aD || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
+  const accX = clamp((aXB || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((aDB || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
   const sxU = sx0 + 0.9 * oX + accX, shU = shD + 0.9 * oD + accD;
   const hw = D.hw;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
@@ -1972,7 +2106,7 @@ function skeleton(p, tNow) {
   const neck = V(sxU, shY + D.neckUp, lean + shU + 0.01);
   const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1, shY + D.headUp - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.08 * headDrop * relaxK);
   const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
-  const highElbow = (ps.k === 'sv' || ps.k === 'oh') && ps.u > 0.35 && ps.u < 1.1;
+  const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
   const rhA = adjH(Kf.rh), lhA = adjH(Kf.lh);
   let R = ik(shR, V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), D.upper, D.fore, rPole);
@@ -2010,6 +2144,7 @@ function skeleton(p, tNow) {
     if (gfh) fR = V(fR.x - 0.06 * drag, fR.y, fR.d + 0.1 * drag); else fL = V(fL.x + 0.06 * drag, fL.y, fL.d + 0.1 * drag);
     if (ps.k === 'fh' || ps.k === 'vfh') htR = heel; else htL = heel;
   }
+  if (ps.k === 'tw') { const w = bump(ps.u, 0.3, 0.7, 1.5, 2.1); fL = V(fL.x - 0.16 * w, fL.y, fL.d - 0.05 * w); fR = V(fR.x + 0.16 * w, fR.y, fR.d - 0.05 * w); }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
     fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
@@ -2022,7 +2157,7 @@ function skeleton(p, tNow) {
     fR = V(lerp(fR.x, 0.1, thru), fR.y + jmp * 0.6 + 0.2 * kick * t, lerp(fR.d - 0.22 * kick * t + fwd * 0.6, 0.34, thru));
   }
   if (runAmt > 0.05) {
-    const m = Math.hypot(p.vbx, p.vbd) || 1, bx = p.vbx / m, bd = p.vbd / m;
+    const m = Math.hypot(vbX, vbD) || 1, bx = vbX / m, bd = vbD / m;
     const lat = Math.abs(bx), sg = Math.sign(bx) || 1;
     const lift = (1 - 0.55 * relaxK) * runAmt;
     if (lat > 0.65 && spd < 2.6 && relaxK < 0.5) {
@@ -2073,7 +2208,7 @@ function skeleton(p, tNow) {
   }
   // braking: a hard stop widens the base, drops the hips and plants the leading foot
   if (brake > 0.02) {
-    const m = Math.hypot(p.vbx || 0, p.vbd || 0) || 1, bx = (p.vbx || 0) / m, bd = (p.vbd || 0) / m;
+    const m = Math.hypot(vbX || 0, vbD || 0) || 1, bx = (vbX || 0) / m, bd = (vbD || 0) / m;
     const leadR = bx >= 0;
     if (leadR) fR = V(fR.x + bx * 0.16 * brake + 0.06 * brake, fR.y, fR.d + bd * 0.16 * brake);
     else fL = V(fL.x + bx * 0.16 * brake - 0.06 * brake, fL.y, fL.d + bd * 0.16 * brake);
@@ -2093,12 +2228,20 @@ function skeleton(p, tNow) {
     fR = V(fR.x + oX * kR, fR.y, fR.d + oD * kR); fL = V(fL.x + oX * kL, fL.y, fL.d + oD * kL);
   }
   if (!swinging && !dv && relaxK < 0.3 && typeof S !== 'undefined' && S && S.phase === 'inPlay') { htL = Math.max(htL, 0.18); htR = Math.max(htR, 0.18); }   // on the balls of the feet
+  if (jtB >= 0) {
+    // scissor kick: the back leg tucks up behind and the front knee drives up on the way up; around contact
+    // the legs switch, the back leg swinging through to the front for the landing
+    const s2 = clamp(jtB / JUMP_T, 0, 1), tuck = Math.sin(Math.PI * s2), swk = ease(clamp((s2 - 0.3) / 0.3, 0, 1));
+    fL = V(-0.14, 0.08 + tuck * lerp(0.24, 0.36, swk), lerp(0.22, -0.3, swk));
+    fR = V(0.14, 0.08 + tuck * lerp(0.38, 0.2, swk), lerp(-0.32, 0.28, swk));
+    htL = Math.max(htL, 0.5 * tuck); htR = Math.max(htR, 0.5 * tuck);
+  }
   // foot locking: while moving, a foot that is on the ground is pinned to the spot where it landed, so it
   // cannot glide; when it lifts, the jump back to the gait path is eased out over the swing
   if (typeof S !== 'undefined' && S) {
     const kbF = farK(S.local === 1 ? -p.z : p.z), rsF = rightSign(p), fwF = fwdSign(p);
     const dtF = clamp(tNow - (p._fkT ?? tNow), 0, 0.1); p._fkT = tNow;
-    const lockOK = (p.mv || 0) > 0.25 && !dv && !bs.lg && !(slideK > 0) && ps.k !== 'sv' && ps.k !== 'oh' && !p.pick;
+    const lockOK = (p.mv || 0) > 0.25 && !dv && !bs.lg && !(slideK > 0) && ps.k !== 'sv' && ps.k !== 'oh' && ps.k !== 'js' && !p.pick && yawB < 0.05 && jtB < 0;
     const fk = p.fk || (p.fk = {}), fo = p.fo || (p.fo = {});
     for (const [key, f, hip] of [['L', fL, hipL], ['R', fR, hipR]]) {
       const planted = f.y <= 0.085;
@@ -2125,6 +2268,12 @@ function skeleton(p, tNow) {
     two: Kf.two, ptL, ptR, twH, brake,
     // strings face the target through contact; otherwise the face is held side-on, as a real grip holds it
     face: ps.k === 'ready' || prep ? 0 : bump(ps.u, 0.72, 0.92, 1.12, 1.45) };
+  if (yawB > 1e-3 || jyB > 1e-4) {
+    const rot = v => V(v.x * cyB + v.d * syB, v.y + jyB, -v.x * syB + v.d * cyB);
+    for (const k of ['hipL', 'hipR', 'pel', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'knL', 'anL', 'knR', 'anR', 'grip']) out[k] = rot(out[k]);
+    out.dir = V(dir.x * cyB + dir.d * syB, dir.y, -dir.x * syB + dir.d * cyB);
+    out.twH = twH + yawB / 0.55;      // feet turn with the body
+  }
   if (dv) {
     // fall toward the dive direction (dvX, dvD): rotate the body about the horizontal axis across it,
     // pivoting just behind the feet
@@ -2832,7 +2981,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v32';
+const VERSION_TAG = 'v33';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3733,8 +3882,8 @@ function applyReplayFrame() {
   const f = R.frames[fi];
   const b = S.ball; b.x = f[0]; b.y = f[1]; b.z = f[2]; b.act = !!f[3]; b.dead = false;
   for (let i = 0; i < 2; i++) {
-    const o = 4 + i * 10, p = S.players[i];
-    p.x = f[o]; p.z = f[o + 1]; p.remote = true; p.rp = Object.assign(kdec(f[o + 2]), { u: f[o + 3], a: f[o + 4] }); p.toss = f[o + 5]; p.rbd = f.slice(o + 6, o + 10);
+    const o = 4 + i * 11, p = S.players[i];
+    p.x = f[o]; p.z = f[o + 1]; p.remote = true; p.rp = Object.assign(kdec(f[o + 2]), { u: f[o + 3], a: f[o + 4] }); p.toss = f[o + 5]; p.rbd = f.slice(o + 6, o + 11);
   }
   if (fi >= n - 1) endReplay();
 }
@@ -3836,8 +3985,8 @@ const SK_TREE = (t, a, l) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'p
   ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'hR', a], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
 function smoothSk(p, raw, dt) {
   const ps = raw.ps, sm = p._sm || (p._sm = {}), h = Math.min(dt, 0.1);
-  const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh';
-  const body = !!(p.dv || p.lg || (p.vs && p.vs.ss >= 0) || (p.vs && p.vs.slide > 0));
+  const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw';
+  const body = !!(p.dv || p.lg || p.jp || (p.rbd && num(p.rbd[4], -1) >= 0) || (p.vs && p.vs.tb > 0.02 && p.vs.tb < 0.98) || (p.vs && p.vs.ss >= 0) || (p.vs && p.vs.slide > 0));
   const moving = (p.mv || 0) > 0.6;
   const aArm = 1 - Math.exp(-(swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
   const out = { ps };
@@ -4142,11 +4291,21 @@ function drawOverlay(c, dt) {
     const a = clamp(L.msg.t / 0.4, 0, 1);
     if (L.msg.t <= 0) L.msg = null;
     else {
+      // TV-style banner: a slanted dark bar that slides in, a ball-yellow accent, the detail on a yellow strip
       c.globalAlpha = a; c.textAlign = 'center';
-      c.font = `800 ${Math.round(Math.min(34, W * 0.045))}px system-ui,sans-serif`;
-      c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText(L.msg.a, W / 2 + 2, H * 0.3 + 2);
-      c.fillStyle = '#fff'; c.fillText(L.msg.a, W / 2, H * 0.3);
-      if (L.msg.b) { c.font = `600 ${Math.round(Math.min(19, W * 0.028))}px system-ui,sans-serif`; c.fillStyle = '#d8ef3a'; c.fillText(L.msg.b, W / 2, H * 0.3 + 30); }
+      const fs = Math.round(Math.min(32, W * 0.042)), y0 = H * 0.3, sl = fs * 0.4;
+      c.font = `italic 900 ${fs}px system-ui,sans-serif`;
+      const bw = c.measureText(L.msg.a).width + fs * 2.4, x0 = W / 2 - bw / 2, sx = (1 - ease(clamp((2.0 - L.msg.t) / 0.2, 0, 1))) * -60;
+      const para = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + sl, y); c.lineTo(x + w + sl, y); c.lineTo(x + w - sl, y + h); c.lineTo(x - sl, y + h); c.closePath(); c.fill(); };
+      para(x0 + sx, y0 - fs * 1.05, bw, fs * 1.5, 'rgba(10,36,26,.9)');
+      para(x0 + sx - fs * 0.5, y0 - fs * 1.05, fs * 0.35, fs * 1.5, '#d8ef3a');
+      c.fillStyle = '#fff'; c.fillText(L.msg.a, W / 2 + sx, y0);
+      if (L.msg.b) {
+        const f2 = Math.round(Math.min(17, W * 0.025)); c.font = `800 ${f2}px system-ui,sans-serif`;
+        const w2 = c.measureText(L.msg.b).width + f2 * 2;
+        para(W / 2 - w2 / 2 - sx, y0 + fs * 0.45, w2, f2 * 1.6, '#d8ef3a');
+        c.fillStyle = '#16240a'; c.fillText(L.msg.b, W / 2 - sx, y0 + fs * 0.45 + f2 * 1.15);
+      }
       c.globalAlpha = 1;
     }
   }
@@ -4525,7 +4684,7 @@ function onNetMsg(m) {
       if (role === 'host' && S) {
         const p = S.players[1];
         p.x = clamp(num(m.x, p.x), -9, 9); p.z = clamp(num(m.z, p.z), 0.5, HL + 6); p.toss = clamp(num(m.tos), 0, 1);
-        p.rp = Object.assign(kdec(m.k), { u: clamp(num(m.u), 0, 2.6), a: clamp(num(m.a, 1), 0, 1) }); p.rbd = Array.isArray(m.bd) ? m.bd.slice(0, 4) : null;
+        p.rp = Object.assign(kdec(m.k), { u: clamp(num(m.u), 0, 2.6), a: clamp(num(m.a, 1), 0, 1) }); p.rbd = Array.isArray(m.bd) ? m.bd.slice(0, 5) : null;
       }
       break;
     case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
@@ -4878,6 +5037,7 @@ function keyPointWatch(dt) {
   if (L.kpPhase === 'inPlay' && S.phase === 'pointOver') {
     L.hlCool = (L.hlCool || 0) + 1;
     const special = (L.lastSuper != null && L.lastSuper === S.hitSeq && (L.lastReason === 'winner' || L.lastReason === 'ace'))
+      || (L.lastTrick != null && L.lastTrick === S.hitSeq && L.lastReason === 'winner')
       || (S.rally >= 12 && L.lastReason === 'winner') || (L.kpWon && (L.lastReason === 'winner' || L.lastReason === 'ace'));
     L.kpWon = null;
     if (special && settings.hl === '1' && S.cfg.mode === 'ai' && L.hlCool >= 4 && !S.score.done) { L.hlCool = 0; L.hlAt = 0.7; }
