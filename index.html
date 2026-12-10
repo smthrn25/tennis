@@ -418,7 +418,7 @@
   <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。按住時<b>往上滑＝跳發</b>（按鍵外圈變橘色）：從更高的點發、球速快約一成，但綠區窄約三分之一。</p>
   <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
   <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
-  <p><b>摔拍／丟拍／炫耀</b>：左上角的「摔拍」「丟拍」點一下就會做（對打中按會中斷揮拍）。照真實規則兩者都算「摔拍」違例：第一次裁判警告，之後每次罰一分。<b>丟出去的拍子會留在場上</b>，要走過去站到拍子旁邊一下才會撿起來；沒撿回來不能擊球也不能發球。<b>炫耀</b>只有在你贏下一分後才會出現在右上角。連線時對手看得到，AI 也會這樣做。電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
+  <p><b>摔拍／丟拍／炫耀</b>：左上角的「摔拍」「丟拍」點一下就會做（對打中按會中斷揮拍）。照職業巡迴賽的罰則，兩者都算「摔拍」違例：第一次警告、第二次罰一分、第三次罰一局（搶七中＝輸掉這個搶七），第四次<b>取消比賽資格</b>（直接輸掉比賽）。摔過的拍子框會變形，下一分會從球袋拿出新拍。<b>丟出去的拍子會留在場上</b>，要走過去站到拍子旁邊一下才會撿起來；沒撿回來不能擊球也不能發球。<b>炫耀</b>只有在你贏下一分後才會出現在右上角，隨機做三種巡迴賽常見的慶祝：Hewitt 式蹲低喊 C'mon、Nadal 式抬膝上勾拳喊 Vamos、舉手再把手放耳邊要觀眾更大聲。連線時對手看得到，AI 也會這樣做。電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
 
@@ -617,6 +617,7 @@ function setupPoint() {
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
+  for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
   for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
   S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
@@ -807,7 +808,7 @@ function fault(reason) {
     umpire('Fault', '發球失誤'); syncScore();
   } else awardPoint(1 - S.server, 'double');
 }
-const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤', penalty: '罰一分' };
+const REASON = { out: '出界 OUT', net: '掛網', ace: 'ACE!', winner: '致勝球', double: '雙發失誤', penalty: '' };
 // momentum (0..1 per player): built by points, winners, perfect hits and showing off; lost on errors and code
 // violations. Half a bar pays for a super shot.
 function addMom(i, d) { if (!S) return; S.mom = S.mom || [0, 0]; S.mom[i] = clamp(S.mom[i] + d, 0, 1); }
@@ -1225,6 +1226,7 @@ function attemptLocalHit(p) {
   if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
   if (tier === 2 && !tw) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
   if (tw && tier === 2) q = clamp(0.35 + randn() * 0.06, 0.2, 0.5);
+  if (tw) q += 0.12 * clamp((0.9 - b.y) / 0.6, 0, 1) - 0.12 * clamp((b.y - 0.9) / 0.35, 0, 1);   // the lower it is between the legs, the easier
   q = clamp(q, 0.15, 1);
   const bias = (w.timing === 'early' ? 1 : w.timing === 'late' ? -1 : 0) * w.pen * 2.2 * (w.side === 'bh' ? 1 : -1) * rightSign(p);
   if (sidePen > 0.1 && L.stats) L.stats.wrong++;
@@ -1306,14 +1308,16 @@ function hitFeedback(p, type, cls, mine, c) {
 /* ---- taunt & racket smash ----
    racket abuse is a code violation, as in real tennis: a warning first, then a point penalty every time */
 const EMO_T = { tnt: 1.6, brk: 1.9, thr: 2.2 };
-const TAUNTS = ['來啊！', 'Come on!', '就這樣？', '太簡單了', '再來啊'];
+// three celebrations seen on tour: Hewitt's crouched "C'mon!" fist pump, Nadal's "Vamos!" uppercut with the knee
+// coming up, and the arms-up / hand-to-the-ear call to the crowd
+const TAUNTS = ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3'];
 function emoU(e) { return clamp(e.t / EMO_T[e.k], 0, 1) * 2.6; }
 function canEmote(p, k) { return !!S && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(p.rkG && k !== 'tnt'); }
 function startEmote(p, k, n) {
   p.emo = { k, t: 0, hit: false };
   p.chg = null; if (p.sw && !p.sw.serve) p.sw = null;
   if (p.i === S.local) L.meterOn = false;
-  if (k === 'tnt') { addPop(p, TAUNTS[clamp(n | 0, 0, TAUNTS.length - 1)], '', '#ffd23a', true); sfx.gasp(0.45); addMom(p.i, 0.12); }
+  if (k === 'tnt') { const v = ((n | 0) % 3 + 3) % 3; p.emo.v = v; addPop(p, TAUNTS[v], '', '#ffd23a', true); if (v === 2) sfx.crowd(1.1); else sfx.gasp(0.45); addMom(p.i, 0.12); }
   else addPop(p, k === 'thr' ? '丟拍！' : '摔拍！', '', '#ff6b5b', true);
 }
 function updateEmote(p, dt) {
@@ -1350,7 +1354,7 @@ function updateRacketDrop(p, dt) {
     if (minY < 0.012) {
       R.y += 0.012 - minY;
       if (R.vy < 0) {
-        if (R.vy < -1.2) { R.n++; sfx.smash(); addDust(R.x, R.z, 0.7); if (p.i === S.local && R.n === 1) vibrate([20, 15, 25]); }
+        if (R.vy < -1.2) { R.n++; sfx.clatter(S.cfg.surface, clamp(-R.vy / 5, 0.4, 1.1)); addDust(R.x, R.z, 0.7); if (p.i === S.local && R.n === 1) vibrate([20, 15, 25]); }
         R.vy *= -0.3; R.vx *= 0.55; R.vz *= 0.55; R.w.multiplyScalar(0.45);
       }
       if (Math.hypot(R.vx, R.vy, R.vz) < 0.7) R.rest = true;
@@ -1401,16 +1405,29 @@ function remoteEmote(m) {
   startEmote(p, k, m.n);
   if (S.cfg.mode === 'host' && k !== 'tnt') racketAbuse(p.i);
 }
+// the point penalty schedule used on the tours: warning, point penalty, then a game penalty for every further
+// violation; after that the supervisor may default the player (here: the fourth one ends the match)
 function racketAbuse(i) {
   addMom(i, -0.35);
-  const n = ++S.cv[i], en = enName(i), nm = pname(i);
+  const n = ++S.cv[i], en = enName(i), nm = pname(i), o = 1 - i, sc = S.score;
   S.lastCall = null; clearTimeout(L.umpT);
   if (n === 1) {
-    showMsg('違反行為準則', `${nm} 摔拍・警告`);
+    showMsg('違反行為準則・警告', `${nm} 摔拍 · 下次罰一分`);
     umpire(`Code violation, racket abuse, warning${en ? ', ' + en : ''}`, `違反行為準則，摔拍，警告，${nm}`);
-  } else {
+  } else if (n === 2) {
     umpire(`Code violation, racket abuse, point penalty${en ? ', ' + en : ''}`, `違反行為準則，摔拍，罰一分，${nm}`);
-    awardPoint(1 - i, 'penalty', `${nm} 摔拍・`);
+    awardPoint(o, 'penalty', `${nm} 摔拍・罰一分`);
+  } else if (n === 3) {
+    // game penalty: the opponent is given the game (in a tiebreak, the tiebreak)
+    umpire(`Code violation, racket abuse, game penalty${en ? ', ' + en : ''}`, `違反行為準則，摔拍，罰一局，${nm}`);
+    if (sc.tb) sc.pts[o] = Math.max((sc.tbTo || 7) - 1, sc.pts[i] + 1); else sc.pts[o] = Math.max(3, sc.pts[i] + 1);
+    awardPoint(o, 'penalty', `${nm} 摔拍・罰一局`);
+  } else {
+    umpire(`Code violation, racket abuse, default${en ? ', ' + en : ''}. Game, set and match ${enName(o) || ''}`, `違反行為準則，取消比賽資格，${pname(o)} 獲勝`);
+    sc.done = true; sc.winner = o; S.lastW = o; S.phase = 'pointOver'; S.timer = 3.2; S.ball.dead = true;
+    showMsg('取消比賽資格 DEFAULT', `${nm} 第四次違規 · ${pname(o)} 獲勝`);
+    LG.point(o, 'penalty'); syncScore(true);
+    if (S.cfg.mode === 'host') Net.send({ t: 'msg', a: '取消比賽資格 DEFAULT', b: `${nm} 第四次違規 · ${pname(o)} 獲勝` });
   }
 }
 /* ---- lunge & dive ---- */
@@ -1800,7 +1817,7 @@ function tickGuest(dt) {
     Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p) });
   }
 }
-const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js'];
+const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12, tn2: 13, tn3: 14 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js', 'tn2', 'tn3'];
 const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
 // pose kind and shot type packed in one small number for the network and replays
 function kenc(ps) { return (KCODE[ps.k] || 0) + 16 * (TCODE[ps.t] || 0); }
@@ -1862,7 +1879,7 @@ const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean 
 const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.11, 0.08);
 const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
-const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.25, -0.02);
+const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.29, -0.04);
 // racket drop: legs drive up, shoulders start to open, the racket head falls behind the back pointing at the ground
 const SVD = K(0.5, [0.24, 1.55, -0.24], [-0.1, 1.72, 0.26], 0, [0.06, -0.95, -0.3], 0.1, 0.06);
 const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25], -0.05, 0.16);
@@ -1892,8 +1909,8 @@ const KEYS = {
     [2.0, READY], [2.6, READY]],
   vbh: [[0, READY],
     [0.55, K(-0.65, [-0.36, 1.25, 0.08], [-0.24, 1.26, 0.2], 0.55, [-0.35, 0.85, 0.25], 0.17, 0.1)],
-    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [-0.18, 1.2, 0.2], 0, [-0.6, 0.6, 0.5], 0.17, 0.16)],
-    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.2, 1.15, 0.15], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
+    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [0.05, 1.15, -0.15], 0, [-0.6, 0.6, 0.5], 0.17, 0.16)],
+    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [0.08, 1.12, -0.18], 0, [-0.5, 0.7, 0.45], 0.15, 0.14)],
     [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
@@ -1906,20 +1923,39 @@ const KEYS = {
     [1.4, K(-0.75, [-0.26, 1.0, 0.45], [-0.3, 1.25, -0.05], 0, [-0.55, -0.6, 0.4], 0.1, 0.22)],
     [2.0, SV4], [2.6, READY]],
   // tweener (body turned to face the back fence): racket up in front, down through the legs, finish behind
+  // tweener (body turned to face the back fence), as coaches describe it: the arm hangs and swings like a
+  // pendulum, racket head up in front, then down and back between the legs; contact under the body or just
+  // behind it, a snap of the wrist instead of a follow-through, and the player keeps running
   tw: [[0, READY],
-    [0.55, K(0.15, [0.16, 1.5, 0.36], [-0.32, 1.05, 0.3], 0, [0.12, 0.95, 0.28], 0.12, 0.2)],
-    [0.85, K(0.05, [0.04, 0.95, 0.38], [-0.36, 1.0, 0.25], 0, [0.0, -0.45, 0.9], 0.22, 0.32)],
-    [1.0, K(0.0, [0.0, 0.62, 0.14], [-0.4, 0.95, 0.15], 0, [0.0, -0.78, -0.62], 0.3, 0.38)],
-    [1.35, K(0.0, [0.0, 0.66, -0.04], [-0.42, 1.0, 0.1], 0, [0.0, 0.25, -0.97], 0.26, 0.34)],
-    [2.0, K(0.2, [0.22, 0.95, 0.15], [-0.3, 1.0, 0.2], 0, [0.2, 0.3, 0.9], 0.14, 0.16)],
+    [0.55, K(0.1, [0.14, 1.42, 0.32], [-0.36, 1.05, 0.3], 0, [0.1, 0.95, 0.3], 0.12, 0.24)],
+    [0.85, K(0.03, [0.03, 0.9, 0.22], [-0.4, 1.0, 0.25], 0, [0.0, -0.55, 0.84], 0.22, 0.36)],
+    [1.0, K(0.0, [0.0, 0.6, 0.02], [-0.42, 0.95, 0.18], 0, [0.0, -0.86, -0.5], 0.28, 0.42)],
+    [1.2, K(0.0, [0.0, 0.62, -0.06], [-0.42, 0.98, 0.15], 0, [0.0, -0.2, -0.98], 0.26, 0.4)],
+    [1.8, K(0.15, [0.2, 0.9, 0.12], [-0.32, 1.0, 0.22], 0, [0.15, 0.4, 0.9], 0.14, 0.2)],
     [2.6, READY]],
-  // taunt: lean in with a "come on!" fist, then the racket goes up
+  // Hewitt's "C'mon!": crouched low, the free fist pumped forward twice, racket hand down by the knee
   tnt: [[0, READY],
-    [0.35, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.42, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
-    [0.6, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.2, 0.34], 0, [0.35, -0.35, 0.8], 0.22, 0.16)],
-    [0.85, K(-0.3, [0.36, 0.95, 0.28], [-0.18, 1.45, 0.38], 0, [0.35, -0.35, 0.8], 0.2, 0.14)],
-    [1.3, K(-0.2, [0.3, 2.0, 0.15], [-0.16, 1.4, 0.24], 0, [0.05, 1, 0.25], 0.08, 0.02)],
-    [2.1, K(-0.2, [0.3, 2.0, 0.15], [-0.16, 1.4, 0.24], 0, [0.05, 1, 0.25], 0.08, 0.02)],
+    [0.3, K(-0.25, [0.36, 0.78, 0.2], [-0.12, 1.0, 0.62], 0, [0.3, -0.5, 0.8], 0.32, 0.34)],
+    [0.55, K(-0.25, [0.36, 0.78, 0.2], [-0.16, 1.18, 0.38], 0, [0.3, -0.5, 0.8], 0.34, 0.36)],
+    [0.8, K(-0.25, [0.36, 0.78, 0.2], [-0.12, 1.02, 0.64], 0, [0.3, -0.5, 0.8], 0.32, 0.34)],
+    [1.05, K(-0.25, [0.36, 0.78, 0.2], [-0.16, 1.18, 0.38], 0, [0.3, -0.5, 0.8], 0.34, 0.36)],
+    [1.35, K(-0.25, [0.36, 0.8, 0.2], [-0.12, 1.05, 0.6], 0, [0.3, -0.5, 0.8], 0.3, 0.32)],
+    [2.1, K(-0.1, [0.32, 0.85, 0.15], [-0.15, 1.0, 0.45], 0, [0.3, -0.6, 0.7], 0.18, 0.18)],
+    [2.6, READY]],
+  // Nadal's "Vamos!": the fist winds down low, comes up in an uppercut as the knee lifts, then pulls back down
+  tn2: [[0, READY],
+    [0.35, K(0.35, [0.3, 0.92, 0.08], [-0.18, 0.86, 0.2], 0, [0.25, -0.6, 0.7], 0.16, 0.08)],
+    [0.6, K(-0.45, [0.3, 0.95, 0.1], [-0.05, 1.72, 0.36], 0, [0.25, -0.5, 0.8], 0.04, -0.06)],
+    [0.95, K(-0.45, [0.3, 0.95, 0.1], [-0.05, 1.74, 0.36], 0, [0.25, -0.5, 0.8], 0.04, -0.06)],
+    [1.3, K(-0.2, [0.3, 0.92, 0.1], [-0.12, 1.02, 0.3], 0, [0.25, -0.6, 0.7], 0.2, 0.2)],
+    [2.1, K(-0.2, [0.3, 0.92, 0.1], [-0.12, 1.02, 0.3], 0, [0.25, -0.6, 0.7], 0.18, 0.18)],
+    [2.6, READY]],
+  // to the crowd: both arms up, then a hand cupped behind the ear ("louder!"), turned toward the stands
+  tn3: [[0, READY],
+    [0.45, K(0.2, [0.42, 2.0, 0.08], [-0.42, 2.0, 0.08], 0, [0.15, 1, 0.1], 0.06, -0.04)],
+    [0.85, K(0.3, [0.44, 2.02, 0.05], [-0.44, 2.02, 0.05], 0, [0.15, 1, 0.1], 0.04, -0.06)],
+    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
+    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.17, 1.6, -0.03], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
     [2.6, READY]],
   // picking the racket up off the court
   pick: [[0, READY],
@@ -1991,7 +2027,14 @@ function shapeSwing(Kf, ps, oneH) {
   let rh = Kf.rh.slice(), lh = Kf.lh.slice(), dir = Kf.dir.slice(), tw = Kf.tw, two = Kf.two, lean = Kf.lean;
   const sx = k === 'bh' || k === 'vbh' ? -1 : 1;
   if (ground) {
-    if (t === 'drive') { rh[1] -= 0.14 * back; rh[1] += 0.08 * fin; dir[1] += 0.2 * fin; }
+    if (t === 'drive') {
+      rh[1] -= 0.14 * back;
+      if (k === 'fh') {   // modern topspin forehand: the forearm turns over after contact - a "windshield wiper" finish beside the body
+        const wip = bump(u, 1.05, 1.4, 2.0, 2.5);
+        rh = [lerp(rh[0], -0.32, 0.8 * wip), lerp(rh[1], 1.15, 0.8 * wip), lerp(rh[2], 0.28, 0.8 * wip)];
+        dir = [lerp(dir[0], -0.75, wip), lerp(dir[1], -0.35, wip), lerp(dir[2], 0.55, wip)];
+      } else { rh[1] += 0.08 * fin; dir[1] += 0.2 * fin; }
+    }
     else if (t === 'flat') { rh[1] += 0.05 * back; rh[1] -= 0.12 * fin; rh[2] += 0.2 * fin; tw *= 1 - 0.15 * fin; }
     else if (t === 'slice' || t === 'drop') { const k2 = t === 'drop' ? 0.7 : 1;
       rh[1] += 0.3 * back * k2; rh[1] -= 0.34 * fin * k2; rh[2] += 0.22 * fin * k2; dir[1] += 0.45 * back - 0.2 * fin; tw *= 1 - 0.35 * fin; lean += 0.04 * fin; }
@@ -2017,7 +2060,7 @@ function shapeSwing(Kf, ps, oneH) {
 function prepU(p) { return p.prep > 0 ? ease(p.prep) * (p.prepK && p.prepK[0] === 'v' ? 0.4 : 0.5) : 0; }
 function poseOf(p) {
   if (p.remote && p.rp) return p.rp;
-  if (p.emo) return { k: p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
+  if (p.emo) return { k: p.emo.k === 'tnt' ? TKIND[p.emo.v || 0] : p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
   if (p.pick) return { k: 'pick', t: 'drive', u: clamp(p.pick.t / 0.55, 0, 1) * 1.3, a: 1 };
   const pu = prepU(p);
   if (p.chg && p.chg.hi && !p.chg.over) { const c = chargeOf(p.chg); return { k: 'js', t: 'drive', u: 0.62 * ease(Math.min(1, p.chg.t / 0.3)), a: 1, c }; }   // high ball: trophy position, knees loaded
@@ -2127,23 +2170,26 @@ function skeleton(p, tNow) {
   // the hips keep turning through to face the net and beyond, dragging the back foot round
   const gfh = ps.k === 'fh' || ps.k === 'vfh', hitSide = gfh || ps.k === 'sv' || ps.k === 'oh' ? 1 : -1;
   const thru = ground ? bump(ps.u, 1.0, 1.45, 2.1, 2.55) : 0;
-  const tilt = ground ? hitSide * (0.05 * bump(ps.u, 0.4, 0.8, 1.0, 1.3) - 0.045 * thru) : 0;
+  const ovh = ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js';
+  const tilt = ground ? hitSide * (0.05 * bump(ps.u, 0.4, 0.8, 1.0, 1.3) - 0.045 * thru)
+    : ovh ? 0.07 * bump(ps.u, 0.35, 0.6, 0.82, 0.95) - 0.08 * bump(ps.u, 0.9, 1.0, 1.15, 1.6) : 0;
   // running: shoulders counter-rotate against the hips, the way arms and legs swing in opposition
   // make the racket meet the ball. The game lets you hit balls up to ~1.85 m away, further than an arm and
   // a racket reach, so around contact the body leans/steps toward the ball and the hand is pulled so the
   // strings arrive at it (purely visual: where the ball goes is decided elsewhere)
   let cA = 0, cX = 0, cY = 0, cD = 0, oX = 0, oD = 0, crX = 0;
-  if ((ground || ps.k === 'oh' || ps.k === 'js') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
+  if ((ground || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
     let C = null;
     if (ps.u < 1) { if (p._cpT == null || Math.abs(S.time - p._cpT) > 0.04) { p._cp = predictContact(p, 0.45); p._cpT = S.time; } C = p._cp; }
     else if (p.cHit && S.time - p.cHit.t < 0.6) C = p.cHit;
     if (C) {
       const kb = farK(S.local === 1 ? -p.z : p.z), rs = rightSign(p), fw = fwdSign(p);
       cX = (C.x - p.x) * rs / kb; cD = (C.z - p.z) * fw / kb; cY = (C.y - jyW) / kb;
+      if (yawB > 1e-3) { const x0 = cX, d0 = cD; cX = x0 * cyB - d0 * syB; cD = x0 * syB + d0 * cyB; }
       cA = ps.u < 1 ? ease(clamp((ps.u - 0.62) / 0.36, 0, 1)) : 1 - ease(clamp((ps.u - 1) / 0.45, 0, 1));
       crX = clamp((0.85 - cY) * 0.45, 0, 0.2) * cA;   // bend the knees for a low ball
       const dist = Math.hypot(cX, cD), ex = Math.min(0.85, Math.max(0, dist - 1.0));
-      if (dist > 1e-3) { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
+      if (dist > 1e-3 && ps.k !== 'tw') { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
     }
   }
   const latR = runAmt > 0.05 ? Math.abs(vbX || 0) / (Math.hypot(vbX || 0, vbD || 0) || 1) : 0;
@@ -2212,7 +2258,9 @@ function skeleton(p, tNow) {
     if (gfh) fR = V(fR.x - 0.06 * drag, fR.y, fR.d + 0.1 * drag); else fL = V(fL.x + 0.06 * drag, fL.y, fL.d + 0.1 * drag);
     if (ps.k === 'fh' || ps.k === 'vfh') htR = heel; else htL = heel;
   }
-  if (ps.k === 'tw') { const w = bump(ps.u, 0.3, 0.7, 1.5, 2.1); fL = V(fL.x - 0.16 * w, fL.y, fL.d - 0.05 * w); fR = V(fR.x + 0.16 * w, fR.y, fR.d - 0.05 * w); }
+  if (ps.k === 'tnt') { const w = bump(ps.u, 0.1, 0.3, 1.8, 2.4); fL = V(fL.x - 0.14 * w, fL.y, fL.d + 0.05 * w); fR = V(fR.x + 0.14 * w, fR.y, fR.d - 0.08 * w); }
+  if (ps.k === 'tn2') { const kn = bump(ps.u, 0.4, 0.58, 0.95, 1.25); fR = V(fR.x - 0.06 * kn, fR.y + 0.34 * kn, fR.d + 0.2 * kn); }
+  if (ps.k === 'tw') { const w = bump(ps.u, 0.6, 0.9, 1.15, 1.5); fL = V(fL.x - 0.11 * w, fL.y, fL.d); fR = V(fR.x + 0.11 * w, fR.y, fR.d); }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
     fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
@@ -2297,15 +2345,20 @@ function skeleton(p, tNow) {
   }
   if (!swinging && !dv && relaxK < 0.3 && typeof S !== 'undefined' && S && S.phase === 'inPlay') { htL = Math.max(htL, 0.18); htR = Math.max(htR, 0.18); }   // on the balls of the feet
   if (jtB >= 0 && ps.k === 'sv') {
-    const tuck = Math.sin(Math.PI * clamp(jtB / JUMP_T, 0, 1));
-    fL = V(fL.x, fL.y + 0.16 * tuck, fL.d + 0.05 * tuck); fR = V(fR.x, fR.y + 0.3 * tuck, fR.d - 0.16 * tuck);
+    // a big leg-drive serve (pinpoint stance): the back foot has come up beside the front one, both legs
+    // extend and the toes point down in the air; after contact the back leg kicks up behind for balance and
+    // the player lands on the front foot inside the court
+    const s2 = clamp(jtB / JUMP_T, 0, 1), up = Math.sin(Math.PI * s2), kick = bump(s2, 0.3, 0.55, 0.85, 1.0);
+    fL = V(-0.1, fL.y + 0.04 * up, fL.d + 0.12 * up); fR = V(0.02, fR.y + 0.06 * up + 0.32 * kick, lerp(0.22, -0.3, kick));
+    htL = Math.max(htL, 0.9 * up); htR = Math.max(htR, 0.9 * up);
   } else if (jtB >= 0) {
-    // scissor kick: the back leg tucks up behind and the front knee drives up on the way up; around contact
-    // the legs switch, the back leg swinging through to the front for the landing
-    const s2 = clamp(jtB / JUMP_T, 0, 1), tuck = Math.sin(Math.PI * s2), swk = ease(clamp((s2 - 0.3) / 0.3, 0, 1));
-    fL = V(-0.14, 0.08 + tuck * lerp(0.24, 0.36, swk), lerp(0.22, -0.3, swk));
-    fR = V(0.14, 0.08 + tuck * lerp(0.38, 0.2, swk), lerp(-0.32, 0.28, swk));
-    htL = Math.max(htL, 0.5 * tuck); htR = Math.max(htR, 0.5 * tuck);
+    // scissor kick (right-hander): push off the back (right) foot; in the air the right leg swings through to
+    // the front while the left goes back, turning the hips to face the net; the left foot lands first
+    const s2 = clamp(jtB / JUMP_T, 0, 1), tuck = Math.sin(Math.PI * s2), swk = ease(clamp((s2 - 0.25) / 0.35, 0, 1));
+    const rUp = 0.16 * ease(clamp((s2 - 0.75) / 0.25, 0, 1));       // right leg still up as the left touches down
+    fL = V(-0.13, 0.08 + tuck * lerp(0.3, 0.12, swk), lerp(0.25, -0.26, swk));
+    fR = V(0.13, 0.08 + tuck * lerp(0.1, 0.34, swk) + rUp, lerp(-0.3, 0.3, swk));
+    htL = Math.max(htL, 0.6 * tuck); htR = Math.max(htR, 0.6 * tuck + rUp * 3);
   }
   // foot locking: while moving, a foot that is on the ground is pinned to the spot where it landed, so it
   // cannot glide; when it lifts, the jump back to the gait path is eased out over the swing
@@ -3046,7 +3099,7 @@ const LG = (() => {
         ` 超級重擊：打出 ${sum(x => x.sup)} 次，直接得分 ${sum(x => x.supWin)} 次`,
         ` 回合：平均 ${rallies.length ? (rallies.reduce((a, b) => a + b, 0) / rallies.length).toFixed(1) : '-'} 拍，最長 ${rallies.length ? Math.max(...rallies) : '-'} 拍`,
         ` AI 失誤：揮空 ${sum(x => x.aiWhiff)}、打到框 ${sum(x => x.aiFrame)}`,
-        ` 擦網：${sum(x => x.netcord)} 次（雙方每 100 球 ${sum(x => x.balls) ? (sum(x => x.netcord) / sum(x => x.balls) * 100).toFixed(1) : '-'} 次；舊算法＝除以你的擊球數 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'}）`,
+        ` 擦網：${sum(x => x.netcord)} 次（雙方每 100 球 ${sum(x => x.balls) ? (sum(x => x.balls ? x.netcord : 0) / sum(x => x.balls) * 100).toFixed(1) + `（只算有記球數的 ${ms.filter(x => x.balls).length} 場）` : '-'} 次；舊算法＝除以你的擊球數 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'}）`,
         ` 擦網來源：${(() => { const o = {}; ms.forEach(x => { for (const k in x) if (k.startsWith('nc_')) o[k] = (o[k] || 0) + x[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => { const t = k.slice(3).replace('_opp', ''); return `${k.endsWith('_opp') ? '對手' : '你'}${t === 'serve' ? '發球' : SHOTNAME[t] || t} ${o[k]}`; }).join('、') : '（v34 起記錄）'; })()}`,
         ` 你的得分方式：${(() => { const o = {}; ms.forEach(x => { for (const k in (x.howMe || {})) o[k] = (o[k] || 0) + x.howMe[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => `${NM[k] || k} ${o[k]}`).join('、') : '（v34 起記錄）'; })()}`,
         ` 花式：胯下球 ${sum(x => x.tweener)}、跳殺 ${sum(x => x.jsmash)}、跳發 ${sum(x => x.jserve)}`,
@@ -3056,7 +3109,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v34';
+const VERSION_TAG = 'v36';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3385,12 +3438,15 @@ const stringTex2 = canvasTex(256, 320, (c, w, h) => {
 function makeRacket(mats) {
   const rk = new THREE.Group();
   const sh = m => { shadowed(m, true, false); rk.add(m); return m; };
+  // the head hangs from a pivot at the throat, so a smashed racket can show a bent frame
+  const piv = new THREE.Group(), top = new THREE.Group(); piv.position.y = 0.25; top.position.y = -0.25; piv.add(top); rk.add(piv); rk.userData.bend = piv;
+  const sht = m => { shadowed(m, true, false); top.add(m); return m; };
   // head: one closed beam (the yoke at the bottom is part of it)
   const head = []; for (let i = 0; i < 72; i++) head.push(headPt(i / 72 * Math.PI * 2));
-  sh(new THREE.Mesh(beamGeo(head, true, 0.013, 0.024), mats.frame));
+  sht(new THREE.Mesh(beamGeo(head, true, 0.013, 0.024), mats.frame));
   // bumper guard over the top of the head
   const bump = []; for (let i = -18; i <= 18; i++) { const p = headPt(i / 72 * Math.PI * 2, 0.0075); bump.push(p); }
-  sh(new THREE.Mesh(beamGeo(bump, false, 0.004, 0.02), mats.bumper));
+  sht(new THREE.Mesh(beamGeo(bump, false, 0.004, 0.02), mats.bumper));
   // open throat: two arms from the shaft out to the sides of the head
   for (const sx of [-1, 1]) {
     const arm = [];
@@ -3400,7 +3456,7 @@ function makeRacket(mats) {
       const x = sx * 0.011 + (end.x - sx * 0.011) * (t * t * (3 - 2 * t)) , y = 0.255 + (end.y - 0.255) * t;
       arm.push({ x, y, w: 1 - 0.15 * t, d: 0.92 + 0.08 * t });
     }
-    sh(new THREE.Mesh(beamGeo(arm, false, 0.012, 0.022), mats.frame2));
+    sht(new THREE.Mesh(beamGeo(arm, false, 0.012, 0.022), mats.frame2));
   }
   // shaft between the handle and the throat
   sh(new THREE.Mesh(beamGeo([{ x: 0, y: 0.165 }, { x: 0, y: 0.21 }, { x: 0, y: 0.262 }], false, 0.026, 0.024), mats.frame));
@@ -3409,9 +3465,9 @@ function makeRacket(mats) {
   const butt = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0175, 0.016, 8), mats.frame2)); butt.position.y = -0.074; butt.rotation.y = Math.PI / 8;
   const coll = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.016, 0.02, 8), mats.frame)); coll.position.y = 0.178; coll.rotation.y = Math.PI / 8;
   // strings: a textured oval filling the inside of the head
-  const sg = new THREE.CircleGeometry(1, 48); const strings = sh(new THREE.Mesh(sg, mats.strings));
+  const sg = new THREE.CircleGeometry(1, 48); const strings = sht(new THREE.Mesh(sg, mats.strings));
   strings.scale.set(RK.rx * 0.93, RK.ry * 0.95, 1); strings.position.y = RK.cy; strings.castShadow = false;
-  const damp = sh(new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.012, 4, 8), mats.frame2)); damp.position.set(0, RK.cy - RK.ry * 0.82, 0.002); damp.rotation.z = Math.PI / 2; damp.scale.z = 0.6;
+  const damp = sht(new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.012, 4, 8), mats.frame2)); damp.position.set(0, RK.cy - RK.ry * 0.82, 0.002); damp.rotation.z = Math.PI / 2; damp.scale.z = 0.6;
   return rk;
 }
 function makePlayerMesh(pal) {
@@ -4058,6 +4114,7 @@ function updateCamera(dt) {
 // [joint, parent, filter rate] in parent-first order
 const SK_TREE = (t, a, l) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'pel', t], ['shR', 'pel', t], ['neck', 'pel', t], ['head', 'neck', t],
   ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'hR', a], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
+function ps0(p) { return (p._sk && p._sk.ps) || { k: 'ready', u: 0 }; }
 function smoothSk(p, raw, dt) {
   const ps = raw.ps, sm = p._sm || (p._sm = {}), h = Math.min(dt, 0.1);
   const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw';
@@ -4110,6 +4167,9 @@ function update3D(dt) {
     const P = playerMeshes[p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
+    if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
+    { const bp = P.racket && P.racket.userData.bend; if (bp) { const k = bp.userData.k = lerp(bp.userData.k || 0, p.rkBent ? 1 : 0, Math.min(1, dt * 30)); bp.rotation.set(0.55 * k, 0.12 * k, 0.24 * k); } }
     // racket trail (overlay)
     const tr = L.rtrail[p.i], ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
     if (!L.paused) updateSwoosh(p.i, P, fast, dt);
@@ -4563,6 +4623,21 @@ const sfx = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t, Math.random()); src.stop(t + dur + 0.05);
   }
+  // a sharp broadband transient (the impact itself): white noise through a high-pass and a low-pass, ~1 ms attack
+  function crack(dur, lo, hi, gain, t0 = 0) {
+    const src = ac.createBufferSource(); src.buffer = nb;
+    const h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = lo; h.Q.value = 0.7;
+    const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = hi; l.Q.value = 0.7;
+    const g = ac.createGain(); const t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.0012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(h); h.connect(l); l.connect(g); g.connect(ac.destination); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.03);
+  }
+  // a decaying mode (string bed or frame) at a fixed pitch
+  function ring(f, dur, gain, t0 = 0) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = ac.createGain(); const t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
   function tone(f0, f1, dur, gain, type = 'sine', t0 = 0) {
     const o = ac.createOscillator(); o.type = type; const g = ac.createGain(); const t = ac.currentTime + t0;
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -4572,20 +4647,42 @@ const sfx = (() => {
   return {
     init,
     ambient(level) { if (!amb || !ac) return; amb.gain.setTargetAtTime(settings.sfx === '1' ? level : 0, ac.currentTime, 0.4); },
+    // Ball-on-strings, as measured on real rackets: the contact lasts ~5 ms and the sound has two parts - an
+    // impulsive "pop" that dies away almost at once, then a much quieter ring from the string bed (modes around
+    // 0.9-1.6 kHz, set by string tension) and the frame's bending modes; in a stadium a faint echo follows.
+    // Centre hits are crisp and dry; off-centre hits are duller and the frame rings more.
     hit(type = 'drive', cls = 'good', c = 0, kmh = 90) {
       if (!ok()) return;
       if (typeof type === 'number') { kmh = type * 100; type = 'drive'; }
-      if (type === 'frame') { tone(720, 380, 0.09, 0.32, 'square'); noise(0.05, 3600, 0.9, 0.35); tone(1450, 1200, 0.12, 0.08, 'triangle', 0.01); return; }
-      const v = clamp(0.55 + kmh / 260, 0.5, 1.25), j = () => 1 + (Math.random() - 0.5) * 0.09;   // no two hits sound exactly alike
-      if (cls === 'poor') { noise(0.09, 850 * j(), 1.4, 0.45 * v); tone(380 * j(), 150, 0.09, 0.3 * v, 'triangle'); tone(95, 60, 0.08, 0.22 * v); return; }
-      const soft = type === 'slice' || type === 'drop' || type === 'volley' || type === 'dive', hard = type === 'flat' || type === 'smash' || type === 'serve';
-      noise(soft ? 0.05 : 0.07, (soft ? 1600 : 2400) * j(), 1.1, 0.55 * v);
-      tone((hard ? 1350 : 1050) * j(), 230, 0.06, 0.3 * v, 'triangle');
-      noise(0.018, 5200 * j(), 0.8, 0.22 * v);
-      tone(120 * j(), 55, 0.11, (0.16 + c * 0.25 + (type === 'smash' || type === 'serve' ? 0.22 : 0)) * v);
-      // the string bed rings for a moment after the ball leaves it
-      const r = j(); tone(640 * r, 615 * r, 0.16, 0.06 * v); tone(965 * r, 940 * r, 0.11, 0.035 * v);
-      if (cls === 'perfect') { noise(0.012, 7200, 0.7, 0.32 * v); tone(2600, 2550, 0.12, 0.07, 'sine', 0.008); tone(1750, 1740, 0.16, 0.05, 'sine', 0.008); tone(80, 42, 0.16, 0.3 * v); }
+      const j = () => 1 + (Math.random() - 0.5) * 0.06, ten = j();                 // string tension varies a little
+      const v = clamp(0.5 + kmh / 240, 0.45, 1.3);
+      const echo = (g) => { crack(0.05, 900, 3800, g * 0.11, 0.075); crack(0.06, 700, 2600, g * 0.06, 0.14); };
+      if (type === 'frame') {   // the ball hits the frame: a hard clack and a long, low, out-of-tune ring
+        crack(0.02, 1500, 9000, 0.55); ring(168 * j(), 0.32, 0.2); ring(415 * j(), 0.2, 0.12); ring(1130 * j(), 0.12, 0.07); echo(0.4); return;
+      }
+      const soft = type === 'slice' || type === 'drop' || type === 'volley' || type === 'dive' || type === 'tweener';
+      const hard = type === 'flat' || type === 'smash' || type === 'serve';
+      const centre = cls === 'perfect' ? 1 : cls === 'good' ? 0.7 : 0.25;
+      // 1. the pop: brighter and shorter when hit hard and clean
+      const top = (hard ? 7000 : soft ? 4200 : 5600) * (0.75 + 0.25 * centre);
+      crack((hard ? 0.022 : soft ? 0.03 : 0.026) * (1.25 - 0.25 * centre), soft ? 700 : 950, top, (hard ? 0.85 : soft ? 0.55 : 0.72) * v);
+      // 2. the ball itself compressing: a short low thock, heavier with power
+      tone((hard ? 210 : 175) * j(), 110, hard ? 0.045 : 0.035, (0.22 + 0.18 * Math.min(1, c) + (hard ? 0.12 : 0)) * v);
+      // 3. string-bed ring (quiet), frame ring (more when off-centre)
+      ring(936 * ten, 0.07 + 0.05 * centre, 0.045 * v); ring(1397 * ten, 0.055, 0.03 * v); ring(1578 * ten, 0.045, 0.022 * v);
+      ring(150 * j(), 0.12 + 0.12 * (1 - centre), (0.03 + 0.1 * (1 - centre)) * v);
+      // topspin and slice: the strings brush across the ball
+      if (type === 'drive' || type === 'lob') crack(0.04, 3500, 9000, 0.08 * v, 0.004);
+      if (soft) crack(0.06, 2500, 7000, 0.07 * v, 0.003);
+      if (cls === 'poor') ring(320 * j(), 0.16, 0.08 * v);
+      echo(v * (hard ? 0.9 : 0.7));
+    },
+    // a thrown racket landing: graphite on acrylic clacks, on clay it thuds, on grass it is muffled
+    clatter(surf = 'hard', k = 1) {
+      if (!ok()) return;
+      if (surf === 'clay') { tone(140, 70, 0.08, 0.35 * k); crack(0.04, 300, 2200, 0.3 * k); return; }
+      if (surf === 'grass') { tone(120, 60, 0.07, 0.25 * k); crack(0.03, 250, 1500, 0.18 * k); return; }
+      crack(0.018, 1800, 9000, 0.6 * k); ring(240, 0.12, 0.12 * k); ring(690, 0.08, 0.07 * k); crack(0.03, 1200, 6000, 0.25 * k, 0.05);
     },
     smash() { if (!ok()) return; noise(0.07, 2800, 0.6, 0.7); tone(190, 70, 0.12, 0.5, 'square'); noise(0.3, 650, 0.8, 0.35, 0.03); swell(1.1, 520, 0.1, 0.15); },
     thud() { if (!ok()) return; tone(90, 45, 0.2, 0.4); noise(0.18, 400, 0.8, 0.3); },
