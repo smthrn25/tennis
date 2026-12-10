@@ -112,8 +112,7 @@
   .gbtn .lb{font-size:calc(19px*var(--bs))}
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
-  .gbtn.serve{background:radial-gradient(circle at 40% 32%,rgba(70,120,200,.95),rgba(15,35,70,.9)) !important}
-  .gbtn.hold{background:radial-gradient(circle at 40% 32%,rgba(240,200,60,.95),rgba(120,80,10,.9)) !important}
+
   .gbtn.full{--rc:#ffd23a}
   .gbtn.overing{--rc:#ff7a3a}
   .gbtn.over{--rc:#ff3a2a;animation:over .18s ease-in-out infinite alternate}
@@ -152,51 +151,107 @@
   #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
-  /* ---- tennis look ---- */
-  :root{--ball:radial-gradient(circle at 34% 28%,#f6ff9c 0,#dff23a 32%,#c2dc1c 62%,#94b00e 100%);--seam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M16 10 C42 32 42 68 16 90' fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M84 10 C58 32 58 68 84 90' fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E");--felt:#d8ef3a;--court:#2b5d97;--grass:#2c6a4c}
-  .screen{background:linear-gradient(180deg,rgba(6,18,14,.25),rgba(6,18,14,.72)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%230e2a20'/%3E%3Cpolygon points='-98640,60688 100240,60688 1056,276 544,276' fill='%232c6a4c'/%3E%3Cpolygon points='180,877 1420,877 956,311 644,311' fill='%232b5d97'/%3E%3Cline x1='180' y1='877' x2='644' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1420' y1='877' x2='956' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='335' y1='877' x2='683' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1265' y1='877' x2='917' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='180' y1='877' x2='1420' y2='877' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='644' y1='311' x2='956' y2='311' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='524' y1='569' x2='1076' y2='569' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='658' y1='350' x2='942' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='569' x2='800' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='877' x2='800' y2='850' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='800' y1='311' x2='800' y2='312' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cpolygon points='509,376 800,383 1091,376 1091,425 509,425' fill='%23000' opacity='.45'/%3E%3Cpolyline points='509,376 800,383 1091,376' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='509' y1='425' x2='509' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3Cline x1='1091' y1='425' x2='1091' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3C/svg%3E") center/cover no-repeat}
-  .card{background:linear-gradient(180deg,rgba(14,40,30,.94),rgba(9,26,20,.95));border:0;border-top:5px solid #f4f4f0;border-radius:6px 6px 16px 16px;position:relative;
-    box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
-  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;opacity:.5;
-    background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(255,255,255,.22) 7px 8px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.22) 7px 8px);
-    -webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
-  h1{font-style:italic;font-weight:900;letter-spacing:.06em;font-size:34px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-  h1 .ball{width:.8em;height:.8em;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 3px 6px rgba(0,0,0,.4);animation:bob 1.6s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px)}55%{transform:translateY(-7px)}}
-  h2{font-style:italic;font-weight:900;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
-  h2::before{content:"";flex:0 0 16px;height:16px;border-radius:50%;background:var(--seam) center/100% no-repeat,var(--ball)}
-  .btn{border-radius:10px;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.04);letter-spacing:.04em}
-  .btn.pri{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M8 -4 C34 18 34 42 8 64' fill='none' stroke='white' stroke-width='3' opacity='.75'/%3E%3Cpath d='M292 -4 C266 18 266 42 292 64' fill='none' stroke='white' stroke-width='3' opacity='.75'/%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(180deg,#ecff6e,#cfe82a 55%,#b4cf16);color:#16240a;border:0;
-    box-shadow:0 4px 0 #7f9410,0 8px 16px rgba(0,0,0,.3);font-weight:800}
-  .btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #7f9410,0 3px 8px rgba(0,0,0,.3)}
-  .seg{background:var(--court);border:2px solid rgba(255,255,255,.8);border-radius:6px;padding:2px;gap:2px}
-  .seg button{border-radius:3px;position:relative}
-  .seg button+button::before{content:"";position:absolute;left:-2px;top:20%;bottom:20%;width:2px;background:rgba(255,255,255,.55)}
-  .seg button.on{background:linear-gradient(180deg,#ecff6e,#cfe82a);color:#16240a}
-  .seg button.on::before,.seg button.on+button::before{display:none}
-  .code{font-style:italic;text-shadow:0 0 18px rgba(216,239,58,.5)}
-  /* scoreboard: broadcast style */
-  #sb{background:linear-gradient(180deg,#123527,#0b2219);border:0;border-left:4px solid var(--felt);border-radius:4px 8px 8px 4px;padding:3px 0 3px 2px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  /* ================= design system (v34) =================
+     night-session broadcast: ink glass panels, hairlines, one accent (ball yellow), italic heavy numerals */
+  :root{--ink:#07121b;--glass:rgba(9,21,31,.66);--glass2:rgba(255,255,255,.06);--hair:rgba(255,255,255,.13);--hair2:rgba(255,255,255,.22);
+    --acc:#d7f23c;--accD:#a6c016;--txt2:rgba(255,255,255,.62);--court:#2a5d96;
+    --ball:radial-gradient(circle at 34% 28%,#f7ffa6 0,#e0f43e 30%,#c4dd1e 62%,#93ad0c 100%);--seam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M15 12 C40 33 40 67 15 88' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' opacity='.92'/%3E%3Cpath d='M85 12 C60 33 60 67 85 88' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' opacity='.92'/%3E%3C/svg%3E");
+    --blur:blur(14px) saturate(150%)}
+  html,body{background:var(--ink);letter-spacing:.01em}
+  .screen{background:linear-gradient(110deg,rgba(7,18,27,.94) 0%,rgba(7,18,27,.72) 42%,rgba(7,18,27,.38) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%230e2a20'/%3E%3Cpolygon points='-98640,60688 100240,60688 1056,276 544,276' fill='%232c6a4c'/%3E%3Cpolygon points='180,877 1420,877 956,311 644,311' fill='%232b5d97'/%3E%3Cline x1='180' y1='877' x2='644' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1420' y1='877' x2='956' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='335' y1='877' x2='683' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1265' y1='877' x2='917' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='180' y1='877' x2='1420' y2='877' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='644' y1='311' x2='956' y2='311' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='524' y1='569' x2='1076' y2='569' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='658' y1='350' x2='942' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='569' x2='800' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='877' x2='800' y2='850' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='800' y1='311' x2='800' y2='312' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cpolygon points='509,376 800,383 1091,376 1091,425 509,425' fill='%23000' opacity='.45'/%3E%3Cpolyline points='509,376 800,383 1091,376' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='509' y1='425' x2='509' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3Cline x1='1091' y1='425' x2='1091' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3C/svg%3E") center 60%/cover no-repeat}
+  .card{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);border-radius:22px;
+    padding:20px 22px 16px;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+  h1{font-size:40px;font-style:italic;font-weight:900;letter-spacing:.02em;line-height:1.05;margin:2px 0 8px}
+  h1 .ball{width:.62em;height:.62em;margin-left:10px;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 6px 18px rgba(215,242,60,.35);animation:bob 1.8s cubic-bezier(.5,0,.5,1) infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  h2{font-size:21px;font-style:italic;font-weight:900;letter-spacing:.02em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--acc);box-shadow:0 0 12px rgba(215,242,60,.6)}
+  .sub{color:var(--txt2)}
+  label.f{font-size:12px;font-weight:600;color:var(--txt2);letter-spacing:.06em;margin:12px 0 6px}
+  .btn{height:46px;padding:0 14px;margin:8px 0;border-radius:14px;border:1px solid var(--hair);background:var(--glass2);font-size:15px;font-weight:700;letter-spacing:.04em;
+    transition:transform .08s,background .15s}
+  .btn:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+  .btn.pri{background:linear-gradient(180deg,#e6fa58,#cfe62c);color:#111c06;border:0;box-shadow:0 10px 26px rgba(215,242,60,.22),inset 0 1px 0 rgba(255,255,255,.6)}
+  .seg{background:rgba(255,255,255,.05);border:1px solid var(--hair);border-radius:13px;padding:3px;gap:3px}
+  .seg button{border-radius:10px;font-size:13.5px;color:rgba(255,255,255,.82);transition:background .15s,color .15s}
+  .seg button.on{background:var(--acc);color:#111c06;font-weight:800;box-shadow:0 4px 12px rgba(215,242,60,.25)}
+  .txt{border-radius:12px;border:1px solid var(--hair);background:rgba(0,0,0,.28)}
+  .txt:focus{outline:none;border-color:rgba(215,242,60,.7);box-shadow:0 0 0 3px rgba(215,242,60,.15)}
+  .code{font-style:italic;font-weight:900;color:var(--acc);text-shadow:0 0 24px rgba(215,242,60,.45)}
+  .tiny{color:rgba(255,255,255,.48)}
+  .stbl th{color:var(--acc)}
+  /* wide pages: two columns of settings in landscape */
+  .card.wide{width:min(780px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  .card.wide>*{grid-column:1/-1}
+  .card.wide>.field{grid-column:auto}
+  .card.wide>.btn{grid-column:auto}
+  .card.wide>.btn.pri{grid-column:1/-1}
+  .field label.f{margin-top:10px}
+  .help .cols{columns:2;column-gap:24px}
+  .help .cols p{break-inside:avoid;margin:0 0 10px}
+  .card.help{width:min(860px,100%)}
+  /* main menu: hero on the left, choices on the right */
+  #scMenu .menu{width:min(820px,100%);display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;margin:auto}
+  #scMenu .kicker{font-size:12px;font-weight:800;letter-spacing:.32em;color:var(--acc);margin-bottom:6px}
+  #scMenu .hero .sub{margin:0 0 14px;font-size:13px}
+  #scMenu .hero .txt{background:rgba(9,21,31,.6);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  .mlist{display:flex;flex-direction:column;gap:10px}
+  .tile{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:14px 18px;border-radius:18px;border:1px solid var(--hair);
+    background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .08s}
+  .tile:active{transform:scale(.98)}
+  .tile b{font-size:19px;font-style:italic;font-weight:900;letter-spacing:.02em}
+  .tile small{grid-column:1;font-size:12px;color:var(--txt2);margin-top:2px}
+  .tile i{grid-row:1/3;grid-column:2;font-style:normal;font-size:26px;opacity:.55}
+  .tile.pri{background:linear-gradient(135deg,#e6fa58,#c6df24);color:#111c06;border:0;box-shadow:0 14px 34px rgba(215,242,60,.25)}
+  .tile.pri small{color:rgba(17,28,6,.65)}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .chip{height:42px;border-radius:13px;border:1px solid var(--hair);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);font-size:13.5px;font-weight:700}
+  .chip:active{transform:scale(.97)}
+  @media (max-width:640px){#scMenu .menu{grid-template-columns:1fr;gap:16px}.card.wide{grid-template-columns:1fr}.card.wide>.btn{grid-column:1/-1}.help .cols{columns:1}}
+  /* end screen */
+  #endTitle{justify-content:center;font-size:30px}
+  #endTitle::before{display:none}
+  #endScore{font-size:30px !important;font-style:italic;font-weight:900;color:var(--acc);letter-spacing:.06em}
+  /* ---- HUD ---- */
+  #sb{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);border-radius:12px;padding:4px 4px 4px 2px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   #sb td{padding:3px 6px}
-  #sb tr+tr td{border-top:1px solid rgba(255,255,255,.1)}
-  #sb .srv i{width:9px;height:9px;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 0 6px rgba(216,239,58,.8)}
-  #sb .nm{font-weight:800;letter-spacing:.02em}
-  #sb .st{color:#fff;background:rgba(255,255,255,.08);font-weight:700}
-  #sb .gm{background:rgba(255,255,255,.16);font-weight:900;min-width:16px;text-align:center}
-  #sb .pt{border-radius:0 4px 4px 0;min-width:30px;font-style:italic;background:var(--felt)}
-  #fmtTag{font-style:italic;letter-spacing:.04em;color:var(--felt);opacity:.8}
-  #pauseBtn{border-radius:50%;background:var(--seam) center/100% no-repeat,var(--ball);color:#16240a;border:0;box-shadow:0 3px 8px rgba(0,0,0,.45);font-weight:900}
-  /* joystick: a racket head (frame + strings); the knob is a ball */
-  #joyBase{border-radius:50% / 56%;border:7px solid rgba(25,30,38,.72);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 0 2px rgba(255,255,255,.15);
-    background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.16) 9px 10px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.16) 9px 10px),radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.02))}
-  #joyBase.act{border-color:rgba(40,50,60,.85);box-shadow:inset 0 0 0 2px rgba(216,239,58,.7),0 0 14px rgba(216,239,58,.35)}
-  #joyKnob{background:var(--seam) center/100% no-repeat,var(--ball);opacity:.92}
-  /* the hit button is a tennis ball */
-  #bFH{background:var(--seam) center/100% no-repeat,var(--ball);color:#16240a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
-  #bFH small{opacity:.8}
-  #bFH.serve,#bFH.hold{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-  #rotate .ph{border-radius:12px}
+  #sb tr+tr td{border-top:1px solid rgba(255,255,255,.08)}
+  #sb .srv i{width:9px;height:9px;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 0 8px rgba(215,242,60,.8)}
+  #sb .nm{font-weight:800}
+  #sb .st{color:rgba(255,255,255,.7);font-weight:700}
+  #sb .gm{font-weight:900;font-style:italic;min-width:16px;text-align:center}
+  #sb .pt{background:var(--acc);border-radius:7px;font-style:italic;font-weight:900;min-width:30px}
+  #fmtTag{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--txt2);margin:1px 0 2px 6px}
+  #pauseBtn{width:38px;height:38px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair2);font-size:13px}
+  #actBar button{border-radius:999px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair2) !important}
+  #kpTag{border-radius:999px;letter-spacing:.12em}
+  #rallyTag{font-style:italic;color:var(--acc)}
+  /* joystick: a racket head (thin frame, faint strings); the knob is a ball */
+  #joyBase{border-radius:50% / 56%;border:5px solid rgba(12,20,28,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 1px rgba(255,255,255,.12);
+    background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(255,255,255,.12) 10px 11px),repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.12) 10px 11px)}
+  #joyBase.act{box-shadow:inset 0 0 0 1px rgba(215,242,60,.75),0 0 18px rgba(215,242,60,.3)}
+  #joyKnob{width:50px;height:50px;margin:-25px 0 0 -25px;background:var(--seam) center/100% no-repeat,var(--ball);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+  /* buttons */
+  .gbtn{box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.25)}
+  .gbtn.down{box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.6)}
+  .gbtn.emo{background:var(--glass) !important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair2);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  #bSmash{color:#ff9d8f}
+  #bThrow{color:#ffc58a}
+  #tauntBar .gbtn{background:linear-gradient(180deg,#ffd257,#f0a91c) !important;color:#3a2400;text-shadow:none;border:0}
+  /* the hit button is a ball in every state: serving adds a cool ring, holding a pulsing ring, a jump serve an orange one */
+  #bFH{background:var(--seam) center/100% no-repeat,var(--ball);color:#142006;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  #bFH .lb{font-style:italic;font-weight:900}
+  #bFH small{opacity:.75;font-weight:700}
+  #bFH.serve{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px rgba(120,190,255,.85),0 0 22px rgba(120,190,255,.55)}
+  #bFH.hold{animation:hold .5s ease-in-out infinite alternate}
+  #bFH.hold.jump{animation:holdJ .3s ease-in-out infinite alternate}
+  @keyframes hold{from{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px rgba(215,242,60,.6)}to{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 7px rgba(215,242,60,.95),0 0 26px rgba(215,242,60,.6)}}
+  @keyframes holdJ{from{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px rgba(255,140,50,.7)}to{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 8px rgba(255,140,50,1),0 0 30px rgba(255,140,50,.7)}}
+  #momBar .t{letter-spacing:.08em;font-size:10px}
+  #momBar i{height:6px;background:rgba(9,21,31,.6);box-shadow:inset 0 0 0 1px var(--hair2)}
+  #swHint{color:rgba(255,255,255,.55);font-size:9.5px}
   #rotate::after{content:"";width:22px;height:22px;border-radius:50%;margin-top:16px;background:var(--seam) center/100% no-repeat,var(--ball);animation:bob .8s ease-in-out infinite}
+
 </style>
 </head>
 <body>
@@ -232,18 +287,22 @@
 </div>
 <div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">直向時操作空間不夠</div></div>
 
-<div class="screen on" id="scMenu"><div class="card">
-  <h1>網球對決<span class="ball"></span></h1>
-  <p class="sub">Tennis Duel · 正式計分 · 單人或連線對戰</p>
-  <label class="f">你的名字</label>
-  <input class="txt" id="inName" maxlength="12" placeholder="玩家">
-  <button class="btn pri" data-go="scAI">單人對 AI</button>
-  <button class="btn pri" data-go="scOnline">連線對戰</button>
-  <div class="row"><button class="btn" data-go="scLook">球員外觀</button><button class="btn" data-go="scSet">設定</button></div>
-  <button class="btn" data-go="scHelp">操作說明</button>
+<div class="screen on" id="scMenu"><div class="menu">
+  <div class="hero">
+    <div class="kicker">TENNIS DUEL</div>
+    <h1>網球對決<span class="ball"></span></h1>
+    <p class="sub">正式計分 · 真人模型 · 單人或和同學連線</p>
+    <label class="f">你的名字</label>
+    <input class="txt" id="inName" maxlength="12" placeholder="玩家">
+  </div>
+  <div class="mlist">
+    <button class="tile pri" data-go="scAI"><b>單人對 AI</b><small>四種難度 · 四種打法 · 三種場地</small><i>›</i></button>
+    <button class="tile" data-go="scOnline"><b>連線對戰</b><small>建立房間，把代碼給同學</small><i>›</i></button>
+    <div class="row3"><button class="chip" data-go="scLook">球員外觀</button><button class="chip" data-go="scSet">設定</button><button class="chip" data-go="scHelp">操作說明</button></div>
+  </div>
 </div></div>
 
-<div class="screen" id="scAI"><div class="card">
+<div class="screen" id="scAI"><div class="card wide">
   <h2>單人對 AI</h2>
   <label class="f">難度</label>
   <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
@@ -258,7 +317,7 @@
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
 
-<div class="screen" id="scOnline"><div class="card">
+<div class="screen" id="scOnline"><div class="card wide">
   <h2>連線對戰</h2>
   <label class="f">連線方式</label>
   <div class="seg" data-key="net"><button data-v="p2p">P2P 直連</button><button data-v="ws">伺服器</button></div>
@@ -283,7 +342,7 @@
   <button class="btn" id="lobbyLeave">離開房間</button>
 </div></div>
 
-<div class="screen" id="scLook"><div class="card">
+<div class="screen" id="scLook"><div class="card wide">
   <h2>球員外觀</h2>
   <canvas id="lookPrev" width="300" height="340"></canvas>
   <label class="f">上衣</label><div class="sw" data-look="shirt"></div>
@@ -313,7 +372,7 @@
   <button class="btn" data-go="scSet">返回</button>
 </div></div>
 
-<div class="screen" id="scSet"><div class="card">
+<div class="screen" id="scSet"><div class="card wide">
   <h2>設定</h2>
   <label class="f">裁判報分語音</label>
   <div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div>
@@ -356,7 +415,7 @@
   <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
   <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
-  <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。</p>
+  <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。按住時<b>往上滑＝跳發</b>（按鍵外圈變橘色）：從更高的點發、球速快約一成，但綠區窄約三分之一。</p>
   <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
   <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
   <p><b>摔拍／丟拍／炫耀</b>：左上角的「摔拍」「丟拍」點一下就會做（對打中按會中斷揮拍）。照真實規則兩者都算「摔拍」違例：第一次裁判警告，之後每次罰一分。<b>丟出去的拍子會留在場上</b>，要走過去站到拍子旁邊一下才會撿起來；沒撿回來不能擊球也不能發球。<b>炫耀</b>只有在你贏下一分後才會出現在右上角。連線時對手看得到，AI 也會這樣做。電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
@@ -403,10 +462,11 @@ const store = {
 const qs = new URLSearchParams(location.search);
 const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
-  voice: store.get('voice', 'zh'), light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
+  voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
   assist: store.get('assist', 'std'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
 };
+if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
 const LOOK_OPTS = {
   shirt: ['#d63f37', '#2f6fd8', '#f2f2f2', '#1d1d1d', '#2e9c5a', '#f0a020', '#8a4fd6', '#ff6fa8'],
@@ -585,13 +645,13 @@ function serveAimPoint(i, power, mx, my) {
   const dep = clamp(SL - 0.85 - (1 - power) * 0.6 + (my > 0 ? 0.4 * my : 1.9 * my), 2.6, SL - 0.4);
   return { tx, tz: box.zs * dep };
 }
-function computeServe(i, power, mx, risk, w, my = 0) {
+function computeServe(i, power, mx, risk, w, my = 0, jump = false) {
   const p = S.players[i];
   let { tx, tz } = serveAimPoint(i, power, mx, my);
-  const sp = (19 + 25 * power - w * 4) * BALL_SPEED;
+  const sp = (19 + 25 * power - w * 4) * BALL_SPEED * (jump ? 1.1 : 1);     // jump serve: hit from higher up, faster
   tx += randn() * risk * 0.85; tz += randn() * risk * 1.05;
   const g = GRAV + MAG * w;
-  const bx = p.x + rightSign(p) * 0.1, by = 2.72, bz = p.z + fwdSign(p) * 0.4;
+  const bx = p.x + rightSign(p) * 0.1, by = 2.72 + (jump ? 0.38 : 0), bz = p.z + fwdSign(p) * 0.4;
   let T = Math.hypot(tx - bx, tz - bz) / sp;
   // a serve aimed into the tape is lifted a little (a slightly slower serve), unless the risk says it goes in the net
   const clear = 0.1 - Math.abs(randn()) * risk * 0.3;
@@ -661,21 +721,22 @@ function applyHitBall(i, v, isServe) {
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
   b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false;
-  b.serve = !!isServe; b.wasServe = !!isServe;
+  b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
+  LG.c('balls');
   L.trail = []; S.rally++;
   if (S.st && i >= 0 && S.st[i]) S.st[i].max = Math.max(S.st[i].max, Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6));
 }
 function doHit(p, type, mx, my, q, errScale, bias, c, side) {
   const b = S.ball;
   if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > SMASH_Y) type = 'smash';
-  const v = computeShot(p, type, mx, my, q, errScale, bias, c, side);
+  const v = computeShot(p, type, mx, my, q, errScale, bias, c, side); v.typ = type;
   applyHitBall(p.i, v, false);
   S.hitSeq++; S.pending = null;
   return type;
 }
-function serveAction(i, power, mx, risk, my = 0) {
+function serveAction(i, power, mx, risk, my = 0, jump = false) {
   const w = S.serveNum === 2 ? 1.0 : 0.15;
-  const v = computeServe(i, power, mx, risk, w, my);
+  const v = computeServe(i, power, mx, risk, w, my, jump);
   applyHitBall(i, v, true);
   if (S.serveNum === 1) S.st[i].fs++;
   S.phase = 'inPlay'; S.hitSeq++;
@@ -916,7 +977,7 @@ function stepBall(dt, auth) {
         b.z = dz * 0.06; b.y = top + 0.01; b.vz *= 0.32 - 0.25 * clip; b.vx *= 0.55; b.vy = Math.abs(b.vy) * 0.25 + 1.1 - clip; b.w *= 0.3;
         sfx.net(); L.shake = Math.max(L.shake, 0.05);
         if (auth && !b.serve) showMsg('擦網！', 'Net cord');
-        LG.c('netcord');
+        LG.c('netcord'); LG.c('nc_' + (b.wasServe ? 'serve' : b.typ || 'other') + (b.lh === S.local ? '' : '_opp'));
       } else {
         b.z = pz < 0 ? -0.06 : 0.06;
         b.vz = -b.vz * 0.12; b.vx *= 0.35; b.vy = Math.min(b.vy, 0) * 0.4;
@@ -1061,6 +1122,8 @@ const AMP = { drop: 0.45, lob: 0.8, slice: 0.7, flat: 1, drive: 1, float: 0.6, f
 // timing window for a clean hit: wider for beginners, tighter for experts (online games use the standard one)
 function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.1 : a === 'pro' ? 0.04 : 0.07; }
 function greenZone(second) { const z = GREEN[second ? 1 : 0], a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist, k = a === 'easy' ? 0.035 : a === 'pro' ? -0.02 : 0; return [z[0] - k, z[1] + k]; }
+// a jump serve is faster but its green zone is about a third narrower
+function jumpZone(z, j) { if (!j) return z; const m = (z[0] + z[1]) / 2, h = (z[1] - z[0]) * 0.32; return [m - h, m + h]; }
 function meterPos(t) { return clamp(1 - (t - SWING_T) / 0.6, 0, 1.25) / 1.25; }
 function localPress(side) {
   if (!S || L.paused || L.ended || L.replay) return;
@@ -1189,7 +1252,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
     if ((type === 'drive' || type === 'flat') && S.ball.y > SMASH_Y) type = 'smash';
-    const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side);
+    const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side); v.typ = type;
     applyHitBall(p.i, v, false);
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls });
@@ -1464,29 +1527,32 @@ function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), 
 
 /* ---- 2K-style serve ---- */
 function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
-function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; sfx.toss(); }
+function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; sfx.toss(); }
 function serveRelease() {
   if (!L.meterOn || !S) return;
   const v = meterVal(); L.meterOn = false;
-  const second = S.serveNum === 2, z = greenZone(second), top = second ? 0.72 : 0.93;
+  const second = S.serveNum === 2, z = jumpZone(greenZone(second), !!L.jumpSv), top = second ? 0.72 : 0.93;
   let power, risk, lbl, col, cls;
   if (v >= z[0] && v <= z[1]) { power = top; risk = 0.06; lbl = '完美發球'; col = '#d8ef3a'; cls = 'perfect'; }
   else if (v < z[0]) { const k = z[0] - v; power = Math.max(0.12, top - k * 1.2); risk = 0.13 + k * 0.8; lbl = k > 0.22 ? '太早放' : '稍早'; col = '#ffb347'; cls = 'poor'; }
   else { const k = v - z[1]; power = second ? 0.8 : 1.0; risk = 0.38 + k * 4.5; lbl = '太晚放'; col = '#ff7a5c'; cls = 'poor'; }
+  // jump serve (swipe up while holding): faster and from higher up, but a little riskier
+  const jsv = !!L.jumpSv && !S.players[S.local].jp; L.jumpSv = false;
+  if (jsv) { risk = risk * 1.3 + 0.05; startJump(S.players[S.local]); LG.c('jserve'); }
   L.meterRes = { v, col, t: 0.8 };
   const p = S.players[S.local];
   const u0 = poseOf(p).u; p.toss = 0;
   p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, local: true, noHit: true, serve: true };
   if (S.cfg.mode === 'guest') {
-    const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15, input.my);
+    const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15, input.my, jsv);
     applyHitBall(p.i, vv, true);
     S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6);
     Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv) });
-  } else serveAction(p.i, power, input.mx, risk, input.my);
+  } else serveAction(p.i, power, input.mx, risk, input.my, jsv);
   if (L.stats) L.stats.fastest = Math.max(L.stats.fastest, S.lastServeSpeed);
   hitFeedback(p, 'serve', cls, true, 0);
-  addPop(p, lbl, `${second ? '上旋二發 ' : ''}${S.lastServeSpeed} km/h`, col);
+  addPop(p, jsv ? '跳發！' : lbl, `${jsv ? lbl + ' · ' : ''}${second ? '上旋二發 ' : ''}${S.lastServeSpeed} km/h`, jsv ? '#ff9a3a' : col, jsv);
 }
 function serveCatch() {
   L.meterOn = false; L.meterRes = null;
@@ -1524,7 +1590,9 @@ function aiUpdate(p, dt) {
       const pw = S.serveNum === 1 ? clamp(D.serve + ST.serveAdd + (Math.random() - 0.5) * 0.18, 0, 1) : D.serve * 0.72;
       const u0 = poseOf(p).u; p.toss = 0;
       p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, noHit: true, serve: true };
-      const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK);
+      const jsv = S.serveNum === 1 && Math.random() < (ST === STYLES.big ? 0.4 : 0.1);   // the big server jumps into some first serves
+      if (jsv) startJump(p);
+      const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv);
       sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
       p.rush = Math.random() < ST.svv;
     }
@@ -1751,7 +1819,7 @@ function hostRecvHit(m) {
   } else {
     if (S.phase !== 'inPlay' || !b.act || b.lh === 1 || (b.serve && b.bounces === 0)) return;
     if (!S.pending && b.bounces > 1) return;
-    S.pending = null; applyHitBall(1, v, false);
+    S.pending = null; v.typ = typeof m.ty === 'string' ? m.ty.slice(0, 12) : ''; applyHitBall(1, v, false);
   }
   S.hitSeq = Math.max(S.hitSeq + 1, m.hs | 0);
   hitFeedback(S.players[1], m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
@@ -2228,7 +2296,10 @@ function skeleton(p, tNow) {
     fR = V(fR.x + oX * kR, fR.y, fR.d + oD * kR); fL = V(fL.x + oX * kL, fL.y, fL.d + oD * kL);
   }
   if (!swinging && !dv && relaxK < 0.3 && typeof S !== 'undefined' && S && S.phase === 'inPlay') { htL = Math.max(htL, 0.18); htR = Math.max(htR, 0.18); }   // on the balls of the feet
-  if (jtB >= 0) {
+  if (jtB >= 0 && ps.k === 'sv') {
+    const tuck = Math.sin(Math.PI * clamp(jtB / JUMP_T, 0, 1));
+    fL = V(fL.x, fL.y + 0.16 * tuck, fL.d + 0.05 * tuck); fR = V(fR.x, fR.y + 0.3 * tuck, fR.d - 0.16 * tuck);
+  } else if (jtB >= 0) {
     // scissor kick: the back leg tucks up behind and the front knee drives up on the way up; around contact
     // the legs switch, the back leg swinging through to the front for the landing
     const s2 = clamp(jtB / JUMP_T, 0, 1), tuck = Math.sin(Math.PI * s2), swk = ease(clamp((s2 - 0.3) / 0.3, 0, 1));
@@ -2942,6 +3013,7 @@ const LG = (() => {
     point(w, reason) {
       if (!cur) return; cur.pts++; cur.how[reason || 'other'] = (cur.how[reason || 'other'] || 0) + 1; cur.rally.push(S.rally);
       if (w === S.local) cur.won++; else cur.lost++;
+      if (w === S.local) { cur.howMe = cur.howMe || {}; cur.howMe[reason || 'other'] = (cur.howMe[reason || 'other'] || 0) + 1; }
       if (L.lastSuper != null && L.lastSuper === S.hitSeq && w === S.local && (reason === 'winner' || reason === 'ace')) cur.supWin++;
     },
     hit(cls, type, timing, sup) {
@@ -2974,14 +3046,17 @@ const LG = (() => {
         ` 超級重擊：打出 ${sum(x => x.sup)} 次，直接得分 ${sum(x => x.supWin)} 次`,
         ` 回合：平均 ${rallies.length ? (rallies.reduce((a, b) => a + b, 0) / rallies.length).toFixed(1) : '-'} 拍，最長 ${rallies.length ? Math.max(...rallies) : '-'} 拍`,
         ` AI 失誤：揮空 ${sum(x => x.aiWhiff)}、打到框 ${sum(x => x.aiFrame)}`,
-        ` 擦網：${sum(x => x.netcord)} 次（每 100 拍 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'} 次）`,
+        ` 擦網：${sum(x => x.netcord)} 次（雙方每 100 球 ${sum(x => x.balls) ? (sum(x => x.netcord) / sum(x => x.balls) * 100).toFixed(1) : '-'} 次；舊算法＝除以你的擊球數 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'}）`,
+        ` 擦網來源：${(() => { const o = {}; ms.forEach(x => { for (const k in x) if (k.startsWith('nc_')) o[k] = (o[k] || 0) + x[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => { const t = k.slice(3).replace('_opp', ''); return `${k.endsWith('_opp') ? '對手' : '你'}${t === 'serve' ? '發球' : SHOTNAME[t] || t} ${o[k]}`; }).join('、') : '（v34 起記錄）'; })()}`,
+        ` 你的得分方式：${(() => { const o = {}; ms.forEach(x => { for (const k in (x.howMe || {})) o[k] = (o[k] || 0) + x.howMe[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => `${NM[k] || k} ${o[k]}`).join('、') : '（v34 起記錄）'; })()}`,
+        ` 花式：胯下球 ${sum(x => x.tweener)}、跳殺 ${sum(x => x.jsmash)}、跳發 ${sum(x => x.jserve)}`,
         ` 修正觸發：按鍵卡住自動放開 ${sum(x => x.ctlFix)} 次、黑邊修正 ${sum(x => x.vpFix)} 次`,
         '', 'JSON：' + JSON.stringify({ meta: m, ua: ua.slice(0, 160), matches: ms }));
       return L1.join('\n');
     }
   };
 })();
-const VERSION_TAG = 'v33';
+const VERSION_TAG = 'v34';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -4244,21 +4319,26 @@ function drawOverlay(c, dt) {
     const bh = Math.min(130, H * 0.34), bw = 16;
     const x = A.ok ? clamp(A.mir ? A.r.right + 16 : A.r.left - bw - 22, 10, W - 40) : W - 60;
     const y = A.ok ? clamp(A.r.top + A.r.height / 2 - bh / 2 - 10, 50, H - bh - 10) : H / 2 - bh / 2;
-    const second = S.serveNum === 2, z = greenZone(second);
+    const second = S.serveNum === 2, z = jumpZone(greenZone(second), L.meterOn && !!L.jumpSv);
     const v = L.meterOn ? Math.min(1, meterVal()) : (L.meterRes ? Math.min(1, L.meterRes.v) : 0);
-    c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, x - 4, y - 4, bw + 8, bh + 8, 7); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.12)'; roundRect(c, x, y, bw, bh, 4); c.fill();
-    c.fillStyle = 'rgba(255,90,70,.35)'; c.fillRect(x, y, bw, bh * (1 - z[1]));
-    c.fillStyle = 'rgba(120,230,90,.85)'; c.fillRect(x, y + bh * (1 - z[1]), bw, bh * (z[1] - z[0]));
-    c.fillStyle = L.meterRes && !L.meterOn ? L.meterRes.col : '#ffffff'; c.globalAlpha = 0.85; c.fillRect(x + 3, y + bh * (1 - v), bw - 6, bh * v); c.globalAlpha = 1;
-    c.fillStyle = '#fff'; c.fillRect(x - 6, y + bh * (1 - v) - 1.5, bw + 12, 3);
+    c.fillStyle = 'rgba(9,21,31,.72)'; roundRect(c, x - 5, y - 5, bw + 10, bh + 10, (bw + 10) / 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.stroke();
+    c.save(); roundRect(c, x, y, bw, bh, bw / 2); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x, y, bw, bh);
+    c.fillStyle = 'rgba(255,95,75,.4)'; c.fillRect(x, y, bw, bh * (1 - z[1]));
+    c.fillStyle = 'rgba(110,230,110,.9)'; c.fillRect(x, y + bh * (1 - z[1]), bw, bh * (z[1] - z[0]));
+    c.fillStyle = L.meterRes && !L.meterOn ? L.meterRes.col : (L.jumpSv ? '#ffb070' : '#ffffff'); c.globalAlpha = 0.8; c.fillRect(x + 3, y + bh * (1 - v), bw - 6, bh * v); c.globalAlpha = 1;
+    c.restore();
+    c.fillStyle = '#fff'; roundRect(c, x - 7, y + bh * (1 - v) - 2, bw + 14, 4, 2); c.fill();
+    c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = L.jumpSv ? '#ffb070' : 'rgba(255,255,255,.7)'; c.fillText(L.jumpSv ? 'JUMP' : 'SERVE', x + bw / 2, y + bh + 18);
     if (L.meterOn && L.meterT > METER_T * 0.98) { c.fillStyle = 'rgba(255,80,60,.9)'; c.font = '800 11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('快放!', x + bw / 2, y - 10); }
     if (L.meterRes && !L.meterOn) L.meterRes.t -= dt;
     if (myServe && !L.meterOn) {
       c.font = '700 13px system-ui,sans-serif'; c.textAlign = 'center';
-      const txt = `${second ? '第二發（上旋）· ' : ''}按住擊球鍵拋球，在綠色區放開`;
+      const txt = `${second ? '第二發（上旋）· ' : ''}按住拋球、綠區放開 · 按住時往上滑＝跳發`;
       const tw = c.measureText(txt).width + 18;
-      c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, W / 2 - tw / 2, H - 46, tw, 26, 13); c.fill();
+      c.fillStyle = 'rgba(9,21,31,.72)'; roundRect(c, W / 2 - tw / 2, H - 46, tw, 26, 13); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke();
       c.fillStyle = '#fff'; c.fillText(txt, W / 2, H - 28);
     }
   }
@@ -4267,7 +4347,7 @@ function drawOverlay(c, dt) {
     else if (L.lastTiming && L.lastTiming.t > 0) { L.lastTiming.t -= dt; drawTimingMeter(c, me, L.lastTiming); }
   }
   const st = { fh: { lb: '擊球', sub: '按住蓄力', hot: false, cd: 0, cls: '' }, bh: { lb: '反拍', sub: 'K', hot: false, cd: 0, cls: '' } };
-  if (myServe) { for (const k of ['fh', 'bh']) { st[k].lb = L.meterOn ? '放開!' : '發球'; st[k].sub = L.meterOn ? '綠區放開' : '按住'; st[k].cls = L.meterOn ? 'hold' : 'serve'; } }
+  if (myServe) { for (const k of ['fh', 'bh']) { st[k].lb = L.meterOn ? (L.jumpSv ? '跳發' : '放開') : '發球'; st[k].sub = L.meterOn ? (L.jumpSv ? '綠區放開' : '上滑＝跳發') : '按住拋球'; st[k].cls = L.meterOn ? (L.jumpSv ? 'hold jump' : 'hold') : 'serve'; } }
   else if (me.down) { st.fh.lb = st.bh.lb = '起身中'; st.fh.sub = st.bh.sub = ''; st.fh.cd = st.bh.cd = 1; }
   else if (me.chg) {
     const k = 'fh', cc = chargeOf(me.chg), sd = me.chg.side === 'fh' ? '正拍' : '反拍';
@@ -4355,7 +4435,7 @@ function setBtn(el, st) {
   const key = st.lb + st.sub + st.cls + st.hot + Math.round(st.cd * 25);
   if (el._k === key) return; el._k = key;
   el.querySelector('.lb').textContent = st.lb; el.querySelector('small').textContent = st.sub;
-  el.classList.toggle('serve', st.cls === 'serve'); el.classList.toggle('hold', st.cls === 'hold'); el.classList.toggle('full', st.cls === 'full'); el.classList.toggle('over', st.cls === 'over'); el.classList.toggle('overing', st.cls === 'overing');
+  el.classList.toggle('serve', st.cls === 'serve'); el.classList.toggle('hold', st.cls.startsWith('hold')); el.classList.toggle('jump', st.cls.endsWith('jump')); el.classList.toggle('full', st.cls === 'full'); el.classList.toggle('over', st.cls === 'over'); el.classList.toggle('overing', st.cls === 'overing');
   el.classList.toggle('hot', !!st.hot && !st.cd);
   el.style.setProperty('--cd', st.cd.toFixed(2));
 }
@@ -4395,18 +4475,41 @@ function renderScoreboard() {
 }
 
 /* ================= UMPIRE VOICE ================= */
+// a female chair umpire: British English first, then any English female voice the device has
+const FEMALE_EN = ['Kate', 'Serena', 'Martha', 'Stephanie', 'Google UK English Female', 'Samantha', 'Karen', 'Moira', 'Tessa', 'Fiona', 'Victoria', 'Allison', 'Ava', 'Susan', 'Zoe', 'Catherine', 'Libby', 'Sonia', 'Hazel', 'Female'];
+let _uv = null, _uvKey = '';
+function umpireVoice(lang) {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices(); const key = lang + vs.length;
+  if (key === _uvKey) return _uv; _uvKey = key;
+  if (lang.startsWith('en')) {
+    const en = vs.filter(x => x.lang && /^en[-_]/i.test(x.lang));
+    let best = null, bs = 1e9;
+    for (const x of en) { const i = FEMALE_EN.findIndex(n => x.name.includes(n)); if (i >= 0) { const sc = i + (/GB/i.test(x.lang) ? 0 : 0.5); if (sc < bs) { bs = sc; best = x; } } }
+    _uv = best || en.find(x => /GB/i.test(x.lang)) || en[0] || null;
+  } else _uv = vs.find(x => x.lang === lang) || vs.find(x => x.lang && x.lang.startsWith(lang.slice(0, 2))) || null;
+  return _uv;
+}
+// iOS only lets a page speak once speech has been started from a tap. Hawk-Eye was the only button that did
+// that (a click); the game's own buttons use pointer events. So the first tap anywhere starts a silent line.
+let _speechOK = false;
+function unlockSpeech() {
+  if (_speechOK || !('speechSynthesis' in window)) return; _speechOK = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {}
+}
+for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, unlockSpeech, { capture: true, passive: true });
 function enName(i) { const n = pname(i); return /^[\x20-\x7E]+$/.test(n) ? n : ''; }
 function umpire(en, zh, fromNet) {
   if (!fromNet && S && S.cfg.mode === 'host') Net.send({ t: 'say', en, zh });
   if (settings.voice === 'off' || !('speechSynthesis' in window)) return;
   try {
-    const lang = settings.voice === 'en' ? 'en-GB' : 'zh-TW';
-    const u = new SpeechSynthesisUtterance(settings.voice === 'en' ? en : zh);
-    u.lang = lang; u.rate = settings.voice === 'en' ? 0.95 : 1.05; u.volume = 0.9;
-    const vs = speechSynthesis.getVoices();
-    const v = vs.find(x => x.lang === lang) || vs.find(x => x.lang && x.lang.startsWith(lang.slice(0, 2)));
-    if (v) u.voice = v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    const enV = settings.voice === 'en', lang = enV ? 'en-GB' : 'zh-TW';
+    const u = new SpeechSynthesisUtterance(enV ? en : zh);
+    u.lang = lang; u.rate = enV ? 0.95 : 1.05; u.volume = 0.9; u.pitch = enV ? 1.05 : 1;
+    const v = umpireVoice(lang);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.resume(); speechSynthesis.speak(u);
   } catch (e) {}
 }
 function umpireScore(ev, w) {
@@ -4761,6 +4864,9 @@ function tryFullscreen() {
 }
 
 /* ================= UI WIRING ================= */
+// layout: in the two-column pages every label travels with its control; the help text flows in columns
+document.querySelectorAll('.card.wide label.f').forEach(l => { const n = l.nextElementSibling; if (!n) return; const f = document.createElement('div'); f.className = 'field'; l.before(f); f.append(l, n); });
+{ const h = document.querySelector('.card.help'); if (h) { const c = document.createElement('div'); c.className = 'cols'; h.querySelector('h2').after(c); h.querySelectorAll(':scope > p').forEach(p => c.appendChild(p)); } }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { sfx.init(); show(b.dataset.go); onlineStatus(''); }));
 function applyLayout() {
   document.documentElement.style.setProperty('--bs', { s: 0.85, m: 1, l: 1.2 }[settings.bsize] || 1);
@@ -4883,6 +4989,7 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
   el.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (L.meterOn) L.jumpSv = dy < -30;
     setChargeType(dy < -125 ? 'lob' : dy < -30 ? 'flat' : dy > 125 ? 'drop' : dy > 30 ? 'slice' : 'drive');
     // sideways = where the ball goes (overrides the stick's left/right until the next press)
     if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1);
@@ -4950,7 +5057,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyU') setChargeType('lob');
   else if (e.code === 'KeyN') setChargeType('slice');
   else if (e.code === 'KeyM') setChargeType('drop');
-  else if (e.code === 'KeyH') setChargeType('flat');
+  else if (e.code === 'KeyH') { if (L.meterOn) L.jumpSv = true; setChargeType('flat'); }
   else if (e.code === 'KeyL') cancelCharge();
   else if (e.code === 'KeyT') emote('tnt');
   else if (e.code === 'KeyY') emote('brk');
@@ -4975,7 +5082,7 @@ $('#copyData').addEventListener('click', async () => {
 $('#clearData').addEventListener('click', () => { if (confirm('清除所有比賽數據？')) { LG.clear(); $('#dataTxt').textContent = LG.report(); } });
 // any tap skips an automatic highlight
 addEventListener('pointerdown', () => { if (L.replay && L.replay.auto) endReplay(); }, true);
-if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { _uvKey = ''; }; } catch (e) {} }
 
 /* ================= LOOP ================= */
 addEventListener('resize', () => { resize(); joyHome(); });
