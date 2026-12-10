@@ -40,7 +40,7 @@ const S=process.argv[2], P=S+'/pkgs';
         const dFa = segSeg(el,h,chest,belly); if (dFa < 0.09) v.push(`${s}前臂穿身體${Math.round((0.12-dFa)*100)}cm`);
         const dUa = segSeg(add(sh,ua,0.35),el,chest,belly); if (dUa < 0.08) v.push(`${s}上臂穿身體`);
         if (segDist(sk.head,el,h) < 0.08) v.push(`${s}前臂穿頭`);
-        { const re=sub(el,chest), ea=dot(re,lat), ef=dot(re,f2); if (Math.abs(ea) < 0.2 && ef < 0.13 && ef > -0.13 && Math.abs(dot(re,up)) < 0.3) v.push(`${s}肘埋進胸口`); }
+        { const re=sub(el,chest), ea=dot(re,lat), ef=dot(re,f2); if ((ea/0.2)**2 + (ef/0.15)**2 < 1 && Math.abs(dot(re,up)) < 0.3) v.push(`${s}肘埋進胸口`); }
         // an arm reaching to the other side must cross in front of the chest, never behind the back
         for (const q of [el, add(el,fa,0.5)]) { const rq=sub(q,chest), a=dot(rq,lat)*(s==='R'?-1:1), f=dot(rq,f2); if (a > 0.04 && f < 0.02 && q.y < sh.y + 0.05) { v.push(`${s}臂繞到背後`); break; } }
       }

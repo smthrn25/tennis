@@ -1892,10 +1892,10 @@ function syncScore(gameEnd) {
 
 /* ================= POSE / SKELETON ================= */
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
-const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.08, 0.08);
+const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.035, 0.08);
 const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
-const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.29, -0.04);
+const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.2, -0.04);
 // racket drop: legs drive up, shoulders start to open, the racket head falls behind the back pointing at the ground
 const SVD = K(0.5, [0.24, 1.55, -0.24], [-0.1, 1.72, 0.26], 0, [0.06, -0.95, -0.3], 0.1, 0.06);
 const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25], -0.05, 0.16);
@@ -2228,7 +2228,7 @@ function skeleton(p, tNow) {
   const land = svk ? svk * bump(su, 1.62, 1.78, 1.9, 2.3) : 0;   // absorb the landing on the front leg
   // open stance: weight sits on the outside leg during the backswing
   const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
-  const hipY = D.hipY - 0.07 * brake - Kf.cr - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
+  const hipY = D.hipY - 0.07 * brake - Kf.cr * (ground ? 0.8 : 1) - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
   const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
   const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
@@ -2331,7 +2331,7 @@ function skeleton(p, tNow) {
   if (ps.k === 'tw') { const w = bump(ps.u, 0.6, 0.9, 1.15, 1.5); fL = V(fL.x - 0.11 * w, fL.y, fL.d); fR = V(fR.x + 0.11 * w, fR.y, fR.d); }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
-    fL = V(lerp(fL.x, -0.12, t), 0.08, lerp(fL.d, 0.3, t)); fR = V(lerp(fR.x, 0.2, t), 0.08, lerp(fR.d, -0.14, t));
+    fL = V(lerp(fL.x, -0.07, t), 0.08, lerp(fL.d, 0.2, t)); fR = V(lerp(fR.x, 0.15, t), 0.08, lerp(fR.d, -0.17, t));
     // push off the toes, both feet in the air, travel forward; land on the front foot (left), the back leg
     // kicks up behind and then swings through to land beside it
     const drive = bump(ps.u, 0.8, 0.9, 0.93, 1.0), fwd = 0.1 * ease(clamp((ps.u - 0.92) / 0.7, 0, 1)) * t;   // the body itself travels in updateSwing
@@ -3177,7 +3177,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v38';
+const VERSION_TAG = 'v39';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3204,6 +3204,7 @@ const AIMS = [['clavicle_l', 'upperarm_l'], ['clavicle_r', 'upperarm_r'], ['uppe
   ['lowerarm_l', 'hand_l'], ['lowerarm_r', 'hand_r'], ['hand_l', 'middle_01_l'], ['hand_r', 'middle_01_r'],
   ['thigh_l', 'calf_l'], ['thigh_r', 'calf_r'], ['calf_l', 'foot_l'], ['calf_r', 'foot_r']];
 const FINGERS = ['index', 'middle', 'ring', 'pinky', 'thumb'];
+const THUMB_ADD = 0.8;   // the rest pose has the thumb spread out at right angles; relaxed, it hangs by the index finger
 function prepReal(root, SU) {
   root.updateMatrixWorld(true);
   const rest = {};
@@ -3237,6 +3238,7 @@ function prepReal(root, SU) {
       const d = rest[nx] ? P(nx).clone().sub(P(n)).normalize() : P(n).clone().sub(P(`${f}_0${+j - 1}_${s}`)).normalize();
       const ax = d.clone().cross(pn).normalize();
       flex[n] = ax.applyQuaternion(rest[n].q.clone().invert());
+      if (n === `thumb_01_${s}`) flex['add_' + n] = d.clone().cross(hd).normalize().applyQuaternion(rest[n].q.clone().invert());   // swings the thumb in toward the fingers
     }
   }
   const head = headShapes(root, rest);
@@ -3481,11 +3483,15 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     const hdir = df.clone().addScaledVector(onR ? dirL : up, onR ? -0.25 : 0).normalize();
     aimB('hand_' + s, hdir, thumb, true);
     // fingers: wrapped round the handle, or loosely curled
-    const grip = onR ? [1.25, 1.35, 0.9] : [0.35, 0.45, 0.3];
+    const fist = !onR && s === 'l' && (sk.ps && (sk.ps.k === 'tnt' || sk.ps.k === 'tn2'));
+    const grip = onR || fist ? [1.25, 1.35, 0.9] : [0.55, 0.8, 0.45];
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
-      const a = f === 'thumb' ? (onR ? [0.45, 0.6, 0.5] : [0.15, 0.25, 0.2])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : 1);
-      B[n].quaternion.copy(rest[n].lq).multiply(_rq.setFromAxisAngle(R.flex[n], a));
+      const a = f === 'thumb' ? (onR || fist ? [0.45, 0.6, 0.5] : [0.55, 0.45, 0.35])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : f === 'index' ? 0.8 : f === 'pinky' && !onR ? 1.15 : 1);
+      B[n].quaternion.copy(rest[n].lq);
+      // a relaxed thumb lies along the index finger (the rest pose has it spread out)
+      if (f === 'thumb' && j === 1 && !onR && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], THUMB_ADD));
+      B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], a));
     }
   }
   for (const [s, S2] of [['l', 'L'], ['r', 'R']]) {
