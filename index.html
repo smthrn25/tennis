@@ -307,7 +307,7 @@
   <label class="f">難度</label>
   <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
   <label class="f">AI 打法</label>
-  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button></div>
+  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button></div>
   <label class="f">賽制</label>
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">場地</label>
@@ -345,18 +345,20 @@
 <div class="screen" id="scLook"><div class="card wide">
   <h2>球員外觀</h2>
   <canvas id="lookPrev" width="300" height="340"></canvas>
+  <button class="btn pri" id="lookLegend">套用「傳奇單反」造型（致敬型）</button>
+  <p class="tiny">致敬經典草地冠軍的風格：全白球衣、往後梳的頭髮配頭巾、精瘦身形、單手反拍，擊球後頭會長時間停在擊球點。不是任何真人的臉或名字。</p>
   <label class="f">上衣</label><div class="sw" data-look="shirt"></div>
   <label class="f">褲子／裙子</label><div class="sw" data-look="shorts"></div>
   <label class="f">膚色</label><div class="sw" data-look="skin"></div>
   <label class="f">髮色</label><div class="sw" data-look="hair"></div>
   <label class="f">頭飾</label>
-  <div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
+  <div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="bandana">頭巾</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
   <label class="f">體型</label>
   <div class="seg" data-lookseg="build"><button data-v="slim">精瘦</button><button data-v="std">標準</button><button data-v="strong">壯碩</button></div>
   <label class="f">體態</label>
   <div class="seg" data-lookseg="fig"><button data-v="m">男</button><button data-v="f">女</button></div>
   <label class="f">髮型</label>
-  <div class="seg" data-lookseg="hs"><button data-v="short">短髮</button><button data-v="pony">馬尾</button><button data-v="bun">包頭</button></div>
+  <div class="seg" data-lookseg="hs"><button data-v="short">短髮</button><button data-v="swept">往後梳</button><button data-v="pony">馬尾</button><button data-v="bun">包頭</button></div>
   <label class="f">下身</label>
   <div class="seg" data-lookseg="bot"><button data-v="shorts">短褲</button><button data-v="skirt">網球裙</button></div>
   <label class="f">反拍</label>
@@ -478,14 +480,18 @@ function sanitizeLook(l, def) {
   l = (l && typeof l === 'object') ? l : {};
   const o = {};
   for (const k of ['shirt', 'shorts', 'skin', 'hair']) o[k] = HEX.test(l[k] || '') ? l[k] : def[k];
-  o.head = ['band', 'cap', 'none'].includes(l.head) ? l.head : def.head;
+  o.head = ['band', 'bandana', 'cap', 'none'].includes(l.head) ? l.head : def.head;
   o.bh = ['1', '2'].includes(l.bh) ? l.bh : (def.bh || '2');
   o.build = ['slim', 'std', 'strong'].includes(l.build) ? l.build : (def.build || 'std');
   o.fig = ['m', 'f'].includes(l.fig) ? l.fig : (def.fig || 'm');
-  o.hs = ['short', 'pony', 'bun'].includes(l.hs) ? l.hs : (def.hs || 'short');
+  o.hs = ['short', 'swept', 'pony', 'bun'].includes(l.hs) ? l.hs : (def.hs || 'short');
+  o.leg = l.leg === '1' ? '1' : undefined;
   o.bot = ['shorts', 'skirt'].includes(l.bot) ? l.bot : (def.bot || 'shorts');
   return o;
 }
+// "legend" archetype - an elegant all-court player with a one-handed backhand, in the spirit of the classic
+// Wimbledon champions: all-white kit, swept hair under a bandana, tall and lean. No real player's face, name or logo.
+const LEGEND_LOOK = { shirt: '#f4f4ef', shorts: '#f4f4ef', skin: '#e6bf9c', hair: '#4a3324', head: 'bandana', bh: '1', build: 'slim', fig: 'm', hs: 'swept', bot: 'shorts', leg: '1' };
 const LOOK_DEF = { shirt: '#d63f37', shorts: '#f3f3f1', skin: '#d9a07a', hair: '#24180f', head: 'band', bh: '2', build: 'std', fig: 'm', hs: 'short', bot: 'shorts' };
 let myLook = sanitizeLook(store.get('look', null), LOOK_DEF);
 const _sc = {};
@@ -500,9 +506,11 @@ function lum(hex) { const [r, g, b] = rgbOf(hex); return (0.299 * r + 0.587 * g 
 function colDist(a, b) { const A = rgbOf(a), B = rgbOf(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
 function palFrom(lk) {
   const dark = lum(lk.shirt) < 0.3, light = lum(lk.shirt) > 0.85;
-  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts',
-    acc: light ? '#2a2a2a' : '#ffffff', shoe: '#f6f6f6', sole: light ? '#2f6fd8' : lk.shirt, frame: dark ? '#e8e8e8' : '#1d1d1d', frame2: light ? '#2f6fd8' : lk.shirt };
+  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts', leg: lk.leg === '1',
+    acc: lk.leg === '1' ? '#f2f2ec' : light ? '#2a2a2a' : '#ffffff', shoe: '#f6f6f6', sole: light ? '#2f6fd8' : lk.shirt, frame: dark ? '#e8e8e8' : '#1d1d1d', frame2: light ? '#2f6fd8' : lk.shirt };
 }
+// the legend as the opponent: in white, unless you are in white too - then a dark kit
+function legendOpp(me) { const l = Object.assign({}, LEGEND_LOOK); if (colDist(me.shirt, l.shirt) < 110) { l.shirt = '#1f2a44'; l.shorts = '#1f2a44'; l.leg = '1'; } return l; }
 function contrastLook(base) {
   const presets = [
     { shirt: '#2f6fd8', shorts: '#1b2742', skin: '#c58a62', hair: '#3a2617', head: 'cap' },
@@ -537,7 +545,9 @@ const STYLES = {
   base: { name: '底線型', rush: 0.05, svv: 0, spin: 1.2, serveAdd: 0, agg: 0.35, cons: 0.05, errK: 0.9 },
   net:  { name: '上網型', rush: 0.55, svv: 0.6, spin: 0.7, serveAdd: 0.03, agg: 0.4, cons: 0, errK: 1 },
   big:  { name: '發球型', rush: 0.15, svv: 0.15, spin: 0.55, serveAdd: 0.13, agg: 0.8, cons: -0.05, errK: 1.15 },
-  all:  { name: '全能型', rush: 0.3, svv: 0.2, spin: 0.9, serveAdd: 0.05, agg: 0.5, cons: 0.02, errK: 1 }
+  all:  { name: '全能型', rush: 0.3, svv: 0.2, spin: 0.9, serveAdd: 0.05, agg: 0.5, cons: 0.02, errK: 1 },
+  // the legend: comes forward a lot, very accurate first serve, slices the backhand, few errors
+  leg:  { name: '傳奇單反', rush: 0.38, svv: 0.3, spin: 0.95, serveAdd: 0.09, agg: 0.58, cons: 0.06, errK: 0.85 }
 };
 const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead
 const POST_DRAG = 0.45, PLAYER_SPEED = 6.2, HUMAN_REACH = 1.85, HUMAN_ERR = 2.0;
@@ -617,6 +627,7 @@ function setupPoint() {
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
+  for (const p of S.players) p.fat = Math.min(p.fat || 0, 0.9);
   for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
   for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
@@ -1475,6 +1486,10 @@ function visState(p, dt, inst) {
   if (opp && opp.sw && !opp.sw.hit && v.ssW !== opp.sw && opp.sw.tc - opp.sw.t <= 0.045 && !p.down && !L.replay && (S.phase === 'inPlay' || S.phase === 'serveReady')) { v.ssW = opp.sw; v.ss = 0; }
   if (S.hitSeq !== v.hs) { v.hs = S.hitSeq; if (S.phase === 'inPlay' && S.ball.lh >= 0 && S.ball.lh !== p.i && !p.down && !L.replay && !(v.ss >= 0 && v.ss < 0.25)) v.ss = 0; }
   if (v.ss >= 0) { v.ss += dt; if (v.ss > 0.41) v.ss = -1; }
+  // fatigue builds with running and hitting and recovers at rest; sweat builds over the match
+  p.fat = clamp((p.fat || 0) + dt * ((p.mv || 0) > 4 ? 0.07 : (p.mv || 0) > 2 ? 0.025 : -0.045), 0, 1);
+  p.brPh = (p.brPh || 0) + dt * Math.PI * 2 * (0.28 + 0.42 * p.fat);
+  p.sweat = Math.min(1, (p.sweat || 0) + dt * ((p.mv || 0) > 2 ? 0.0035 : 0.0004));
   {
     // chasing a ball that has gone over and is running away: turn and sprint with the back to the net
     const b = S.ball, back = -(p.vbd || 0) * (p.mv || 0);
@@ -1708,6 +1723,7 @@ function aiHit(p, D, ST, tier, d) {
     else if (ST === STYLES.net && r < 0.35) type = 'slice';
     else if (ST === STYLES.all && r < 0.22) type = r < 0.11 ? 'flat' : 'slice';
     else if (ST === STYLES.base && r < 0.08) type = 'slice';
+    else if (ST === STYLES.leg && r < 0.3) type = (b.x - p.x) * rightSign(p) < -0.12 ? 'slice' : r < 0.12 ? 'flat' : 'drive';
   }
   const twk = b.bounces >= 1 && b.y < 1.35 && ((p.sw && !p.sw.hit && p.sw.kind === 'tw') || (p.twPlan && b.vz * p.s > 0.5 && (b.z - p.z) * p.s > -0.6));
   if (twk) type = 'tweener';
@@ -2192,6 +2208,9 @@ function skeleton(p, tNow) {
       if (dist > 1e-3 && ps.k !== 'tw') { oX = cX / dist * ex * cA; oD = cD / dist * ex * cA; }
     }
   }
+  // breathing: slow and shallow at rest, faster and deeper after running (the shoulders heave between points)
+  const fat = p.fat || 0, brA = (0.004 + 0.014 * fat) * (swinging ? 0.3 : 1), brPh = (p.brPh || 0);
+  const brY = brA * (0.5 + 0.5 * Math.sin(brPh));
   const latR = runAmt > 0.05 ? Math.abs(vbX || 0) / (Math.hypot(vbX || 0, vbD || 0) || 1) : 0;
   const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
@@ -2214,7 +2233,7 @@ function skeleton(p, tNow) {
   const hw = D.hw;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
-  const shY = hipY + D.shUp;
+  const shY = hipY + D.shUp + brY;
   const shR = V(sxU + shW * Math.cos(twS), shY - tilt, lean + shU - shW * Math.sin(twS));
   const shL = V(sxU - shW * Math.cos(twS), shY + tilt, lean + shU + shW * Math.sin(twS));
   const neck = V(sxU, shY + D.neckUp, lean + shU + 0.01);
@@ -3012,7 +3031,7 @@ function makeHead(P, pal, mats) {
     const s3 = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.06, 8), mats.hair), true, false); s3.position.y = -0.11; s3.rotation.x = Math.PI; mid.add(s3);
     P.pony = { base, mid };
   }
-  if (pal.head === 'band') {
+  if (pal.head === 'band' || pal.head === 'bandana') {
     const band = hm(new THREE.CylinderGeometry(0.105, 0.108, 0.034, 24, 1, true), mats.acc, 0, 0.046, -0.004); band.material.side = THREE.DoubleSide;
     P.tails = [];
     for (const sx of [-1, 1]) {
@@ -3109,7 +3128,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v36';
+const VERSION_TAG = 'v37';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -3217,24 +3236,33 @@ function styleRealMat(m, pal) {
       sh.uniforms.uHair = uH; sh.uniforms.uRim = uR;
       sh.fragmentShader = 'uniform vec3 uHair;\nuniform vec3 uRim;\n' + sh.fragmentShader
         .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vColor.r);')   // scalp under the hair
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += uRim * fr * fr * fr * 0.6; }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += uRim * fr * fr * fr * 0.2; }')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
         for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
           float nl = dot(normal, directionalLights[i].direction);
-          reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[i].color * (saturate((nl + 0.5) / 1.5) - saturate(nl)) * vec3(0.8, 0.38, 0.26) * 0.38;
+          reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[i].color * (saturate((nl + 0.5) / 1.5) - saturate(nl)) * vec3(0.8, 0.38, 0.26) * 0.3;
         }
 #endif`);
     };
     m.customProgramCacheKey = () => 'realskin';
+    if (m.normalMap) m.normalScale.set(0.28, -0.28);     // pores and fine creases (derived from the skin texture)
   } else if (n === 'shirt') { m.color.set(pal.shirt).multiplyScalar(1.12); m.side = THREE.DoubleSide; m.roughness = 0.85; }
   else if (n === 'shorts') { m.color.set(pal.shorts).multiplyScalar(1.15); m.side = THREE.DoubleSide; m.roughness = 0.85; }
   else if (n.startsWith('hair') || n === 'brows' || n === 'lashes') {
     m.color.set(n === 'lashes' ? '#1a1410' : n === 'brows' ? shade(pal.hair, 0.1) : pal.hair);
-    m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true; m.side = THREE.DoubleSide;
-  } else if (n === 'eyes') m.roughness = 0.12;
+    // soft strand edges: with multisampling, alpha-to-coverage blends the card edges instead of a hard cut-out
+    m.transparent = false; m.alphaTest = 0.35; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide;
+  } else if (n === 'eyes') { m.roughness = 0.03; m.metalness = 0; m.color.setScalar(1.25); m.emissive = new THREE.Color('#141210'); m.emissiveMap = m.map; m.envMapIntensity = 1.5; }
   else if (n === 'teeth') { m.map = null; m.roughness = 0.3; m.color.set('#e6e0d2'); }
   else if (n === 'tongue') { m.roughness = 0.45; }
+}
+// hair: a physical material so the light runs along the strands (anisotropic highlight) with a soft sheen
+function hairPhysical(m) {
+  const h = new THREE.MeshPhysicalMaterial({ name: m.name, map: m.map, color: m.color.clone(), roughness: 0.42, metalness: 0,
+    anisotropy: 0.75, anisotropyRotation: Math.PI / 2, sheen: 0.35, sheenRoughness: 0.45, sheenColor: m.color.clone().lerp(new THREE.Color('#ffffff'), 0.35),
+    alphaTest: m.alphaTest, alphaToCoverage: true, side: THREE.DoubleSide });
+  h.userData.real = true; return h;
 }
 function buildRealBody(P, pal, R) {
   const body = R.SU.clone(R.root), cont = new THREE.Group(); cont.add(body); P.g.add(cont);
@@ -3243,6 +3271,8 @@ function buildRealBody(P, pal, R) {
     if (o.isBone) bones[o.name] = o;
     if (o.isMesh) {
       o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; o.material = o.material.clone(); styleRealMat(o.material, pal);
+      if (o.material.name.startsWith('hair_')) o.material = hairPhysical(o.material);
+      if (o.material.name === 'skin') P.skinMat = o.material;
       if (o.material.name.startsWith('hair_')) o.visible = o.material.name === hairK;           // one hair style at a time
       if (o.material.name === 'teeth' || o.material.name === 'tongue') o.castShadow = false;
       if (o.morphTargetDictionary) morph.push(o);
@@ -3253,10 +3283,31 @@ function buildRealBody(P, pal, R) {
   // a band/cap presses the hair down: size it from the skull, not from the fluffed-out hair
   const sk0 = R.head.skin, hs = { rx: sk0.rx + 0.013, rz: sk0.rz + 0.013, zc: sk0.zc }, hb = bones.head, inv = R.rest.head.q.clone().invert();
   const acc = stdMat(pal.acc, { roughness: 0.75 }); acc.userData.real = true;
-  if (pal.head === 'band') {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.036, 32, 1, true), acc); acc.side = THREE.DoubleSide;
-    band.scale.set(hs.rx, 1, hs.rz); band.position.set(0, R.head.bandY, hs.zc); band.rotation.x = 0.12;
-    const pv = new THREE.Group(); pv.add(band); hb.add(pv); P.headwear = pv;
+  if (pal.head === 'band' || pal.head === 'bandana') {
+    // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
+    // knotted at the back with two tails that swing as the head moves
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.04, th = bd ? 0.004 : 0.008;
+    acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
+    // cross-section: a flattened rounded rectangle; the inner face sits on the skull (the band presses the hair flat)
+    const rx = sk0.rx + 0.007, rz = sk0.rz + 0.009, prof = [];   // a little clearance: the forehead slopes forward under the band
+    for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI * 2; prof.push(new THREE.Vector2(1 + (th / rx) * (0.5 + 0.5 * Math.cos(a)), (hgt / 2) * Math.max(-1, Math.min(1, Math.sin(a) * 1.3)))); }
+    const ring = new THREE.LatheGeometry(prof, 48);
+    const band = new THREE.Mesh(ring, acc);
+    band.scale.set(rx, 1, rz); band.position.z += 0.002; band.position.set(0, R.head.bandY - 0.006, hs.zc); band.rotation.x = 0.14;
+    const pv = new THREE.Group(); pv.add(band);
+    if (bd) {
+      const by = R.head.bandY - 0.01, bz = hs.zc - (sk0.rz + 0.004 + th) - 0.004;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), acc); knot.scale.set(1.2, 0.85, 0.7); knot.position.set(0, by, bz); pv.add(knot);
+      P.tails = [];
+      for (const sx of [-1, 1]) {
+        const piv = new THREE.Group(); piv.position.set(sx * 0.008, by - 0.004, bz - 0.004);
+        const tg = new THREE.BoxGeometry(0.022, 0.1, 0.003, 1, 4, 1); tg.translate(0, -0.05, 0);
+        { const pa = tg.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setX(i, pa.getX(i) * (1 + y / 0.1 * 0.45)); pa.setZ(i, pa.getZ(i) - 0.012 * (y / 0.1) * (y / 0.1)); } tg.computeVertexNormals(); }
+        const tail = new THREE.Mesh(tg, acc); tail.rotation.z = sx * 0.18; piv.add(tail); pv.add(piv);
+        P.tails.push({ piv, sx, a: 0, v: 0, b: 0, vb: 0 });
+      }
+    }
+    hb.add(pv); P.headwear = pv;
   } else if (pal.head === 'cap') {
     const g = new THREE.Group();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), acc);
@@ -3275,6 +3326,7 @@ function updateFace(P, p, sk, dt) {
   F.blinkT -= dt;
   if (F.blinkT <= 0) { F.blinkT = 1.8 + Math.random() * 3.5; F.bl = 0; }
   if (F.bl != null) { F.bl += dt; F.blink = F.bl < 0.06 ? F.bl / 0.06 : Math.max(0, 1 - (F.bl - 0.06) / 0.1); if (F.bl > 0.2) F.bl = null; } else F.blink = 0;
+  if (P.pal && P.pal.leg && p.cHit && typeof S !== 'undefined' && S && S.time - p.cHit.t < 0.45 && S.time >= p.cHit.t - 0.05) F.blink = Math.max(F.blink, 0.42);   // eyes narrow at contact
   const u = ps.u || 0, k = ps.k;
   const stroke = k && k !== 'ready' && !ps.prep && k !== 'tnt' && k !== 'brk' && k !== 'thr' ? bump(u, 0.6, 0.9, 1.25, 1.7) : 0;
   const tgt = {
@@ -3288,6 +3340,30 @@ function updateFace(P, p, sk, dt) {
   for (const m of P.real.morph) {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
     for (const e of ['blink', 'effort', 'smile', 'shout', 'frown']) if (d[e] != null) inf[d[e]] = Math.min(1, F[e] * (e === 'blink' ? 1 : 0.9));
+  }
+}
+// toweling: a small tiling bump texture of loops
+let _terry = null;
+function terryTex() {
+  if (_terry) return _terry;
+  _terry = canvasTex(64, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; const v = 128 + 60 * Math.sin(x * 1.6) * Math.sin(y * 1.6) + (Math.random() - 0.5) * 90; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } c.putImageData(im, 0, 0); }, { repeat: true });
+  _terry.colorSpace = THREE.NoColorSpace; _terry.repeat.set(6, 1); return _terry;
+}
+// the bandana's tails hang under gravity and lag behind the head (a damped spring per tail, two axes)
+function updateTails(P, dt) {
+  if (!P.tails || !P.headwear) return;
+  const hw = P.headwear; hw.updateWorldMatrix(true, false);
+  const pos = new THREE.Vector3().setFromMatrixPosition(hw.matrixWorld);
+  const prev = P._tailP || pos.clone(); P._tailP = pos.clone();
+  const vel = pos.clone().sub(prev).divideScalar(Math.max(dt, 1e-3));
+  const q = new THREE.Quaternion().setFromRotationMatrix(hw.matrixWorld).invert();
+  const lv = vel.applyQuaternion(q);                   // head velocity in the band's frame
+  const h = Math.min(dt, 0.05);
+  for (const T of P.tails) {
+    const ta = clamp(-lv.z * 0.09, -0.9, 0.9) + 0.12, tb = clamp(lv.x * 0.06, -0.6, 0.6) + T.sx * 0.05;
+    T.v += ((ta - T.a) * 90 - T.v * 9) * h; T.a += T.v * h;
+    T.vb += ((tb - T.b) * 90 - T.vb * 9) * h; T.b += T.vb * h;
+    T.piv.rotation.set(T.a, 0, T.b);
   }
 }
 const _rq = new THREE.Quaternion(), _rq2 = new THREE.Quaternion(), _rv = new THREE.Vector3(), _rv2 = new THREE.Vector3();
@@ -3307,13 +3383,15 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
   let ty = 0, tp = -0.08;
   const bp = (typeof S !== 'undefined' && S) ? ballPos() : null;
-  const tgt = p.cHit && S.time - p.cHit.t < 0.2 && S.time >= p.cHit.t ? p.cHit : (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) ? bp : null;
+  const hold = P.pal && P.pal.leg ? 0.5 : 0.25;      // coaches' frame-by-frame: still from ~0.1 s before contact to ~0.1 s after (the classic one-hander: far longer)
+  const tgt = p.cHit && S.time - p.cHit.t < hold && S.time >= p.cHit.t ? p.cHit : (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) ? bp : null;
   if (tgt) {
     const d = new THREE.Vector3((tgt.x - p.x) / -kb, tgt.y / kb, (tgt.z - p.z) / kb).sub(J.head);
     const lx = d.dot(new THREE.Vector3(1, 0, 0).applyQuaternion(qChest)), ly = d.dot(up), lz = d.dot(chestF);
     ty = clamp(Math.atan2(lx, lz), -1.15, 1.15); tp = clamp(Math.atan2(ly, Math.hypot(lx, lz)), -0.65, 0.75);
   }
-  const la = 1 - Math.exp(-12 * clamp(dt, 0, 0.1));
+  const still = p.cHit && S.time - p.cHit.t < hold && S.time >= p.cHit.t;
+  const la = 1 - Math.exp(-(still ? 30 : 12) * clamp(dt, 0, 0.1));
   lk.yaw += (ty - lk.yaw) * la; lk.pitch += (tp - lk.pitch) * la;
   const qHead = qChest.clone().multiply(_rq.setFromEuler(new THREE.Euler(-lk.pitch, lk.yaw, 0, 'YXZ')));
   // forward kinematics through the rig, setting each bone's local rotation from the world rotation we want
@@ -4167,6 +4245,7 @@ function update3D(dt) {
     const P = playerMeshes[p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    if (P.real) { updateTails(P, dt); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
     if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
     { const bp = P.racket && P.racket.userData.bend; if (bp) { const k = bp.userData.k = lerp(bp.userData.k || 0, p.rkBent ? 1 : 0, Math.min(1, dt * 30)); bp.rotation.set(0.55 * k, 0.12 * k, 0.24 * k); } }
@@ -4920,7 +4999,7 @@ function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
   newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface,
-    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
 function startHost() {
@@ -4991,8 +5070,9 @@ document.querySelectorAll('.sw[data-look]').forEach(sw => {
   for (const col of LOOK_OPTS[sw.dataset.look]) { const b = document.createElement('button'); b.dataset.v = col; b.style.background = col; b.setAttribute('aria-label', col); sw.appendChild(b); }
   sw.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; myLook[sw.dataset.look] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview(); });
 });
+document.getElementById('lookLegend').addEventListener('click', () => { myLook = sanitizeLook(LEGEND_LOOK, LOOK_DEF); store.set('look', myLook); syncSegs(); drawLookPreview(); });
 document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; store.set('look', myLook); syncSegs(); drawLookPreview();
+  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; if (seg.dataset.lookseg === 'bh' && b.dataset.v !== '1') delete myLook.leg; store.set('look', myLook); syncSegs(); drawLookPreview();
 }));
 let prevR = null;
 function drawLookPreview() {

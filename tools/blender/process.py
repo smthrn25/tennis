@@ -153,16 +153,17 @@ def setmats(o, mats):
 # scalp: a per-vertex weight (colour attribute) for the skin under the short hair; the game tints it with the
 # hair colour (a "hair cap", so sparse hair cards never show bare skin)
 dg = bpy.context.evaluated_depsgraph_get()
-hb = BVHTree.FromObject(hairs[0], dg)
+hbs = [BVHTree.FromObject(h, dg) for h in hairs]     # every hair style: the scalp under any of them is tinted
 ear = H - 0.15
 BW = body.matrix_world
-setmats(body, [mat('skin', 'skin.jpg', rough=0.55)])
+setmats(body, [mat('skin', 'skin.jpg', 'skin_n.jpg', rough=0.55)])
 ca = body.data.color_attributes.new('scalp', 'FLOAT_COLOR', 'POINT')
 ns = 0
 for v in body.data.vertices:
     c = BW @ v.co; w = 0.0
     if c.z > ear:
-        hit = hb.find_nearest(c)
+        hits = [h.find_nearest(c) for h in hbs]; hits = [x for x in hits if x[0] is not None]
+        hit = min(hits, key=lambda x: x[3]) if hits else (None,)
         if hit[0] is not None:
             n = (BW.to_3x3() @ v.normal).normalized()
             face = max(0.0, min(1.0, (n.z + 0.15) / 0.5)) if n.y < 0.15 else 1.0     # forehead (facing -y) is excluded
@@ -179,11 +180,11 @@ for o in list(bpy.data.objects):
     if o.name.startswith('hair_'): setmats(o, [mat(o.name, o.name + '.png', alpha=True, rough=0.55)]); continue
     if 'eyebrow' in n: setmats(o, [mat('brows', 'brows.png', alpha=True, rough=0.9)])
     elif 'eyelash' in n: setmats(o, [mat('lashes', 'lashes.png', alpha=True, rough=0.9)])
-    elif 'low-poly' in n: setmats(o, [mat('eyes', 'eyes.jpg', rough=0.15)])
+    elif 'low-poly' in n or 'high-poly' in n: setmats(o, [mat('eyes', 'eyes.jpg', rough=0.15)])
     elif 'shoes' in n: setmats(o, [mat('shoes', 'shoes.jpg', rough=0.6)])
     elif 'teeth' in n: setmats(o, [mat('teeth', 'teeth.jpg', rough=0.35)])
     elif 'tongue' in n: setmats(o, [mat('tongue', 'tongue.jpg', rough=0.5)])
-    o.name = {'eyebrow001': 'brows', 'eyelashes01': 'lashes', 'low-poly': 'eyes', 'teeth_base': 'teeth', 'tongue01': 'tongue'}.get(n, n)
+    o.name = {'eyebrow001': 'brows', 'eyelashes01': 'lashes', 'low-poly': 'eyes', 'high-poly': 'eyes', 'teeth_base': 'teeth', 'tongue01': 'tongue'}.get(n, n)
 body.name = 'body'; suit.name = 'suit'
 # the teeth are a dense mesh: thin them out, nobody counts molars from the baseline
 th = bpy.data.objects.get('teeth')

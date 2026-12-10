@@ -13,7 +13,7 @@
 
 ```
 python build.py m out/male.glb          # 建立人體（巨集：性別、年齡、肌肉…）、game_engine 骨架、眼睛眉毛睫毛、頭髮、鞋子、衣服
-python textures.py m texm               # 可著色的貼圖（去色、除以平均亮度；衣服烘入 AO）
+python3 textures.py m texm              # 可著色的貼圖（去色、除以平均亮度；衣服烘入 AO；由皮膚貼圖換算皮膚凹凸貼圖）。用一般有 Pillow 的 Python 跑
 python process.py m out/male.blend texm out/male.glb   # 剪成網球短褲、上衣/短褲分材質、頭皮權重、移除隱藏部位、匯出 GLB
 ```
 女生把 `m` 換成 `f`。
@@ -21,3 +21,8 @@ python process.py m out/male.blend texm out/male.glb   # 剪成網球短褲、�
 ## 遊戲端
 - 骨架 `game_engine`（53 根骨頭，含手指）。遊戲照原本的程序化骨架算出關節位置，再逐骨轉成旋轉（`updateRealPlayer`）。
 - 材質名稱 `skin`、`shirt`、`shorts`、`hair`、`brows`、`lashes`、`eyes`、`shoes`，遊戲依配色著色；皮膚的頂點顏色 R 通道是頭皮權重（染成髮色）。
+
+## v37 變更
+- 新增往後梳髮型（`hair_swept`，MakeHuman short04）。
+- 皮膚凹凸貼圖 `skin_n.jpg`：皮膚貼圖的亮度高通濾波後換算成法線。
+- 頭皮染色的權重改成以所有髮型為準。

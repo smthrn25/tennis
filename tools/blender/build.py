@@ -24,7 +24,7 @@ parts['eyes'] = add('eyes/low-poly/low-poly.mhclo', 'Eyes')
 parts['brows'] = add('eyebrows/eyebrow001/eyebrow001.mhclo', 'Eyebrows')
 parts['lashes'] = add('eyelashes/eyelashes01/eyelashes01.mhclo', 'Eyelashes')
 # three hair styles, one shown at a time by the game: short, ponytail, and a braid for the "bun" choice
-HAIRS = {'short': 'hair/short02/short02.mhclo' if male else 'hair/bob02/bob02.mhclo', 'pony': 'hair/ponytail01/ponytail01.mhclo', 'bun': 'hair/braid01/braid01.mhclo'}
+HAIRS = {'short': 'hair/short02/short02.mhclo' if male else 'hair/bob02/bob02.mhclo', 'pony': 'hair/ponytail01/ponytail01.mhclo', 'bun': 'hair/braid01/braid01.mhclo', 'swept': 'hair/short04/short04.mhclo'}
 for k, rel in HAIRS.items():
     o = add(rel, 'Clothes'); o.name = 'hair_' + k; parts['hair_' + k] = o
 parts['teeth'] = add('teeth/teeth_base/teeth_base.mhclo', 'Teeth')
