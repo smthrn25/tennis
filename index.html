@@ -524,6 +524,7 @@ function contrastLook(base) {
 
 /* ================= court & physics constants ================= */
 const BALL_SPEED = 0.85; // overall shot pace (1 = original)
+const BALL_VT = 22;   // a tennis ball's terminal speed in air (m/s): 57 g, 6.7 cm, drag coefficient ~0.55
 const SW = 4.115, DW = 5.485, HL = 11.885, SL = 6.40, POST = 6.4, GRAV = 9.8, BR = 0.033, MAG = 4.2;
 const netH = x => 0.914 + 0.156 * Math.min(1, Math.abs(x) / POST);
 const SURF = {
@@ -734,7 +735,7 @@ function applyHitBall(i, v, isServe) {
   const b = S.ball;
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
   b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
-  b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false;
+  b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
   LG.c('balls');
   L.trail = []; S.rally++;
@@ -955,13 +956,22 @@ function simStep(o, dt) {
   o.vy -= g * dt;
   if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
   o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
+  if (!(o.pk >= o.y)) o.pk = o.y;                   // highest point since the last hit or bounce
   if (o.y <= BR && o.vy < 0) {
-    const sp = -o.vy; o.y = BR;
+    const sp0 = -o.vy; o.y = BR;
+    // The flight has no air drag, so a ball dropping from high up (a lob) arrives far faster than a real one: a
+    // tennis ball tops out near 22 m/s, and from 9 m it lands at ~12 m/s, not ~16. For high balls the bounce
+    // uses the drag-limited speed for the fall height, and the drag also takes off forward speed. Low balls
+    // (drives, slices) are untouched.
+    const fallH = Math.max(0, (o.pk ?? o.y) - BR), dk = clamp((fallH - 3.5) / 2.5, 0, 1);
+    const vImp = BALL_VT * Math.sqrt(1 - Math.exp(-2 * GRAV * fallH / (BALL_VT * BALL_VT)));
+    const sp = dk > 0 ? lerp(sp0, Math.min(sp0, vImp), dk) : sp0;
+    o.pk = BR;
     if (sp < 0.7) { o.vy = 0; o.vx *= 1 - 2 * dt; o.vz *= 1 - 2 * dt; return 0; }
     const sf = S.surf, w = (o.bnc ? o.w * 0.3 : o.w) * (sf.spin || 1);
     // clay grips the ball (topspin kicks up high), grass lets it skid (a slice stays very low)
     o.vy = sp * sf.e * (1 + 0.13 * w) * (w < 0 ? (sf.sliceLow || 1) : 1);
-    const fk = sf.f * (1 + 0.07 * w) * (o.heavy && !o.bnc ? 1 + 0.1 * o.heavy : 1);
+    const fk = sf.f * (1 + 0.07 * w) * (o.heavy && !o.bnc ? 1 + 0.1 * o.heavy : 1) * (1 - 0.4 * dk);
     o.vx *= fk; o.vz *= fk;
     if (sf.rough && !o.bnc) {
       // grass: now and then a bad bounce off a worn patch (worse near the baselines); deterministic from the
@@ -1015,7 +1025,7 @@ function localBounce(b) {
   const side = b.z > 0 ? 1 : -1;
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; }
 }
-function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc, heavy: b.heavy }; }
+function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc, heavy: b.heavy, pk: b.pk }; }
 function predictContact(p, maxT, top = 2.95) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
@@ -1062,7 +1072,7 @@ function stepMove(p, tvx, tvz, dt) {
   if (p.x !== ox + p.mvx * dt) p.mvx = 0;
   if (p.z !== oz + p.mvz * dt) p.mvz = 0;
 }
-function clampPlayer(p) { p.x = clamp(p.x, -9, 9); p.z = clamp(p.z * p.s, 0.6, HL + 4.2) * p.s; }
+function clampPlayer(p) { p.x = clamp(p.x, -9, 9); p.z = clamp(p.z * p.s, 0.6, HL + 6.2) * p.s; }   // the back wall is 6.8 m behind the baseline
 // legal serving spot: behind the baseline, between the centre mark and the singles sideline, on the correct half
 function clampServer(p) {
   const sg = (serverDeuce() ? 1 : -1) * rightSign(p);
@@ -3192,7 +3202,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v40';
+const VERSION_TAG = 'v41';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -4230,7 +4240,7 @@ function updateCamera(dt) {
     want.pos.set(p.x + 1.6 * rightSign(p), 1.75, p.z + fwd * 4.6); want.tgt.set(p.x, 1.25, p.z); want.fov = 38; rate = 2.2;
   } else if (settings.cam === 'behind') {
     // third-person: low and close behind your own player, following them sideways
-    const me = S.players[S.local], mz = clamp(me.z * side, 2, HL + 4.2) * side, b = S.ball;
+    const me = S.players[S.local], mz = clamp(me.z * side, 2, HL + 6.2) * side, b = S.ball;
     // pull up and back while the ball is deep on the far side, so you can read its depth
     const farT = b.act && !b.dead ? clamp((b.z * -side) / HL, 0, 1) : 0;
     CAM.far = lerp(CAM.far || 0, farT, Math.min(1, dt * 2.2));
@@ -5477,7 +5487,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
