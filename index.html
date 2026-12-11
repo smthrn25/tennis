@@ -326,6 +326,8 @@
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">（建立房間用）場地</label>
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <label class="f">（建立房間用）系列賽</label>
+  <div class="seg" data-key="series"><button data-v="1">單場</button><button data-v="2">三戰兩勝</button><button data-v="3">五戰三勝</button></div>
   <button class="btn pri" id="goHost">建立房間</button>
   <label class="f">或輸入同學給你的房間代碼</label>
   <div class="row"><input class="txt" id="inCode" maxlength="6" placeholder="例如 K7QP2" style="text-transform:uppercase;flex:1"><button class="btn pri" id="goJoin" style="flex:0 0 96px;margin:0">加入</button></div>
@@ -441,6 +443,7 @@
   <button class="btn pri" id="again">再來一場</button>
   <button class="btn" id="endQuit">回主選單</button>
   <div class="status" id="endStatus"></div>
+  <div class="tiny" id="endH2H" style="text-align:center"></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -468,7 +471,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
+  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -3228,7 +3231,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v43';
+const VERSION_TAG = 'v44';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -4959,9 +4962,15 @@ const Net = {
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode() { let s = ''; for (let i = 0; i < 5; i++) s += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return s; }
 function lobbyStatus(t, err) { const e = $('#lobbyStatus'); e.textContent = t; e.classList.toggle('err', !!err); }
+// head-to-head record against each opponent (by name), kept on this phone only
+function h2hGet(name) { const all = store.get('h2h', {}); return all[name] || { w: 0, l: 0 }; }
+function h2hAdd(name, won) { const all = store.get('h2h', {}); const r = all[name] || { w: 0, l: 0 }; if (won) r.w++; else r.l++; all[name] = r; store.set('h2h', all); return r; }
+function h2hText(name) { const r = h2hGet(name); return r.w + r.l ? `你和 ${name} 的對戰紀錄：${r.w} 勝 ${r.l} 負` : `第一次和 ${name} 對戰`; }
+const SERIES_NAME = { 1: '單場', 2: '三戰兩勝', 3: '五戰三勝' };
+function seriesText() { const sr = L.series; if (!sr || sr.need <= 1) return ''; return `${SERIES_NAME[sr.need]} · 系列賽 ${pname(0)} ${sr.s[0]} - ${sr.s[1]} ${pname(1)}`; }
 function onlineStatus(t, err) { const e = $('#onStatus'); e.textContent = t; e.classList.toggle('err', !!err); }
 function hostRoom() {
-  Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null;
+  Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null; L.series = null;
   const code = newCode(); Net.code = code;
   $('#lobbyTitle').textContent = '房間已建立'; $('#lobbyCode').textContent = code;
   $('#lobbyInfo').textContent = `把代碼給同學 · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
@@ -4989,7 +4998,7 @@ function hostRoom() {
 function joinRoom(code) {
   code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) return onlineStatus('請輸入正確的房間代碼', true);
-  Net.close(); Net.role = 'guest'; Net.code = code; L.oppName = '房主';
+  Net.close(); Net.role = 'guest'; Net.code = code; L.oppName = '房主'; L.series = null;
   $('#lobbyTitle').textContent = '加入房間'; $('#lobbyCode').textContent = code;
   $('#lobbyInfo').textContent = settings.net === 'p2p' ? 'P2P 直連' : '伺服器連線';
   $('#goStart').style.display = 'none';
@@ -5081,10 +5090,11 @@ function onNetMsg(m) {
     case 'hello':
       L.oppName = String(m.name || '對手').slice(0, 12) || '對手';
       L.oppLook = sanitizeLook(m.look, contrastLook(myLook));
-      if (role === 'host' && !S) lobbyStatus(`${L.oppName} 已加入！`);
-      if (role === 'guest' && !S) lobbyStatus(`已連到 ${L.oppName} 的房間，等待開始…`);
+      if (role === 'host' && !S) lobbyStatus(`${L.oppName} 已加入！ · ${h2hText(L.oppName)}`);
+      if (role === 'guest' && !S) lobbyStatus(`已連到 ${L.oppName} 的房間，等待開始… · ${h2hText(L.oppName)}`);
       break;
     case 'start': if (role === 'guest') startGuest(m); break;
+    case 'rm': L.rmOpp = true; rematchCheck(); break;    // the other player wants another match
     case 'ori': L.remoteHold = !!m.p; break;          // the other phone is upright: hold the match
     case 'i':
       if (role === 'host' && S) {
@@ -5134,7 +5144,9 @@ function startHost() {
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
   const cfg = { mode: 'host', format: settings.format, surface: settings.surface, names: [settings.name, L.oppName], looks };
-  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, names: cfg.names, looks }, server });
+  const need = +settings.series || 1;
+  if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, names: cfg.names, looks, series: L.series }, server });
   newMatch(cfg, server); enterGame();
 }
 function startGuest(m) {
@@ -5143,6 +5155,7 @@ function startGuest(m) {
   const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard',
     names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
     looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
+  const sr = c.series; L.series = sr && [1, 2, 3].includes(sr.need) && Array.isArray(sr.s) ? { need: sr.need, s: [sr.s[0] | 0, sr.s[1] | 0], done: false } : null;
   newMatch(cfg, m.server === 1 ? 1 : 0); enterGame();
 }
 function endMatch() {
@@ -5155,8 +5168,22 @@ function endMatch() {
   const st = L.stats;
   $('#endStats').textContent = st ? `你的擊球：完美 ${st.perfect}・好球 ${st.good}・勉強 ${st.poor}・揮空 ${st.miss}（選錯邊 ${st.wrong}）　ACE ${st.aces}　最快發球 ${st.fastest} km/h` : '';
   const et = $('#endTable'); et.textContent = ''; et.appendChild(statsTable());
-  $('#again').style.display = S.cfg.mode === 'guest' ? 'none' : 'block';
-  $('#endStatus').textContent = S.cfg.mode === 'guest' ? '等房主按「再來一場」，或回主選單' : '';
+  const online = S.cfg.mode !== 'ai';
+  L.rmMe = false; L.rmOpp = false;
+  let againTxt = '再來一場', ser = '';
+  if (online) {
+    const opp = pname(1 - S.local);
+    const r = h2hAdd(opp, w === S.local);
+    $('#endH2H').textContent = `你和 ${opp} 的對戰紀錄：${r.w} 勝 ${r.l} 負`;
+    const sr = L.series;
+    if (sr && sr.need > 1) {
+      sr.s[w]++; ser = seriesText();
+      if (sr.s[w] >= sr.need) { sr.done = true; ser += ` · ${pname(w)} 贏得系列賽！`; againTxt = '再來一個系列賽'; }
+      else againTxt = `下一場（第 ${sr.s[0] + sr.s[1] + 1} 場）`;
+    }
+  } else $('#endH2H').textContent = '';
+  $('#again').style.display = 'block'; $('#again').textContent = againTxt;
+  $('#endStatus').textContent = ser;
   show('scEnd');
 }
 function tryFullscreen() {
@@ -5241,11 +5268,19 @@ $('#pauseBtn').addEventListener('click', () => {
 });
 $('#resume').addEventListener('click', () => { L.paused = false; show(null); });
 $('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai'; exitGame(); if (online) Net.close(); show('scMenu'); });
+function rematchCheck() {
+  if (!S || !L.ended || S.cfg.mode === 'ai') return;
+  const base = seriesText();
+  if (L.rmMe && L.rmOpp) { if (S.cfg.mode === 'host' && Net.connected) startHost(); else $('#endStatus').textContent = (base ? base + ' · ' : '') + '開始中…'; }
+  else if (L.rmMe) $('#endStatus').textContent = (base ? base + ' · ' : '') + '等待對手按「再來一場」…';
+  else if (L.rmOpp) $('#endStatus').textContent = (base ? base + ' · ' : '') + '對手想再來一場！';
+}
 $('#again').addEventListener('click', () => {
   if (!S) return;
-  if (S.cfg.mode === 'ai') { newMatch(S.cfg, Math.random() < 0.5 ? 0 : 1); enterGame(); }
-  else if (S.cfg.mode === 'host' && Net.connected) startHost();
-  else $('#endStatus').textContent = '對手已離線';
+  if (S.cfg.mode === 'ai') { newMatch(S.cfg, Math.random() < 0.5 ? 0 : 1); enterGame(); return; }
+  if (!Net.connected) { $('#endStatus').textContent = '對手已離線'; return; }
+  if (!L.rmMe) { L.rmMe = true; Net.send({ t: 'rm' }); }
+  rematchCheck();
 });
 $('#endQuit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai'; exitGame(); if (online) Net.close(); show('scMenu'); });
 const bChal = $('#bChal'), bReplay = $('#bReplay');
