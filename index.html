@@ -632,7 +632,7 @@ function setupPoint() {
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
   for (const p of S.players) p.fat = Math.min(p.fat || 0, 0.9);
   for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
-  for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
+  for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.recover = 0; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
   S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
   S.aiServeDelay = 2.5 + Math.random() * 0.6;
@@ -1169,7 +1169,9 @@ function localPress(side) {
   if (p.chg || p.down) return;
   if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return; }
   if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return;
+  if (S.time < (p.recover || 0)) return;              // still bringing the racket back after a swing at air
   p.sw = null;
+  if (S.phase === 'inPlay') LG.c('press');
   p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false };
 }
 // one hit button: forehand or backhand is picked from where the ball will meet the player
@@ -1207,13 +1209,17 @@ function localRelease(side) {
   if (!pc || pc.y > 2.3) { const pj = predictContact(p, 0.6, JUMP_TOP); if (pj && pj.y > 2.3 && (!pc || pj.d < pc.d - 0.05)) pc = pj; }
   let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false, jump = false, tween = false;
   if (pc && pc.d < reach + 1.9) {
-    if (pc.t > 0.36) { timing = 'early'; pen = 0.6; }
+    const isV = pc.bounces === 0 && Math.abs(p.z) < 9, tw = TW() * (isV ? 1.3 : 1);    // a volley is more reflex than timing
+    // let go far too early and the swing is over before the ball arrives (it used to stretch to meet the ball,
+    // so tapping the button as fast as possible always found it)
+    if (pc.t - timingBias() > SWING_T + (isV ? 1.8 : 2.2) * tw) { timing = 'early'; pen = 0.6; noteTiming(pc.t - SWING_T); }
     else {
       tc = clamp(pc.t, 0.05, 0.24);
-      const raw = pc.t - SWING_T, off = raw - timingBias(), a = Math.abs(off) - TW();
+      const raw = pc.t - SWING_T, off = raw - timingBias(), a = Math.abs(off) - tw;
       noteTiming(raw);
-      pen = a > 0 ? clamp(a / 0.25, 0, 1) * 0.45 : 0;
-      timing = off > TW() ? 'early' : off < -TW() ? 'late' : 'ok';
+      // a volley punched early or late goes soft and wide (the window is wider, but missing it costs more)
+      pen = a > 0 ? clamp(a / (isV ? 0.13 : 0.25), 0, 1) * (isV ? 0.55 : 0.45) : 0;
+      timing = off > tw ? 'early' : off < -tw ? 'late' : 'ok';
     }
     high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
     // jump smash: a full charge on a high ball, or a ball too high to reach standing
@@ -1236,6 +1242,9 @@ function attemptLocalHit(p) {
   const smash = (w.type === 'drive' || w.type === 'flat') && b.y > SMASH_Y;
   const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
   if (!canHit(p) || b.y > (p.jp ? JUMP_TOP : 2.95) || tier === 3) {
+    // a swing at air has to be recovered from (~0.4 s) before the next one: tapping as fast as possible no longer
+    // guarantees that one of the swings meets the ball
+    if (S.phase === 'inPlay') p.recover = S.time + 0.45;
     if (b.act && !b.dead && b.lh !== p.i && d < 4.5 && S.phase === 'inPlay') {
       addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
       if (L.stats) L.stats.miss++;
@@ -1667,7 +1676,9 @@ function aiUpdate(p, dt) {
   const incoming = S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i;
   if (incoming && !p.letGo) {
     p.reactT += dt;
-    if (p.reactT >= D.react) {
+    // at the net against a fast ball (a passing shot) nobody moves before a human reaction time (~0.2 s)
+    const netFast = Math.abs(p.z) < 7 && Math.hypot(b.vx, b.vz) > 22;
+    if (p.reactT >= (netFast ? Math.max(D.react, 0.21) : D.react)) {
       p.planT -= dt;
       if (!p.plan || p.planT <= 0) { const np = planIntercept(p, D); if (np) { np.tAbs = S.time + np.t; p.plan = np; } p.planT = 0.15; }
       if (p.plan) {
@@ -1705,14 +1716,14 @@ function aiUpdate(p, dt) {
   } else { p.mvx = p.mvz = 0; }
   if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve && p.missSeq !== S.hitSeq && !p.rkG && !(p.twPlan && b.bounces === 0)) {
     const d = Math.hypot(b.x - p.x, b.z - p.z);
-    const nearNet = Math.abs(p.z) < 7;
+    const nearNet = Math.abs(p.z) < 7, fastPass = nearNet && b.bounces === 0 && Math.hypot(b.vx, b.vz) > 22;
     const okH = b.bounces >= 1 ? (p.twPlan ? b.y > 0.25 && b.y < 1.3 && b.vy < 0 : b.y > 0.25 && b.y < 1.9) : (nearNet || b.y > 2.0) && b.y < (p.jp ? JUMP_TOP : 2.8);
-    if (d < 1.45 && okH) aiHit(p, D, ST, 0, d);
-    else if (d < 3.2 && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
+    if (d < (fastPass ? 1.25 : 1.45) && okH) aiHit(p, D, ST, 0, d);
+    else if (d < (fastPass ? 2.7 : 3.2) && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
       const pc = predictContact(p, 0.1);
       if (pc && pc.t < 0.01) {
-        if (d < 2.25) aiHit(p, D, ST, 1, d);
-        else if (p.diveSeq !== S.hitSeq) { p.diveSeq = S.hitSeq; if (Math.random() < ({ '簡單': 0.15, '普通': 0.35, '困難': 0.55 }[D.name] ?? 0.35)) aiHit(p, D, ST, 2, d); }
+        if (d < (fastPass ? 1.95 : 2.25)) aiHit(p, D, ST, 1, d);
+        else if (p.diveSeq !== S.hitSeq) { p.diveSeq = S.hitSeq; if (Math.random() < ({ '簡單': 0.15, '普通': 0.35, '困難': 0.55 }[D.name] ?? 0.35) * (fastPass ? 0.5 : 1)) aiHit(p, D, ST, 2, d); }
       }
     }
   }
@@ -1753,13 +1764,17 @@ function aiHit(p, D, ST, tier, d) {
   else if (tier === 2) type = 'dive';
   // under pressure (stretched or a fast ball) it often just floats it back high and short: a smash chance
   else if (type !== 'smash' && !vol && (tier === 1 || press > 1.6 ? Math.random() < (D.float || 0) * 1.6 : Math.random() < (D.float || 0) * 0.35)) type = 'float';
+  // a volley taken below net height has to be hit up: a defensive shot (coaches: "deep and up the middle"),
+  // not a put-away - softer, aimed more centrally and easier to miss
+  const lowV = vol && Math.abs(p.z) < 8 ? clamp((0.95 - b.y) / 0.6, 0, 1) : 0;
   let aimW;
   if (D.name === '簡單') aimW = (Math.random() * 2 - 1) * 0.8;
   else aimW = (opp.x > 0 ? -1 : 1) * (0.45 + Math.random() * 0.5) * (Math.random() < 0.2 ? -1 : 1);
-  const mx = -p.s * aimW, my = Math.random() * 1.6 - 0.4;
+  const mx = -p.s * aimW * (1 - 0.6 * (lowV || 0)), my = Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
   if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
   if (tier === 2 && !twk) { q = 0.3; startDive(p, b, d); }
+  if (lowV > 0) { q -= 0.28 * lowV; if (type === 'volley' && Math.random() < 0.45 * lowV) type = 'float'; }
   if (twk) q = clamp(q - 0.12, 0.3, 0.9);
   const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   let c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
@@ -1768,7 +1783,7 @@ function aiHit(p, D, ST, tier, d) {
   const amp = AMP[type] || 1;
   if (p.sw && !p.sw.hit) { p.sw.kind = kind; p.sw.amp = amp; p.sw.hit = true; p.sw.th = p.sw.t; p.sw.type = type; }
   else p.sw = { kind, t: 0, tc: 0, hit: true, th: 0, amp, ai: true, type };
-  const t2 = doHit(p, type, mx, my, q, D.err * ST.errK, 0, c, side);
+  const t2 = doHit(p, type, mx, my, q, D.err * ST.errK * (1 + 0.6 * (lowV || 0)), 0, c, side);
   hitFeedback(p, t2, q > 0.8 ? 'perfect' : 'good', false, c);
   if (twk) { addPop(p, '胯下球！', '', '#ffe14a', true); sfx.gasp(1); L.lastTrick = S.hitSeq; }
   else if (t2 === 'smash' && p.jp) { addPop(p, '跳殺！', '', '#ff5a3a', true); sfx.gasp(0.7); L.lastTrick = S.hitSeq; }
@@ -3157,6 +3172,16 @@ const LG = (() => {
     point(w, reason) {
       if (!cur) return; cur.pts++; cur.how[reason || 'other'] = (cur.how[reason || 'other'] || 0) + 1; cur.rally.push(S.rally);
       if (w === S.local) cur.won++; else cur.lost++;
+      { // against a net player: passing shots and lobs that win, errors trying; points the opponent wins at the net
+        const b = S.ball, me = S.players[S.local], op = S.players[1 - S.local], ctx = cur.net || (cur.net = {});
+        const add = k => { ctx[k] = (ctx[k] || 0) + 1; };
+        const opNet = Math.abs(op.z) < 7, meNet = Math.abs(me.z) < 7;
+        if (w === S.local && reason === 'winner' && b.lh === S.local && opNet) add(b.typ === 'lob' ? 'lobWin' : 'passWin');
+        if (w !== S.local && (reason === 'out' || reason === 'net') && b.lh === S.local && opNet) add('errVsNet');
+        if (w !== S.local && reason === 'winner' && b.lh === w && opNet) add('oppNetWin');
+        if (w === S.local && meNet) add('meNetWon');
+        if (w !== S.local && meNet) add('meNetLost');
+      }
       if (w === S.local) { cur.howMe = cur.howMe || {}; cur.howMe[reason || 'other'] = (cur.howMe[reason || 'other'] || 0) + 1; }
       if (L.lastSuper != null && L.lastSuper === S.hitSeq && w === S.local && (reason === 'winner' || reason === 'ace')) cur.supWin++;
     },
@@ -3195,6 +3220,7 @@ const LG = (() => {
         ` 擦網：${sum(x => x.netcord)} 次（雙方每 100 球 ${sum(x => x.balls) ? (sum(x => x.balls ? x.netcord : 0) / sum(x => x.balls) * 100).toFixed(1) + `（只算有記球數的 ${ms.filter(x => x.balls).length} 場）` : '-'} 次；舊算法＝除以你的擊球數 ${hits ? (sum(x => x.netcord) / hits * 100).toFixed(1) : '-'}）`,
         ` 擦網來源：${(() => { const o = {}; ms.forEach(x => { for (const k in x) if (k.startsWith('nc_')) o[k] = (o[k] || 0) + x[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => { const t = k.slice(3).replace('_opp', ''); return `${k.endsWith('_opp') ? '對手' : '你'}${t === 'serve' ? '發球' : SHOTNAME[t] || t} ${o[k]}`; }).join('、') : '（v34 起記錄）'; })()}`,
         ` 你的得分方式：${(() => { const o = {}; ms.forEach(x => { for (const k in (x.howMe || {})) o[k] = (o[k] || 0) + x.howMe[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => `${NM[k] || k} ${o[k]}`).join('、') : '（v34 起記錄）'; })()}`,
+        ` 對手在網前時：你穿越致勝 ${sum(x => x.net && x.net.passWin)}、高吊致勝 ${sum(x => x.net && x.net.lobWin)}、你失誤 ${sum(x => x.net && x.net.errVsNet)}、對手網前致勝 ${sum(x => x.net && x.net.oppNetWin)}；你在網前時的得失分 ${sum(x => x.net && x.net.meNetWon)}-${sum(x => x.net && x.net.meNetLost)}；每分按擊球鍵 ${sum(x => x.press) ? (sum(x => x.press) / Math.max(1, sum(x => x.press ? x.pts : 0))).toFixed(1) : '（v42 起記錄）'} 次`,
         ` 花式：胯下球 ${sum(x => x.tweener)}、跳殺 ${sum(x => x.jsmash)}、跳發 ${sum(x => x.jserve)}`,
         ` 修正觸發：按鍵卡住自動放開 ${sum(x => x.ctlFix)} 次、黑邊修正 ${sum(x => x.vpFix)} 次`,
         '', 'JSON：' + JSON.stringify({ meta: m, ua: ua.slice(0, 160), matches: ms }));
@@ -3202,7 +3228,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v41';
+const VERSION_TAG = 'v42';
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
