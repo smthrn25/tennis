@@ -390,9 +390,10 @@
 
 <div class="screen" id="scData"><div class="card">
   <h2>數據報告</h2>
-  <p class="tiny">只存在這支手機（不會上傳）。玩幾場後按「複製報告」，貼給開發者就能依數字調整。</p>
+  <p class="tiny">只存在這支手機（不會上傳）。玩幾場後按「複製報告」，貼給開發者就能依數字調整。比賽中看到怪事，按暫停 →「回報剛剛的畫面」，再到這裡複製片段。</p>
   <pre id="dataTxt" style="white-space:pre-wrap;font-size:11px;line-height:1.4;max-height:45vh;overflow:auto;background:rgba(0,0,0,.35);padding:8px;border-radius:8px;user-select:text;-webkit-user-select:text"></pre>
   <div class="row"><button class="btn pri" id="copyData">複製報告</button><button class="btn" id="clearData">清除數據</button></div>
+  <div id="clipList"></div>
   <button class="btn" data-go="scSet">返回</button>
 </div></div>
 
@@ -452,6 +453,13 @@
   <h2 id="pauseTitle">暫停</h2>
   <div id="pauseStats"></div>
   <button class="btn pri" id="resume">繼續</button>
+  <button class="btn" id="clipOpen">回報剛剛的畫面</button>
+  <div id="clipTags" style="display:none">
+    <div class="tiny" style="margin:4px 0 6px">哪裡怪？點一下就會存下最近 10 秒</div>
+    <div class="seg clipSeg"><button data-c="pose">動作怪</button><button data-c="clip">穿模</button><button data-c="ball">球怪</button><button data-c="call">判決怪</button></div>
+    <div class="seg clipSeg" style="margin-top:4px"><button data-c="input">按了沒反應</button><button data-c="lag">卡頓</button><button data-c="ai">AI 怪</button><button data-c="other">其他</button></div>
+  </div>
+  <div class="tiny" id="clipMsg" style="text-align:center"></div>
   <button class="btn" id="quit">離開比賽</button>
 </div></div>
 
@@ -459,7 +467,9 @@
   <h2 id="endTitle">比賽結束</h2>
   <div id="endScore" style="font-size:22px;font-weight:700;margin:8px 0 6px;font-variant-numeric:tabular-nums"></div>
   <div id="endTable"></div>
-  <div id="endStats" class="tiny" style="margin-bottom:12px"></div>
+  <div id="endStats" class="tiny" style="margin-bottom:8px"></div>
+  <div class="tiny" style="margin-bottom:4px">這場感覺？（給開發者參考）</div>
+  <div class="seg" id="endFeel" style="margin-bottom:10px"><button data-v="hard">太難</button><button data-v="ok">剛好</button><button data-v="easy">太簡單</button><button data-v="bug">有怪事</button></div>
   <button class="btn pri" id="again">再來一場</button>
   <button class="btn" id="endQuit">回主選單</button>
   <div class="status" id="endStatus"></div>
@@ -467,6 +477,19 @@
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+/* 程式錯誤與載入失敗記在手機上（最多 12 筆），數據報告會附上，方便找出只在 iPhone 發生的問題 */
+(function () {
+  const KEY = 'tennisduel_errs';
+  function add(o) { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); o.t = new Date().toISOString().slice(5, 19); a.push(o); while (a.length > 12) a.shift(); localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  addEventListener('error', function (e) {
+    const tg = e.target;
+    if (tg && tg !== window && (tg.src || tg.href)) { add({ m: 'load fail', at: String(tg.src || tg.href).slice(0, 120) }); return; }
+    add({ m: String(e.message || 'error').slice(0, 160), at: String(e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno, st: e.error && e.error.stack ? String(e.error.stack).slice(0, 300) : '' });
+  }, true);
+  addEventListener('unhandledrejection', function (e) { const r = e.reason; add({ m: 'promise: ' + String(r && r.message || r).slice(0, 160), st: r && r.stack ? String(r.stack).slice(0, 300) : '' }); });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -659,7 +682,7 @@ function setupPoint() {
   Object.assign(S.ball, mkBall());
   S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
   S.aiServeDelay = 2.5 + Math.random() * 0.6;
-  L.meterOn = false; L.trail = []; L.rec = []; L.aiChalT = 0;
+  L.meterOn = false; L.trail = []; L.rec = []; L.aiChalT = 0; L.inLog = []; L.ptT0 = 0;
   if (S.cfg.mode === 'host') Net.send({ t: 'reset', p: S.players.map(p => [r3(p.x), r3(p.z)]), srv: S.server, sn: S.serveNum });
   renderScoreboard();
 }
@@ -756,6 +779,12 @@ function canHit(p) {
 }
 function applyHitBall(i, v, isServe) {
   const b = S.ball;
+  { const me = i === S.local, pp = S.players[i], CL = { perfect: 0, good: 1, poor: 2 };
+    LG.shot([S.score.pts[0] + S.score.pts[1] + 100 * (S.score.games[0] + S.score.games[1]), me ? 0 : 1, isServe ? 'serve' : (v.typ || ''),
+      me && L.lgCls in CL ? CL[L.lgCls] : -1, me && L.lgRaw != null ? Math.round(L.lgRaw * 1000) : null,
+      isServe ? 0 : Math.round(Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0) * 3.6), Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6),
+      +v.y.toFixed(2), +v.x.toFixed(1), +Math.abs(v.z).toFixed(1), me && pp && pp.sw ? pp.sw.side || '' : '', S.rally + 1]);
+    if (me) { L.lgCls = null; L.lgRaw = null; } }
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
   b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
@@ -857,7 +886,7 @@ function awardPoint(w, reason, prefix) {
   const sc = S.score;
   LG.point(w, reason); momOnPoint(w, reason); L.lastReason = reason;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
-  if (S.cfg.mode === 'host') Net.send({ t: 'pw', w });
+  if (S.cfg.mode === 'host') Net.send({ t: 'pw', w, r: reason || '' });
   if (reason === 'ace' && w === S.local && L.stats) L.stats.aces++;
   if (S.cfg.mode === 'ai') S.adapt = clamp(S.adapt + (w === 0 ? 0.07 : -0.05), -1, 1);
   const ev = scorePoint(w);
@@ -1174,7 +1203,7 @@ const TCAL_MAX = 0.045;
 function timingBias() { return settings.tcal === '0' ? 0 : clamp((L.tMean ?? store.get('tmean', 0)) * 0.6, -TCAL_MAX, TCAL_MAX); }
 function noteTiming(raw) {
   if (!(Math.abs(raw) < 0.3)) return;
-  L.tMean = (L.tMean ?? store.get('tmean', 0)) * 0.94 + raw * 0.06; store.set('tmean', +L.tMean.toFixed(4));
+  L.tMean = (L.tMean ?? store.get('tmean', 0)) * 0.94 + raw * 0.06; store.set('tmean', +L.tMean.toFixed(4)); L.lgRaw = raw;
   LG.timing(raw);
 }
 function TW() { const a = S && S.cfg.mode !== 'ai' ? 'std' : settings.assist; return a === 'easy' ? 0.1 : a === 'pro' ? 0.04 : 0.07; }
@@ -1183,19 +1212,19 @@ function greenZone(second) { const z = GREEN[second ? 1 : 0], a = S && S.cfg.mod
 function jumpZone(z, j) { if (!j) return z; const m = (z[0] + z[1]) / 2, h = (z[1] - z[0]) * 0.32; return [m - h, m + h]; }
 function meterPos(t) { return clamp(1 - (t - SWING_T) / 0.6, 0, 1.25) / 1.25; }
 function localPress(side) {
-  if (!S || L.paused || L.ended || L.replay) return;
+  if (!S || L.paused || L.ended || L.replay) return inLog('P-blocked');
   sfx.init();
   const p = S.players[S.local];
-  if (p.emo) return;
-  if (S.phase === 'serveReady' && S.server === S.local) { if (p.rkG) { addPop(p, '拍子還在地上', '先去撿回來才能發球', '#ff8a6b'); return; } serveHold(); return; }
-  if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return;
-  if (p.chg || p.down) return;
-  if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return; }
-  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return;
-  if (S.time < (p.recover || 0)) return;              // still bringing the racket back after a swing at air
+  if (p.emo) return inLog('P-emote');
+  if (S.phase === 'serveReady' && S.server === S.local) { if (p.rkG) { addPop(p, '拍子還在地上', '先去撿回來才能發球', '#ff8a6b'); return inLog('P-noRacket'); } serveHold(); return inLog('P-serve'); }
+  if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return inLog('P-' + S.phase);
+  if (p.chg || p.down) return inLog(p.chg ? 'P-charging' : 'P-down');
+  if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return inLog('P-noRacket'); }
+  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return inLog('P-swinging');
+  if (S.time < (p.recover || 0)) return inLog('P-recover');              // still bringing the racket back after a swing at air
   p.sw = null;
   if (S.phase === 'inPlay') LG.c('press');
-  p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false };
+  p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false }; inLog('P-ok');
 }
 // one hit button: forehand or backhand is picked from where the ball will meet the player
 function autoSide(p) {
@@ -1220,6 +1249,7 @@ function cancelCharge() {
 }
 function localRelease(side) {
   if (!S) return;
+  inLog(L.meterOn ? 'R-serve' : S.players[S.local].chg ? 'R-swing' : 'R-none');
   if (L.meterOn) { serveRelease(); return; }
   const p = S.players[S.local];
   if (!p.chg) return;
@@ -1268,6 +1298,7 @@ function attemptLocalHit(p) {
     // a swing at air has to be recovered from (~0.4 s) before the next one: tapping as fast as possible no longer
     // guarantees that one of the swings meets the ball
     if (S.phase === 'inPlay') p.recover = S.time + 0.45;
+    if (p.i === S.local) inLog('W-' + (tier === 3 ? 'far' : 'cant'));
     if (b.act && !b.dead && b.lh !== p.i && d < 4.5 && S.phase === 'inPlay') {
       addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
       if (L.stats) L.stats.miss++;
@@ -1316,7 +1347,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
   const [lbl, col, cls, sub] = grade(q, w, awkward);
   if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';
-  LG.hit(cls, type, w.timing, c > 1.05);
+  LG.hit(cls, type, w.timing, c > 1.05); L.lgCls = cls; inLog('H-' + cls);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
     if ((type === 'drive' || type === 'flat') && S.ball.y > SMASH_Y) type = 'smash';
@@ -1841,8 +1872,17 @@ function planIntercept(p, D) {
 }
 
 /* ================= MAIN TICK ================= */
+function recFrame(dt) {
+  L.recT = (L.recT || 0) + dt;
+  if (L.recT < 1 / 30 || L.replay) return;
+  L.recT = 0; const b = S.ball;
+  const fr = [b.x, b.y, b.z, b.act && !b.virt ? 1 : 0];
+  for (const p of S.players) { const ps = poseOf(p); fr.push(p.x, p.z, kenc(ps), ps.u, ps.a, p.toss, ...bodyArr(p)); }
+  L.rec.push(fr); if (L.rec.length > 330) L.rec.shift();
+}
 function tick(dt) {
   S.time += dt;
+  if (S.cfg.mode !== 'ai') recFrame(dt);
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
   updateLocal(dt);
@@ -1862,15 +1902,7 @@ function tick(dt) {
     S.timer -= dt;
     if (S.timer <= 0) { if (S.score.done) { if (!L.ended) endMatch(); } else { S.serveNum = 1; setupPoint(); } }
   }
-  if (S.cfg.mode === 'ai') {
-    L.recT += dt;
-    if (L.recT >= 1 / 30) {
-      L.recT = 0; const b = S.ball;
-      const fr = [b.x, b.y, b.z, b.act && !b.virt ? 1 : 0];
-      for (const p of S.players) { const ps = poseOf(p); fr.push(p.x, p.z, kenc(ps), ps.u, ps.a, p.toss, ...bodyArr(p)); }
-      L.rec.push(fr); if (L.rec.length > 330) L.rec.shift();
-    }
-  }
+  if (S.cfg.mode === 'ai') recFrame(dt);
   if (S.cfg.mode === 'host') {
     L.netT += dt;
     if (L.netT >= 1 / 30) {
@@ -1935,6 +1967,7 @@ function guestSnap(m) {
   const act = !!sb[6];
   b.lh = sb[7]; b.bounces = sb[8]; b.serve = !!sb[9]; b.dead = !!sb[10]; b.bnc = !!sb[11]; b.g = num(sb[12], GRAV); b.w = num(sb[13], 0);
   const e = Math.hypot(sb[0] - b.x, sb[1] - b.y, sb[2] - b.z);
+  if (b.act && act && e > 0.7) LG.c('snap');
   if (!b.act || !act || e > 0.7) { b.x = sb[0]; b.y = sb[1]; b.z = sb[2]; }
   else { b.x += (sb[0] - b.x) * 0.3; b.y += (sb[1] - b.y) * 0.3; b.z += (sb[2] - b.z) * 0.3; }
   b.vx = sb[3]; b.vy = sb[4]; b.vz = sb[5]; b.act = act;
@@ -3166,7 +3199,9 @@ const LG = (() => {
   let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, saveT = 0;
   const blank = () => ({ t0: Date.now(), mode: '', diff: '', surf: '', fmt: '', assist: '', end: null, dur: 0, pts: 0,
     how: {}, hit: { perfect: 0, good: 0, poor: 0, early: 0, late: 0 }, types: {}, sup: 0, supWin: 0, rally: [], aiWhiff: 0, aiFrame: 0,
-    netcord: 0, ctlFix: 0, vpFix: 0, fps: 0, lowPct: 0, won: 0, lost: 0 });
+    netcord: 0, ctlFix: 0, vpFix: 0, fps: 0, lowPct: 0, won: 0, lost: 0, shots: [], pl: [], v: VERSION_TAG });
+  // the last ~600 frame times (ms), for clips flagged as stutter
+  const dts = new Uint16Array(600); let dtI = 0;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
   function begin() {
     if (cur && !cur.end) finish('abandoned');
@@ -3189,12 +3224,18 @@ const LG = (() => {
       if (!S && cur && !cur.end) finish('abandoned');
       if (!cur || L.paused || !(dt > 0)) return;
       fT += dt; fN++; if (dt > 1 / 30 + 0.004) f30 += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
+      dts[dtI++ % 600] = Math.min(65535, Math.round(dt * 1000));
       saveT += dt; if (saveT > 20) { saveT = 0; save(); }
     },
     c(k, n = 1) { if (cur) cur[k] = (cur[k] || 0) + n; },
     point(w, reason) {
       if (!cur) return; cur.pts++; cur.how[reason || 'other'] = (cur.how[reason || 'other'] || 0) + 1; cur.rally.push(S.rally);
       if (w === S.local) cur.won++; else cur.lost++;
+      { // one row per point: [you served, serve number, rally, how it ended, you won, last hitter was you, last shot, your |z|, opponent |z|, duration s]
+        const b = S.ball, me = S.players[S.local], op = S.players[1 - S.local];
+        if (cur.pl.length < 400) cur.pl.push([S.server === S.local ? 1 : 0, S.serveNum, S.rally, reason || '', w === S.local ? 1 : 0, b.lh === S.local ? 1 : b.lh < 0 ? -1 : 0, b.typ || '', +Math.abs(me.z).toFixed(1), +Math.abs(op.z).toFixed(1), +((S.time - (L.ptT0 || 0))).toFixed(1)]);
+        L.ptT0 = S.time;
+      }
       { // against a net player: passing shots and lobs that win, errors trying; points the opponent wins at the net
         const b = S.ball, me = S.players[S.local], op = S.players[1 - S.local], ctx = cur.net || (cur.net = {});
         const add = k => { ctx[k] = (ctx[k] || 0) + 1; };
@@ -3214,8 +3255,16 @@ const LG = (() => {
       cur.types[type] = (cur.types[type] || 0) + 1; if (sup) cur.sup++;
     },
     end(w) { if (cur) finish(w === S.local ? 'won' : 'lost'); },
+    // one row per shot: [point no., 0 you / 1 opponent, shot, grade 0 perfect 1 good 2 poor -1 n/a, release ms (+ early), incoming km/h,
+    //   outgoing km/h, contact height, x, |z|, fh/bh, shot no. in the rally]
+    shot(row) { if (cur && cur.shots.length < 500) cur.shots.push(row); },
+    rtt(ms) { if (cur && ms >= 0 && ms < 20000) { (cur.rtt || (cur.rtt = [])).push(Math.round(ms)); if (cur.rtt.length > 900) cur.rtt.shift(); } },
+    feel(v) { const m = db.matches[db.matches.length - 1]; if (m) { m.feel = v; save(); } },
+    frameTimes(n) { const out = []; for (let i = Math.max(0, dtI - Math.min(n, 600)); i < dtI; i++) out.push(dts[i % 600]); return out; },
+    errs() { try { return JSON.parse(localStorage.getItem('tennisduel_errs') || '[]'); } catch (e) { return []; } },
+    data() { const ms = db.matches.slice(-15).map((x, i, a) => i < a.length - 5 ? Object.assign({}, x, { shots: undefined, pl: undefined }) : x); return { meta: db.meta, ua: navigator.userAgent.slice(0, 160), v: VERSION_TAG, matches: ms, errs: this.errs() }; },
     meta(k, v) { db.meta[k] = v; save(); },
-    clear() { db = { v: 1, matches: [], meta: db.meta }; save(); },
+    clear() { db = { v: 1, matches: [], meta: db.meta }; save(); try { localStorage.removeItem('tennisduel_errs'); } catch (e) {} },
     report() {
       const ms = db.matches.slice(-15), m = db.meta, ua = navigator.userAgent;
       const dev = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'Desktop';
@@ -3245,13 +3294,71 @@ const LG = (() => {
         ` 你的得分方式：${(() => { const o = {}; ms.forEach(x => { for (const k in (x.howMe || {})) o[k] = (o[k] || 0) + x.howMe[k]; }); const ks = Object.keys(o); return ks.length ? ks.map(k => `${NM[k] || k} ${o[k]}`).join('、') : '（v34 起記錄）'; })()}`,
         ` 對手在網前時：你穿越致勝 ${sum(x => x.net && x.net.passWin)}、高吊致勝 ${sum(x => x.net && x.net.lobWin)}、你失誤 ${sum(x => x.net && x.net.errVsNet)}、對手網前致勝 ${sum(x => x.net && x.net.oppNetWin)}；你在網前時的得失分 ${sum(x => x.net && x.net.meNetWon)}-${sum(x => x.net && x.net.meNetLost)}；每分按擊球鍵 ${sum(x => x.press) ? (sum(x => x.press) / Math.max(1, sum(x => x.press ? x.pts : 0))).toFixed(1) : '（v42 起記錄）'} 次`,
         ` 花式：胯下球 ${sum(x => x.tweener)}、跳殺 ${sum(x => x.jsmash)}、跳發 ${sum(x => x.jserve)}`,
-        ` 修正觸發：按鍵卡住自動放開 ${sum(x => x.ctlFix)} 次、黑邊修正 ${sum(x => x.vpFix)} 次`,
-        '', 'JSON：' + JSON.stringify({ meta: m, ua: ua.slice(0, 160), matches: ms }));
+        ` 修正觸發：按鍵卡住自動放開 ${sum(x => x.ctlFix)} 次、黑邊修正 ${sum(x => x.vpFix)} 次`);
+      { // shot-level breakdowns (v46+)
+        const sh = ms.flatMap(x => x.shots || []), mine = sh.filter(r => r[1] === 0 && r[2] !== 'serve'), pls = ms.flatMap(x => x.pl || []);
+        if (mine.length) {
+          const grp = (name, f) => { const g = mine.filter(f), t = g.filter(r => r[4] != null); return g.length ? `${name} ${g.length} 拍：完美 ${pct(g.filter(r => r[3] === 0).length, g.length)}、差 ${pct(g.filter(r => r[3] === 2).length, g.length)}、放開平均 ${t.length ? Math.round(t.reduce((a, r) => a + r[4], 0) / t.length) + ' ms' : '-'}` : ''; };
+          L1.push(' 依來球速度：' + [grp('慢(<80)', r => r[5] < 80), grp('中', r => r[5] >= 80 && r[5] < 120), grp('快(≥120)', r => r[5] >= 120)].filter(Boolean).join('；'));
+          L1.push(' 正反拍：' + [grp('正拍', r => r[10] === 'fh'), grp('反拍', r => r[10] === 'bh'), grp('接發球', r => r[11] === 2), grp('截擊', r => r[2] === 'volley')].filter(Boolean).join('；'));
+          L1.push(' 擊球點高度：' + [grp('低(<0.6m)', r => r[7] < 0.6), grp('腰', r => r[7] >= 0.6 && r[7] < 1.3), grp('高(≥1.3m)', r => r[7] >= 1.3)].filter(Boolean).join('；'));
+        }
+        if (pls.length) {
+          const errBy = {}; pls.filter(r => r[5] === 1 && (r[3] === 'out' || r[3] === 'net')).forEach(r => { const k = (SHOTNAME[r[6]] || r[6] || '?') + (r[3] === 'net' ? '掛網' : '出界'); errBy[k] = (errBy[k] || 0) + 1; });
+          const sv = pls.filter(r => r[0] === 1), rt = pls.filter(r => r[0] === 0);
+          L1.push(` 你的失誤：${Object.keys(errBy).map(k => k + ' ' + errBy[k]).join('、') || '無'}；發球局得分 ${pct(sv.filter(r => r[4]).length, sv.length)}、接發局得分 ${pct(rt.filter(r => r[4]).length, rt.length)}`);
+        }
+        const rt = ms.flatMap(x => x.rtt || []).sort((a, b) => a - b);
+        if (rt.length) L1.push(` 連線延遲（來回，含兩支手機的處理時間）：中位數 ${rt[rt.length >> 1]} ms、90% ${rt[Math.floor(rt.length * 0.9)]} ms、最大 ${rt[rt.length - 1]} ms；超過 250 ms ${pct(rt.filter(v => v > 250).length, rt.length)}；球位置被拉回 ${sum(x => x.snap)} 次`);
+        const fl = ms.filter(x => x.feel); if (fl.length) { const F = { hard: '太難', ok: '剛好', easy: '太簡單', bug: '有怪事' }; L1.push(' 賽後感覺：' + fl.map(x => F[x.feel] || x.feel).join('、')); }
+        const er = this.errs(); L1.push(` 程式錯誤：${er.length ? er.length + ' 筆，最近：' + er.slice(-3).map(e => `${e.m} @${e.at || ''}`).join(' | ') : '無'}`);
+      }
+      L1.push('', 'JSON：' + JSON.stringify(this.data()));
       return L1.join('\n');
     }
   };
 })();
-const VERSION_TAG = 'v45';
+const VERSION_TAG = 'v46';
+// Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
+async function packText(obj, tag) {
+  const s = JSON.stringify(obj);
+  if (typeof CompressionStream === 'undefined') return tag + 'J:' + s;
+  try {
+    const buf = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    const u = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return tag + 'Z:' + btoa(bin);
+  } catch (e) { return tag + 'J:' + s; }
+}
+/* ---- clips: "report what just happened" saves the last ~10 s of the match (the replay recording) with context ---- */
+const CLIP_KEY = 'tennisduel_clips', CLIP_MAX = 5;
+const CLIP_TAGS = { pose: '動作怪', clip: '穿模', ball: '球怪', call: '判決怪', input: '按了沒反應', lag: '卡頓', ai: 'AI 怪', other: '其他' };
+function clipsGet() { try { return JSON.parse(localStorage.getItem(CLIP_KEY) || '[]'); } catch (e) { return []; } }
+function clipsSet(a) { while (a.length) { try { localStorage.setItem(CLIP_KEY, JSON.stringify(a)); return true; } catch (e) { a.shift(); } } try { localStorage.removeItem(CLIP_KEY); } catch (e) {} return false; }
+function saveClip(tag) {
+  if (!S || L.rec.length < 10) return 0;
+  const q = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, cur = LG.cur;
+  const c = { v: VERSION_TAG, at: new Date().toISOString(), tag, mode: S.cfg.mode, diff: S.cfg.diff, surf: S.cfg.surface, fmt: S.cfg.format,
+    assist: settings.assist, local: S.local, phase: S.phase, rally: S.rally, time: +S.time.toFixed(2), server: S.server, sn: S.serveNum,
+    score: { pts: S.score.pts, games: S.score.games, sets: S.score.sets, tb: S.score.tb },
+    pl: S.players.map(p => ({ x: q(p.x), z: q(p.z), down: !!p.down, rkG: !!p.rkG, emo: p.emo ? p.emo.k : null, chg: p.chg ? p.chg.type : null, recover: q((p.recover || 0) - S.time) })),
+    ball: (b => ({ x: q(b.x), y: q(b.y), z: q(b.z), vx: q(b.vx), vy: q(b.vy), vz: q(b.vz), lh: b.lh, bounces: b.bounces, typ: b.typ, act: b.act, dead: b.dead }))(S.ball),
+    lastCall: S.lastCall ? { hitter: S.lastCall.hitter, actualIn: S.lastCall.actualIn, x: q(S.lastCall.x), z: q(S.lastCall.z) } : null,
+    shots: cur ? cur.shots.slice(-14) : [], points: cur ? cur.pl.slice(-3) : [], input: (L.inLog || []).slice(-40),
+    ms: LG.frameTimes(330), view: [innerWidth, innerHeight, devicePixelRatio || 1], hz: 30, frames: L.rec.slice(-330).map(f => f.map(q)) };
+  const a = clipsGet(); a.push(c); while (a.length > CLIP_MAX) a.shift();
+  return clipsSet(a) ? a.length : 0;
+}
+// play a saved clip on the court (used by the test tools to look at a reported moment from any camera)
+function playClip(c, speed) {
+  if (!S || !c || !Array.isArray(c.frames) || c.frames.length < 2) return false;
+  if (L.replay) endReplay();
+  const saved = { players: S.players.map(p => ({ x: p.x, z: p.z, remote: p.remote, rp: p.rp, sw: p.sw, toss: p.toss, rbd: p.rbd, lg: p.lg, dv: p.dv })), ball: Object.assign({}, S.ball) };
+  L.replay = { t: 0, frames: c.frames, saved, speed: speed || 0.5, clip: true };
+  S.phase = 'pointOver'; S.timer = 1e6; L.trail = [];
+  return true;
+}
+function inLog(k) { if (S) { (L.inLog || (L.inLog = [])).push([+S.time.toFixed(2), k]); if (L.inLog.length > 60) L.inLog.shift(); } }
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
    with a 53-bone game rig, clothes, hair, eyes. The procedural skeleton above still decides every pose: each
@@ -5069,6 +5176,7 @@ function startHeartbeat() {
   Net.hb = setInterval(() => {
     if (!Net.connected) return;
     Net.send({ t: 'hb' });
+    if (S && !document.hidden) Net.send({ t: 'pi', s: Math.round(performance.now()) });   // round-trip time for the data report
     if (document.hidden) return;
     const gap = performance.now() - Net.lastRecv;
     if (gap > NET_DROP) peerLeft(S ? '對手連線中斷超過 15 秒，比賽中止。' : '對手連線中斷，請重新建立或加入房間。', true);
@@ -5104,6 +5212,8 @@ function onNetMsg(m) {
   const role = Net.role;
   switch (m.t) {
     case 'hb': break;
+    case 'pi': Net.send({ t: 'po', s: m.s }); break;
+    case 'po': LG.rtt(performance.now() - num(m.s, NaN)); break;
     case 'away': if (S && !L.ended) showMsg('對手切到背景了', '15 秒內沒回來，比賽會中止', true); break;
     case 'back': if (S && !L.ended) showMsg('對手回來了', '', true); break;
     case 'bye': peerLeft(S ? '對手已離開，比賽中止。' : '對手已離開房間。'); break;
@@ -5131,7 +5241,7 @@ function onNetMsg(m) {
     case 'reset': if (role === 'guest' && S) guestReset(m); break;
     case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
     case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
-    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; LG.point(S.lastW, ''); momOnPoint(S.lastW, ''); } break;
+    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; const r = typeof m.r === 'string' ? m.r.slice(0, 10) : ''; LG.point(S.lastW, r); momOnPoint(S.lastW, r); } break;
     case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
@@ -5179,6 +5289,7 @@ function startGuest(m) {
   newMatch(cfg, m.server === 1 ? 1 : 0); enterGame();
 }
 function endMatch() {
+  document.querySelectorAll('#endFeel button').forEach(x => x.classList.remove('on'));
   L.ended = true; L.meterOn = false;
   LG.end(S.score.winner);
   const sc = S.score, w = sc.winner;
@@ -5294,7 +5405,7 @@ $('#pauseBtn').addEventListener('click', () => {
   if (!S) return;
   if (S.cfg.mode === 'ai') { L.paused = true; $('#pauseTitle').textContent = '暫停'; $('#resume').textContent = '繼續'; }
   else { $('#pauseTitle').textContent = '選單（連線中，比賽不會暫停）'; $('#resume').textContent = '回到比賽'; }
-  L.meterOn = false; if (S) S.players[S.local].chg = null; const ps = $('#pauseStats'); ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
+  L.meterOn = false; if (S) S.players[S.local].chg = null; $('#clipTags').style.display = 'none'; $('#clipMsg').textContent = ''; const ps = $('#pauseStats'); ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
 });
 $('#resume').addEventListener('click', () => { L.paused = false; show(null); });
 $('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai'; exitGame(); if (online) Net.close(); show('scMenu'); });
@@ -5441,14 +5552,48 @@ addEventListener('keyup', e => {
 addEventListener('blur', () => { input.keys = {}; combineInput(); releaseAllControls(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 // play data screen
-$('#goData').addEventListener('click', () => { $('#dataTxt').textContent = LG.report().split('\nJSON：')[0]; });
-$('#copyData').addEventListener('click', async () => {
-  const t = LG.report();
-  try { await navigator.clipboard.writeText(t); $('#copyData').textContent = '已複製！'; }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); $('#copyData').textContent = '已複製！'; } catch (er) { $('#copyData').textContent = '複製失敗'; } ta.remove(); }
-  setTimeout(() => { $('#copyData').textContent = '複製報告'; }, 1600);
-});
-$('#clearData').addEventListener('click', () => { if (confirm('清除所有比賽數據？')) { LG.clear(); $('#dataTxt').textContent = LG.report(); } });
+// copying has to start inside the tap on iOS, so the compressed texts are made when the screen opens
+async function copyText(t, btn, label) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (er) {} ta.remove(); }
+  btn.textContent = ok ? '已複製！' : '複製失敗'; setTimeout(() => { btn.textContent = label; }, 1600);
+}
+const packed = { report: null, clips: [] };
+function openData() {
+  const r = LG.report(); $('#dataTxt').textContent = r.split('\nJSON：')[0];
+  packed.report = null; packText(LG.data(), 'TDLOG').then(z => { packed.report = r.split('\nJSON：')[0] + '\n\n' + z; });
+  const cs = clipsGet(), box = $('#clipList'); box.innerHTML = ''; packed.clips = [];
+  if (cs.length) {
+    const h = document.createElement('div'); h.className = 'tiny'; h.style.margin = '10px 0 4px'; h.textContent = `回報的片段（${cs.length}／${CLIP_MAX}，最舊的會被取代）：`; box.appendChild(h);
+    cs.forEach((c, i) => {
+      const lbl = `複製片段 ${i + 1}：${CLIP_TAGS[c.tag] || c.tag} · ${c.at.slice(5, 16).replace('T', ' ')}`;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = lbl; b.style.marginTop = '4px';
+      const head = `網球對決 回報片段 · ${CLIP_TAGS[c.tag] || c.tag} · ${c.v} · ${c.at.slice(0, 16).replace('T', ' ')} · ${c.mode} · 第 ${c.rally} 拍`;
+      packText(c, 'TDCLIP').then(z => { packed.clips[i] = head + '\n' + z; });
+      b.addEventListener('click', () => copyText(packed.clips[i] || head + '\nTDCLIPJ:' + JSON.stringify(c), b, lbl));
+      box.appendChild(b);
+    });
+    const del = document.createElement('button'); del.className = 'btn'; del.textContent = '刪除所有片段'; del.style.marginTop = '4px';
+    del.addEventListener('click', () => { if (confirm('刪除所有回報片段？')) { clipsSet([]); openData(); } }); box.appendChild(del);
+  }
+}
+$('#goData').addEventListener('click', openData);
+$('#copyData').addEventListener('click', () => copyText(packed.report || LG.report(), $('#copyData'), '複製報告'));
+$('#clearData').addEventListener('click', () => { if (confirm('清除所有比賽數據？')) { LG.clear(); openData(); } });
+// pause menu: report what just happened
+$('#clipOpen').addEventListener('click', () => { const t = $('#clipTags'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; $('#clipMsg').textContent = ''; if (t.style.display === 'block') t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+document.querySelectorAll('#clipTags button').forEach(b => b.addEventListener('click', () => {
+  const n = saveClip(b.dataset.c);
+  $('#clipTags').style.display = 'none';
+  setTimeout(() => $('#clipMsg').scrollIntoView({ block: 'nearest' }), 0);
+  $('#clipMsg').textContent = n ? `已存下「${CLIP_TAGS[b.dataset.c]}」片段（共 ${n} 個）。賽後到 設定 → 數據報告 複製給開發者。` : '存不下來（比賽剛開始或手機空間不足）。';
+}));
+// end screen: how did the match feel
+document.querySelectorAll('#endFeel button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#endFeel button').forEach(x => x.classList.toggle('on', x === b)); LG.feel(b.dataset.v);
+  if (b.dataset.v === 'bug') $('#endStatus').textContent = '下次看到怪事時，按暫停 →「回報剛剛的畫面」，就能把那 10 秒存下來。';
+}));
 // any tap skips an automatic highlight
 addEventListener('pointerdown', () => { if (L.replay && L.replay.auto) endReplay(); }, true);
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { _uvKey = ''; }; } catch (e) {} }
@@ -5616,7 +5761,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
