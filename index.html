@@ -484,7 +484,7 @@
   <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
   <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
   <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
-  <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。第二發是高彈的上旋發球，比較安全。按住時<b>往上滑＝跳發</b>（按鍵外圈變橘色）：從更高的點發、球速快約一成，但綠區窄約三分之一。</p>
+  <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。按住時在擊球鍵上滑動可以選發球球種：<b>不滑＝平擊</b>（一發預設，最快、彈得低）；<b>左右滑＝切削</b>（慢約一成、往你的左邊外彎、落地後再往外拐、彈得最低）；<b>往下滑＝上旋</b>（慢約兩成、過網比較高、落地彈很高，最安全，二發預設）；<b>往上滑＝跳發</b>（按鍵外圈變橘色）：從更高的點發、球速快約一成，但綠區窄約三分之一。發球條下方會顯示目前的球種。</p>
   <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
   <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
   <p><b>摔拍／丟拍／炫耀</b>：左上角的「摔拍」「丟拍」點一下就會做（對打中按會中斷揮拍）。照職業巡迴賽的罰則，兩者都算「摔拍」違例：第一次警告、第二次罰一分、第三次罰一局（搶七中＝輸掉這個搶七），第四次<b>取消比賽資格</b>（直接輸掉比賽）。摔過的拍子框會變形，下一分會從球袋拿出新拍。<b>丟出去的拍子會留在場上</b>，要走過去站到拍子旁邊一下才會撿起來；沒撿回來不能擊球也不能發球。<b>炫耀</b>只有在你贏下一分後才會出現在右上角，隨機做三種巡迴賽常見的慶祝：Hewitt 式蹲低喊 C'mon、Nadal 式抬膝上勾拳喊 Vamos、舉手再把手放耳邊要觀眾更大聲。連線時對手看得到，AI 也會這樣做。電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
@@ -682,7 +682,7 @@ function mkPlayer(i, s) {
     lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null, emo: null };
 }
 const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, max: 0 });
-function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
+function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
 
 function newMatch(cfg, firstServer) {
   const looks = cfg.looks || [myLook, contrastLook(myLook)];
@@ -797,22 +797,33 @@ function serveAimPoint(i, power, mx, my) {
   const dep = clamp(SL - 0.85 - (1 - power) * 0.6 + (my > 0 ? 0.4 * my : 1.9 * my), 2.6, SL - 0.4);
   return { tx, tz: box.zs * dep };
 }
-function computeServe(i, power, mx, risk, w, my = 0, jump = false) {
-  const p = S.players[i];
+// serve types (elite men average about 187 / 167 / 146 km/h for flat / slice / kick): the slice has sidespin that
+// curves it away to the server's left and keeps it low, the kick has heavy topspin, clears the net higher and jumps up
+const SERVE_KIND = {
+  flat:  { name: '平擊', sp: 1, w: 0.15, sd: 0, riskK: 1, clear: 0 },
+  slice: { name: '切削', sp: 0.86, w: -0.15, sd: 5.5, riskK: 0.85, clear: 0.05 },
+  kick:  { name: '上旋', sp: 0.87, w: 1.0, sd: -1.6, riskK: 0.6, clear: 0.25 }     // (the topspin term below already slows it ~8%)
+};
+function computeServe(i, power, mx, risk, w, my = 0, jump = false, kind = '') {
+  const p = S.players[i], K = SERVE_KIND[kind] || null;
+  if (K) { w = K.w; risk *= K.riskK; }
   let { tx, tz } = serveAimPoint(i, power, mx, my);
-  const sp = (19 + 25 * power - w * 4) * pace() * (jump ? 1.1 : 1);     // jump serve: hit from higher up, faster
+  const sp = (19 + 25 * power - w * 4) * pace() * (jump ? 1.1 : 1) * (K ? K.sp : 1);     // jump serve: hit from higher up, faster
   tx += randn() * risk * 0.85; tz += randn() * risk * 1.05;
   const g = GRAV + MAG * w;
   const bx = p.x + rightSign(p) * 0.1, by = 2.72 + (jump ? 0.38 : 0), bz = p.z + fwdSign(p) * 0.4;
   let T = Math.hypot(tx - bx, tz - bz) / sp;
   // a serve aimed into the tape is lifted a little (a slightly slower serve), unless the risk says it goes in the net
-  const clear = 0.1 - Math.abs(randn()) * risk * 0.3;
-  for (let k = 0; k < 12; k++) {
+  const clear = 0.1 + (K ? K.clear : 0) - Math.abs(randn()) * risk * 0.3;
+  for (let k = 0; k < 16; k++) {
     const v = ballFrom(bx, by, bz, tx, tz, T, g), tn = (0 - bz) / v.vz;
     if (!(tn > 0) || by + v.vy * tn - 0.5 * g * tn * tn >= netH(bx + v.vx * tn) + clear) break;
     T *= 1.025;
   }
-  const v = ballFrom(bx, by, bz, tx, tz, T, g); v.w = w; return v;
+  const v = ballFrom(bx, by, bz, tx, tz, T, g); v.w = w;
+  // sidespin: aimed so the curve brings it back onto the target (x(T) = x0 + vx T + sd T^2 / 2)
+  if (K && K.sd) { v.sd = -rightSign(p) * K.sd; v.vx -= 0.5 * v.sd * T; }
+  return v;
 }
 // mis-hit off the frame: the ball flies off weak and at a wild angle (often out, sometimes into the net)
 function frameShot(p) {
@@ -880,7 +891,7 @@ function applyHitBall(i, v, isServe) {
     if (me) { L.lgCls = null; L.lgRaw = null; } }
   L.landRow = LG.cur && LG.cur.shots.length ? LG.cur.shots[LG.cur.shots.length - 1] : null;   // landing x is added just below
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
-  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
   LG.c('balls');
@@ -896,9 +907,9 @@ function doHit(p, type, mx, my, q, errScale, bias, c, side) {
   S.hitSeq++; S.pending = null;
   return type;
 }
-function serveAction(i, power, mx, risk, my = 0, jump = false) {
+function serveAction(i, power, mx, risk, my = 0, jump = false, kind = '') {
   const w = S.serveNum === 2 ? 1.0 : 0.15;
-  const v = computeServe(i, power, mx, risk, w, my, jump);
+  const v = computeServe(i, power, mx, risk, w, my, jump, kind || (S.serveNum === 2 ? 'kick' : 'flat'));
   applyHitBall(i, v, true);
   if (S.serveNum === 1) S.st[i].fs++;
   S.phase = 'inPlay'; S.hitSeq++;
@@ -1126,6 +1137,7 @@ function simStep(o, dt) {
   o.vy -= g * dt;
   // wind pushes a ball in the air toward where it blows: little on a 1 s drive, a metre or two on a long lob
   if (WIND.x || WIND.z) { if (o.y > BR + 0.02) { o.vx += WIND.x * WIND_K * dt; o.vz += WIND.z * WIND_K * dt; } }
+  if (o.sd && !o.bnc) o.vx += o.sd * dt;     // sidespin (slice / kick serves) curves the ball sideways in the air
   if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
   o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
   if (!(o.pk >= o.y)) o.pk = o.y;                   // highest point since the last hit or bounce
@@ -1151,7 +1163,7 @@ function simStep(o, dt) {
       const hsh = Math.abs(Math.sin(o.x * 12.9898 + o.z * 78.233) * 43758.5453) % 1, worn = clamp((Math.abs(o.z) - 6) / 6, 0.3, 1);
       if (hsh < 0.35) { o.vx += (hsh / 0.35 - 0.5) * sf.rough * 18 * worn; o.vy *= 1 - sf.rough * worn * 1.5 * (hsh * 2.8); }
     }
-    if (!o.bnc) o.w *= 0.3;
+    if (!o.bnc) { o.w *= 0.3; if (o.sd) { o.vx += o.sd * 0.12; o.sd = 0; } }   // ...and kicks it sideways off the bounce
     o.bnc = true;
     return sp;
   }
@@ -1197,7 +1209,7 @@ function localBounce(b) {
   const side = b.z > 0 ? 1 : -1;
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; }
 }
-function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, bnc: b.bnc, heavy: b.heavy, pk: b.pk }; }
+function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, sd: b.sd || 0, bnc: b.bnc, heavy: b.heavy, pk: b.pk }; }
 function predictContact(p, maxT, top = 2.95) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
@@ -1766,11 +1778,11 @@ function bodyArr(p) { return [p.lg ? r3(p.lg.t) : -1, p.lg ? p.lg.side : 0, p.dv
 // how high a player is off the ground (jump smash), for local and remote players alike
 function jumpOf(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? jumpY(t) : 0; } return p.jp ? jumpY(p.jp.t) : 0; }
 function jumpT(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? t : -1; } return p.jp ? p.jp.t : -1; }
-function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)) }; }
+function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)), sd: r3(num(v.sd, 0)) }; }
 
 /* ---- 2K-style serve ---- */
 function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
-function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; sfx.toss(); }
+function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; L.svKind = ''; sfx.toss(); }
 function serveRelease() {
   if (!L.meterOn || !S) return;
   const v = meterVal(); L.meterOn = false;
@@ -1781,21 +1793,22 @@ function serveRelease() {
   else { const k = v - z[1]; power = second ? 0.8 : 1.0; risk = 0.38 + k * 4.5; lbl = '太晚放'; col = '#ff7a5c'; cls = 'poor'; }
   // jump serve (swipe up while holding): faster and from higher up, but a little riskier
   const jsv = !!L.jumpSv && !S.players[S.local].jp; L.jumpSv = false;
+  const kind = jsv ? 'flat' : (L.svKind || (second ? 'kick' : 'flat')); L.svKind = '';
   if (jsv) { risk = risk * 1.3 + 0.05; startJump(S.players[S.local]); LG.c('jserve'); }
   L.meterRes = { v, col, t: 0.8 };
   const p = S.players[S.local];
   const u0 = poseOf(p).u; p.toss = 0;
   p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, local: true, noHit: true, serve: true };
   if (S.cfg.mode === 'guest') {
-    const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15, input.my, jsv);
+    const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15, input.my, jsv, kind);
     applyHitBall(p.i, vv, true);
     S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6 * ballClock());
     Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv) });
-  } else serveAction(p.i, power, input.mx, risk, input.my, jsv);
+  } else serveAction(p.i, power, input.mx, risk, input.my, jsv, kind);
   if (L.stats) L.stats.fastest = Math.max(L.stats.fastest, S.lastServeSpeed);
   hitFeedback(p, 'serve', cls, true, 0);
-  addPop(p, jsv ? '跳發！' : lbl, `${jsv ? lbl + ' · ' : ''}${second ? '上旋二發 ' : ''}${S.lastServeSpeed} km/h`, jsv ? '#ff9a3a' : col, jsv);
+  addPop(p, jsv ? '跳發！' : lbl, `${jsv ? lbl + ' · ' : ''}${SERVE_KIND[kind].name}${second ? '二發' : '發球'} ${S.lastServeSpeed} km/h`, jsv ? '#ff9a3a' : col, jsv);
 }
 function serveCatch() {
   L.meterOn = false; L.meterRes = null;
@@ -1835,7 +1848,9 @@ function aiUpdate(p, dt) {
       p.sw = { kind: 'sv', t: 0, tc: 0.07, hit: false, th: 0, u0, amp: 1, noHit: true, serve: true };
       const jsv = S.serveNum === 1 && Math.random() < (ST === STYLES.big ? 0.4 : 0.1);   // the big server jumps into some first serves
       if (jsv) startJump(p);
-      const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv);
+      // serve type: first serves mostly flat or slice (the big server flat), second serves mostly kick
+      const rk = Math.random(), skind = jsv ? 'flat' : S.serveNum === 2 ? (rk < 0.75 ? 'kick' : 'slice') : ST === STYLES.big ? (rk < 0.7 ? 'flat' : rk < 0.9 ? 'slice' : 'kick') : (rk < 0.5 ? 'flat' : rk < 0.85 ? 'slice' : 'kick');
+      const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv, skind);
       sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
       p.rush = Math.random() < ST.svv;
     }
@@ -2036,7 +2051,7 @@ function tick(dt) {
     if (L.netT >= 1 / 30) {
       L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
       Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
-        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w)],
+        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0)],
         p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)] });
     }
   }
@@ -2065,7 +2080,7 @@ function hostRecvHit(m) {
   const b = S.ball, v = m.v;
   if (!v || ![v.x, v.y, v.z, v.vx, v.vy, v.vz].every(n => typeof n === 'number' && isFinite(n))) return;
   if (Math.abs(v.vx) > 60 || Math.abs(v.vy) > 40 || Math.abs(v.vz) > 60) return;
-  v.g = clamp(num(v.g, GRAV), 4, 16); v.w = clamp(num(v.w, 0), -1.2, 1.5);
+  v.g = clamp(num(v.g, GRAV), 4, 16); v.w = clamp(num(v.w, 0), -1.2, 1.5); v.sd = clamp(num(v.sd, 0), -8, 8);
   if (m.serve) {
     if (S.phase !== 'serveReady' || S.server !== 1) return;
     applyHitBall(1, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[1].fs++;
@@ -2093,7 +2108,7 @@ function guestSnap(m) {
   if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
   const b = S.ball, sb = m.b; if (!sb) return;
   const act = !!sb[6];
-  b.lh = sb[7]; b.bounces = sb[8]; b.serve = !!sb[9]; b.dead = !!sb[10]; b.bnc = !!sb[11]; b.g = num(sb[12], GRAV); b.w = num(sb[13], 0);
+  b.lh = sb[7]; b.bounces = sb[8]; b.serve = !!sb[9]; b.dead = !!sb[10]; b.bnc = !!sb[11]; b.g = num(sb[12], GRAV); b.w = num(sb[13], 0); b.sd = num(sb[14], 0);
   const e = Math.hypot(sb[0] - b.x, sb[1] - b.y, sb[2] - b.z);
   if (b.act && act && e > 0.7) LG.c('snap');
   if (!b.act || !act || e > 0.7) { b.x = sb[0]; b.y = sb[1]; b.z = sb[2]; }
@@ -3478,7 +3493,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v57';
+const VERSION_TAG = 'v58';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4892,12 +4907,13 @@ function drawOverlay(c, dt) {
     c.fillStyle = L.meterRes && !L.meterOn ? L.meterRes.col : (L.jumpSv ? '#ffb070' : '#ffffff'); c.globalAlpha = 0.8; c.fillRect(x + 3, y + bh * (1 - v), bw - 6, bh * v); c.globalAlpha = 1;
     c.restore();
     c.fillStyle = '#fff'; roundRect(c, x - 7, y + bh * (1 - v) - 2, bw + 14, 4, 2); c.fill();
-    c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = L.jumpSv ? '#ffb070' : 'rgba(255,255,255,.7)'; c.fillText(L.jumpSv ? 'JUMP' : 'SERVE', x + bw / 2, y + bh + 18);
+    c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'center'; const svk = L.meterOn ? (L.jumpSv ? 'JUMP' : L.svKind === 'slice' ? 'SLICE' : L.svKind === 'kick' ? 'KICK' : 'SERVE') : 'SERVE';
+    c.fillStyle = svk === 'JUMP' ? '#ffb070' : svk === 'SLICE' ? '#7fd8ff' : svk === 'KICK' ? '#c7a6ff' : 'rgba(255,255,255,.7)'; c.fillText(svk, x + bw / 2, y + bh + 18);
     if (L.meterOn && L.meterT > METER_T * 0.98) { c.fillStyle = 'rgba(255,80,60,.9)'; c.font = '800 11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('快放!', x + bw / 2, y - 10); }
     if (L.meterRes && !L.meterOn) L.meterRes.t -= dt;
     if (myServe && !L.meterOn) {
       c.font = '700 13px system-ui,sans-serif'; c.textAlign = 'center';
-      const txt = `${second ? '第二發（上旋）· ' : ''}按住拋球、綠區放開 · 按住時往上滑＝跳發`;
+      const txt = `${second ? '第二發（預設上旋）· ' : ''}按住拋球、綠區放開 · 按住時 ↑滑＝跳發 ←→滑＝切削 ↓滑＝上旋`;
       const tw = c.measureText(txt).width + 18;
       c.fillStyle = 'rgba(9,21,31,.72)'; roundRect(c, W / 2 - tw / 2, H - 46, tw, 26, 13); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke();
@@ -5711,7 +5727,7 @@ for (const [el, side] of [[bFH, 'fh'], [bBH, 'bh']]) {
   el.addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
-    if (L.meterOn) L.jumpSv = dy < -30;
+    if (L.meterOn) { L.jumpSv = dy < -30; L.svKind = dy > 30 ? 'kick' : Math.abs(dx) > 30 && dy >= -30 ? 'slice' : ''; }
     setChargeType(dy < -125 ? 'lob' : dy < -30 ? 'flat' : dy > 125 ? 'drop' : dy > 30 ? 'slice' : 'drive');
     // sideways = where the ball goes (overrides the stick's left/right until the next press)
     if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1);
@@ -5792,6 +5808,8 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyN') setChargeType('slice');
   else if (e.code === 'KeyM') setChargeType('drop');
   else if (e.code === 'KeyH') { if (L.meterOn) L.jumpSv = true; setChargeType('flat'); }
+  else if (e.code === 'KeyB' && L.meterOn) L.svKind = 'slice';
+  else if (e.code === 'KeyV' && L.meterOn) L.svKind = 'kick';
   else if (e.code === 'KeyL') cancelCharge();
   else if (e.code === 'KeyT') emote('tnt');
   else if (e.code === 'KeyY') emote('brk');
