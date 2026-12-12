@@ -114,6 +114,8 @@
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
   .gbtn.nope{animation:nope .26s ease-in-out}
+  #verTag{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));font-size:11px;
+    font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.38);pointer-events:none;font-variant-numeric:tabular-nums}
   @keyframes nope{0%,100%{translate:0}25%{translate:-5px 0;filter:saturate(.3)}75%{translate:5px 0;filter:saturate(.3)}}
 
   .gbtn.full{--rc:#ffd23a}
@@ -322,6 +324,7 @@
     <button class="tile" data-go="scOnline"><b>連線對戰</b><small>建立房間，把代碼給同學</small><i>›</i></button>
     <div class="row3"><button class="chip" data-go="scLook">球員外觀</button><button class="chip" data-go="scSet">設定</button><button class="chip" data-go="scHelp">操作說明</button></div>
   </div>
+  <div id="verTag"></div>
 </div></div>
 
 <div class="screen" id="scAI"><div class="card wide">
@@ -3362,7 +3365,8 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v50';
+const VERSION_TAG = 'v51';
+document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
