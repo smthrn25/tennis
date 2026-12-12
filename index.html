@@ -114,6 +114,13 @@
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
   .gbtn.nope{animation:nope .26s ease-in-out}
+  #tourBracket{display:grid;gap:6px;margin:10px 0 4px}
+  #tourBracket .tr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px}
+  #tourBracket .tr b{min-width:44px;color:rgba(255,255,255,.6);font-weight:700}
+  #tourBracket .tr span{flex:1}
+  #tourBracket .tr i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+  #tourBracket .tr.cur{border-color:var(--acc);background:rgba(215,242,60,.1)}
+  #tourBracket .tr.win i{color:#7be38a} #tourBracket .tr.lose i{color:#ff8a6b}
   #verTag{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));font-size:11px;
     font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.38);pointer-events:none;font-variant-numeric:tabular-nums}
   @keyframes nope{0%,100%{translate:0}25%{translate:-5px 0;filter:saturate(.3)}75%{translate:5px 0;filter:saturate(.3)}}
@@ -322,6 +329,7 @@
   <div class="mlist">
     <button class="tile pri" data-go="scAI"><b>單人對 AI</b><small>四種難度 · 四種打法 · 三種場地</small><i>›</i></button>
     <button class="tile" data-go="scOnline"><b>連線對戰</b><small>建立房間，把代碼給同學</small><i>›</i></button>
+    <button class="tile" data-go="scTour"><b>錦標賽</b><small id="tourTileSub">四輪淘汰賽 · 贏得冠軍獎盃</small><i>›</i></button>
     <div class="row3"><button class="chip" data-go="scLook">球員外觀</button><button class="chip" data-go="scSet">設定</button><button class="chip" data-go="scHelp">操作說明</button></div>
   </div>
   <div id="verTag"></div>
@@ -343,6 +351,17 @@
   <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
   <p class="tiny">派對模式：超快球＝每一球快約三成；大球＝球變大、變慢，比較容易打到；無限超級重擊＝不用氣勢就能打超級重擊（AI 也一樣）。搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
   <button class="btn pri" id="goAI">開始比賽</button>
+  <button class="btn" data-go="scMenu">返回</button>
+</div></div>
+
+<div class="screen" id="scTour"><div class="card wide">
+  <h2>錦標賽</h2>
+  <label class="f">賽事（三種場地，各有一座獎盃）</label>
+  <div class="seg" id="tourPick"><button data-v="hard">硬地大師賽</button><button data-v="clay">紅土公開賽</button><button data-v="grass">草地錦標賽</button></div>
+  <div id="tourBracket"></div>
+  <p class="tiny" id="tourInfo"></p>
+  <button class="btn pri" id="tourGo">開始</button>
+  <button class="btn" id="tourReset">放棄並重新報名</button>
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
 
@@ -3446,7 +3465,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v54';
+const VERSION_TAG = 'v55';
 document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -5393,8 +5412,8 @@ function onNetMsg(m) {
 }
 
 /* ================= FLOW ================= */
-const screens = ['scMenu', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook', 'scData'];
-function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); if (id === 'scLook') drawLookPreview(); }
+const screens = ['scMenu', 'scTour', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook', 'scData'];
+function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); if (id === 'scLook') drawLookPreview(); if (id === 'scTour') renderTour(); if (id === 'scMenu') tourTile(); }
 function enterGame() {
   show(null); document.body.classList.add('ingame');
   buildCourt(S.cfg.surface); resize(); CAM.cur.pos.copy(CAM.base.pos); CAM.cur.tgt.copy(CAM.base.tgt); CAM.cur.fov = CAM.base.fov; L.rtrail = [[], []];
@@ -5405,6 +5424,57 @@ function enterGame() {
   tryFullscreen();
 }
 function exitGame() { L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+/* ---- tournament: four knock-out rounds against the AI, harder each round, one trophy per surface ---- */
+const TOUR_EV = { hard: '硬地大師賽', clay: '紅土公開賽', grass: '草地錦標賽' }, TOUR_RD = ['首輪', '八強', '四強', '決賽'];
+const TOUR_DIFF = ['easy', 'normal', 'normal', 'hard'];
+const TOUR_NAMES = ['K. Marlow', 'R. Asani', 'T. Vellard', 'D. Okoro', 'M. Haldane', 'J. Sorvin', 'L. Brandt', 'E. Castell', 'S. Ivarsen', 'P. Duvall', 'A. Kemper', 'H. Moreau', 'N. Takeda', 'V. Rusk', 'C. Ibarra', 'O. Lindqvist'];
+let tourEv = store.get('tourEv', 'hard');
+function tourGet(ev) { const t = store.get('tour_' + ev, null); return t && t.opps ? t : null; }
+function tourNew(ev) {
+  const names = TOUR_NAMES.slice().sort(() => Math.random() - 0.5), styles = ['base', 'net', 'big', 'all'].sort(() => Math.random() - 0.5);
+  const opps = TOUR_DIFF.map((d, i) => ({ name: names[i], style: i === 3 && Math.random() < 0.4 ? 'leg' : styles[i % 4], diff: d, seed: [12, 6, 3, 1][i] }));
+  const t = { ev, round: 0, opps, res: [], done: false, champ: false }; store.set('tour_' + ev, t); return t;
+}
+function trophies() { return store.get('trophies', { hard: 0, clay: 0, grass: 0 }); }
+function tourTile() { const tr = trophies(), n = tr.hard + tr.clay + tr.grass; const el = $('#tourTileSub'); if (el) el.textContent = n ? `獎盃：硬地 ${tr.hard}・紅土 ${tr.clay}・草地 ${tr.grass}` : '四輪淘汰賽 · 贏得冠軍獎盃'; }
+function renderTour() {
+  $('#tourPick').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === tourEv));
+  const t = tourGet(tourEv) || tourNew(tourEv), box = $('#tourBracket'); box.textContent = '';
+  t.opps.forEach((o, i) => {
+    const r = document.createElement('div'), res = t.res[i];
+    r.className = 'tr' + (res ? (res.w ? ' win' : ' lose') : (!t.done && i === t.round ? ' cur' : ''));
+    r.innerHTML = `<b>${TOUR_RD[i]}</b><span></span><i>${res ? (res.w ? '勝 ' : '負 ') + res.sc : (!t.done && i === t.round ? '下一場' : '')}</i>`;
+    r.querySelector('span').textContent = `[${o.seed}] ${o.name} · ${STYLES[o.style].name} · ${DIFF[o.diff].name}`;
+    box.appendChild(r);
+  });
+  const tr = trophies();
+  $('#tourInfo').textContent = `${TOUR_EV[tourEv]} · 每場短盤 · ${t.champ ? '你是這屆冠軍！🏆 ' : t.done ? `止步${TOUR_RD[t.res.length - 1]}。` : ''}獎盃：硬地 ${tr.hard}・紅土 ${tr.clay}・草地 ${tr.grass}${tr.hard + tr.clay + tr.grass ? '（已解鎖金色球衣）' : '（拿到第一座獎盃可解鎖金色球衣）'}`;
+  $('#tourGo').textContent = t.done ? '重新報名' : `開始${TOUR_RD[t.round]}`;
+}
+function startTourMatch() {
+  let t = tourGet(tourEv); if (!t || t.done) t = tourNew(tourEv);
+  const o = t.opps[t.round];
+  newMatch({ mode: 'ai', diff: o.diff, style: o.style, format: 'fast4', surface: tourEv, party: 'none', wind: windSeed(), tour: { ev: tourEv, round: t.round },
+    names: [settings.name, o.name], looks: [myLook, o.style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+  enterGame();
+  showMsg(`${TOUR_EV[tourEv]} · ${TOUR_RD[t.round]}`, `對手 [${o.seed}] ${o.name}（${STYLES[o.style].name}・${DIFF[o.diff].name}）`, true);
+}
+// after a tournament match: record it, move on or finish; returns the text for the end screen
+function tourAfter(won) {
+  const ev = S.cfg.tour.ev, t = tourGet(ev); if (!t || t.done || t.round !== S.cfg.tour.round) return null;
+  const sc = S.score.sets.map(x => `${x[S.local]}-${x[1 - S.local]}`).join(' ');
+  t.res[t.round] = { w: won, sc };
+  let msg;
+  if (!won) { t.done = true; msg = `止步${TOUR_RD[t.round]}。`; }
+  else if (t.round === 3) { t.done = true; t.champ = true; const tr = trophies(); tr[ev]++; store.set('trophies', tr); unlockGold(); msg = `🏆 ${TOUR_EV[ev]}冠軍！`; sfx.crowd && sfx.crowd(1.2); }
+  else { t.round++; msg = `晉級${TOUR_RD[t.round]}！下一位對手：${t.opps[t.round].name}`; }
+  store.set('tour_' + ev, t);
+  return { msg, again: t.done ? '回到錦標賽' : `下一輪：${TOUR_RD[t.round]}` };
+}
+function unlockGold() {
+  const g = '#d4af37'; if (LOOK_OPTS.shirt.includes(g)) return; LOOK_OPTS.shirt.push(g);
+  const sw = document.querySelector('.sw[data-look="shirt"]'); if (sw) { const b = document.createElement('button'); b.dataset.v = g; b.style.background = g; b.setAttribute('aria-label', '金色（冠軍）'); sw.appendChild(b); }
+}
 function windSeed() { return settings.wind === '1' ? ((Math.random() * 4294967295) >>> 0) || 1 : 0; }
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
@@ -5463,6 +5533,7 @@ function endMatch() {
       else againTxt = `下一場（第 ${sr.s[0] + sr.s[1] + 1} 場）`;
     }
   } else $('#endH2H').textContent = '';
+  if (S.cfg.tour) { const tr = tourAfter(w === S.local); if (tr) { ser = tr.msg; againTxt = tr.again; } }
   $('#again').style.display = 'block'; $('#again').textContent = againTxt;
   $('#endStatus').textContent = ser;
   show('scEnd');
@@ -5537,6 +5608,10 @@ $('#inName').addEventListener('input', e => { settings.name = e.target.value.tri
 $('#inWs').value = settings.ws || '';
 $('#saveSet').addEventListener('click', () => { settings.ws = $('#inWs').value.trim(); store.set('ws', settings.ws); syncSegs(); show('scMenu'); });
 $('#goAI').addEventListener('click', () => { sfx.init(); startAI(); });
+$('#tourPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tourEv = b.dataset.v; store.set('tourEv', tourEv); renderTour(); });
+$('#tourGo').addEventListener('click', () => { sfx.init(); const t = tourGet(tourEv); if (t && t.done) { tourNew(tourEv); renderTour(); return; } startTourMatch(); });
+$('#tourReset').addEventListener('click', () => { if (confirm('放棄這次錦標賽，重新抽籤？')) { tourNew(tourEv); renderTour(); } });
+{ const tr = trophies(); if (tr.hard + tr.clay + tr.grass) unlockGold(); tourTile(); }
 $('#goHost').addEventListener('click', () => { sfx.init(); hostRoom(); });
 $('#goJoin').addEventListener('click', () => { sfx.init(); if ($('#inCode').value.length < 4) return openKeypad(); joinRoom($('#inCode').value); });
 // room-code keypad
@@ -5568,6 +5643,7 @@ function rematchCheck() {
 }
 $('#again').addEventListener('click', () => {
   if (!S) return;
+  if (S.cfg.tour) { const t = tourGet(S.cfg.tour.ev); if (t && !t.done) { tourEv = S.cfg.tour.ev; startTourMatch(); } else { exitGame(); show('scTour'); } return; }
   if (S.cfg.mode === 'ai') { newMatch(S.cfg, Math.random() < 0.5 ? 0 : 1); enterGame(); return; }
   if (!Net.connected) { $('#endStatus').textContent = '對手已離線'; return; }
   if (!L.rmMe) { L.rmMe = true; Net.send({ t: 'rm' }); }
