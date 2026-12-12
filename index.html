@@ -2603,9 +2603,39 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 scene.add(sun); scene.add(sun.target);
 const fillLight = new THREE.DirectionalLight('#bcd4ff', 0.45); fillLight.position.set(10, 12, 14); scene.add(fillLight);
 const rimLight = new THREE.DirectionalLight('#dfe8ff', 0); rimLight.position.set(-12, 14, 16); scene.add(rimLight);
+// image-based light: a small generated surround lights every material from all directions, as a stadium does
+// (night: floodlight banks above dark stands; day: sky over green surroundings). Without it the players were lit
+// only by flat ambient + the direct lights, so the side away from the lamps looked like dull plastic.
+const GFX = { env: true, contact: true, self: true };
+const pmrem = new THREE.PMREMGenerator(renderer);
+let envRT = null;
+const playerEnv = { tex: null, k: 0.6 };
+function setPlayerEnv(m) { if (!('envMap' in m)) return; m.envMap = playerEnv.tex; m.envMapIntensity = (m.name === 'eyes' ? 2.5 : 1) * playerEnv.k; m.needsUpdate = true; }
+function buildEnv(night) {
+  const es = new THREE.Scene();
+  const C = h => new THREE.Color(h);
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    uniforms: { top: { value: C(night ? '#0b111b' : '#6fa8dd') }, hor: { value: C(night ? '#2a3442' : '#d9e7f3') }, gnd: { value: C(night ? '#16241c' : '#4a6340') } },
+    vertexShader: 'varying vec3 vP; void main() { vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top, hor, gnd; varying vec3 vP; void main() { float y = vP.y; vec3 c = y > 0.0 ? mix(hor, top, pow(y, 0.6)) : mix(hor, gnd, pow(-y, 0.35)); gl_FragColor = vec4(c, 1.0); }' })));
+  if (night) {   // floodlight banks high around the stadium
+    const lm = new THREE.MeshBasicMaterial({ color: C('#fff4e4').multiplyScalar(9), toneMapped: false, side: THREE.DoubleSide });
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.39; const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 3.5), lm); m.position.set(Math.cos(a) * 38, 24, Math.sin(a) * 38); m.lookAt(0, 0, 0); es.add(m); }
+  } else {       // bright sky patch where the sun is (direct light still comes from the sun itself)
+    const sm = new THREE.MeshBasicMaterial({ color: C('#fff1d6').multiplyScalar(4), toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(new THREE.CircleGeometry(7, 24), sm); m.position.set(15, 13, -17).setLength(40); m.lookAt(0, 0, 0); es.add(m);   // scene is mirrored in x
+  }
+  if (envRT) envRT.dispose();
+  envRT = pmrem.fromScene(es, 0.03);
+  es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  return envRT.texture;
+}
 // day: low warm sun, sky, long shadows. night: floodlights from high up, dark sky, cool rim light from the far towers
 function applyLighting() {
   const night = settings.light !== 'day';
+  // only the players get the surround light: the court, stands and crowd keep their tuned flat look
+  playerEnv.tex = GFX.env ? buildEnv(night) : null; playerEnv.k = night ? 0.55 : 0.6;
+  try { for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) setPlayerEnv(o.material); }); } catch (e) {}   // playerMeshes is declared later (first call at load)
   const bg = night ? '#05080d' : '#8fc3e6';
   scene.background.set(bg); scene.fog.color.set(bg);
   scene.fog.near = night ? 50 : 70; scene.fog.far = night ? 105 : 160;
@@ -3318,7 +3348,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v46';
+const VERSION_TAG = 'v47';
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
@@ -3458,7 +3488,7 @@ function frameQ(left, up, out) {
   _bm.makeBasis(l, u, f); return out.setFromRotationMatrix(_bm);
 }
 function styleRealMat(m, pal) {
-  m.userData.real = true;
+  m.userData.real = true; setPlayerEnv(m);
   const n = m.name;
   if (n === 'skin') {
     m.color.set(pal.skin).multiplyScalar(1.12); m.vertexColors = true; m.roughness = 0.55;
@@ -3485,7 +3515,7 @@ function styleRealMat(m, pal) {
     m.color.set(n === 'lashes' ? '#1a1410' : n === 'brows' ? shade(pal.hair, 0.1) : pal.hair);
     // soft strand edges: with multisampling, alpha-to-coverage blends the card edges instead of a hard cut-out
     m.transparent = false; m.alphaTest = 0.35; m.alphaToCoverage = true; m.depthWrite = true; m.side = THREE.DoubleSide;
-  } else if (n === 'eyes') { m.roughness = 0.03; m.metalness = 0; m.color.setScalar(1.25); m.emissive = new THREE.Color('#141210'); m.emissiveMap = m.map; m.envMapIntensity = 1.5; }
+  } else if (n === 'eyes') { m.roughness = 0.03; m.metalness = 0; m.color.setScalar(1.25); m.emissive = new THREE.Color('#141210'); m.emissiveMap = m.map; }
   else if (n === 'teeth') { m.map = null; m.roughness = 0.3; m.color.set('#e6e0d2'); }
   else if (n === 'tongue') { m.roughness = 0.45; }
 }
@@ -3494,7 +3524,7 @@ function hairPhysical(m) {
   const h = new THREE.MeshPhysicalMaterial({ name: m.name, map: m.map, color: m.color.clone(), roughness: 0.42, metalness: 0,
     anisotropy: 0.75, anisotropyRotation: Math.PI / 2, sheen: 0.35, sheenRoughness: 0.45, sheenColor: m.color.clone().lerp(new THREE.Color('#ffffff'), 0.35),
     alphaTest: m.alphaTest, alphaToCoverage: true, side: THREE.DoubleSide });
-  h.userData.real = true; return h;
+  h.userData.real = true; setPlayerEnv(h); return h;
 }
 function buildRealBody(P, pal, R) {
   const body = R.SU.clone(R.root), cont = new THREE.Group(); cont.add(body); P.g.add(cont);
@@ -3502,7 +3532,8 @@ function buildRealBody(P, pal, R) {
   body.traverse(o => {
     if (o.isBone) bones[o.name] = o;
     if (o.isMesh) {
-      o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; o.material = o.material.clone(); styleRealMat(o.material, pal);
+      o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); styleRealMat(o.material, pal);
+      o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name);   // an arm's shadow falls on the body
       if (o.material.name.startsWith('hair_')) o.material = hairPhysical(o.material);
       if (o.material.name === 'skin') P.skinMat = o.material;
       if (o.material.name.startsWith('hair_')) o.visible = o.material.name === hairK;           // one hair style at a time
@@ -4267,6 +4298,10 @@ function farK(vz) { return 1 + ({ real: 0, std: 0.55, big: 0.9 }[settings.far] ?
 stadium = buildStadium(); world.add(stadium);
 buildCourt('hard'); updateScoreboardTex();
 let playerMeshes = [null, null];
+// soft dark patch under each player: grounds the feet (the sharp shadow-map shadow alone makes them look pasted on)
+const contactTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.45, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const contactDecals = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
+function applyGfx() { applyLighting(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name); }); }
 function ensurePlayerMeshes() {
   for (let i = 0; i < 2; i++) {
     const pal = S.pals[i];
@@ -4275,7 +4310,7 @@ function ensurePlayerMeshes() {
     playerMeshes[i].pal = pal;
   }
 }
-function hidePlayers() { for (const P of playerMeshes) if (P) { P.g.visible = false; P.chgRing.visible = false; } }
+function hidePlayers() { for (const P of playerMeshes) if (P) { P.g.visible = false; P.chgRing.visible = false; } for (const d of contactDecals) d.visible = false; }
 
 function ballPos() {
   const b = S.ball;
@@ -4481,6 +4516,8 @@ function update3D(dt) {
     const P = playerMeshes[p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    { const cd = contactDecals[p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
+      const sc = (0.95 + up * 0.6) * (P.g.scale.x || 1); cd.scale.set(sc, sc * 0.8, 1); cd.material.opacity = clamp(1 - up / 1.1, 0, 1); }
     if (P.real) { updateTails(P, dt); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
     if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
@@ -5761,7 +5798,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
