@@ -337,6 +337,8 @@
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">場地</label>
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <label class="f">風</label>
+  <div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風（每兩局變一次）</button></div>
   <label class="f">派對模式</label>
   <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
   <p class="tiny">派對模式：超快球＝每一球快約三成；大球＝球變大、變慢，比較容易打到；無限超級重擊＝不用氣勢就能打超級重擊（AI 也一樣）。搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
@@ -353,6 +355,8 @@
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">（建立房間用）場地</label>
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <label class="f">（建立房間用）風</label>
+  <div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風（每兩局變一次）</button></div>
   <label class="f">（建立房間用）派對模式</label>
   <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
   <label class="f">（建立房間用）系列賽</label>
@@ -523,7 +527,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none')
+  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), wind: store.get('wind', '0')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -1032,11 +1036,35 @@ function resolveChallenge() {
   syncScore();
 }
 
+/* ================= WIND ================= */
+// Optional. The wind changes every two games, from a seed both phones share, so online the same gusts blow on both.
+const WIND = { x: 0, z: 0, n: -1 }, WIND_K = 0.11;     // m/s^2 of push per m/s of wind
+function windRand(seed, n) { let t = (seed + n * 0x6D2B79F5) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function updateWind() {
+  if (!S || !S.cfg.wind) { WIND.x = WIND.z = 0; WIND.n = -1; return; }
+  const sc = S.score, n = Math.floor((sc.games[0] + sc.games[1] + sc.sets.reduce((a, x) => a + x[0] + x[1], 0)) / 2);
+  if (n === WIND.n) return;
+  WIND.n = n;
+  const r1 = windRand(S.cfg.wind, n * 3), r2 = windRand(S.cfg.wind, n * 3 + 1);
+  const spd = r1 < 0.25 ? r1 * 4 : r1 < 0.65 ? 1.5 + (r1 - 0.25) * 5 : 3.5 + (r1 - 0.65) * 8;   // calm .. ~6 m/s
+  const a = r2 * Math.PI * 2; WIND.x = Math.cos(a) * spd; WIND.z = Math.sin(a) * spd;
+  if (typeof renderScoreboard === 'function' && n > 0 && spd > 2) showMsg('風向改變', windText(), true);
+}
+// the wind as the local player sees it: an arrow relative to their view (up = toward the opponent) and m/s
+function windText() {
+  const spd = Math.hypot(WIND.x, WIND.z); if (spd < 0.8) return '無風';
+  const me = S.players[S.local], right = -me.s * WIND.x, fwd = -me.s * WIND.z;
+  const ARR = ['→', '↗', '↑', '↖', '←', '↙', '↓', '↘'], k = ((Math.round(Math.atan2(fwd, right) / (Math.PI / 4)) % 8) + 8) % 8;
+  return `風 ${ARR[k]} ${spd.toFixed(0)} m/s`;
+}
+
 /* ================= BALL PHYSICS ================= */
 function simStep(o, dt) {
   dt *= ballClock();
   const g = o.bnc ? GRAV : o.g;
   o.vy -= g * dt;
+  // wind pushes a ball in the air toward where it blows: little on a 1 s drive, a metre or two on a long lob
+  if (WIND.x || WIND.z) { if (o.y > BR + 0.02) { o.vx += WIND.x * WIND_K * dt; o.vz += WIND.z * WIND_K * dt; } }
   if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
   o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
   if (!(o.pk >= o.y)) o.pk = o.y;                   // highest point since the last hit or bounce
@@ -3383,7 +3411,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v52';
+const VERSION_TAG = 'v53';
 document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4928,7 +4956,8 @@ function renderScoreboard() {
   updateScoreboardTex();
   if (!S) return;
   const st = S.cfg.mode === 'ai' ? ` · ${aiStyle().name}${S.cfg.diff === 'auto' ? ` · 自動 ${S.adapt >= 0 ? '+' : ''}${Math.round(S.adapt * 100)}` : ''}` : '';
-  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · ' + PARTY[S.cfg.party].name : ''}${S.score.tb ? ' · 搶七' : ''}${st}`;
+  updateWind();
+  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · ' + PARTY[S.cfg.party].name : ''}${S.score.tb ? ' · 搶七' : ''}${st}${S.cfg.wind ? ' · ' + windText() : ''}`;
   for (let i = 0; i < 2; i++) {
     const row = $('#r' + i);
     row.querySelector('.srv i').classList.toggle('on', S.server === i && !S.score.done);
@@ -5336,14 +5365,16 @@ function enterGame() {
   buildCourt(S.cfg.surface); resize(); CAM.cur.pos.copy(CAM.base.pos); CAM.cur.tgt.copy(CAM.base.tgt); CAM.cur.fov = CAM.base.fov; L.rtrail = [[], []];
   renderScoreboard(); joyHome(); _act = '';
   $('#netTag').textContent = S.cfg.mode === 'ai' ? '' : (Net.kind === 'p2p' ? 'P2P' : 'Server');
-  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
+  WIND.n = -1; updateWind();
+  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
   tryFullscreen();
 }
 function exitGame() { L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function windSeed() { return settings.wind === '1' ? ((Math.random() * 4294967295) >>> 0) || 1 : 0; }
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
-  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface, party: settings.party,
+  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
     names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
@@ -5351,16 +5382,16 @@ function startHost() {
   const server = Math.random() < 0.5 ? 0 : 1;
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
-  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, names: [settings.name, L.oppName], looks };
+  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(), names: [settings.name, L.oppName], looks };
   const need = +settings.series || 1;
   if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
-  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, names: cfg.names, looks, series: L.series }, server });
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series }, server });
   newMatch(cfg, server); enterGame();
 }
 function startGuest(m) {
   const c = m.cfg || {};
   const lk = Array.isArray(c.looks) ? c.looks : [];
-  const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none',
+  const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none', wind: (c.wind >>> 0) || 0,
     names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
     looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
   const sr = c.series; L.series = sr && [1, 2, 3].includes(sr.need) && Array.isArray(sr.s) ? { need: sr.need, s: [sr.s[0] | 0, sr.s[1] | 0], done: false } : null;
@@ -5846,7 +5877,7 @@ requestAnimationFrame(frame);
 // offline support when served from a real site (GitHub Pages); the Claude preview sandbox refuses it silently
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 loadRealModels();
-window.__tennis = { gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
