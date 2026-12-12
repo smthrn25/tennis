@@ -332,7 +332,7 @@
   <label class="f">難度</label>
   <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
   <label class="f">AI 打法</label>
-  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button></div>
+  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button><button data-v="mimic">模仿連線對手</button></div>
   <label class="f">賽制</label>
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">場地</label>
@@ -687,7 +687,36 @@ function aiD() {
   for (const k in A) if (typeof A[k] === 'number') o[k] = lerp(A[k], B[k], t);
   return o;
 }
-function aiStyle() { return STYLES[S.cfg.style] || STYLES.all; }
+function aiStyle() { return S.cfg.style === 'mimic' && S.cfg.mimic ? S.cfg.mimic : STYLES[S.cfg.style] || STYLES.all; }
+/* ---- "mimic" AI: a style built from what an online opponent actually did (shot rows kept on this phone) ---- */
+function mimicProfile() {
+  const ms = LG.all().filter(m => (m.mode === 'host' || m.mode === 'guest') && m.shots && m.shots.length);
+  if (!ms.length) return null;
+  // the most recent opponent (old matches have no name: they count as the same unnamed opponent)
+  const name = ms[ms.length - 1].opp || '';
+  const mine = ms.filter(m => (m.opp || '') === name);
+  const rows = mine.flatMap(m => m.shots.filter(r => r[1] === 1)), pls = mine.flatMap(m => m.pl || []);
+  const play = rows.filter(r => r[2] !== 'serve'), sv = rows.filter(r => r[2] === 'serve');
+  if (play.length < 40) return null;
+  const share = t => play.filter(r => r[2] === t).length / play.length;
+  const gr = play.filter(r => r[2] === 'drive' || r[2] === 'flat'), spd = gr.length ? gr.reduce((a, r) => a + r[6], 0) / gr.length : 85;
+  const svSpd = sv.length ? sv.reduce((a, r) => a + r[6], 0) / sv.length : 110;
+  const net = play.filter(r => r[9] < 7).length / play.length;
+  const errs = pls.filter(r => r[5] === 0 && (r[3] === 'out' || r[3] === 'net')).length, errRate = errs / play.length;
+  const land = play.filter(r => r[12] != null), wide = land.length >= 20 ? land.filter(r => r[12] > 2.6).length / land.length : null;
+  return { name, matches: mine.length, shots: play.length, mix: { flat: share('flat'), slice: share('slice'), drop: share('drop'), lob: share('lob') },
+    tweener: share('tweener'), smash: share('smash'), net, spd, svSpd, errRate, wide };
+}
+function mimicStyle(pf) {
+  const base = STYLES.all;
+  return Object.assign({}, base, {
+    name: '模仿' + (pf.name || '連線對手'), mimicOf: pf,
+    rush: clamp(pf.net * 1.6, 0.03, 0.7), svv: clamp(pf.net * 1.2, 0, 0.6),
+    agg: clamp(0.3 + (pf.spd - 75) / 70, 0.2, 0.9), spin: clamp(1.1 - pf.mix.flat * 3 - pf.mix.slice, 0.5, 1.2),
+    serveAdd: clamp((pf.svSpd - 100) / 250, -0.05, 0.15), errK: clamp(0.8 + pf.errRate * 4, 0.8, 1.3),
+    mix: pf.mix, tween: clamp(pf.tweener * 6, 0.05, 1), wide: pf.wide
+  });
+}
 
 function homePos(p) {
   const deuce = serverDeuce(), sg = (deuce ? 1 : -1) * rightSign(p);
@@ -819,12 +848,14 @@ function applyHitBall(i, v, isServe) {
       isServe ? 0 : Math.round(Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0) * 3.6 * ballClock()), Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()),
       +v.y.toFixed(2), +v.x.toFixed(1), +Math.abs(v.z).toFixed(1), me && pp && pp.sw ? pp.sw.side || '' : '', S.rally + 1]);
     if (me) { L.lgCls = null; L.lgRaw = null; } }
+  L.landRow = LG.cur && LG.cur.shots.length ? LG.cur.shots[LG.cur.shots.length - 1] : null;   // landing x is added just below
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
   b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
   LG.c('balls');
   L.trail = []; S.rally++;
+  if (L.landRow) { const ld = predictLanding(); if (ld) L.landRow[12] = +Math.abs(ld.x).toFixed(1); L.landRow = null; }   // row[12]: |x| where it lands
   if (S.st && i >= 0 && S.st[i]) S.st[i].max = Math.max(S.st[i].max, Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()));
 }
 function doHit(p, type, mx, my, q, errScale, bias, c, side) {
@@ -1783,7 +1814,7 @@ function aiUpdate(p, dt) {
     p.errX = randn() * D.posErr; p.errZ = randn() * D.posErr * 0.6;
     p.letGo = false;
     // a lob over its head while at the net: sometimes it chases with its back to the net for a tweener
-    p.twPlan = !!b.lob && b.lh !== p.i && Math.abs(p.z) < 7.5 && Math.random() < (D.tween ?? 0.5) * 0.6;
+    p.twPlan = !!b.lob && b.lh !== p.i && Math.abs(p.z) < 7.5 && Math.random() < (aiStyle().tween ?? D.tween ?? 0.5) * 0.6;
     if (b.lh !== p.i && b.act && !b.serve && Math.random() < D.judge) {
       const land = predictLanding(); if (land && (Math.abs(land.x) > SW + 0.25 || Math.abs(land.z) > HL + 0.25) && land.z * p.s > 0) p.letGo = true;
     }
@@ -1870,7 +1901,8 @@ function aiHit(p, D, ST, tier, d) {
   else if (Math.abs(opp.z) > HL - 0.6 && Math.abs(p.z) < HL - 1.5 && Math.random() < D.drop) type = 'drop';
   else {
     const r = Math.random();
-    if (ST === STYLES.big && r < 0.45) type = 'flat';
+    if (ST.mix) { const m = ST.mix; type = r < m.flat ? 'flat' : r < m.flat + m.slice ? 'slice' : r < m.flat + m.slice + m.drop ? 'drop' : r < m.flat + m.slice + m.drop + m.lob ? 'lob' : 'drive'; }
+    else if (ST === STYLES.big && r < 0.45) type = 'flat';
     else if (ST === STYLES.net && r < 0.35) type = 'slice';
     else if (ST === STYLES.all && r < 0.22) type = r < 0.11 ? 'flat' : 'slice';
     else if (ST === STYLES.base && r < 0.08) type = 'slice';
@@ -1886,6 +1918,7 @@ function aiHit(p, D, ST, tier, d) {
   const lowV = vol && Math.abs(p.z) < 8 ? clamp((0.95 - b.y) / 0.6, 0, 1) : 0;
   let aimW;
   if (D.name === '簡單') aimW = (Math.random() * 2 - 1) * 0.8;
+  else if (ST.wide != null) aimW = (opp.x > 0 ? -1 : 1) * (Math.random() < ST.wide ? 0.7 + Math.random() * 0.3 : Math.random() * 0.45) * (Math.random() < 0.2 ? -1 : 1);
   else aimW = (opp.x > 0 ? -1 : 1) * (0.45 + Math.random() * 0.5) * (Math.random() < 0.2 ? -1 : 1);
   const mx = -p.s * aimW * (1 - 0.6 * (lowV || 0)), my = Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
@@ -3300,7 +3333,8 @@ const LG = (() => {
     if (cur && !cur.end) finish('abandoned');
     curS = S; cur = blank();
     cur.mode = S.cfg.mode; cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
-    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; fT = fN = f30 = f20 = 0;
+    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none';
+    cur.opp = S.cfg.mode === 'ai' ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = 0;
   }
   function finish(how) {
     if (!cur) return;
@@ -3353,6 +3387,7 @@ const LG = (() => {
     shot(row) { if (cur && cur.shots.length < 500) cur.shots.push(row); },
     rtt(ms) { if (cur && ms >= 0 && ms < 20000) { (cur.rtt || (cur.rtt = [])).push(Math.round(ms)); if (cur.rtt.length > 900) cur.rtt.shift(); } },
     feel(v) { const m = db.matches[db.matches.length - 1]; if (m) { m.feel = v; save(); } },
+    all() { return db.matches; },
     frameTimes(n) { const out = []; for (let i = Math.max(0, dtI - Math.min(n, 600)); i < dtI; i++) out.push(dts[i % 600]); return out; },
     errs() { try { return JSON.parse(localStorage.getItem('tennisduel_errs') || '[]'); } catch (e) { return []; } },
     data() { const ms = db.matches.slice(-15).map((x, i, a) => i < a.length - 5 ? Object.assign({}, x, { shots: undefined, pl: undefined }) : x); return { meta: db.meta, ua: navigator.userAgent.slice(0, 160), v: VERSION_TAG, matches: ms, errs: this.errs() }; },
@@ -3411,7 +3446,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v53';
+const VERSION_TAG = 'v54';
 document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -5373,9 +5408,15 @@ function exitGame() { L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; 
 function windSeed() { return settings.wind === '1' ? ((Math.random() * 4294967295) >>> 0) || 1 : 0; }
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
-  const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
-  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
-    names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+  let style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
+  let mimic = null;
+  if (style === 'mimic') {
+    const pf = mimicProfile();
+    if (!pf) { alert('還沒有足夠的連線對戰紀錄（至少要有對手 40 拍）。先和同學連線打一場吧！這次改用全能型。'); style = 'all'; }
+    else mimic = mimicStyle(pf);
+  }
+  newMatch({ mode: 'ai', diff: settings.diff, style, mimic, format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
+    names: [settings.name, `AI·${mimic ? mimic.name : STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
 function startHost() {
