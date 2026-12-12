@@ -121,6 +121,8 @@
   #tourBracket .tr i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
   #tourBracket .tr.cur{border-color:var(--acc);background:rgba(215,242,60,.1)}
   #tourBracket .tr.win i{color:#7be38a} #tourBracket .tr.lose i{color:#ff8a6b}
+  @media (orientation:portrait){ #verTag{color:rgba(255,255,255,.55);font-size:12px} }
+  #verTag2{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,calc(env(safe-area-inset-bottom) + 4px));font-size:12px;font-weight:600;color:rgba(255,255,255,.5)}
   #verTag{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));font-size:11px;
     font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.38);pointer-events:none;font-variant-numeric:tabular-nums}
   @keyframes nope{0%,100%{translate:0}25%{translate:-5px 0;filter:saturate(.3)}75%{translate:5px 0;filter:saturate(.3)}}
@@ -316,7 +318,7 @@
   <div class="kpKeys" id="kpKeys"></div>
   <div class="row"><button class="btn" id="kpDel">⌫ 刪除</button><button class="btn pri" id="kpGo">加入</button></div>
 </div></div>
-<div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">比賽會停住，等你轉成橫向才繼續</div></div>
+<div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">比賽會停住，等你轉成橫向才繼續</div><div class="verTag" id="verTag2"></div></div>
 
 <div class="screen on" id="scMenu"><div class="menu">
   <div class="hero">
@@ -753,6 +755,7 @@ function autoWalk(p, dt) {
 }
 function setupPoint() {
   if (S && S.score && S.score.pts && S.score.pts[0] + S.score.pts[1] === 0) clearBallMarks();   // swept between games
+  L.meterRes = null;   // a fresh serve starts with an empty serve bar
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
@@ -2091,7 +2094,7 @@ function guestSnap(m) {
 function guestReset(m) {
   (m.p || []).forEach((q, i) => { const p = S.players[i]; if (!p) return; p.x = num(q[0]); p.z = num(q[1], p.z); p.tx = p.x; p.tz = p.z; p.toss = 0; p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; });
   S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
-  Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.trail = []; L.celebrate = null; S.lastW = null;
+  Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.meterRes = null; L.trail = []; L.celebrate = null; S.lastW = null;
   renderScoreboard();
 }
 function syncScore(gameEnd) {
@@ -3465,8 +3468,8 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v55';
-document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
+const VERSION_TAG = 'v56';
+document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
@@ -4860,6 +4863,9 @@ function drawOverlay(c, dt) {
   const me = S.players[S.local];
   const myServe = S.phase === 'serveReady' && S.server === S.local;
   c.textBaseline = 'alphabetic';
+  // the last serve's result is shown for 0.8 s after the serve, then cleared: before, it stayed in the bar and
+  // showed up again at the next serve until the button was pressed
+  if (L.meterRes && L.meterRes.t <= 0 && !L.meterOn) L.meterRes = null;
   if (myServe || (L.meterRes && L.meterRes.t > 0)) {
     const A = btnAnchor();
     const bh = Math.min(130, H * 0.34), bw = 16;
