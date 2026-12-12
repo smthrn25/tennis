@@ -113,6 +113,8 @@
   .gbtn .lb{font-size:calc(19px*var(--bs))}
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
+  .gbtn.nope{animation:nope .26s ease-in-out}
+  @keyframes nope{0%,100%{translate:0}25%{translate:-5px 0;filter:saturate(.3)}75%{translate:5px 0;filter:saturate(.3)}}
 
   .gbtn.full{--rc:#ffd23a}
   .gbtn.overing{--rc:#ff7a3a}
@@ -1220,8 +1222,8 @@ function localPress(side) {
   if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return inLog('P-' + S.phase);
   if (p.chg || p.down) return inLog(p.chg ? 'P-charging' : 'P-down');
   if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return inLog('P-noRacket'); }
-  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return inLog('P-swinging');
-  if (S.time < (p.recover || 0)) return inLog('P-recover');              // still bringing the racket back after a swing at air
+  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) { btnNope(); return inLog('P-swinging'); }
+  if (S.time < (p.recover || 0)) { btnNope(); return inLog('P-recover'); }              // still bringing the racket back after a swing at air
   p.sw = null;
   if (S.phase === 'inPlay') LG.c('press');
   p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false }; inLog('P-ok');
@@ -1303,7 +1305,10 @@ function attemptLocalHit(p) {
       addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
       if (L.stats) L.stats.miss++;
       sfx.whoosh(); vibrate(6);
-    } else sfx.whoosh(0.5);
+    } else {
+      sfx.whoosh(0.5);
+      if (b.act && !b.dead && b.lh !== p.i && S.phase === 'inPlay' && p.i === S.local) addPop(p, '揮空', '來不及了：球已經離你很遠', '#ff8a6b');
+    }
     return;
   }
   const volley = !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);
@@ -3348,7 +3353,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v47';
+const VERSION_TAG = 'v48';
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
@@ -3388,6 +3393,9 @@ function playClip(c, speed) {
   S.phase = 'pointOver'; S.timer = 1e6; L.trail = [];
   return true;
 }
+// a press that cannot start a swing (still swinging, or recovering from a swing at air) used to do nothing at all,
+// which reads as "the button didn't work": the button now gives a short shake
+function btnNope() { const b = document.getElementById('bFH'); if (!b) return; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); }
 function inLog(k) { if (S) { (L.inLog || (L.inLog = [])).push([+S.time.toFixed(2), k]); if (L.inLog.length > 60) L.inLog.shift(); } }
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
@@ -5527,7 +5535,14 @@ function releaseAllControls() {
   if (typeof smashUp === 'function') smashUp();
 }
 for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
-  addEventListener(ev, e => { touchesOn = e.touches ? e.touches.length : 0; if (!touchesOn && ev !== 'touchstart' && ev !== 'touchmove') releaseAllControls(); }, { passive: true, capture: true });
+  addEventListener(ev, e => {
+    touchesOn = e.touches ? e.touches.length : 0; if (!touchesOn && ev !== 'touchstart' && ev !== 'touchmove') releaseAllControls();
+    // for "pressed but nothing happened" reports: a tap during a rally that landed on no control (screen % position)
+    if (ev === 'touchstart' && S && S.phase === 'inPlay' && !L.paused) for (const t of e.changedTouches || []) {
+      const el = t.target && t.target.closest ? t.target.closest('.gbtn, #joyZone, button') : null;
+      if (!el) inLog('T-off@' + Math.round(t.clientX / innerWidth * 100) + ',' + Math.round(t.clientY / innerHeight * 100));
+    }
+  }, { passive: true, capture: true });
 addEventListener('pointerup', e => { if (e.pointerType === 'touch' && e.pointerId === joyId) joyEnd(e); }, true);
 addEventListener('pointercancel', e => { if (e.pointerId === joyId) joyEnd(e); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { touchesOn = 0; releaseAllControls(); } });
