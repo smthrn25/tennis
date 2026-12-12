@@ -114,6 +114,13 @@
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
   .gbtn.nope{animation:nope .26s ease-in-out}
+  #bSuper{left:calc(4px*var(--bs));bottom:calc(36px*var(--bs));width:calc(78px*var(--bs));height:calc(78px*var(--bs));display:none;
+    background:radial-gradient(circle at 40% 32%,#ff9a52,#c8301a) !important;color:#fff;border:0}
+  #bSuper .lb{font-size:calc(16px*var(--bs));font-style:italic;font-weight:900}
+  #bSuper.on{display:flex;animation:supIn .28s cubic-bezier(.2,1.6,.4,1)}
+  #bSuper.armed{box-shadow:0 0 0 4px #ffd23a,0 0 26px rgba(255,130,40,.95);animation:over .2s ease-in-out infinite alternate}
+  @keyframes supIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  #bFH.supArm{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px #ff5a3a,0 0 24px rgba(255,90,58,.85)}
   #tourBracket{display:grid;gap:6px;margin:10px 0 4px}
   #tourBracket .tr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px}
   #tourBracket .tr b{min-width:44px;color:rgba(255,255,255,.6);font-weight:700}
@@ -305,6 +312,7 @@
     <div id="swHint">按住蓄力・放開揮拍<br>←→瞄準 ↑平擊 ↑↑高吊 ↓切球 ↓↓小球</div>
     <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
     <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
+    <div class="gbtn" id="bSuper"><span class="lb">超級</span><small>重擊</small></div>
   </div>
   <div id="emoBar">
     <div class="gbtn emo" id="bSmash"><span class="lb">摔拍</span><small>Y</small></div>
@@ -470,7 +478,7 @@
   <h2>操作說明</h2>
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，<b>只要打到球就一定在界內</b>（會用掉半條氣勢；離球太遠還是會揮空）。電腦版可按 L 取消蓄力。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>；氣勢夠的時候擊球鍵旁也會冒出紅色「超級重擊」鍵，點一下準備好，下一拍（抽球、平擊、殺球、截擊）打到球就是超級重擊，再點一次取消：球速快很多、上旋更重，<b>只要打到球就一定在界內</b>（會用掉半條氣勢；離球太遠還是會揮空）。電腦版可按 L 取消蓄力。</p>
   <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
   <p><b>跳殺</b>：球在頭頂時把殺球<b>蓄滿</b>再放開，或球高到站著搆不到（約 2.6 公尺以上），球員會<b>跳起來殺</b>，空中剪刀腳。跳殺打得到更高的球（約 3.4 公尺），角度更陡、球速更快。蓄力時球員會先屈膝、手指著球。</p>
   <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
@@ -1460,6 +1468,8 @@ function shotLabel(type, side, c) {
 }
 function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
+  // the super shot button: an armed shot becomes a super shot (drives, flats, smashes, volleys that meet the ball)
+  if (L.supArm && p.i === S.local && !tier && ['drive', 'flat', 'smash', 'volley'].includes(type) && momOK(p)) { c = Math.max(c, 1.6); L.supArm = false; }
   const [lbl, col, cls, sub] = grade(q, w, awkward);
   if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && c <= 1.05 && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';   // a super shot is never framed
   LG.hit(cls, type, w.timing, c > 1.05); L.lgCls = cls; inLog('H-' + cls);
@@ -3468,7 +3478,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v56';
+const VERSION_TAG = 'v57';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -5742,6 +5752,11 @@ function controlsWatchdog(dt) {
   if (touchFreeT > 0.4) { touchFreeT = 0; releaseAllControls(); }
 }
 const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), bThrow = $('#bThrow'), SMASH_HOLD = 0.35;
+document.getElementById('bSuper').addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!S || !momOK(S.players[S.local])) return;
+  L.supArm = !L.supArm; vibrate(L.supArm ? [10, 20, 10] : 5); inLog(L.supArm ? 'S-arm' : 'S-off');
+  if (L.supArm) { sfx.over(); addPop(S.players[S.local], '超級重擊準備', '下一拍打到球就是超級重擊', '#ff5a3a'); }
+});
 bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));
 const smashHold = { on: false, t0: 0 };
@@ -5916,6 +5931,10 @@ function keyPointWatch(dt) {
   if (L.hlAt != null && S.phase === 'pointOver') { L.hlAt -= dt; if (L.hlAt <= 0) { L.hlAt = null; startReplay(true); } }
   L.kpPhase = S.phase;
   const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
+  { const me = S.players[S.local], can = momOK(me) && !L.ended && !L.replay && ['inPlay', 'serveReady', 'pointOver', 'fault'].includes(S.phase);
+    if (!can) L.supArm = false;
+    const bs = document.getElementById('bSuper'); bs.classList.toggle('on', can); bs.classList.toggle('armed', !!L.supArm);
+    document.getElementById('bFH').classList.toggle('supArm', !!L.supArm); }
 }
 const HINTS = { lob: '對手在網前 → 往上滑到底＝高吊過頂', slice: '被壓在底線後 → 往下滑＝切球（低、穩、爭取時間）', drop: '對手退到底線後 → 往下滑到底＝小球' };
 function shotHint(dt) {
