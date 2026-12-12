@@ -337,7 +337,9 @@
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">場地</label>
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
-  <p class="tiny">搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
+  <label class="f">派對模式</label>
+  <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
+  <p class="tiny">派對模式：超快球＝每一球快約三成；大球＝球變大、變慢，比較容易打到；無限超級重擊＝不用氣勢就能打超級重擊（AI 也一樣）。搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
   <button class="btn pri" id="goAI">開始比賽</button>
   <button class="btn" data-go="scMenu">返回</button>
 </div></div>
@@ -351,6 +353,8 @@
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">（建立房間用）場地</label>
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
+  <label class="f">（建立房間用）派對模式</label>
+  <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
   <label class="f">（建立房間用）系列賽</label>
   <div class="seg" data-key="series"><button data-v="1">單場</button><button data-v="2">三戰兩勝</button><button data-v="3">五戰三勝</button></div>
   <button class="btn pri" id="goHost">建立房間</button>
@@ -519,7 +523,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard')
+  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -575,6 +579,18 @@ function contrastLook(base) {
 
 /* ================= court & physics constants ================= */
 const BALL_SPEED = 0.85; // overall shot pace (1 = original)
+// party modes: short fun matches with one rule changed (also online; the host's choice is sent to the guest)
+const PARTY = {
+  none:  { name: '正式' },
+  fast:  { name: '超快球', tscale: 1.3 },                       // the ball flies the same paths ~30% faster
+  big:   { name: '大球', tscale: 0.8, reach: 0.45, ball: 2.3 },  // a big, slower ball that is easier to reach
+  super: { name: '無限超級重擊', freeSuper: true }             // the super shot needs no momentum
+};
+function partyOf() { return (typeof S !== 'undefined' && S && PARTY[S.cfg.party]) || PARTY.none; }
+function pace() { return BALL_SPEED; }
+// party pace: the ball's own clock runs faster or slower, so every shot keeps its shape (net clearance, depth) and
+// only the time it takes changes; predictions use the same step, so the AI and the timing cues stay right
+function ballClock() { return partyOf().tscale || 1; }
 const BALL_VT = 22;   // a tennis ball's terminal speed in air (m/s): 57 g, 6.7 cm, drag coefficient ~0.55
 const SW = 4.115, DW = 5.485, HL = 11.885, SL = 6.40, POST = 6.4, GRAV = 9.8, BR = 0.033, MAG = 4.2;
 const netH = x => 0.914 + 0.156 * Math.min(1, Math.abs(x) / POST);
@@ -721,7 +737,7 @@ function serveAimPoint(i, power, mx, my) {
 function computeServe(i, power, mx, risk, w, my = 0, jump = false) {
   const p = S.players[i];
   let { tx, tz } = serveAimPoint(i, power, mx, my);
-  const sp = (19 + 25 * power - w * 4) * BALL_SPEED * (jump ? 1.1 : 1);     // jump serve: hit from higher up, faster
+  const sp = (19 + 25 * power - w * 4) * pace() * (jump ? 1.1 : 1);     // jump serve: hit from higher up, faster
   tx += randn() * risk * 0.85; tz += randn() * risk * 1.05;
   const g = GRAV + MAG * w;
   const bx = p.x + rightSign(p) * 0.1, by = 2.72 + (jump ? 0.38 : 0), bz = p.z + fwdSign(p) * 0.4;
@@ -770,7 +786,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
   if (supIn) { tx = clamp(tx, -(SW - 0.35), SW - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
   const tz = d * depth;
-  if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * BALL_SPEED); else T /= BALL_SPEED;
+  if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * pace()); else T /= pace();
   const netMargin = supIn ? Math.max(0.15, margin) : margin - Math.abs(randn()) * err * 0.18;
   for (let k = 0; k < 50; k++) {
     const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g);
@@ -796,7 +812,7 @@ function applyHitBall(i, v, isServe) {
   { const me = i === S.local, pp = S.players[i], CL = { perfect: 0, good: 1, poor: 2 };
     LG.shot([S.score.pts[0] + S.score.pts[1] + 100 * (S.score.games[0] + S.score.games[1]), me ? 0 : 1, isServe ? 'serve' : (v.typ || ''),
       me && L.lgCls in CL ? CL[L.lgCls] : -1, me && L.lgRaw != null ? Math.round(L.lgRaw * 1000) : null,
-      isServe ? 0 : Math.round(Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0) * 3.6), Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6),
+      isServe ? 0 : Math.round(Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0) * 3.6 * ballClock()), Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()),
       +v.y.toFixed(2), +v.x.toFixed(1), +Math.abs(v.z).toFixed(1), me && pp && pp.sw ? pp.sw.side || '' : '', S.rally + 1]);
     if (me) { L.lgCls = null; L.lgRaw = null; } }
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
@@ -805,7 +821,7 @@ function applyHitBall(i, v, isServe) {
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
   LG.c('balls');
   L.trail = []; S.rally++;
-  if (S.st && i >= 0 && S.st[i]) S.st[i].max = Math.max(S.st[i].max, Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6));
+  if (S.st && i >= 0 && S.st[i]) S.st[i].max = Math.max(S.st[i].max, Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()));
 }
 function doHit(p, type, mx, my, q, errScale, bias, c, side) {
   const b = S.ball;
@@ -821,7 +837,7 @@ function serveAction(i, power, mx, risk, my = 0, jump = false) {
   applyHitBall(i, v, true);
   if (S.serveNum === 1) S.st[i].fs++;
   S.phase = 'inPlay'; S.hitSeq++;
-  S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6);
+  S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock());
   return v;
 }
 
@@ -1018,6 +1034,7 @@ function resolveChallenge() {
 
 /* ================= BALL PHYSICS ================= */
 function simStep(o, dt) {
+  dt *= ballClock();
   const g = o.bnc ? GRAV : o.g;
   o.vy -= g * dt;
   if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
@@ -1148,14 +1165,14 @@ function clampServer(p) {
 function serverLocked(p) { return (S.phase === 'serveReady' || S.phase === 'fault') && S.server === p.i; }
 // on clay and grass a player arriving at speed slides into the shot and gets a little further
 function reachOf(p) {
-  let r = HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0);
+  let r = HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0) + (partyOf().reach || 0);
   if (p && S.cfg.surface !== 'hard' && (p.sliding || (p.mv || 0) > 2.4)) r += 0.5;
   return r;
 }
 function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
 // overcharge: holding on ~0.45 s past a full charge winds up a super shot
 function overOf(ch) { return clamp((ch.t - 0.99) / 0.45, 0, 1); }
-function momOK(p) { return !!S && (S.mom ? S.mom[p.i] : 0) >= 0.5; }
+function momOK(p) { return !!S && (partyOf().freeSuper || (S.mom ? S.mom[p.i] : 0) >= 0.5); }
 /* ---- jump smash (Monfils-style): take off at the swing, scissor-kick in the air, reach balls up to ~3.4 m ---- */
 const JV0 = 3.4, JUMP_T = 2 * JV0 / GRAV, JUMP_TOP = 3.4;
 function jumpY(t) { return t >= 0 && t < JUMP_T ? JV0 * t - 0.5 * GRAV * t * t : 0; }
@@ -1377,7 +1394,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
   if (c > 1.05 && type !== 'frame') {
     addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
-    const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
+    const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6 * ballClock());
     addPop(p, '超級重擊！', `${kk} km/h`, '#ff5a3a', true); sfx.boom(); sfx.gasp(1); L.shake = Math.max(L.shake, 0.28);
     if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop, 0.12);
     vibrate([30, 20, 50]);
@@ -1386,7 +1403,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   L.pStreak = cls === 'perfect' ? (L.pStreak || 0) + 1 : 0;
   if (cls === 'perfect') addMom(p.i, 0.04);
   if (L.pStreak >= 2) { addPop(p, `完美 ×${L.pStreak}`, '', L.pStreak >= 5 ? '#ffb02e' : '#ffe14a', true); sfx.chime(L.pStreak); if (L.pStreak % 5 === 0) sfx.gasp(0.7); }
-  const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6);
+  const kmh = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6 * ballClock());
   const spd = kmh >= 100 ? ` · ${kmh} km/h` : '';
   if (type === 'tweener') { addPop(p, '胯下球！', cls === 'perfect' ? '完美胯下' : '背對球網救回來', '#ffe14a', true); sfx.gasp(1); L.lastTrick = S.hitSeq; LG.c('tweener'); }
   else if (type === 'smash' && p.jp) { addPop(p, '跳殺！', (cls === 'perfect' ? '完美・' : '') + kmh + ' km/h', '#ff5a3a', true); sfx.gasp(0.8); L.lastTrick = S.hitSeq; LG.c('jsmash'); L.shake = Math.max(L.shake, 0.22); }
@@ -1401,7 +1418,7 @@ function screenAngle(b) {
 function hitFeedback(p, type, cls, mine, c) {
   const b = S.ball; c = c || 0;
   p.cHit = { x: b.x, y: b.y, z: b.z, t: S.time };
-  const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6;
+  const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6 * ballClock();
   const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
   sfx.hit(type, cls, c, kmh);
   const col = cls === 'perfect' ? '#e8ff6a' : cls === 'poor' ? '#ffb070' : '#ffffff';
@@ -1682,7 +1699,7 @@ function serveRelease() {
     const vv = computeServe(p.i, power, input.mx, risk, second ? 1.0 : 0.15, input.my, jsv);
     applyHitBall(p.i, vv, true);
     S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
-    S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6);
+    S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6 * ballClock());
     Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv) });
   } else serveAction(p.i, power, input.mx, risk, input.my, jsv);
   if (L.stats) L.stats.fastest = Math.max(L.stats.fastest, S.lastServeSpeed);
@@ -1728,7 +1745,7 @@ function aiUpdate(p, dt) {
       const jsv = S.serveNum === 1 && Math.random() < (ST === STYLES.big ? 0.4 : 0.1);   // the big server jumps into some first serves
       if (jsv) startJump(p);
       const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv);
-      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
+      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
       p.rush = Math.random() < ST.svv;
     }
     return;
@@ -1789,11 +1806,12 @@ function aiUpdate(p, dt) {
     const d = Math.hypot(b.x - p.x, b.z - p.z);
     const nearNet = Math.abs(p.z) < 7, fastPass = nearNet && b.bounces === 0 && Math.hypot(b.vx, b.vz) > 22;
     const okH = b.bounces >= 1 ? (p.twPlan ? b.y > 0.25 && b.y < 1.3 && b.vy < 0 : b.y > 0.25 && b.y < 1.9) : (nearNet || b.y > 2.0) && b.y < (p.jp ? JUMP_TOP : 2.8);
-    if (d < (fastPass ? 1.25 : 1.45) && okH) aiHit(p, D, ST, 0, d);
-    else if (d < (fastPass ? 2.7 : 3.2) && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
+    const pr = partyOf().reach || 0;
+    if (d < (fastPass ? 1.25 : 1.45) + pr && okH) aiHit(p, D, ST, 0, d);
+    else if (d < (fastPass ? 2.7 : 3.2) + pr && b.y > 0.1 && b.y < 1.6 && (b.bounces >= 1 || nearNet)) {
       const pc = predictContact(p, 0.1);
       if (pc && pc.t < 0.01) {
-        if (d < (fastPass ? 1.95 : 2.25)) aiHit(p, D, ST, 1, d);
+        if (d < (fastPass ? 1.95 : 2.25) + pr) aiHit(p, D, ST, 1, d);
         else if (p.diveSeq !== S.hitSeq) { p.diveSeq = S.hitSeq; if (Math.random() < ({ '簡單': 0.15, '普通': 0.35, '困難': 0.55 }[D.name] ?? 0.35) * (fastPass ? 0.5 : 1)) aiHit(p, D, ST, 2, d); }
       }
     }
@@ -1958,7 +1976,7 @@ function hostRecvHit(m) {
   if (m.serve) {
     if (S.phase !== 'serveReady' || S.server !== 1) return;
     applyHitBall(1, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[1].fs++;
-    S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6);
+    S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock());
   } else {
     if (S.phase !== 'inPlay' || !b.act || b.lh === 1 || (b.serve && b.bounces === 0)) return;
     if (!S.pending && b.bounces > 1) return;
@@ -3254,7 +3272,7 @@ const LG = (() => {
     if (cur && !cur.end) finish('abandoned');
     curS = S; cur = blank();
     cur.mode = S.cfg.mode; cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
-    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; fT = fN = f30 = f20 = 0;
+    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; fT = fN = f30 = f20 = 0;
   }
   function finish(how) {
     if (!cur) return;
@@ -3323,7 +3341,7 @@ const LG = (() => {
       const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
       const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
       L1.push(`最近 ${ms.length} 場：`);
-      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%）`));
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%）`));
       const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
       ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
       const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -3365,7 +3383,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v51';
+const VERSION_TAG = 'v52';
 document.getElementById('verTag').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4551,7 +4569,8 @@ function update3D(dt) {
   // ball
   const bp = ballPos();
   if (bp) {
-    ballMesh.visible = true; ballMesh.position.set(bp.x, Math.max(BALL_R * 0.6, bp.y), bp.z);
+    const bk = partyOf().ball || 1;
+    ballMesh.visible = true; ballMesh.position.set(bp.x, Math.max(BALL_R * 0.6 * bk, bp.y + (bk - 1) * BALL_R * 0.8), bp.z);
     {
       const me = S.players[S.local]; let cue = 0;
       // Reacting to a light or a beep takes 150-300 ms, longer than the whole perfect window, so a cue that only
@@ -4576,7 +4595,8 @@ function update3D(dt) {
     if (L.squash && real) { L.squash.t -= dt; const v = V3(b.vx, b.vy, b.vz).normalize(); ballMesh.quaternion.setFromUnitVectors(UP, v.lengthSq() ? v : UP); ballMesh.scale.set(1.25, 0.65, 1.25); if (L.squash.t <= 0) L.squash = null; }
     else if (real && sp > 6) { const v = V3(b.vx, b.vy, b.vz).normalize(); ballMesh.quaternion.setFromUnitVectors(UP, v); const st = 1 + Math.min(0.55, sp / 70); ballMesh.scale.set(1 / Math.sqrt(st), st, 1 / Math.sqrt(st)); }
     else ballMesh.scale.set(1, 1, 1);
-    ballBlob.visible = true; const hgt = Math.max(0, bp.y); ballBlob.position.set(bp.x, 0.008, bp.z); const bs = 0.19 + hgt * 0.045; ballBlob.scale.set(bs, bs, 1); ballBlob.material.opacity = clamp(0.9 - hgt * 0.18, 0.15, 0.9);
+    if (bk !== 1) ballMesh.scale.multiplyScalar(bk);
+    ballBlob.visible = true; const hgt = Math.max(0, bp.y); ballBlob.position.set(bp.x, 0.008, bp.z); const bs = (0.19 + hgt * 0.045) * bk; ballBlob.scale.set(bs, bs, 1); ballBlob.material.opacity = clamp(0.9 - hgt * 0.18, 0.15, 0.9);
     if (real && !b.dead) { L.trail.push([bp.x, bp.y, bp.z]); if (L.trail.length > 9) L.trail.shift(); } else if (L.trail.length) L.trail.shift();
     const col = b.w > 0.5 ? '#ffbe3c' : b.w < -0.2 ? '#96d2ff' : '#d8ef3a';
     updateStreak(real && !b.dead ? L.trail.concat([[bp.x, bp.y, bp.z]]) : L.trail, col, L.replay ? 0.45 : clamp((sp - 9) / 22, 0, 1) * 0.85, clamp(sp * 0.05, 0.6, 2.2));
@@ -4908,7 +4928,7 @@ function renderScoreboard() {
   updateScoreboardTex();
   if (!S) return;
   const st = S.cfg.mode === 'ai' ? ` · ${aiStyle().name}${S.cfg.diff === 'auto' ? ` · 自動 ${S.adapt >= 0 ? '+' : ''}${Math.round(S.adapt * 100)}` : ''}` : '';
-  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.score.tb ? ' · 搶七' : ''}${st}`;
+  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · ' + PARTY[S.cfg.party].name : ''}${S.score.tb ? ' · 搶七' : ''}${st}`;
   for (let i = 0; i < 2; i++) {
     const row = $('#r' + i);
     row.querySelector('.srv i').classList.toggle('on', S.server === i && !S.score.done);
@@ -5316,14 +5336,14 @@ function enterGame() {
   buildCourt(S.cfg.surface); resize(); CAM.cur.pos.copy(CAM.base.pos); CAM.cur.tgt.copy(CAM.base.tgt); CAM.cur.fov = CAM.base.fov; L.rtrail = [[], []];
   renderScoreboard(); joyHome(); _act = '';
   $('#netTag').textContent = S.cfg.mode === 'ai' ? '' : (Net.kind === 'p2p' ? 'P2P' : 'Server');
-  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}`, true);
+  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
   tryFullscreen();
 }
 function exitGame() { L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   const style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
-  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface,
+  newMatch({ mode: 'ai', diff: settings.diff, style, format: settings.format, surface: settings.surface, party: settings.party,
     names: [settings.name, `AI·${STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
@@ -5331,16 +5351,16 @@ function startHost() {
   const server = Math.random() < 0.5 ? 0 : 1;
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
-  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, names: [settings.name, L.oppName], looks };
+  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, names: [settings.name, L.oppName], looks };
   const need = +settings.series || 1;
   if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
-  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, names: cfg.names, looks, series: L.series }, server });
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, names: cfg.names, looks, series: L.series }, server });
   newMatch(cfg, server); enterGame();
 }
 function startGuest(m) {
   const c = m.cfg || {};
   const lk = Array.isArray(c.looks) ? c.looks : [];
-  const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard',
+  const cfg = { mode: 'guest', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none',
     names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
     looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
   const sr = c.series; L.series = sr && [1, 2, 3].includes(sr.need) && Array.isArray(sr.s) ? { need: sr.need, s: [sr.s[0] | 0, sr.s[1] | 0], done: false } : null;
