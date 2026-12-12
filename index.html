@@ -113,6 +113,8 @@
   .gbtn .lb{font-size:calc(19px*var(--bs))}
   .gbtn.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(216,239,58,.9);filter:brightness(1.3)}
   .gbtn.hot{animation:hot .4s ease-in-out infinite alternate}
+  .gbtn.nope{animation:nope .26s ease-in-out}
+  @keyframes nope{0%,100%{translate:0}25%{translate:-5px 0;filter:saturate(.3)}75%{translate:5px 0;filter:saturate(.3)}}
 
   .gbtn.full{--rc:#ffd23a}
   .gbtn.overing{--rc:#ff7a3a}
@@ -436,7 +438,7 @@
   <h2>操作說明</h2>
   <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
   <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，但更容易失誤，時機要準。電腦版可按 L 取消蓄力。</p>
+  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>：球速快很多、上旋更重，<b>只要打到球就一定在界內</b>（會用掉半條氣勢；離球太遠還是會揮空）。電腦版可按 L 取消蓄力。</p>
   <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
   <p><b>跳殺</b>：球在頭頂時把殺球<b>蓄滿</b>再放開，或球高到站著搆不到（約 2.6 公尺以上），球員會<b>跳起來殺</b>，空中剪刀腳。跳殺打得到更高的球（約 3.4 公尺），角度更陡、球速更快。蓄力時球員會先屈膝、手指著球。</p>
   <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
@@ -598,7 +600,14 @@ const STYLES = {
   // the legend: comes forward a lot, very accurate first serve, slices the backhand, few errors
   leg:  { name: '傳奇單反', rush: 0.38, svv: 0.3, spin: 0.95, serveAdd: 0.09, agg: 0.58, cons: 0.06, errK: 0.85 }
 };
-const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead
+const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead (at the net)
+// how high a ball must be met before it becomes an overhead: at the net a head-high ball is put away, but from the
+// back of the court a real player takes a shoulder- to head-high bounce as a high topspin groundstroke and only
+// goes overhead when the ball is clearly above the head. Before, any ball over 1.82 m was smashed wherever the player
+// stood, so most smashes (69% of the player's, 91% of a friend's in two online matches) came from behind the
+// baseline and smashing out was the commonest error.
+const SMASH_Y_DEEP = 2.25;
+function smashY(p) { return lerp(SMASH_Y, SMASH_Y_DEEP, clamp((Math.abs(p.z) - 6.4) / 3.6, 0, 1)); }
 const POST_DRAG = 0.45, PLAYER_SPEED = 6.2, HUMAN_REACH = 1.85, HUMAN_ERR = 2.0;
 const SWING_T = 0.12;                // 放開到觸球的揮拍時間
 const METER_T = 1.0, METER_CATCH = 1.28;
@@ -745,9 +754,10 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   else if (type === 'dive') { depth = 6.0 + 3.5 * fwd; tx = aimW * 2.6; sp = 12 + 4 * q; margin = 0.6; w = 0.3; }
   else if (type === 'volley') { depth = 5.5 + 4.5 * fwd; tx = aimW * 3.2; sp = 14 + 7 * q + 3 * c; margin = 0.35; w = -0.35; }
   else { depth = 7.4 + 3.4 * fwd; tx = aimW * 3.3; sp = 18 + 9 * q + 9 * c; margin = 0.55; w = side === 'bh' ? 0.6 + 0.4 * c : 0.75 + 0.45 * c; }
-  // super shot (overcharged): much faster with heavy topspin so it still dips in; riskier
-  const sup = clamp((c - 1) / 0.7, 0, 1);
-  if (sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley')) {
+  // super shot (overcharged): much faster with heavy topspin, and it always lands in (the risk is in the timing
+  // and in spending the momentum bar, not in the result)
+  const sup = clamp((c - 1) / 0.7, 0, 1), supIn = sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley');
+  if (supIn) {
     sp *= 1 + 0.6 * sup; w += (type === 'flat' ? 0.9 : 1.45) * sup; margin *= 1 - 0.6 * sup;
   }
   c = Math.min(c, 1);
@@ -755,9 +765,10 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : type === 'tweener' ? 1.4 : 1) + 0.12;
   tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
+  if (supIn) { tx = clamp(tx, -(SW - 0.35), SW - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
   const tz = d * depth;
   if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * BALL_SPEED); else T /= BALL_SPEED;
-  const netMargin = margin - Math.abs(randn()) * err * 0.18;
+  const netMargin = supIn ? Math.max(0.15, margin) : margin - Math.abs(randn()) * err * 0.18;
   for (let k = 0; k < 50; k++) {
     const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g);
     const tn = (0 - b.z) / v.vz;
@@ -795,7 +806,7 @@ function applyHitBall(i, v, isServe) {
 }
 function doHit(p, type, mx, my, q, errScale, bias, c, side) {
   const b = S.ball;
-  if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > SMASH_Y) type = 'smash';
+  if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > smashY(p)) type = 'smash';
   const v = computeShot(p, type, mx, my, q, errScale, bias, c, side); v.typ = type;
   applyHitBall(p.i, v, false);
   S.hitSeq++; S.pending = null;
@@ -1220,8 +1231,8 @@ function localPress(side) {
   if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return inLog('P-' + S.phase);
   if (p.chg || p.down) return inLog(p.chg ? 'P-charging' : 'P-down');
   if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return inLog('P-noRacket'); }
-  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) return inLog('P-swinging');
-  if (S.time < (p.recover || 0)) return inLog('P-recover');              // still bringing the racket back after a swing at air
+  if (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) { btnNope(); return inLog('P-swinging'); }
+  if (S.time < (p.recover || 0)) { btnNope(); return inLog('P-recover'); }              // still bringing the racket back after a swing at air
   p.sw = null;
   if (S.phase === 'inPlay') LG.c('press');
   p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false }; inLog('P-ok');
@@ -1274,7 +1285,7 @@ function localRelease(side) {
       pen = a > 0 ? clamp(a / (isV ? 0.13 : 0.25), 0, 1) * (isV ? 0.55 : 0.45) : 0;
       timing = off > tw ? 'early' : off < -tw ? 'late' : 'ok';
     }
-    high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
+    high = pc.y > Math.max(2.0, smashY(p)) && (type === 'drive' || type === 'flat');
     // jump smash: a full charge on a high ball, or a ball too high to reach standing
     jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
     tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
@@ -1292,7 +1303,7 @@ function attemptLocalHit(p) {
   const w = p.sw; w.hit = true; w.th = w.t;
   const b = S.ball, reach = reachOf(p);
   const d = Math.hypot(b.x - p.x, b.z - p.z);
-  const smash = (w.type === 'drive' || w.type === 'flat') && b.y > SMASH_Y;
+  const smash = (w.type === 'drive' || w.type === 'flat') && b.y > smashY(p);
   const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
   if (!canHit(p) || b.y > (p.jp ? JUMP_TOP : 2.95) || tier === 3) {
     // a swing at air has to be recovered from (~0.4 s) before the next one: tapping as fast as possible no longer
@@ -1303,7 +1314,10 @@ function attemptLocalHit(p) {
       addPop(p, '揮空', w.timing === 'early' ? '放太早了' : w.timing === 'late' ? '放太晚了' : '離球太遠', '#ff8a6b');
       if (L.stats) L.stats.miss++;
       sfx.whoosh(); vibrate(6);
-    } else sfx.whoosh(0.5);
+    } else {
+      sfx.whoosh(0.5);
+      if (b.act && !b.dead && b.lh !== p.i && S.phase === 'inPlay' && p.i === S.local) addPop(p, '揮空', '來不及了：球已經離你很遠', '#ff8a6b');
+    }
     return;
   }
   const volley = !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);
@@ -1318,7 +1332,7 @@ function attemptLocalHit(p) {
   }
   let q = 1 - 0.5 * Math.pow(Math.min(d, reach) / reach, 2) - w.pen - sidePen;
   if (!volley && w.type === 'drive' && b.y < 0.25) q -= 0.15;
-  if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < 2.0) q -= 0.12;
+  if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < Math.max(2.0, smashY(p))) q -= 0.12;   // a high ball taken as a groundstroke is awkward
   let shot = smash ? 'smash' : volley ? 'volley' : tw ? 'tweener' : w.type;
   if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
   if (tier === 2 && !tw) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
@@ -1346,11 +1360,11 @@ function shotLabel(type, side, c) {
 function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
   const [lbl, col, cls, sub] = grade(q, w, awkward);
-  if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';
+  if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && c <= 1.05 && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';   // a super shot is never framed
   LG.hit(cls, type, w.timing, c > 1.05); L.lgCls = cls; inLog('H-' + cls);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
-    if ((type === 'drive' || type === 'flat') && S.ball.y > SMASH_Y) type = 'smash';
+    if ((type === 'drive' || type === 'flat') && S.ball.y > smashY(p)) type = 'smash';
     const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side); v.typ = type;
     applyHitBall(p.i, v, false);
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
@@ -1595,7 +1609,7 @@ function visState(p, dt, inst) {
       const rel = (pc.x - p.x) * rightSign(p);
       let side = want.replace('v', '') === 'bh' ? 'bh' : 'fh';
       if (side === 'fh' && rel < -0.35) side = 'bh'; else if (side === 'bh' && rel > 0.15) side = 'fh';
-      want = pc.y > 2.05 ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
+      want = pc.y > Math.max(2.05, smashY(p)) ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
       tg = v.ss >= 0 && v.ss < 0.15 ? 0 : 1;   // the turn starts as the split step lands
       // stance: stretched wide, running sideways or a high ball -> open stance; otherwise step in (neutral)
       const latRun = Math.abs(p.vbx || 0) * clamp(p.mv / 4, 0, 1);
@@ -1740,7 +1754,7 @@ function aiUpdate(p, dt) {
         tx = p.plan.x + p.errX * k; tz = p.plan.z + p.errZ * k;
         const est = p.plan.tAbs - S.time;
         if (!p.sw && est < 0.3 && est > -0.05) {
-          let kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          let kind = p.plan.y > Math.max(2.05, smashY(p)) ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
           // jump smash when the ball is too high to reach standing, sometimes just for show
           // a lob is decided here (smash it or float it back) so a jump is only ever followed by a smash
           p.lobDec = b.lob ? Math.random() < (D.lobSmash ?? 0.5) : null;
@@ -3348,7 +3362,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v47';
+const VERSION_TAG = 'v50';
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
@@ -3388,6 +3402,9 @@ function playClip(c, speed) {
   S.phase = 'pointOver'; S.timer = 1e6; L.trail = [];
   return true;
 }
+// a press that cannot start a swing (still swinging, or recovering from a swing at air) used to do nothing at all,
+// which reads as "the button didn't work": the button now gives a short shake
+function btnNope() { const b = document.getElementById('bFH'); if (!b) return; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); }
 function inLog(k) { if (S) { (L.inLog || (L.inLog = [])).push([+S.time.toFixed(2), k]); if (L.inLog.length > 60) L.inLog.shift(); } }
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
@@ -5527,7 +5544,14 @@ function releaseAllControls() {
   if (typeof smashUp === 'function') smashUp();
 }
 for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
-  addEventListener(ev, e => { touchesOn = e.touches ? e.touches.length : 0; if (!touchesOn && ev !== 'touchstart' && ev !== 'touchmove') releaseAllControls(); }, { passive: true, capture: true });
+  addEventListener(ev, e => {
+    touchesOn = e.touches ? e.touches.length : 0; if (!touchesOn && ev !== 'touchstart' && ev !== 'touchmove') releaseAllControls();
+    // for "pressed but nothing happened" reports: a tap during a rally that landed on no control (screen % position)
+    if (ev === 'touchstart' && S && S.phase === 'inPlay' && !L.paused) for (const t of e.changedTouches || []) {
+      const el = t.target && t.target.closest ? t.target.closest('.gbtn, #joyZone, button') : null;
+      if (!el) inLog('T-off@' + Math.round(t.clientX / innerWidth * 100) + ',' + Math.round(t.clientY / innerHeight * 100));
+    }
+  }, { passive: true, capture: true });
 addEventListener('pointerup', e => { if (e.pointerType === 'touch' && e.pointerId === joyId) joyEnd(e); }, true);
 addEventListener('pointercancel', e => { if (e.pointerId === joyId) joyEnd(e); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { touchesOn = 0; releaseAllControls(); } });
