@@ -600,7 +600,14 @@ const STYLES = {
   // the legend: comes forward a lot, very accurate first serve, slices the backhand, few errors
   leg:  { name: '傳奇單反', rush: 0.38, svv: 0.3, spin: 0.95, serveAdd: 0.09, agg: 0.58, cons: 0.06, errK: 0.85 }
 };
-const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead
+const SMASH_Y = 1.82;   // a ball above this at contact is hit as an overhead (at the net)
+// how high a ball must be met before it becomes an overhead: at the net a head-high ball is put away, but from the
+// back of the court a real player takes a shoulder- to head-high bounce as a high topspin groundstroke and only
+// goes overhead when the ball is clearly above the head. Before, any ball over 1.82 m was smashed wherever the player
+// stood, so most smashes (69% of the player's, 91% of a friend's in two online matches) came from behind the
+// baseline and smashing out was the commonest error.
+const SMASH_Y_DEEP = 2.25;
+function smashY(p) { return lerp(SMASH_Y, SMASH_Y_DEEP, clamp((Math.abs(p.z) - 6.4) / 3.6, 0, 1)); }
 const POST_DRAG = 0.45, PLAYER_SPEED = 6.2, HUMAN_REACH = 1.85, HUMAN_ERR = 2.0;
 const SWING_T = 0.12;                // 放開到觸球的揮拍時間
 const METER_T = 1.0, METER_CATCH = 1.28;
@@ -797,7 +804,7 @@ function applyHitBall(i, v, isServe) {
 }
 function doHit(p, type, mx, my, q, errScale, bias, c, side) {
   const b = S.ball;
-  if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > SMASH_Y) type = 'smash';
+  if ((type === 'drive' || type === 'flat' || type === 'volley') && b.y > smashY(p)) type = 'smash';
   const v = computeShot(p, type, mx, my, q, errScale, bias, c, side); v.typ = type;
   applyHitBall(p.i, v, false);
   S.hitSeq++; S.pending = null;
@@ -1276,7 +1283,7 @@ function localRelease(side) {
       pen = a > 0 ? clamp(a / (isV ? 0.13 : 0.25), 0, 1) * (isV ? 0.55 : 0.45) : 0;
       timing = off > tw ? 'early' : off < -tw ? 'late' : 'ok';
     }
-    high = pc.y > 2.0 && (type === 'drive' || type === 'flat');
+    high = pc.y > Math.max(2.0, smashY(p)) && (type === 'drive' || type === 'flat');
     // jump smash: a full charge on a high ball, or a ball too high to reach standing
     jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
     tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
@@ -1294,7 +1301,7 @@ function attemptLocalHit(p) {
   const w = p.sw; w.hit = true; w.th = w.t;
   const b = S.ball, reach = reachOf(p);
   const d = Math.hypot(b.x - p.x, b.z - p.z);
-  const smash = (w.type === 'drive' || w.type === 'flat') && b.y > SMASH_Y;
+  const smash = (w.type === 'drive' || w.type === 'flat') && b.y > smashY(p);
   const tier = d <= reach ? 0 : d <= reach + 0.75 ? 1 : (d <= reach + 1.75 && b.y < 1.5 && !smash) ? 2 : 3;
   if (!canHit(p) || b.y > (p.jp ? JUMP_TOP : 2.95) || tier === 3) {
     // a swing at air has to be recovered from (~0.4 s) before the next one: tapping as fast as possible no longer
@@ -1323,7 +1330,7 @@ function attemptLocalHit(p) {
   }
   let q = 1 - 0.5 * Math.pow(Math.min(d, reach) / reach, 2) - w.pen - sidePen;
   if (!volley && w.type === 'drive' && b.y < 0.25) q -= 0.15;
-  if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < 2.0) q -= 0.12;
+  if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < Math.max(2.0, smashY(p))) q -= 0.12;   // a high ball taken as a groundstroke is awkward
   let shot = smash ? 'smash' : volley ? 'volley' : tw ? 'tweener' : w.type;
   if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
   if (tier === 2 && !tw) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
@@ -1355,7 +1362,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   LG.hit(cls, type, w.timing, c > 1.05); L.lgCls = cls; inLog('H-' + cls);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
-    if ((type === 'drive' || type === 'flat') && S.ball.y > SMASH_Y) type = 'smash';
+    if ((type === 'drive' || type === 'flat') && S.ball.y > smashY(p)) type = 'smash';
     const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side); v.typ = type;
     applyHitBall(p.i, v, false);
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
@@ -1600,7 +1607,7 @@ function visState(p, dt, inst) {
       const rel = (pc.x - p.x) * rightSign(p);
       let side = want.replace('v', '') === 'bh' ? 'bh' : 'fh';
       if (side === 'fh' && rel < -0.35) side = 'bh'; else if (side === 'bh' && rel > 0.15) side = 'fh';
-      want = pc.y > 2.05 ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
+      want = pc.y > Math.max(2.05, smashY(p)) ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
       tg = v.ss >= 0 && v.ss < 0.15 ? 0 : 1;   // the turn starts as the split step lands
       // stance: stretched wide, running sideways or a high ball -> open stance; otherwise step in (neutral)
       const latRun = Math.abs(p.vbx || 0) * clamp(p.mv / 4, 0, 1);
@@ -1745,7 +1752,7 @@ function aiUpdate(p, dt) {
         tx = p.plan.x + p.errX * k; tz = p.plan.z + p.errZ * k;
         const est = p.plan.tAbs - S.time;
         if (!p.sw && est < 0.3 && est > -0.05) {
-          let kind = p.plan.y > 2.05 ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          let kind = p.plan.y > Math.max(2.05, smashY(p)) ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
           // jump smash when the ball is too high to reach standing, sometimes just for show
           // a lob is decided here (smash it or float it back) so a jump is only ever followed by a smash
           p.lobDec = b.lob ? Math.random() < (D.lobSmash ?? 0.5) : null;
@@ -3353,7 +3360,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v48';
+const VERSION_TAG = 'v49';
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
   const s = JSON.stringify(obj);
