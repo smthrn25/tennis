@@ -706,17 +706,23 @@ function mateUpdate(m, dt) {
   // home: in the net zone of the half the main player is not covering, shading toward the ball
   let hx = clamp(-Math.sign(main.x || 1) * 2.2 + (b.x - main.x) * 0.15, -4.5, 4.5), hz = m.s * 3.4;
   const incoming = b.act && !b.dead && b.lh >= 0 && b.lh !== m.i && !b.serve;
-  if (incoming && b.bounces === 0 && !(m.sw && !m.sw.hit) && !m.down && !m.dv) {
-    if (m.seenSeq !== S.hitSeq) { m.seenSeq = S.hitSeq; m.poach = Math.random() < 0.3; }   // goes for some balls, not all
-    const pc = predictContact(m, 1.1, 2.9), half = Math.sign(m.x || 1);
-    // poach: a ball in the air passing close, in its own half, in front of the service line
-    if (pc && pc.bounces === 0 && Math.abs(pc.z) < 6.2 && pc.x * half > -0.4 && (m.poach || Math.hypot(pc.x - m.x, pc.z - m.z) < 0.6)
-      && Math.hypot(pc.x - m.x, pc.z - m.z) < MATE_D.reach + MATE_D.speed * pc.t * 0.4) {
-      hx = pc.x - rightSign(m) * 0.5; hz = pc.z;
-      const d = Math.hypot(b.x - m.x, b.z - m.z);
-      if (d < MATE_D.reach && b.y > 0.3 && b.y < 2.9 && canHit(m)) {
-        const D = Object.assign({}, aiD(), { whiff: 0.04, shank: 0.04, float: 0.1 }), ST = STYLES.net;
-        aiHit(m, D, ST, 0, d); return;
+  if (incoming && !(m.sw && !m.sw.hit) && !m.down && !m.dv) {
+    if (m.seenSeq !== S.hitSeq) { m.seenSeq = S.hitSeq; m.poach = Math.random() < 0.3; }   // goes for some air balls, not all
+    const pc = predictContact(m, 1.6, 2.9);
+    if (pc) {
+      const half = Math.sign(m.x || 1), mainPc = predictContact(main, 1.6, 2.9);
+      // poach in the air in its own half; and any ball (after the bounce too) that comes closer to it than to the
+      // other player of the team - before, balls bouncing right beside it were left to the player at the back
+      const air = pc.bounces === 0 && Math.abs(pc.z) < 6.2 && pc.x * half > -0.4 && (m.poach || pc.d < 0.6);
+      const mine = !mainPc || pc.d < mainPc.d * 0.75 || mainPc.d > 3.2;
+      if ((air || mine) && pc.d < MATE_D.reach + MATE_D.speed * pc.t * 0.75) {
+        hx = pc.x - rightSign(m) * 0.5; hz = pc.z;
+        const d = Math.hypot(b.x - m.x, b.z - m.z);
+        const okH = b.bounces === 0 ? b.y > 0.12 && b.y < 2.9 : b.y > 0.2 && b.y < 1.9;   // low ones as half-volleys
+        if (d < MATE_D.reach && okH && canHit(m)) {
+          const D = Object.assign({}, aiD(), { whiff: 0.04, shank: 0.04, float: 0.1 }), ST = STYLES.net;
+          aiHit(m, D, ST, 0, d); return;
+        }
       }
     }
   }
@@ -3550,7 +3556,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v63';
+const VERSION_TAG = 'v64';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
