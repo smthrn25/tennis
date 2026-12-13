@@ -17,7 +17,9 @@
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:#fff;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
     touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  body{position:fixed;inset:0}   /* home-screen apps have ignored overflow:hidden on the body (WebKit 220908): pin it */
+  body{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh}   /* home-screen apps have ignored overflow:hidden on the body (WebKit 220908): pin it.
+     Sized like the screens, not inset:0 - in the portrait home-screen app inset:0 made the body only as tall as the short
+     window iOS reports (793 of 852), and its overflow:hidden then cut off the bottom of every screen: a dark strip. */
   #gl,#cv{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:block}
   #vig{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
   button{font:inherit;color:inherit;cursor:pointer}
@@ -3493,7 +3495,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v59';
+const VERSION_TAG = 'v60';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
