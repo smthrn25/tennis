@@ -17,14 +17,14 @@
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:#fff;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
     touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  body{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh}   /* home-screen apps have ignored overflow:hidden on the body (WebKit 220908): pin it.
+  body{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%)}   /* home-screen apps have ignored overflow:hidden on the body (WebKit 220908): pin it.
      Sized like the screens, not inset:0 - in the portrait home-screen app inset:0 made the body only as tall as the short
      window iOS reports (793 of 852), and its overflow:hidden then cut off the bottom of every screen: a dark strip. */
   #gl,#cv{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:block}
   #vig{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
   button{font:inherit;color:inherit;cursor:pointer}
   input{font:inherit}
-  .screen{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh;display:none;align-items:center;justify-content:center;z-index:30;
+  .screen{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:none;align-items:center;justify-content:center;z-index:30;
     background:linear-gradient(180deg,rgba(6,16,12,.55),rgba(6,16,12,.85));overflow-y:auto;touch-action:pan-y;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
   .screen.on{display:flex}
@@ -183,7 +183,7 @@
   .kpKeys button{height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);font-size:16px;font-weight:800}
   .kpKeys button:active{background:rgba(215,242,60,.35)}
   .kpBox .row .btn{height:40px;margin:8px 0 4px}
-  #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
+  #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
   #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
@@ -194,6 +194,11 @@
     --ball:radial-gradient(circle at 34% 28%,#f7ffa6 0,#e0f43e 30%,#c4dd1e 62%,#93ad0c 100%);--seam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M15 12 C40 33 40 67 15 88' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' opacity='.92'/%3E%3Cpath d='M85 12 C60 33 60 67 85 88' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' opacity='.92'/%3E%3C/svg%3E");
     --blur:blur(14px) saturate(150%)}
   html,body{background:var(--ink);letter-spacing:.01em}
+  /* Portrait home-screen app on iOS: the page is only given 793 of the 852 pt (fixed layers are cut off there), but
+     the page background still paints the strip below. Paint it in the colours of the bottom of the menu, so the
+     strip reads as part of the menu; in a match the rotate screen's colour. */
+  html{background:linear-gradient(90deg,#112b29 0%,#1e4839 100%)}
+  html:has(body.ingame){background:#0b1a14}
   .screen{background:linear-gradient(110deg,rgba(7,18,27,.94) 0%,rgba(7,18,27,.72) 42%,rgba(7,18,27,.38) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%230e2a20'/%3E%3Cpolygon points='-98640,60688 100240,60688 1056,276 544,276' fill='%232c6a4c'/%3E%3Cpolygon points='180,877 1420,877 956,311 644,311' fill='%232b5d97'/%3E%3Cline x1='180' y1='877' x2='644' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1420' y1='877' x2='956' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='335' y1='877' x2='683' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='1265' y1='877' x2='917' y2='311' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='180' y1='877' x2='1420' y2='877' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='644' y1='311' x2='956' y2='311' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='524' y1='569' x2='1076' y2='569' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='658' y1='350' x2='942' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='569' x2='800' y2='350' stroke='%23fff' stroke-width='3' opacity='1'/%3E%3Cline x1='800' y1='877' x2='800' y2='850' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cline x1='800' y1='311' x2='800' y2='312' stroke='%23fff' stroke-width='4' opacity='1'/%3E%3Cpolygon points='509,376 800,383 1091,376 1091,425 509,425' fill='%23000' opacity='.45'/%3E%3Cpolyline points='509,376 800,383 1091,376' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='509' y1='425' x2='509' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3Cline x1='1091' y1='425' x2='1091' y2='376' stroke='%23ddd' stroke-width='5' opacity='1'/%3E%3C/svg%3E") center 60%/cover no-repeat}
   .card{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);border-radius:22px;
     padding:20px 22px 16px;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -3495,7 +3500,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v60';
+const VERSION_TAG = 'v61';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4423,8 +4428,10 @@ function standaloneApp() { try { return !!navigator.standalone || ((matchMedia('
 const lvProbe = (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:100lvw;height:100lvh;visibility:hidden;pointer-events:none;z-index:-1'; document.body.appendChild(d); return d; })();
 function viewSize() {
   let w = innerWidth, h = innerHeight;
-  if (standaloneApp()) { const ph = lvProbe.offsetHeight, pw = lvProbe.offsetWidth; if (ph > h && ph - h < 120) h = ph; if (pw > w && pw - w < 120) w = pw; }
-  if (standaloneApp() && screen.width && screen.height) {
+  // only in landscape: in portrait the extra height lies in a strip the page cannot draw into (v59/v60 stretched
+  // into it and the bottom of every screen, the version label included, was cut off)
+  if (w > h && standaloneApp()) { const ph = lvProbe.offsetHeight, pw = lvProbe.offsetWidth; if (ph > h && ph - h < 120) h = ph; if (pw > w && pw - w < 120) w = pw; }
+  if (w > h && standaloneApp() && screen.width && screen.height) {
     const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
     const sw = w > h ? big : small, sh = w > h ? small : big;
     if (h < sh && sh - h < 90) { h = sh; if (!L.vpFixed) { L.vpFixed = true; LG.c('vpFix'); } }
