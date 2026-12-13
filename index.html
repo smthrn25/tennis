@@ -22,7 +22,7 @@
   #vig{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 100%)}
   button{font:inherit;color:inherit;cursor:pointer}
   input{font:inherit}
-  .screen{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);display:none;align-items:center;justify-content:center;z-index:30;
+  .screen{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh;display:none;align-items:center;justify-content:center;z-index:30;
     background:linear-gradient(180deg,rgba(6,16,12,.55),rgba(6,16,12,.85));overflow-y:auto;touch-action:pan-y;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
   .screen.on{display:flex}
@@ -181,7 +181,7 @@
   .kpKeys button{height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);font-size:16px;font-weight:800}
   .kpKeys button:active{background:rgba(215,242,60,.35)}
   .kpBox .row .btn{height:40px;margin:8px 0 4px}
-  #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
+  #rotate{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);min-height:100lvh;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1a14;text-align:center;padding:30px}
   #rotate .ph{width:46px;height:78px;border:3px solid #fff;border-radius:9px;margin-bottom:18px;animation:rot 2s ease-in-out infinite}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait) and (max-width:900px){ body.ingame #rotate{display:flex} }
@@ -3493,7 +3493,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v58';
+const VERSION_TAG = 'v59';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4416,8 +4416,12 @@ function fitCamera(side) {
 // status-bar height, leaving a dark strip under the game (and the controls squeezed above it). In the
 // standalone app the real window is the whole screen, so trust the screen size when the gap is that small.
 function standaloneApp() { try { return !!navigator.standalone || ((matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) && /iPhone|iPad|Android/.test(navigator.userAgent)); } catch (e) { return false; } }
+// a hidden 100lvh x 100lvw box: the "large viewport" is the whole area the page can draw in, which in the
+// home-screen app is the full screen even when innerHeight comes back short (portrait on iOS 18: 793 of 852)
+const lvProbe = (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:100lvw;height:100lvh;visibility:hidden;pointer-events:none;z-index:-1'; document.body.appendChild(d); return d; })();
 function viewSize() {
   let w = innerWidth, h = innerHeight;
+  if (standaloneApp()) { const ph = lvProbe.offsetHeight, pw = lvProbe.offsetWidth; if (ph > h && ph - h < 120) h = ph; if (pw > w && pw - w < 120) w = pw; }
   if (standaloneApp() && screen.width && screen.height) {
     const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
     const sw = w > h ? big : small, sh = w > h ? small : big;
