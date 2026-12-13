@@ -429,7 +429,7 @@
   <label class="f">體型</label>
   <div class="seg" data-lookseg="build"><button data-v="slim">精瘦</button><button data-v="std">標準</button><button data-v="strong">壯碩</button></div>
   <label class="f">體態</label>
-  <div class="seg" data-lookseg="fig"><button data-v="m">男</button><button data-v="f">女</button></div>
+  <div class="seg" data-lookseg="fig"><button data-v="m">男</button><button data-v="f">女</button><button data-v="cat">貓</button></div>
   <label class="f">髮型</label>
   <div class="seg" data-lookseg="hs"><button data-v="short">短髮</button><button data-v="swept">往後梳</button><button data-v="pony">馬尾</button><button data-v="bun">包頭</button></div>
   <label class="f">下身</label>
@@ -582,7 +582,7 @@ function sanitizeLook(l, def) {
   o.head = ['band', 'bandana', 'cap', 'none'].includes(l.head) ? l.head : def.head;
   o.bh = ['1', '2'].includes(l.bh) ? l.bh : (def.bh || '2');
   o.build = ['slim', 'std', 'strong'].includes(l.build) ? l.build : (def.build || 'std');
-  o.fig = ['m', 'f'].includes(l.fig) ? l.fig : (def.fig || 'm');
+  o.fig = ['m', 'f', 'cat'].includes(l.fig) ? l.fig : (def.fig || 'm');
   o.hs = ['short', 'swept', 'pony', 'bun'].includes(l.hs) ? l.hs : (def.hs || 'short');
   o.leg = l.leg === '1' ? '1' : undefined;
   o.bot = ['shorts', 'skirt'].includes(l.bot) ? l.bot : (def.bot || 'shorts');
@@ -3556,7 +3556,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v64';
+const VERSION_TAG = 'v65';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4080,6 +4080,7 @@ function makePlayerMesh(pal) {
   makeHead(P, pal, mats);
   }
   const rk = makeRacket(mats); g.add(rk); P.racket = rk;
+  if (pal.fig === 'cat') P.cat = makeCat(pal);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.56, 40), ringMat('#d8ef3a')); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring); P.chgRing = ring;
   return P;
 }
@@ -4093,7 +4094,7 @@ function setPlayerPal(P, pal) {
   if (m.shorts.userData.rim) m.shorts.userData.rim.value.copy(clothRim(pal.shorts));
 }
 function disposePlayerMesh(P) {
-  if (!P) return; scene.remove(P.g); scene.remove(P.chgRing);
+  if (!P) return; scene.remove(P.g); scene.remove(P.chgRing); if (P.cat) { scene.remove(P.cat.g); P.cat.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   P.g.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); if (o.material && o.material.userData && o.material.userData.real) o.material.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); });
   for (const k in P.mats) P.mats[k].dispose();
 }
@@ -4111,6 +4112,66 @@ function setLimb(mesh, A, B, k, F) {
   _m.setPosition((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
   mesh.matrix.copy(_m); mesh.matrixWorldNeedsUpdate = true;
 }
+/* ---- the cat: a cat holding the racket in its mouth. The human body still runs underneath (hidden), so the
+   racket - and the hitting - is exactly where the hand would hold it; the cat's mouth is put on the grip and the
+   body stretches from the hips on the court up to it (a leaping cat on high balls). ---- */
+function makeCat(pal) {
+  const g = new THREE.Group(); scene.add(g);
+  const furC = new THREE.Color(pal.hair).lerp(new THREE.Color('#e8a25a'), pal.hair === '#d9d9d9' ? 0 : 0.35);
+  const fur = stdMat(furC, { roughness: 0.9 }), belly = stdMat(furC.clone().lerp(new THREE.Color('#ffffff'), 0.55), { roughness: 0.9 });
+  const dark = stdMat('#1a1410', { roughness: 0.3 }), pink = stdMat('#f29aa8', { roughness: 0.6 }), vest = stdMat(pal.shirt, { roughness: 0.8 });
+  const sph = (r, m) => shadowed(new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m), true, false);
+  const cyl = (r, m) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, 1, 12), m), true, false);
+  const C = { g, torso: sph(1, fur), chest: sph(1, belly), vest: shadowed(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true), vest), true, false), head: new THREE.Group(),
+    legs: [0, 1, 2, 3].map(() => cyl(0.035, fur)), paws: [0, 1, 2, 3].map(() => sph(0.045, belly)), tail: [0, 1, 2, 3, 4].map(i => cyl(0.03 - i * 0.003, fur)) };
+  vest.side = THREE.DoubleSide;
+  g.add(C.torso, C.chest, C.vest, C.head, ...C.legs, ...C.paws, ...C.tail);
+  const h = C.head; h.add(sph(0.12, fur)); const muz = sph(0.06, belly); muz.position.set(0, -0.035, 0.09); muz.scale.set(1.15, 0.8, 0.9); h.add(muz);
+  const nose = sph(0.016, pink); nose.position.set(0, -0.005, 0.145); h.add(nose);
+  for (const sx of [-1, 1]) {
+    const ear = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.11, 4), fur), true, false); ear.position.set(sx * 0.07, 0.11, -0.01); ear.rotation.set(-0.15, 0, -sx * 0.35); h.add(ear);
+    const inEar = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 4), pink); inEar.position.set(sx * 0.068, 0.1, 0.008); inEar.rotation.copy(ear.rotation); h.add(inEar);
+    const eye = sph(0.022, dark); eye.position.set(sx * 0.045, 0.025, 0.1); h.add(eye);
+    for (const k of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.14, 4), dark); w.position.set(sx * 0.1, -0.03 + k * 0.012, 0.1); w.rotation.set(0, 0, Math.PI / 2 + sx * k * 0.12); h.add(w); }
+  }
+  return C;
+}
+const _cu = V3(0, 1, 0);
+function placeSeg(m, A, B, r) {   // a cylinder between two points with radius scale r
+  const d = _t1.subVectors(B, A), len = d.length() || 1e-4; m.position.copy(A).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(_cu, d.multiplyScalar(1 / len)); m.scale.set(r, len, r);
+}
+function poseCat(P, p, dt) {
+  const C = P.cat;
+  // hide the human body, keep only the racket
+  P.g.traverse(o => { if (o.isMesh && o !== P.racket && !isInRacket(o, P.racket)) o.visible = false; });
+  const mouth = V3().setFromMatrixPosition(P.racket.matrix);
+  const fw = fwdSign(p), root = V3(p.x, 0, p.z);
+  let fwd = V3(mouth.x - p.x, 0, mouth.z - p.z); if (fwd.length() < 0.2) fwd.set(0, 0, fw); fwd.normalize();
+  const hip = root.clone().addScaledVector(fwd, -0.28); hip.y = 0.3;
+  const head = mouth.clone().addScaledVector(fwd, -0.1); head.y += 0.04;
+  const sh = head.clone().lerp(hip, 0.22); sh.y = Math.max(sh.y - 0.06, 0.3);
+  // torso and chest
+  const tl = Math.hypot(sh.x - hip.x, sh.y - hip.y, sh.z - hip.z) || 0.3, mid = hip.clone().lerp(sh, 0.5);
+  C.torso.position.copy(mid); C.torso.quaternion.setFromUnitVectors(_cu, V3().subVectors(sh, hip).normalize()); C.torso.scale.set(0.15, tl * 0.62, 0.17);
+  C.chest.position.copy(sh).lerp(mid, 0.25); C.chest.quaternion.copy(C.torso.quaternion); C.chest.scale.set(0.13, 0.15, 0.15);
+  C.vest.position.copy(mid).lerp(sh, 0.2); C.vest.quaternion.copy(C.torso.quaternion); C.vest.scale.set(0.162, Math.min(0.28, tl * 0.4), 0.18);
+  C.head.position.copy(head); C.head.lookAt(head.clone().add(fwd.clone().multiplyScalar(1)).setY(head.y - 0.05));
+  // legs: hind legs stand on the court; front legs reach for the court, or hang forward when it leaps high
+  const side = V3(-fwd.z, 0, fwd.x), run = Math.sin(p.run || 0) * clamp((p.mv || 0) / 3, 0, 1) * 0.12;
+  const legs = [[hip, -1, run], [hip, 1, -run], [sh, -1, -run], [sh, 1, run]];
+  legs.forEach(([top, sx, sw], i) => {
+    const A = top.clone().addScaledVector(side, sx * 0.08);
+    let F = A.clone().addScaledVector(fwd, sw); F.y = Math.max(0.04, 0);
+    if (i >= 2 && A.y > 0.55) F = A.clone().addScaledVector(fwd, 0.18).setY(A.y - 0.3);   // up in the air: paws forward
+    placeSeg(C.legs[i], A, F, 1); C.paws[i].position.copy(F);
+  });
+  // tail: curls up behind, swishing
+  const tt = (S ? S.time : 0) * 3.2; let a = hip.clone().addScaledVector(fwd, -0.12);
+  C.tail.forEach((m, i) => { const b = a.clone().addScaledVector(fwd, -0.09).addScaledVector(side, Math.sin(tt + i * 0.8) * 0.05); b.y += 0.08 + i * 0.012; placeSeg(m, a, b, 1); a = b; });
+  P.headTop = head.clone().setY(head.y + 0.2);
+}
+function isInRacket(o, rk) { for (let q = o; q; q = q.parent) if (q === rk) return true; return false; }
 function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   if (P.real) { updateRealPlayer(P, p, sk, kb, dt); return; }
   const rs = rightSign(p), fw = fwdSign(p);
@@ -4739,6 +4800,7 @@ function update3D(dt) {
     const P = playerMeshes[p.mi ?? p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
+    if (P.cat) poseCat(P, p, dt);
     { const cd = contactDecals[p.mi ?? p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
       const sc = (0.95 + up * 0.6) * (P.g.scale.x || 1); cd.scale.set(sc, sc * 0.8, 1); cd.material.opacity = clamp(1 - up / 1.1, 0, 1); }
     if (P.real) { updateTails(P, dt); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
@@ -5701,12 +5763,14 @@ function drawLookPreview() {
   }
   const key = JSON.stringify(myLook);
   if (prevR.key !== key) {
-    if (prevR.P) { prevR.sc.remove(prevR.P.g); prevR.P.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    if (prevR.P) { prevR.sc.remove(prevR.P.g); prevR.P.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (prevR.P.cat) prevR.sc.remove(prevR.P.cat.g); }
     const Pm = makePlayerMesh(palFrom(myLook)); scene.remove(Pm.g); scene.remove(Pm.chgRing); prevR.sc.add(Pm.g);
+    if (Pm.cat) { scene.remove(Pm.cat.g); prevR.sc.add(Pm.cat.g); }
     prevR.P = Pm; prevR.key = key;
   }
   const fake = mkPlayer(0, -1); fake.x = 0; fake.z = 0; fake.mv = 0;
   updatePlayerMesh(prevR.P, fake, skeleton(fake, 0), 1);
+  if (prevR.P.cat) poseCat(prevR.P, fake, 0);
   prevR.r.render(prevR.sc, prevR.cam);
 }
 $('#inName').value = settings.name;
