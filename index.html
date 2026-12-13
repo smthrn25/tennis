@@ -364,6 +364,8 @@
   <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
   <label class="f">風</label>
   <div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風（每兩局變一次）</button></div>
+  <label class="f">單打／雙打</label>
+  <div class="seg" data-key="doubles"><button data-v="0">單打</button><button data-v="1">雙打（你＋AI 隊友）</button></div>
   <label class="f">派對模式</label>
   <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
   <p class="tiny">派對模式：超快球＝每一球快約三成；大球＝球變大、變慢，比較容易打到；無限超級重擊＝不用氣勢就能打超級重擊（AI 也一樣）。搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
@@ -563,7 +565,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), wind: store.get('wind', '0')
+  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -683,6 +685,44 @@ const L = {
 };
 const input = { mx: 0, my: 0, jx: 0, jy: 0, keys: {} };
 
+/* ---- doubles (vs the AI): each side gets a second player at the net. A partner has the same i as its team
+   (so every "whose ball is it" check works on teams), a mesh index mi (2/3) and mate = true. The main players
+   serve and receive; the partners play the net: they poach volleys and overheads in their half. ---- */
+function allP() { return S && S.mates ? S.players.concat(S.mates) : (S ? S.players : []); }
+function courtW() { return S && S.cfg.doubles ? DW : SW; }
+function mateLook(l) { return Object.assign({}, l, { hair: l.hair === '#1a1410' ? '#4a3020' : '#1a1410', skin: l.skin === '#d9a07a' ? '#f1c9a5' : '#d9a07a', hs: l.hs === 'short' ? 'swept' : 'short', head: 'none' }); }
+function placeMates() {
+  if (!S.mates) return;
+  for (const m of S.mates) {
+    const main = S.players[m.i], srvTeam = S.server === m.i;
+    m.x = -Math.sign(main.x || 1) * 2.4; m.z = m.s * (srvTeam ? 3.6 : 6.6);
+    m.sw = null; m.chg = null; m.lg = null; m.dv = null; m.jp = null; m.down = false; m.plan = null; m.px = m.x; m.pz = m.z; m.toss = 0;
+  }
+}
+const MATE_D = { reach: 1.5, speed: 5.4 };
+function mateUpdate(m, dt) {
+  const b = S.ball, main = S.players[m.i];
+  if (S.phase !== 'inPlay') { stepMove(m, 0, 0, dt); return; }
+  // home: in the net zone of the half the main player is not covering, shading toward the ball
+  let hx = clamp(-Math.sign(main.x || 1) * 2.2 + (b.x - main.x) * 0.15, -4.5, 4.5), hz = m.s * 3.4;
+  const incoming = b.act && !b.dead && b.lh >= 0 && b.lh !== m.i && !b.serve;
+  if (incoming && b.bounces === 0 && !(m.sw && !m.sw.hit) && !m.down && !m.dv) {
+    if (m.seenSeq !== S.hitSeq) { m.seenSeq = S.hitSeq; m.poach = Math.random() < 0.3; }   // goes for some balls, not all
+    const pc = predictContact(m, 1.1, 2.9), half = Math.sign(m.x || 1);
+    // poach: a ball in the air passing close, in its own half, in front of the service line
+    if (pc && pc.bounces === 0 && Math.abs(pc.z) < 6.2 && pc.x * half > -0.4 && (m.poach || Math.hypot(pc.x - m.x, pc.z - m.z) < 0.6)
+      && Math.hypot(pc.x - m.x, pc.z - m.z) < MATE_D.reach + MATE_D.speed * pc.t * 0.4) {
+      hx = pc.x - rightSign(m) * 0.5; hz = pc.z;
+      const d = Math.hypot(b.x - m.x, b.z - m.z);
+      if (d < MATE_D.reach && b.y > 0.3 && b.y < 2.9 && canHit(m)) {
+        const D = Object.assign({}, aiD(), { whiff: 0.04, shank: 0.04, float: 0.1 }), ST = STYLES.net;
+        aiHit(m, D, ST, 0, d); return;
+      }
+    }
+  }
+  const dx = hx - m.x, dz = hz - m.z, dd = Math.hypot(dx, dz), v = Math.min(MATE_D.speed, dd * 5);
+  stepMove(m, dd > 0.05 ? dx / dd * v : 0, dd > 0.05 ? dz / dd * v : 0, dt);
+}
 function mkPlayer(i, s) {
   return { i, s, x: 0, z: s * (HL + 0.4), tx: null, tz: null, sw: null, chg: null, rp: null, toss: 0, run: 0, px: 0, pz: 0, mv: 0, vbx: 0, vbd: 0,
     seenSeq: -1, reactT: 0, plan: null, planT: 0, errX: 0, errZ: 0, letGo: false, remote: false, rush: false,
@@ -703,6 +743,10 @@ function newMatch(cfg, firstServer) {
     local: cfg.mode === 'guest' ? 1 : 0, aiServeDelay: 1, lastServeSpeed: 0, adapt: 0,
     pals: looks.map(palFrom), looks
   };
+  if (cfg.doubles) {
+    S.mates = [0, 1].map(i => Object.assign(mkPlayer(i, i ? 1 : -1), { mate: true, mi: 2 + i }));
+    const ml = [mateLook(looks[0]), mateLook(looks[1])]; S.looks = looks.concat(ml); S.pals = S.looks.map(palFrom);
+  }
   if (cfg.mode === 'host') S.players[1].remote = true;
   if (cfg.mode === 'guest') S.players[0].remote = true;
   if (S.fmt.quick) { S.score.tb = true; S.score.tbTo = S.fmt.quick; S.score.tbFirst = firstServer; }
@@ -774,6 +818,7 @@ function setupPoint() {
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
+  placeMates();
   for (const p of S.players) p.fat = Math.min(p.fat || 0, 0.9);
   for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
   for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.recover = 0; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
@@ -865,7 +910,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : type === 'tweener' ? 1.4 : 1) + 0.12;
   tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
-  if (supIn) { tx = clamp(tx, -(SW - 0.35), SW - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
+  if (supIn) { tx = clamp(tx, -(courtW() - 0.35), courtW() - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
   const tz = d * depth;
   if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * pace()); else T /= pace();
   const netMargin = supIn ? Math.max(0.15, margin) : margin - Math.abs(randn()) * err * 0.18;
@@ -955,7 +1000,7 @@ function onBounce(x, z) {
   }
   if (side === hs) return decide(1 - b.lh, 'net');
   if (b.bounces === 0) {
-    const m = Math.min(SW + BR - Math.abs(x), HL + BR - Math.abs(z));
+    const m = Math.min(courtW() + BR - Math.abs(x), HL + BR - Math.abs(z));
     if (!lineCall(x, z, m, false)) return decide(1 - b.lh, 'out');
     b.bounces = 1; return;
   }
@@ -1873,7 +1918,7 @@ function aiUpdate(p, dt) {
     // a lob over its head while at the net: sometimes it chases with its back to the net for a tweener
     p.twPlan = !!b.lob && b.lh !== p.i && Math.abs(p.z) < 7.5 && Math.random() < (aiStyle().tween ?? D.tween ?? 0.5) * 0.6;
     if (b.lh !== p.i && b.act && !b.serve && Math.random() < D.judge) {
-      const land = predictLanding(); if (land && (Math.abs(land.x) > SW + 0.25 || Math.abs(land.z) > HL + 0.25) && land.z * p.s > 0) p.letGo = true;
+      const land = predictLanding(); if (land && (Math.abs(land.x) > courtW() + 0.25 || Math.abs(land.z) > HL + 0.25) && land.z * p.s > 0) p.letGo = true;
     }
   }
   let tx = p.x, tz = p.z, spd = D.speed;
@@ -2042,6 +2087,7 @@ function tick(dt) {
   updateLocal(dt);
   if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt)) aiUpdate(S.players[1], dt);
   for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
+  if (S.mates) for (const m of S.mates) { mateUpdate(m, dt); updateSwing(m, dt); updateBody(m, dt); }
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
   if (L.aiEmo) { L.aiEmo.t -= dt; if (L.aiEmo.t <= 0) { const k = L.aiEmo.k; L.aiEmo = null; if (S.phase === 'pointOver') aiEmote(k); } }
   stepBall(dt, true);
@@ -2279,7 +2325,7 @@ function sampleKeys(kind, u, amp) {
 }
 function oneHanded(p) {
   if (p.oneH != null) return p.oneH;
-  const lk = (typeof S !== 'undefined' && S && S.looks) ? S.looks[p.i] : null;
+  const lk = (typeof S !== 'undefined' && S && S.looks) ? S.looks[p.mi ?? p.i] : null;
   return !!(lk && lk.bh === '1');
 }
 const bump = (u, a, b, c, d) => u <= a || u >= d ? 0 : u < b ? ease((u - a) / (b - a)) : u <= c ? 1 : 1 - ease((u - c) / (d - c));
@@ -2424,7 +2470,7 @@ function skeleton(p, tNow) {
   else if (dv) Kf = lerpK(K(0, [0.12, 1.6, 0.3], [-0.12, 1.5, 0.22], 0, [0.2, 0.8, 0.3], 0.05, 0.1), READY, ease((dv.t - 1.25) / 0.35));
   if (la > 0) Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.2 * la, rh: [Kf.rh[0] + ls * 0.14 * la, Kf.rh[1], Kf.rh[2]], lh: [Kf.lh[0] + ls * 0.1 * la, Kf.lh[1], Kf.lh[2]] });
   const sx0 = ls * 0.22 * la;
-  const fem = !!(typeof S !== 'undefined' && S && S.pals && S.pals[p.i] && S.pals[p.i].fig === 'f'), D = bodyDims(fem), shW = D.shW;
+  const fem = !!(typeof S !== 'undefined' && S && S.pals && S.pals[p.mi ?? p.i] && S.pals[p.mi ?? p.i].fig === 'f'), D = bodyDims(fem), shW = D.shW;
   // hand targets in the keys are made for the built-in figure; a body with other proportions reaches the same
   // places relative to its shoulders
   const armK = (D.upper + D.fore) / 0.59, shRest = D.hipY + D.shUp;
@@ -3504,7 +3550,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v62';
+const VERSION_TAG = 'v63';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4318,7 +4364,7 @@ function makeRibbon(n, col) {
   const m = new THREE.Mesh(g, addMat({ vertexColors: true })); m.frustumCulled = false; m.visible = false; scene.add(m);
   return { m, n, pos, colr, col: new THREE.Color(col), pts: [] };
 }
-const swoosh = [makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff')], streak = makeRibbon(12, '#d8ef3a');
+const swoosh = [makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff')], streak = makeRibbon(12, '#d8ef3a');
 // the hit itself: a short glow where strings meet ball, a pressure ring along the ball's new path, felt fuzz
 function fxHit(b, cls, type, big, mine) {
   const v = V3(b.vx, b.vy, b.vz), sp = v.length(); if (sp > 1e-3) v.multiplyScalar(1 / sp); else v.set(0, 0, 1);
@@ -4463,13 +4509,13 @@ function farK(vz) { return 1 + ({ real: 0, std: 0.55, big: 0.9 }[settings.far] ?
 
 stadium = buildStadium(); world.add(stadium);
 buildCourt('hard'); updateScoreboardTex();
-let playerMeshes = [null, null];
+let playerMeshes = [null, null, null, null];
 // soft dark patch under each player: grounds the feet (the sharp shadow-map shadow alone makes them look pasted on)
 const contactTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.45, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-const contactDecals = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
+const contactDecals = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
 function applyGfx() { applyLighting(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name); }); }
 function ensurePlayerMeshes() {
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < S.pals.length; i++) {
     const pal = S.pals[i];
     if (!playerMeshes[i]) playerMeshes[i] = makePlayerMesh(pal);
     else if (playerMeshes[i].pal !== pal) { disposePlayerMesh(playerMeshes[i]); playerMeshes[i] = makePlayerMesh(pal); }
@@ -4664,7 +4710,8 @@ function smoothSk(p, raw, dt) {
 function update3D(dt) {
   if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; swoosh.forEach(r => r.m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
   ensurePlayerMeshes();
-  for (const p of S.players) {
+  for (const P2 of playerMeshes.slice(S.pals.length)) if (P2) P2.g.visible = false;
+  for (const p of allP()) {
     const ddx = p.x - p.px, ddz = p.z - p.pz;
     const inst = dt > 0 ? Math.hypot(ddx, ddz) / dt : 0;
     p.mv = lerp(p.mv, Math.min(inst, 9), Math.min(1, dt * 10));
@@ -4683,18 +4730,18 @@ function update3D(dt) {
     p.sqT = Math.max(0, (p.sqT || 0) - dt);
     const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && p.lg.t < 0.05);
     if (hardStop && !p.sqT && !L.paused) { p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.skid(); else sfx.squeak(vol); }
-    const P = playerMeshes[p.i]; P.g.visible = true;
+    const P = playerMeshes[p.mi ?? p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
-    { const cd = contactDecals[p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
+    { const cd = contactDecals[p.mi ?? p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
       const sc = (0.95 + up * 0.6) * (P.g.scale.x || 1); cd.scale.set(sc, sc * 0.8, 1); cd.material.opacity = clamp(1 - up / 1.1, 0, 1); }
     if (P.real) { updateTails(P, dt); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
     if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
     { const bp = P.racket && P.racket.userData.bend; if (bp) { const k = bp.userData.k = lerp(bp.userData.k || 0, p.rkBent ? 1 : 0, Math.min(1, dt * 30)); bp.rotation.set(0.55 * k, 0.12 * k, 0.24 * k); } }
     // racket trail (overlay)
-    const tr = L.rtrail[p.i], ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
-    if (!L.paused) updateSwoosh(p.i, P, fast, dt);
+    const tr = L.rtrail[p.mi ?? p.i] || (L.rtrail[p.mi] = []), ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
+    if (!L.paused) updateSwoosh(p.mi ?? p.i, P, fast, dt);
     if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
   }
   // ball
@@ -5538,7 +5585,7 @@ function startAI() {
     if (!pf) { alert('還沒有足夠的連線對戰紀錄（至少要有對手 40 拍）。先和同學連線打一場吧！這次改用全能型。'); style = 'all'; }
     else mimic = mimicStyle(pf);
   }
-  newMatch({ mode: 'ai', diff: settings.diff, style, mimic, format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
+  newMatch({ mode: 'ai', diff: settings.diff, style, mimic, doubles: settings.doubles === '1', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
     names: [settings.name, `AI·${mimic ? mimic.name : STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
