@@ -1579,6 +1579,7 @@ function screenAngle(b) {
 }
 function hitFeedback(p, type, cls, mine, c) {
   const b = S.ball; c = c || 0;
+  { const pl = S.pals && S.pals[p.mi ?? p.i]; if (pl && pl.fig === 'cat') sfx.meow(p.i === S.local ? 1 : 0.6); }   // a cat meows when it hits
   p.cHit = { x: b.x, y: b.y, z: b.z, t: S.time };
   const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6 * ballClock();
   const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
@@ -3556,7 +3557,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v65';
+const VERSION_TAG = 'v66';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -5351,6 +5352,18 @@ const sfx = (() => {
     skid() { if (!ok()) return; noise(0.14, 3200, 0.7, 0.12); },
     whoosh(v = 1) { if (!ok()) return; noise(0.16, 1400, 0.6, 0.18 * v); },
     full() { if (!ok()) return; tone(1320, 1320, 0.06, 0.06); tone(1980, 1980, 0.08, 0.04, 'sine', 0.05); },
+    // a cat's "mi-a-ow": a buzzy voice whose pitch rises then falls, through a vowel filter that opens and closes
+    meow(vol = 0.5) {
+      if (!ok()) return;
+      const t = ac.currentTime + 0.04, d = 0.42 + Math.random() * 0.12, k = 0.9 + Math.random() * 0.25;
+      const o = ac.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(520 * k, t); o.frequency.linearRampToValueAtTime(860 * k, t + d * 0.35); o.frequency.linearRampToValueAtTime(470 * k, t + d);
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3.5;
+      f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2300, t + d * 0.4); f.frequency.linearRampToValueAtTime(800, t + d);
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22 * vol, t + 0.05);
+      g.gain.setValueAtTime(0.22 * vol, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05);
+    },
     over() { if (!ok()) return; tone(220, 880, 0.25, 0.08, 'sawtooth'); tone(1760, 1760, 0.12, 0.05, 'sine', 0.22); },
     boom() { if (!ok()) return; tone(70, 32, 0.4, 0.55); noise(0.25, 300, 0.7, 0.35); noise(0.06, 6000, 0.7, 0.3); },
     // rising hum while the shot is charged (pitch follows the charge), faded out on release
