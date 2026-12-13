@@ -1370,7 +1370,7 @@ function autoSide(p) {
   const b = S.ball;
   if (!b.act || b.lh === p.i) return p.chg ? p.chg.side : 'fh';
   const pc = predictContact(p, 0.9, JUMP_TOP);
-  if (p.chg) p.chg.hi = !!(pc && pc.y > 2.0);
+  if (p.chg) p.chg.hi = !!(pc && pc.y > smashY(p));
   const bx = pc ? pc.x : b.x;
   const rel = (bx - p.x) * rightSign(p);
   const cur = p.chg ? p.chg.side : null;
@@ -1413,7 +1413,7 @@ function localRelease(side) {
       pen = a > 0 ? clamp(a / (isV ? 0.13 : 0.25), 0, 1) * (isV ? 0.55 : 0.45) : 0;
       timing = off > tw ? 'early' : off < -tw ? 'late' : 'ok';
     }
-    high = pc.y > Math.max(2.0, smashY(p)) && (type === 'drive' || type === 'flat');
+    high = pc.y > smashY(p) && (type === 'drive' || type === 'flat');   // the same height that turns it into a smash
     // jump smash: a full charge on a high ball, or a ball too high to reach standing
     jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
     tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
@@ -1463,6 +1463,7 @@ function attemptLocalHit(p) {
   if (GROUND_TYPES.includes(w.type) && b.y > 1.75 && b.y < Math.max(2.0, smashY(p))) q -= 0.12;   // a high ball taken as a groundstroke is awkward
   let shot = smash ? 'smash' : volley ? 'volley' : tw ? 'tweener' : w.type;
   if (tier === 1) { q -= 0.12 + 0.2 * (d - reach) / 0.75; startLunge(p, b, d, reach); }
+  else if (tier === 0 && !smash && !tw && !p.jp && d > STEP_D) startLunge(p, b, d, reach, true);   // stretched: step to it
   if (tier === 2 && !tw) { q = clamp(0.32 + randn() * 0.06, 0.15, 0.45); shot = 'dive'; startDive(p, b, d); }
   if (tw && tier === 2) q = clamp(0.35 + randn() * 0.06, 0.2, 0.5);
   if (tw) q += 0.12 * clamp((0.9 - b.y) / 0.6, 0, 1) - 0.12 * clamp((b.y - 0.9) / 0.35, 0, 1);   // the lower it is between the legs, the easier
@@ -1672,12 +1673,14 @@ function racketAbuse(i) {
   }
 }
 /* ---- lunge & dive ---- */
-function startLunge(p, b, d, reach) {
+// a ball this far from the body (within reach) is met with a step toward it rather than with a stretched arm
+const STEP_D = 1.3;
+function startLunge(p, b, d, reach, quiet) {
   const ux = (b.x - p.x) / d, uz = (b.z - p.z) / d, mv = Math.max(0, d - reach - 0.35);
   const side = Math.sign((b.x - p.x) * rightSign(p)) || 1;
   p.x += ux * mv * 0.6; p.z += uz * mv * 0.6; clampPlayer(p);
   p.lg = { t: 0, side, vx: ux * mv * 0.4 / 0.12, vz: uz * mv * 0.4 / 0.12 };
-  sfx.skid();
+  if (!quiet) sfx.skid();
 }
 function startDive(p, b, d) {
   const ux = (b.x - p.x) / d, uz = (b.z - p.z) / d, mv = Math.max(0, d - 1.45);
@@ -1739,7 +1742,7 @@ function visState(p, dt, inst) {
       const rel = (pc.x - p.x) * rightSign(p);
       let side = want.replace('v', '') === 'bh' ? 'bh' : 'fh';
       if (side === 'fh' && rel < -0.35) side = 'bh'; else if (side === 'bh' && rel > 0.15) side = 'fh';
-      want = pc.y > Math.max(2.05, smashY(p)) ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
+      want = pc.y > smashY(p) ? 'oh' : (pc.bounces === 0 ? 'v' : '') + side;
       tg = v.ss >= 0 && v.ss < 0.15 ? 0 : 1;   // the turn starts as the split step lands
       // stance: stretched wide, running sideways or a high ball -> open stance; otherwise step in (neutral)
       const latRun = Math.abs(p.vbx || 0) * clamp(p.mv / 4, 0, 1);
@@ -1887,7 +1890,7 @@ function aiUpdate(p, dt) {
         tx = p.plan.x + p.errX * k; tz = p.plan.z + p.errZ * k;
         const est = p.plan.tAbs - S.time;
         if (!p.sw && est < 0.3 && est > -0.05) {
-          let kind = p.plan.y > Math.max(2.05, smashY(p)) ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
+          let kind = p.plan.y > smashY(p) ? 'oh' : p.plan.vol ? (p.plan.side > 0 ? 'vfh' : 'vbh') : (p.plan.side > 0 ? 'fh' : 'bh');
           // jump smash when the ball is too high to reach standing, sometimes just for show
           // a lob is decided here (smash it or float it back) so a jump is only ever followed by a smash
           p.lobDec = b.lob ? Math.random() < (D.lobSmash ?? 0.5) : null;
@@ -1949,7 +1952,7 @@ function aiHit(p, D, ST, tier, d) {
   }
   let type = 'drive';
   const vol = b.bounces === 0;
-  if (b.y > 2.05 && tier < 2) type = p.jp ? 'smash' : lobOver && (p.lobDec != null ? !p.lobDec : Math.random() > (D.lobSmash ?? 0.5)) ? 'float' : 'smash';
+  if (b.y > smashY(p) && tier < 2) type = p.jp ? 'smash' : lobOver && (p.lobDec != null ? !p.lobDec : Math.random() > (D.lobSmash ?? 0.5)) ? 'float' : 'smash';
   else if (vol) type = Math.random() < D.drop * 2 ? 'drop' : 'volley';
   else if (Math.abs(opp.z) < 6 && Math.random() < 0.35) type = 'lob';
   else if (Math.abs(opp.z) > HL - 0.6 && Math.abs(p.z) < HL - 1.5 && Math.random() < D.drop) type = 'drop';
@@ -1977,6 +1980,7 @@ function aiHit(p, D, ST, tier, d) {
   const mx = -p.s * aimW * (1 - 0.6 * (lowV || 0)), my = Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
   if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
+  else if (tier === 0 && d > STEP_D && type !== 'smash' && !twk && !p.jp) startLunge(p, b, d, 1.45, true);
   if (tier === 2 && !twk) { q = 0.3; startDive(p, b, d); }
   if (lowV > 0) { q -= 0.28 * lowV; if (type === 'volley' && Math.random() < 0.45 * lowV) type = 'float'; }
   if (twk) q = clamp(q - 0.12, 0.3, 0.9);
@@ -3500,7 +3504,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v61';
+const VERSION_TAG = 'v62';
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4631,12 +4635,16 @@ function smoothSk(p, raw, dt) {
   const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw';
   const body = !!(p.dv || p.lg || p.jp || (p.rbd && num(p.rbd[4], -1) >= 0) || (p.vs && p.vs.tb > 0.02 && p.vs.tb < 0.98) || (p.vs && p.vs.ss >= 0) || (p.vs && p.vs.slide > 0));
   const moving = (p.mv || 0) > 0.6;
-  const aArm = 1 - Math.exp(-(swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
+  // the pose kind changing before the swing (e.g. an overhead prep turning into a backhand as the ball drops) used
+  // to snap at swing speed: blend it over ~0.25 s instead
+  if (sm.k !== ps.k) { if (sm.k && sm.k !== 'ready' && ps.k !== 'ready' && ps.u < 0.6) sm.blendT = 0.25; sm.k = ps.k; }
+  const blend = sm.blendT > 0 && ps.u < 0.6; if (sm.blendT > 0) sm.blendT -= h;
+  const aArm = 1 - Math.exp(-(blend ? 11 : swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
   const out = { ps };
   // filter each joint relative to its parent (pelvis -> hips/shoulders/neck -> elbows/knees -> hands/ankles),
   // so the body stays connected: before, shoulders and hips were filtered separately at different speeds
   // and the torso visibly stretched and squashed while running
-  const aRoot = 1 - Math.exp(-(moving || body || swingFast ? 55 : 16) * h), aTor = 1 - Math.exp(-(swingFast || body ? 45 : 20) * h);
+  const aRoot = 1 - Math.exp(-(moving || body || swingFast ? 55 : 16) * h), aTor = 1 - Math.exp(-(blend ? 12 : swingFast || body ? 45 : 20) * h);
   if (!sm.ok || !sm.rel) sm.rel = {};
   const rq = sm.root;
   if (!rq || !sm.ok) sm.root = { x: raw.pel.x, y: raw.pel.y, d: raw.pel.d }; else { rq.x += (raw.pel.x - rq.x) * aRoot; rq.y += (raw.pel.y - rq.y) * aRoot; rq.d += (raw.pel.d - rq.d) * aRoot; }
