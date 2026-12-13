@@ -11,6 +11,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>網球對決 Tennis Duel</title>
+<script>
+/* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
+window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
+if (CAT_ED) {
+  document.title = '貓咪網球 Cat Tennis';
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
+  document.querySelector('link[rel=apple-touch-icon]').href = 'cat/apple-touch-icon.png';
+  document.querySelector('link[rel=manifest]').href = 'cat/manifest.webmanifest';
+}
+</script>
 <meta name="claude:search" content="A mobile landscape 3D tennis game played with a virtual joystick and forehand and backhand buttons. Play a match against an AI opponent on hard, clay or grass courts with official tennis scoring, timing-based serves and shots, and Hawk-eye challenges. Also known as Tennis Duel, a browser sports game.">
 <style>
   :root{--acc:#d8ef3a;--bg:#0b1a14;--card:rgba(10,24,18,.92);--line:rgba(255,255,255,.14);--bs:1}
@@ -738,7 +748,7 @@ const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, m
 function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
 
 function newMatch(cfg, firstServer) {
-  const looks = cfg.looks || [myLook, contrastLook(myLook)];
+  const looks = catLooks(cfg.looks || [myLook, contrastLook(myLook)]);
   S = {
     cfg, surf: SURF[cfg.surface] || SURF.hard, fmt: FORMATS[cfg.format] || FORMATS.fast4,
     players: [mkPlayer(0, -1), mkPlayer(1, 1)], ball: mkBall(), time: 0,
@@ -751,7 +761,7 @@ function newMatch(cfg, firstServer) {
   };
   if (cfg.doubles) {
     S.mates = [0, 1].map(i => Object.assign(mkPlayer(i, i ? 1 : -1), { mate: true, mi: 2 + i }));
-    const ml = [mateLook(looks[0]), mateLook(looks[1])]; S.looks = looks.concat(ml); S.pals = S.looks.map(palFrom);
+    const ml = catLooks([mateLook(looks[0]), mateLook(looks[1])].concat([])).map((l, i) => CAT_ED ? Object.assign({}, l, { fig: 'cat', hair: CAT_COATS[(i + 2) % 5] }) : l); S.looks = looks.concat(ml); S.pals = S.looks.map(palFrom);
   }
   if (cfg.mode === 'host') S.players[1].remote = true;
   if (cfg.mode === 'guest') S.players[0].remote = true;
@@ -3557,7 +3567,20 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v67';
+const VERSION_TAG = 'v68';
+const CAT_ED = !!window.CAT_ED;
+if (CAT_ED) {
+  document.body.classList.add('cated');
+  $('#scMenu .kicker').textContent = 'CAT TENNIS'; $('#scMenu h1').firstChild.textContent = '貓咪網球';
+  $('#scMenu .sub').textContent = '全部都是貓 · 叼著球拍打網球 · 打到球會喵';
+}
+// every player is a cat in the cat edition: your fur colour, the others from a set of cat coats
+const CAT_COATS = ['#d9d9d9', '#1a1410', '#c9a35b', '#4a3020', '#a33b20'];
+function catLooks(looks) {
+  if (!CAT_ED) return looks;
+  const mine = myLook.hair;
+  return looks.map((l, i) => Object.assign({}, l, { fig: 'cat', hair: i === 0 ? l.hair : CAT_COATS.filter(c => c !== mine)[(i - 1) % 4] }));
+}
 document.getElementById('verTag').textContent = VERSION_TAG; document.getElementById('verTag2').textContent = VERSION_TAG;   // small version label on the start screen
 // Report and clip text for pasting: gzip + base64 (iOS 16.4+), plain JSON otherwise. tools/decode-report.js reads both.
 async function packText(obj, tag) {
@@ -4391,7 +4414,12 @@ function placeRacket(P, p, sk, kb, gp, dirW, dt = 1 / 60) {
 /* ---- ball ---- */
 // tennis ball: the seam is the classic curve x = a cos t + b cos 3t, y = a sin t - b sin 3t, z = 2 sqrt(ab) sin 2t
 // (a + b = 1, so it lies on the sphere), drawn into the sphere's texture; felt speckle; a fuzz normal map
-const ballTex = canvasTex(512, 256, (c, w, h) => {
+const ballTex = (typeof CAT_ED !== 'undefined' && CAT_ED) ? canvasTex(512, 256, (c, w, h) => {
+  // a ball of red yarn: wound strands in a few directions
+  c.fillStyle = '#c8323a'; c.fillRect(0, 0, w, h);
+  for (let k = 0; k < 7; k++) { const a = k * 0.45; c.strokeStyle = k % 2 ? 'rgba(255,170,170,.55)' : 'rgba(110,10,20,.5)'; c.lineWidth = 3;
+    for (let i = -40; i < 80; i++) { c.beginPath(); c.moveTo(i * 9, 0); c.lineTo(i * 9 + Math.tan(a) * h, h); c.stroke(); } }
+}) : canvasTex(512, 256, (c, w, h) => {
   c.fillStyle = '#d6ee36'; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 9000; i++) { const r = Math.random(); c.fillStyle = r < 0.45 ? 'rgba(255,255,210,.22)' : r < 0.9 ? 'rgba(110,130,0,.16)' : 'rgba(255,255,255,.35)'; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); }
   const A = 0.72, B = 0.28, Cz = 2 * Math.sqrt(A * B);
@@ -5802,7 +5830,7 @@ function drawLookPreview() {
   const key = JSON.stringify(myLook);
   if (prevR.key !== key) {
     if (prevR.P) { prevR.sc.remove(prevR.P.g); prevR.P.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (prevR.P.cat) prevR.sc.remove(prevR.P.cat.g); }
-    const Pm = makePlayerMesh(palFrom(myLook)); scene.remove(Pm.g); scene.remove(Pm.chgRing); prevR.sc.add(Pm.g);
+    const Pm = makePlayerMesh(palFrom(CAT_ED ? Object.assign({}, myLook, { fig: 'cat' }) : myLook)); scene.remove(Pm.g); scene.remove(Pm.chgRing); prevR.sc.add(Pm.g);
     if (Pm.cat) { scene.remove(Pm.cat.g); prevR.sc.add(Pm.cat.g); }
     prevR.P = Pm; prevR.key = key;
   }
