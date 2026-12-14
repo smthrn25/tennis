@@ -1,0 +1,24 @@
+# 網球對決／貓咪網球 — 給 Claude 的專案說明
+
+## 使用者的規則
+- 用繁體中文回答，精簡、省字。
+- 改好就直接上線：開 PR 並合併到 main（GitHub Pages 從 main 發佈），不用再問。
+- 每次改 `index.html` 都要同時把 `sw.js` 的 `VERSION` 和 `index.html` 的 `VERSION_TAG` 加一版（兩個要一致，例如 v68 → v69），手機才會更新。
+- 提交前先做語法檢查（抽出 `<script type="module">` 用 `node --check`）。
+- 需要即時或事實資料時先上網查，並附來源；區分事實、推論、建議。
+
+## 專案
+- 單一檔案的手機橫向 3D 網球遊戲：`index.html`（three.js 0.187，CDN）、`sw.js`（離線快取）、`models/`（Blender／MakeHuman 產生的 GLB）、`server.js`（連線備援伺服器）。
+- 測試：用 Playwright 開 `index.html`；`window.__tennis` 有測試用的介面（`S`、`L`、`localPress`、`dbg.computeShot` 等）。
+- README.md 有每一版的修改紀錄。
+
+## 貓咪網球（cat edition）
+- 網址 `…/tennis/cat/` → 轉到 `index.html?ed=cat`；和網球對決**共用同一份 `index.html`**。
+- 開關：`<head>` 裡的 `window.CAT_ED`（改標題、主畫面名稱、圖示、manifest）；模組裡的 `CAT_ED`（選單文字、`catLooks()` 讓所有球員變貓、毛線球貼圖）。
+- 貓模型：`tools/blender/cat.py` → `models/cat.glb`（metaball 零件）；遊戲裡 `makeCat()`／`makeCatGlb()`／`poseCat()` 把零件放到位（貓嘴在握拍處，底下仍跑人體動作，所以擊球判定不變）。打到球會 `sfx.meow()`。
+- 貓咪版專屬的改動請用 `if (CAT_ED)` 包起來，不要影響網球對決。
+- `cat/` 資料夾：轉址頁、manifest、圖示。
+
+## 多個對話同時改的注意事項
+- 網球版和貓咪版都改同一份 `index.html`：每次開工前先 `git fetch origin main` 並合併最新的 main，改完儘快合併，避免衝突。
+- 各對話用自己的分支（`claude/…`），不要推到別的對話的分支。
