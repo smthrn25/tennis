@@ -3454,7 +3454,7 @@ const LG = (() => {
     if (cur && !cur.end) finish('abandoned');
     curS = S; cur = blank();
     cur.mode = S.cfg.mode; cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
-    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none';
+    cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
     cur.opp = S.cfg.mode === 'ai' ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = 0;
   }
   function finish(how) {
@@ -3525,7 +3525,7 @@ const LG = (() => {
       const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
       const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
       L1.push(`最近 ${ms.length} 場：`);
-      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%）`));
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%）`));
       const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
       ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
       const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -3567,7 +3567,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v68';
+const VERSION_TAG = 'v69';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
