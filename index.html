@@ -678,17 +678,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=78';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=78';
-import { Post } from './js/post.js?v=78';
-import { swingFoot } from './js/gait.js?v=78';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=78';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=78';
-import { createCareer } from './js/career.js?v=78';
-import { createDrills, COACH } from './js/drills.js?v=78';
-import { Sound } from './js/audio.js?v=78';
-import { createShow } from './js/show.js?v=78';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=78';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=79';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=79';
+import { Post } from './js/post.js?v=79';
+import { swingFoot } from './js/gait.js?v=79';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=79';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=79';
+import { createCareer } from './js/career.js?v=79';
+import { createDrills, COACH } from './js/drills.js?v=79';
+import { Sound } from './js/audio.js?v=79';
+import { createShow } from './js/show.js?v=79';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=79';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -3697,7 +3697,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v78';
+const VERSION_TAG = 'v79';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -3961,8 +3961,11 @@ function buildRealBody(P, pal, R) {
   if (pal.head === 'band' || pal.head === 'bandana') {
     // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
     // knotted at the back with two tails that swing as the head moves
-    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, y0 = R.head.bandY - 0.006, tilt = 0.14;
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, y0 = R.head.bandY + 0.002, tilt = 0.14;
     acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
+    // counts as 1.2 cm nearer than it is: strands lying just under the band do not poke through
+    acc.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, 0.012, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }'); };
+    acc.customProgramCacheKey = () => 'headband';
     // it follows the head itself: how far the skin (and the hair, pressed half flat) reaches in each direction, at the
     // band's lower and upper edge
     const girth = low => {
@@ -3971,7 +3974,7 @@ function buildRealBody(P, pal, R) {
         const dy = q.y - y0, dz = q.z - hs.zc, y = dy * ct + dz * st, z = dz * ct - dy * st; if (Math.abs(y - low * hgt / 2) > 0.011) continue;
         const r = Math.hypot(q.x, z), a = (Math.atan2(q.x, z) / (Math.PI * 2) + 1) % 1 * TN, A = k === 'skin' ? rs : rh; for (const n of [Math.floor(a), Math.ceil(a)]) A[n % TN] = Math.max(A[n % TN], r);
       }
-      let o = rs.map((v, n) => { const b = v || (rs[(n + 1) % TN] || rs[(n + TN - 1) % TN] || (hs.rx + hs.rz) / 2); return b + Math.max(0, Math.min(0.03, rh[n] - b)) * lerp(0.4, 0.95, ease(clamp((Math.min(n, TN - n) / TN * 2 - 0.22) / 0.25, 0, 1))); });
+      let o = rs.map((v, n) => { const b = v || (rs[(n + 1) % TN] || rs[(n + TN - 1) % TN] || (hs.rx + hs.rz) / 2); return b + Math.min(0.012, Math.max(0, rh[n] - b) * lerp(0.4, 0.95, ease(clamp((Math.min(n, TN - n) / TN * 2 - 0.22) / 0.25, 0, 1)))); });
       for (let k = 0; k < 3; k++) o = o.map((v, n) => Math.max(v, (o[(n + 1) % TN] + o[(n + TN - 1) % TN]) / 2) * 0.5 + (o[(n + 1) % TN] + o[(n + TN - 1) % TN] + v * 2) / 8);
       return o.map(v => v + 0.0035);
     };
@@ -3986,7 +3989,7 @@ function buildRealBody(P, pal, R) {
     band.position.set(0, y0, hs.zc); band.rotation.x = tilt;
     const pv = new THREE.Group(); pv.add(band);
     if (bd) {
-      const by = R.head.bandY - 0.01, bz = hs.zc - (gLo[TN / 2] + gHi[TN / 2]) / 2 - th;
+      const by = R.head.bandY - 0.002, bz = hs.zc - (gLo[TN / 2] + gHi[TN / 2]) / 2 - th;
       const knot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), acc); knot.scale.set(1.2, 0.85, 0.7); knot.position.set(0, by, bz); pv.add(knot);
       P.tails = [];
       for (const sx of [-1, 1]) {
