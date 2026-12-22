@@ -37,9 +37,10 @@ export function createShow(G) {
     for (const q of S.players) if (q !== p) q.x = q.s * 40;
     for (const q of S.mates || []) if (q !== mate) q.x = q.s * 44;
     S.ball.act = false;
-    let n = 0; const cheer = () => { p.emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; };
+    // both winners start with their arms up, then each goes their own way
+    let n = 0, m = 0; const cheer = () => { p.emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; };
     begin({ kind: 'outro', done: o.done, p, tick: dt => { p.x = 0; p.z = p.s * 4.6; if (!p.emo) cheer(); if (mate) { mate.x = (o.champ ? -1.6 : -1.05) * f; mate.z = p.s * (o.champ ? 4.6 : 5);      // the cup stands between the two
-      if (mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null; if (!mate.emo) mate.emo = { k: 'tnt', t: 0, hit: false, v: G.moves[0] }; } }, shots: [
+      if (mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null; if (!mate.emo) mate.emo = { k: 'tnt', t: m ? 0 : -0.12, hit: false, v: G.moves[(m++ ? m : 0) % G.moves.length] }; } }, shots: [
       { T: o.champ ? 3.4 : 2.6, go() { cheer(); text(low, o.title, o.sub, o.tag); low.className = 'on win'; }, cam: (w, u) => { const a = (-0.42 + u * 0.5) * f; w.pos.set(p.x + Math.sin(a) * 4.7, 1.05 + u * 0.25, p.z + f * Math.cos(a) * 4.7); w.tgt.set(p.x + (o.champ ? 0.3 : 0.55) * f, 1.14, p.z); w.fov = 34; } },
       { T: o.champ ? 3.6 : 1.9, go() {}, cam: (w, u) => { const a = (0.5 - u * 0.35) * f; w.pos.set(p.x + Math.sin(a) * (7 + u * 3), 1.7 + u * 2.6, p.z + f * Math.cos(a) * (7 + u * 3)); w.tgt.set(p.x + 0.8 * f, 1.7, p.z); w.fov = 40; } }
     ] });

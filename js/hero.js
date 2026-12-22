@@ -278,6 +278,26 @@ export function heroMat(src, part, pal, fx, shell) {
   else if (n === 'mouth') { m.color.set('#3a0d10'); m.roughness = 0.7; } else if (n === 'teeth') { m.color.set('#f2eee4'); m.roughness = 0.3; }
   return m;
 }
+// the lower edge of a shirt moves with the shorts under it: it takes over their bone weights (fading out upwards), so a
+// bent hip no longer pushes the shorts through the shirt. Done once per model, in the rest pose
+export function hemFollows(root) {
+  const by = {}; root.traverse(o => { if (o.isSkinnedMesh) { const n = partName(o); if (/^(bot_shorts|top_tee|top_tank)$/.test(n)) (by[n] = by[n] || []).push(o); } });
+  const B = by.bot_shorts && by.bot_shorts[0]; if (!B) return; restAttr(B); const g = B.geometry.attributes, R = g.aR.array, near = [], ids = B.skeleton.bones.map(b => b.name); let top = -9;
+  for (let j = 0; j < g.aR.count; j++) top = Math.max(top, R[j * 3 + 1]);
+  const own = [...(by.top_tee || []), ...(by.top_tank || [])], R2 = 0.03 * 0.03; for (let j = 0; j < g.aR.count; j++) near.push(j); near.sort((a, b) => R[a * 3 + 1] - R[b * 3 + 1]);
+  for (const o of own) {
+    restAttr(o); const a = o.geometry.attributes, Q = a.aR.array, idx = {}; o.skeleton.bones.forEach((b, i) => { idx[b.name] = i; });
+    for (let i = 0; i < a.aR.count; i++) {
+      const x = Q[i * 3], y = Q[i * 3 + 1], z = Q[i * 3 + 2]; let k = (top - 0.004 - y) / 0.045; if (k <= 0) continue; k = Math.min(1, k); k = k * k * (3 - 2 * k);
+      let lo = 0, hi = near.length; while (lo < hi) { const m = (lo + hi) >> 1; if (R[near[m] * 3 + 1] < y - 0.03) lo = m + 1; else hi = m; }
+      const w = new Map(); let sum = 0;
+      for (let q = lo; q < near.length; q++) { const j = near[q], dy = R[j * 3 + 1] - y; if (dy > 0.03) break; const dx = R[j * 3] - x, dz = R[j * 3 + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d > R2) continue; const c = Math.exp(-d / 0.00012); sum += c; for (let e = 0; e < 4; e++) { const v = g.skinWeight.getComponent(j, e) * c; if (v > 0) { const n = ids[g.skinIndex.getComponent(j, e)]; w.set(n, (w.get(n) || 0) + v); } } }
+      if (sum < 1e-6) continue; const m = new Map(); for (const [n, v] of w) if (idx[n] != null) m.set(idx[n], v / sum * k); for (let e = 0; e < 4; e++) { const v = a.skinWeight.getComponent(i, e) * (1 - k); if (v > 0) { const n = a.skinIndex.getComponent(i, e); m.set(n, (m.get(n) || 0) + v); } }
+      const t = [...m].sort((p, q) => q[1] - p[1]).slice(0, 4), s = t.reduce((p, q) => p + q[1], 0) || 1; while (t.length < 4) t.push([0, 0]); a.skinIndex.setXYZW(i, t[0][0], t[1][0], t[2][0], t[3][0]); a.skinWeight.setXYZW(i, t[0][1] / s, t[1][1] / s, t[2][1] / s, t[3][1] / s);
+    }
+    a.skinIndex.needsUpdate = a.skinWeight.needsUpdate = true;
+  }
+}
 // one skeleton for all the parts (SkeletonUtils.clone gives every mesh its own copy)
 export function shareSkeleton(meshes) {
   const first = meshes.find(m => m.isSkinnedMesh); if (!first) return;
