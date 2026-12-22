@@ -266,7 +266,7 @@ if (CAT_ED) {
   .chip:active{transform:scale(.97)}
   @media (max-width:640px){#scMenu .menu{grid-template-columns:1fr;gap:16px}.card.wide{grid-template-columns:1fr}.card.wide>.btn{grid-column:1/-1}.help .cols{columns:1}}
   /* career */
-  .r4{grid-template-columns:repeat(4,1fr)} .r4 .chip{font-size:12.5px;padding:0 2px}
+  .r4{grid-template-columns:repeat(4,1fr)} #chDrill.dot{border-color:var(--acc);color:var(--acc)} .r4 .chip{font-size:12.5px;padding:0 2px}
   #scCareer{background:linear-gradient(90deg,transparent 26%,rgba(5,9,22,.55) 100%);align-items:stretch;overflow:hidden}
   #scCareer .card{width:min(600px,64%);margin:0 0 0 auto;padding:12px 14px 0;display:flex;flex-direction:column;box-sizing:border-box;min-height:0}
   #cBody{overflow-y:auto;flex:1;min-height:0;padding:8px 2px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -298,6 +298,16 @@ if (CAT_ED) {
   .tro{display:flex;gap:6px;justify-content:space-between;margin:4px 0 8px} .tc{flex:1;text-align:center;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.05)} .tc.no{opacity:.4} .tc b{display:block;font-size:20px;font-style:italic;font-weight:900} .tc small{font-size:10px;color:var(--txt2)} .tc i{display:block;width:26px;height:26px;margin:0 auto 2px;--k:#9aa7b4;background:var(--k);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2h4v3c0 3-2 5-5 5.500-.8 1.800-2.200 3-4 3.400V19h4v3H7v-3h4v-3.100c-1.800-.4-3.200-1.600-4-3.400C4 12 2 10 2 7V4h4zM4 6v1c0 1.500.8 2.700 2.100 3.200C6 9.500 6 9 6 8.500V6zm14 0v2.500c0 .5 0 1-.1 1.700C19.200 9.700 20 8.500 20 7V6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2h4v3c0 3-2 5-5 5.500-.8 1.800-2.200 3-4 3.400V19h4v3H7v-3h4v-3.100c-1.800-.4-3.200-1.600-4-3.400C4 12 2 10 2 7V4h4z'/%3E%3C/svg%3E") center/contain no-repeat}
   .tc.t4 i{--k:#ffd257}.tc.t3 i{--k:#ff8a3a}.tc.t2 i{--k:#8a6cf0}.tc.t1 i{--k:#4fb0e8}
   .rs{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:12.5px;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.05)} .rs small{color:var(--txt2)} .rs i{font-style:normal;font-weight:800}
+  /* practice */
+  .dcard h2 small{margin-left:auto;font-size:13px;font-style:normal;color:#ffd257} #drList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .dr{position:relative;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--hair);background:var(--glass2);min-height:78px} .dr b{font-size:16.5px;font-weight:900;font-style:italic;display:block} .dr small{display:block;font-size:11px;color:var(--txt2);margin-top:3px} .dr i{font-style:normal} .dr>i{position:absolute;right:10px;top:12px;font-size:10.5px;opacity:.65} .dr:active{transform:scale(.97)}
+  .dr.les{grid-column:1/-1;min-height:0;background:linear-gradient(110deg,#e6fa58,#c6df24);color:#111c06;border:0} .dr.les small{color:rgba(17,28,6,.7);margin:0}
+  .st3{display:inline-flex;gap:3px;margin-top:3px} .st3 i{width:15px;height:15px;background:rgba(255,255,255,.18);clip-path:polygon(50% 0,63% 34%,98% 36%,70% 58%,80% 93%,50% 73%,20% 93%,30% 58%,2% 36%,37% 34%)} .st3 i.on{background:#ffd257}
+  #deStars .st3{gap:10px;margin:8px 0} #deStars .st3 i{width:52px;height:52px} #deStars .st3 i.on{animation:pop .4s backwards} #deStars .st3 i:nth-child(2){animation-delay:.18s} #deStars .st3 i:nth-child(3){animation-delay:.36s} @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:none}}
+  #deScore{font-size:34px;font-style:italic;font-weight:900;color:var(--acc)} #deCoin{font-weight:800;color:#ffd257;margin:4px 0}
+  #drl{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9;display:none;text-align:center;padding:7px 20px 8px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);pointer-events:none;max-width:62%} #drl.on{display:block} #drl b{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;font-style:italic;font-weight:900} #drl span{font-size:13px;color:#e6eef4} #drl em{font-style:normal;color:var(--acc);font-weight:900} #drl .st3{margin:0}
+  body.drill #sb,body.drill #emoBar,body.drill #tauntBar,body.drill #rallyTag,body.drill #hintTag{display:none!important}
+  @media (max-width:640px){#drList{grid-template-columns:1fr 1fr}#drl{max-width:92%;width:max-content}}
   /* versus */
   #scVs{background:linear-gradient(180deg,rgba(5,9,22,.72) 0%,transparent 26%,transparent 50%,rgba(5,9,22,.9) 100%);overflow:hidden}
   .vs{position:relative;width:100%;height:100%} .vtop{position:absolute;left:0;right:0;top:0;text-align:center} .vtop b{display:block;font-size:20px;font-style:italic;font-weight:900} .vtop small{font-size:12px;color:var(--txt2)}
@@ -400,7 +410,7 @@ if (CAT_ED) {
 </div></div>
 <div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">比賽會停住，等你轉成橫向才繼續</div><div class="verTag" id="verTag2"></div></div>
 
-<div id="say"></div>
+<div id="say"></div><div id="drl"></div>
 <div class="screen on" id="scMenu"><div class="menu">
   <div class="hero">
     <div class="kicker">TENNIS DUEL</div>
@@ -413,7 +423,7 @@ if (CAT_ED) {
     <button class="tile pri" data-go="scCareer"><b>生涯模式</b><small id="carTile">從世界第 800 名開始，打到世界第一</small><i>›</i></button>
     <button class="tile" data-go="scAI"><b>快速比賽</b><small>自選難度、打法、場地 · 單打或雙打</small><i>›</i></button>
     <button class="tile" data-go="scOnline"><b>連線對戰</b><small>建立房間，把代碼給同學</small><i>›</i></button>
-    <div class="row3 r4"><button class="chip" data-go="scTour">錦標賽</button><button class="chip" data-go="scLook">球員外觀</button><button class="chip" data-go="scSet">設定</button><button class="chip" data-go="scHelp">操作說明</button></div>
+    <div class="row3 r4"><button class="chip" data-go="scDrill" id="chDrill">練習教學</button><button class="chip" data-go="scTour">錦標賽</button><button class="chip" data-go="scLook">球員外觀</button><button class="chip" data-go="scSet">設定</button></div>
   </div>
   <div id="verTag"></div>
 </div></div>
@@ -443,6 +453,16 @@ if (CAT_ED) {
   <div id="cHead"></div>
   <div class="tabs" id="cTabs"><button data-t="week">賽程</button><button data-t="riv">對手</button><button data-t="skill">能力</button><button data-t="tro">獎盃</button><button data-t="mail">訊息</button><button data-go="scMenu" class="bk">返回</button></div>
   <div id="cBody"></div>
+</div></div>
+
+<div class="screen" id="scDrill"><div class="card wide dcard">
+  <h2>練習教學<small id="drSum"></small></h2>
+  <div id="drList"></div>
+  <button class="btn" data-go="scHelp">操作說明</button><button class="btn" data-go="scMenu">返回</button>
+</div></div>
+<div class="screen" id="scDrEnd"><div class="card" style="text-align:center">
+  <h2 id="deTitle" style="justify-content:center"></h2><div id="deStars"></div><div id="deScore"></div><p id="deInfo" class="sub"></p><p id="deCoin"></p>
+  <button class="btn pri" id="deAgain">再來一次</button><button class="btn" id="deBack">回練習選單</button>
 </div></div>
 
 <div class="screen" id="scVs"><div class="vs">
@@ -628,11 +648,12 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=71';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=71';
-import { Post } from './js/post.js?v=71';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=71';
-import { createCareer } from './js/career.js?v=71';
+import { HERO_OPTS, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=72';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=72';
+import { Post } from './js/post.js?v=72';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=72';
+import { createCareer } from './js/career.js?v=72';
+import { createDrills, COACH } from './js/drills.js?v=72';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -901,6 +922,7 @@ function mimicStyle(pf) {
 }
 
 function homePos(p) {
+  if (S.cfg.drill && drills.on) { const h = drills.home(p); if (h) return h; }
   const deuce = serverDeuce(), sg = (deuce ? 1 : -1) * rightSign(p);
   return S.server === p.i ? { x: sg * 0.9, z: p.s * (HL + 0.35) } : { x: sg * 2.6, z: p.s * (HL + 0.5) };
 }
@@ -915,6 +937,7 @@ function autoWalk(p, dt) {
   p.x += dx * k; p.z += dz * k; return true;
 }
 function setupPoint() {
+  if (S && S.cfg.drill && drills.on) drills.prep();
   if (S && S.score && S.score.pts && S.score.pts[0] + S.score.pts[1] === 0) clearBallMarks();   // swept between games
   L.meterRes = null;   // a fresh serve starts with an empty serve bar
   const srv = S.players[S.server], rcv = S.players[1 - S.server];
@@ -1091,6 +1114,12 @@ function onBounce(x, z) {
   if (S.phase !== 'inPlay' || S.pending) return;
   const b = S.ball; const side = z > 0 ? 1 : -1;
   if (b.lh < 0) return;
+  if (S.cfg.drill && b.lh === 0 && b.bounces === 0 && side > 0) {
+    const box = b.serve ? serveBox() : null, m = box ? Math.min(x - (box.xa - BR), (box.xb + BR) - x, z - (box.za - BR), (box.zb + BR) - z) : Math.min(courtW() + BR - Math.abs(x), HL + BR - Math.abs(z));
+    if (box && b.netHit && m >= 0) return letCall();
+    if (drills.landed(x, z, m >= 0)) return awardPoint(m >= 0 ? 0 : 1, m >= 0 ? 'winner' : 'out');
+    drills.again(); b.serve = false; b.bounces = 1; return;
+  }
   const hs = S.players[b.lh].s;
   if (b.serve) {
     if (side === hs) return fault('net');
@@ -1128,6 +1157,7 @@ function letCall() {
   umpire('Let', '擦網，重發'); syncScore();
 }
 function fault(reason) {
+  if (S.cfg.drill) { drills.landed(S.ball.x, S.ball.z, false); return awardPoint(1, reason); }
   S.ball.dead = true;
   if (S.serveNum === 1) {
     S.serveNum = 2; S.phase = 'fault'; S.timer = S.lastCall ? 2.4 : 1.4;
@@ -1144,6 +1174,7 @@ function momOnPoint(w, reason) {
   addMom(1 - w, reason === 'out' || reason === 'net' || reason === 'double' ? -0.1 : -0.04);
 }
 function awardPoint(w, reason, prefix) {
+  if (S.cfg.drill) { S.ball.dead = true; S.pending = null; S.phase = 'pointOver'; S.lastW = null; S.lastCall = null; S.timer = 0.3 + drills.ended(reason); return; }
   const sc = S.score;
   LG.point(w, reason); momOnPoint(w, reason); L.lastReason = reason;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
@@ -1662,6 +1693,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   const [lbl, col, cls, sub] = grade(q, w, awkward);
   if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && c <= 1.05 && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';   // a super shot is never framed
   if (S.brain && !tier) S.brain.hitBy(side === 'bh' ? 'bh' : 'fh', cls === 'poor');
+  L.drCls = cls; L.drAir = S.ball.bounces === 0; L.drJump = !!p.jp;
   LG.hit(cls, type, w.timing, c > 1.05); L.lgCls = cls; inLog('H-' + cls);
   if (L.stats) L.stats[cls]++;
   if (S.cfg.mode === 'guest') {
@@ -2238,7 +2270,8 @@ function tick(dt) {
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
   updateLocal(dt);
-  if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt)) aiUpdate(S.players[1], dt);
+  if (S.cfg.drill) { drills.tick(dt); if (!S) return; }
+  if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt) && !(S.cfg.drill && !drills.rally)) aiUpdate(S.players[1], dt);
   for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
   if (S.mates) for (const m of S.mates) { mateUpdate(m, dt); updateSwing(m, dt); updateBody(m, dt); }
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
@@ -3463,7 +3496,7 @@ const LG = (() => {
   function begin() {
     if (cur && !cur.end) finish('abandoned');
     curS = S; cur = blank();
-    cur.mode = S.cfg.mode; cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
+    cur.mode = S.cfg.drill ? 'drill' : S.cfg.mode; if (S.cfg.rival) { cur.rv = S.cfg.rival.id; cur.lv = +(S.cfg.lv ?? 0).toFixed(2); } cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
     cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
     cur.opp = S.cfg.mode === 'ai' ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = 0;
   }
@@ -3577,7 +3610,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v71';
+const VERSION_TAG = 'v72';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5213,7 +5246,7 @@ let _act = '';
 function updateActBar() {
   if (!S) return;
   const ch = canChallenge(S.local) && !L.hawk;
-  const rp = S.cfg.mode === 'ai' && ((S.phase === 'pointOver' && L.rec.length > 20 && !L.hawk && !S.lastCall) || !!L.replay);
+  const rp = S.cfg.mode === 'ai' && !S.cfg.drill && ((S.phase === 'pointOver' && L.rec.length > 20 && !L.hawk && !S.lastCall) || !!L.replay);
   const key = `${ch}${rp}${S.chal[S.local]}${!!L.replay}`;
   if (key === _act) return; _act = key;
   bChal.classList.toggle('on', ch); bChal.textContent = `挑戰鷹眼（剩 ${S.chal[S.local]}）`;
@@ -5641,8 +5674,8 @@ function onNetMsg(m) {
 }
 
 /* ================= FLOW ================= */
-const screens = ['scMenu', 'scTour', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook', 'scData', 'scCareer', 'scVs'];
-function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); stage.scr = id; if (id !== 'scVs' && !S) { stage.rv = null; if (lightReq && id !== 'scCareer') { lightReq = null; buildCourt(settings.surface); syncLight(); } } if (id !== 'scCareer') stage.alt = null; if (id === 'scCareer') career.open(); if (id === 'scLook') drawLookPreview(); if (id === 'scTour') renderTour(); if (id === 'scMenu') { tourTile(); $('#carTile').textContent = career.tile(); } }
+const screens = ['scMenu', 'scTour', 'scAI', 'scOnline', 'scLobby', 'scSet', 'scHelp', 'scPause', 'scEnd', 'scLook', 'scData', 'scCareer', 'scVs', 'scDrill', 'scDrEnd'];
+function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s === id)); stage.scr = id; if (id !== 'scVs' && !S) { stage.rv = null; if (lightReq && id !== 'scCareer') { lightReq = null; buildCourt(settings.surface); syncLight(); } } if (id !== 'scCareer') stage.alt = null; if (id === 'scCareer') career.open(); if (id === 'scDrill') drills.renderList(); if (id === 'scLook') drawLookPreview(); if (id === 'scTour') renderTour(); if (id === 'scMenu') { tourTile(); $('#carTile').textContent = career.tile(); $('#chDrill').classList.toggle('dot', !drills.lessonDone()); } }
 function enterGame() {
   show(null); document.body.classList.add('ingame');
   buildCourt(S.cfg.surface); syncLight(); resize(); CAM.cur.pos.copy(CAM.base.pos); CAM.cur.tgt.copy(CAM.base.tgt); CAM.cur.fov = CAM.base.fov; L.rtrail = [[], []];
@@ -5652,7 +5685,7 @@ function enterGame() {
   showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
   tryFullscreen();
 }
-function exitGame() { L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function exitGame() { if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
 /* ---- tournament: four knock-out rounds against the AI, harder each round, one trophy per surface ---- */
 const TOUR_EV = { hard: '硬地大師賽', clay: '紅土公開賽', grass: '草地錦標賽' }, TOUR_RD = ['首輪', '八強', '四強', '決賽'];
 const TOUR_DIFF = ['easy', 'normal', 'normal', 'hard'];
@@ -5724,6 +5757,15 @@ function careerEnd(o) {
   el.querySelector('.ql').textContent = `${o.op.name}：「${o.line}」`; el.style.display = 'block';
   if (o.champ) { $('#endTitle').textContent = '冠軍！'; sfx.crowd(1.3); }
 }
+// practice: a ball fed by the coach, aimed at a spot on the player's side
+function aimed(bx, by, bz, tx, tz, t, w, clear) {
+  const g = GRAV + MAG * w; let v;
+  for (let k = 0; k < 40; k++) { v = ballFrom(bx, by, bz, tx, tz, t, g); const tn = -bz / v.vz, h = by + v.vy * tn - 0.5 * g * tn * tn; if (h >= netH(bx + v.vx * tn) + clear) break; t += 0.03; }
+  v.w = w; return v;
+}
+const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L, aimed, serveBox: () => serveBox(), show: id => { if (S) exitGame(); show(id); }, click: () => sfx.init(), crowd: v => sfx.crowd(v), chime: n => sfx.chime(n), pop: (p, a, b, c) => addPop(p, a, b, c, true),
+  begin: (cfg, srv) => { newMatch(Object.assign(cfg, { looks: [myLook, sanitizeLook(COACH.look, LOOK_DEF)] }), srv); enterGame(); L.msg = null; document.body.classList.add('drill'); },
+  feed: v => { S.phase = 'inPlay'; applyHitBall(1, v, false); S.hitSeq++; S.rally = 0; sfx.hit('drive', 'good', 0, 70); }, reward: (c, x) => { if (c) career.addCoins(c); if (x) career.train(x); }, hasCareer: () => !!career.data });
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   let style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
@@ -5902,7 +5944,7 @@ $('#pauseBtn').addEventListener('click', () => {
   L.meterOn = false; if (S) S.players[S.local].chg = null; $('#clipTags').style.display = 'none'; $('#clipMsg').textContent = ''; const ps = $('#pauseStats'); ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
 });
 $('#resume').addEventListener('click', () => { L.paused = false; show(null); });
-$('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai', car = S && S.cfg.career; exitGame(); if (online) Net.close(); show(car ? 'scCareer' : 'scMenu'); });
+$('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai', car = S && S.cfg.career, dr = S && S.cfg.drill; exitGame(); if (online) Net.close(); show(car ? 'scCareer' : dr ? 'scDrill' : 'scMenu'); });
 function rematchCheck() {
   if (!S || !L.ended || S.cfg.mode === 'ai') return;
   const base = seriesText();
@@ -6293,7 +6335,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { career, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { career, drills, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
