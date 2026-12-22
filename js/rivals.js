@@ -21,7 +21,7 @@ export const WEAK = {
 export const RIVALS = [
   { id: 'pip', name: '皮普', en: 'PIP HARLOW', rank: 212, lv: 0.05, home: 'hard', weak: 'bh', temper: 0.2, show: 0.3, stam: 0.5,
     look: { shirt: '#ff6fa8', shorts: '#f3f3f1', skin: '#f6d7b8', hair: '#a33b20', head: 'none', fig: 'f', hs: 'buns', bot: 'skirt', top: 'tee', pat: 'dots', trim: '#ffffff', build: 'slim', wrist: 'band' },
-    s: { name: '快樂球友', rush: 0.1, svv: 0, spin: 0.9, serveAdd: -0.05, agg: 0.25, cons: 0, errK: 1.1, mix: { flat: 0.1, slice: 0.12, drop: 0.05, lob: 0.12 } },
+    s: { under: 0.1, name: '快樂球友', rush: 0.1, svv: 0, spin: 0.9, serveAdd: -0.05, agg: 0.25, cons: 0, errK: 1.1, mix: { flat: 0.1, slice: 0.12, drop: 0.05, lob: 0.12 } },
     bio: '球場隔壁點心店的店員，下班就來打球。輸了也笑嘻嘻。', lines: { hi: '輸的請吃點心喔！', win: '嘿嘿，今天手感好好！', lose: '好玩！下次再來！', up: '耶！', down: '哎呀～', read: '我猜這邊！' } },
   { id: 'bo', name: '阿寶', en: 'BO TANNER', rank: 176, lv: 0.14, home: 'hard', weak: 'run', temper: 0.4, show: 0.2, stam: 0.3, d: { speed: -0.5, serve: 0.08 },
     look: { shirt: '#f0a020', shorts: '#1b2742', skin: '#b67c55', hair: '#1a1410', head: 'band', fig: 'm', hs: 'beard', bot: 'shorts', top: 'tank', pat: 'chest', trim: '#1d1d1d', build: 'strong', wrist: 'band' },
@@ -33,7 +33,7 @@ export const RIVALS = [
     bio: '什麼球都救得回來，最長紀錄一分打了 91 拍。', lines: { hi: '我不急，慢慢來。', win: '再多打一球就好。', lose: '你的球太快了……', up: '還有一球。', down: '沒關係。', read: '等你很久了。' } },
   { id: 'rico', name: '里可', en: 'RICO VANE', rank: 118, lv: 0.32, home: 'hard', weak: 'slow', temper: 0.95, show: 0.7, stam: 0.7,
     look: { shirt: '#d63f37', shorts: '#1d1d1d', skin: '#d9a07a', hair: '#c9a35b', head: 'none', fig: 'm', hs: 'swept', bot: 'shorts', top: 'tank', pat: 'bolt', trim: '#ffd23a', build: 'std', wrist: 'sleeve' },
-    s: { name: '火爆浪子', rush: 0.25, svv: 0.1, spin: 0.8, serveAdd: 0.05, agg: 0.75, cons: -0.02, errK: 1.1, mix: { flat: 0.35, slice: 0.05, drop: 0.06, lob: 0.03 }, tween: 0.8 },
+    s: { under: 0.06, name: '火爆浪子', rush: 0.25, svv: 0.1, spin: 0.8, serveAdd: 0.05, agg: 0.75, cons: -0.02, errK: 1.1, mix: { flat: 0.35, slice: 0.05, drop: 0.06, lob: 0.03 }, tween: 0.8 },
     bio: '球拍贊助商最怕的男人。上一季摔壞 34 支。', lines: { hi: '你最好認真一點！', win: '看到沒！看到沒！', lose: '這拍子有問題！', up: '來啊！', down: '吼！！', read: '同一招想騙我？' } },
   { id: 'ines', name: '伊內絲', en: 'INES CORVAL', rank: 92, lv: 0.42, home: 'clay', weak: 'low', temper: 0.3, show: 0.3, stam: 0.8,
     look: { shirt: '#8a4fd6', shorts: '#1b2742', skin: '#d9a07a', hair: '#4a3020', head: 'band', fig: 'f', hs: 'long', bot: 'skirt', top: 'tank', pat: 'sash', trim: '#ffffff', build: 'std', wrist: 'band' },
@@ -45,7 +45,7 @@ export const RIVALS = [
     bio: '身高兩米。他說網球其實只有發球，其他都是附贈。', lines: { hi: '接得到再說。', win: '謝謝，下一位。', lose: '你怎麼接到的？', up: '如計畫。', down: '不在計畫內。', read: '計算完畢。' } },
   { id: 'suki', name: '蘇琪', en: 'SUKI LORNE', rank: 58, lv: 0.53, home: 'grass', weak: 'high', temper: 0.35, show: 0.95, stam: 0.7,
     look: { shirt: '#18b0b8', shorts: '#f3f3f1', skin: '#f1c9a5', hair: '#e86aa8', head: 'none', fig: 'f', hs: 'bun', bot: 'skirt', top: 'tee', pat: 'star', trim: '#ff5fb0', build: 'slim', wrist: 'sleeve' },
-    s: { name: '花式魔術師', rush: 0.35, svv: 0.15, spin: 0.8, serveAdd: 0, agg: 0.4, cons: 0.02, errK: 1, mix: { flat: 0.06, slice: 0.3, drop: 0.11, lob: 0.1 }, tween: 1 },
+    s: { under: 0.16, name: '花式魔術師', rush: 0.35, svv: 0.15, spin: 0.8, serveAdd: 0, agg: 0.4, cons: 0.02, errK: 1, mix: { flat: 0.06, slice: 0.3, drop: 0.11, lob: 0.1 }, tween: 1 },
     bio: '直播主。寧可輸一分，也要打出能上精華的球。', lines: { hi: '鏡頭有在拍嗎？開始囉！', win: '記得按讚！', lose: '這段我要剪掉。', up: '精華 +1！', down: '欸這段不算！', read: '劇本我看過了～' } },
   { id: 'dario', name: '達里歐', en: 'DARIO FENN', rank: 41, lv: 0.6, home: 'grass', weak: 'high', temper: 0.3, show: 0.4, stam: 0.75, d: { speed: 0.25 },
     look: { shirt: '#1f2a5a', shorts: '#f3f3f1', skin: '#8f5e3e', hair: '#1a1410', head: 'bandana', fig: 'm', hs: 'curly', bot: 'shorts', top: 'tee', pat: 'pin', trim: '#35c8f0', build: 'slim', wrist: 'band' },
@@ -57,7 +57,7 @@ export const RIVALS = [
     bio: '沒有人看過她笑。據說她把每個對手的習慣寫成一本筆記。', lines: { hi: '……', win: '預料之中。', lose: '筆記要重寫了。', up: '嗯。', down: '……', read: '第三頁，寫過了。' } },
   { id: 'kaz', name: '卡茲', en: 'KAZ MIRREN', rank: 21, lv: 0.82, home: 'hard', weak: 'nerve', temper: 0.6, show: 0.6, stam: 0.8, d: { speed: 0.2 },
     look: { shirt: '#c7f03a', shorts: '#1d1d1d', skin: '#f1c9a5', hair: '#3f7fe0', head: 'none', fig: 'm', hs: 'messy', bot: 'shorts', top: 'tee', pat: 'camo', trim: '#1d1d1d', build: 'slim', wrist: 'sleeve' },
-    s: { name: '天才少年', rush: 0.3, svv: 0.15, spin: 1, serveAdd: 0.05, agg: 0.7, cons: 0.03, errK: 0.95, mix: { flat: 0.25, slice: 0.12, drop: 0.06, lob: 0.05 }, tween: 0.8 },
+    s: { under: 0.08, name: '天才少年', rush: 0.3, svv: 0.15, spin: 1, serveAdd: 0.05, agg: 0.7, cons: 0.03, errK: 0.95, mix: { flat: 0.25, slice: 0.12, drop: 0.06, lob: 0.05 }, tween: 0.8 },
     bio: '十七歲，和你同一年出道。你們會一直遇到。', lines: { hi: '又是你！這次我會贏。', win: '我就說吧，我比較快。', lose: '下次！下次一定！', up: '哈！', down: '等等，怎麼會……', read: '你的招我都背起來了！' } },
   { id: 'nadia', name: '娜迪亞', en: 'NADIA ROSK', rank: 14, lv: 0.86, home: 'clay', weak: 'net', temper: 0.5, show: 0.1, stam: 1, d: { speed: 0.35 },
     look: { shirt: '#7a1f2e', shorts: '#7a1f2e', skin: '#d9a07a', hair: '#1a1410', head: 'cap', fig: 'f', hs: 'pony', bot: 'skirt', top: 'polo', pat: 'split', trim: '#ffd23a', build: 'std', wrist: 'band' },
@@ -77,13 +77,34 @@ export const RIVALS = [
     bio: '落後 0-5 對他來說只是熱身結束。', lines: { hi: '每一球，都要你用命來換。', win: '結束了才算結束。', lose: '……你比我更想贏。', up: '來啊！！', down: '還沒完！', read: '別想！' } },
   { id: 'vera', name: '薇拉', en: 'VERA QUILL', rank: 2, lv: 1.13, home: 'grass', weak: 'high', temper: 0.15, show: 0.3, stam: 0.9, d: { speed: 0.2 },
     look: { shirt: '#f2f2f2', shorts: '#f3f3f1', skin: '#8f5e3e', hair: '#1a1410', head: 'none', fig: 'f', hs: 'long', bot: 'skirt', top: 'tank', pat: 'fade', trim: '#d7f23c', build: 'std', wrist: 'band' },
-    s: { name: '棋手', rush: 0.35, svv: 0.2, spin: 0.95, serveAdd: 0.06, agg: 0.55, cons: 0.07, errK: 0.8, mix: { flat: 0.18, slice: 0.22, drop: 0.07, lob: 0.06 }, wide: 0.75 },
+    s: { under: 0.05, name: '棋手', rush: 0.35, svv: 0.2, spin: 0.95, serveAdd: 0.06, agg: 0.55, cons: 0.07, errK: 0.8, mix: { flat: 0.18, slice: 0.22, drop: 0.07, lob: 0.06 }, wide: 0.75 },
     bio: '退役西洋棋手。她在第一拍就想好了第五拍。', lines: { hi: '你先走。', win: '將軍。', lose: '我漏算了一步。', up: '四步之前就決定了。', down: '有趣的走法。', read: '你只有這一步可走。' } },
   { id: 'zed', name: '澤德', en: 'ZED ARKWRIGHT', rank: 1, lv: 1.22, home: 'hard', weak: 'nerve', temper: 0.3, show: 0.6, stam: 0.95, d: { speed: 0.25, serve: 0.03 },
     look: { shirt: '#1d1d1d', shorts: '#1d1d1d', skin: '#f1c9a5', hair: '#1a1410', head: 'none', fig: 'm', hs: 'swept', bot: 'shorts', top: 'polo', pat: 'chev', trim: '#ffd23a', build: 'std', wrist: 'sleeve' },
     s: { name: '王者', rush: 0.3, svv: 0.2, spin: 1.05, serveAdd: 0.09, agg: 0.72, cons: 0.08, errK: 0.78, mix: { flat: 0.22, slice: 0.14, drop: 0.06, lob: 0.04 }, tween: 0.8 },
     bio: '連續 160 週世界第一。沒有弱點——至少他自己這麼說。', lines: { hi: '你走到這裡，已經很了不起了。', win: '王座不會讓人。', lose: '……終於有人來了。', up: '就這樣？', down: '運氣。', read: '你在想什麼，我知道。' } }
 ];
+/* how each of them moves. rdy: ready hands [right, up, forward, crouch, racket tilt right, up]; sway: rocking while they
+   wait [m, speed]; tb: take-back; fh / bh: where the racket ends; sv: pinpoint or platform serve stance, svc: extra knee
+   bend; bnc: ball bounces before the serve [seconds each, how many]; cel: favourite celebration */
+export const MOVES = {
+  pip:   { rdy: [0.02, 0.06, 0, -0.01, 0, 0.1], sway: [0.07, 5], tb: 'short', fh: 'punch', bh: 'level', sv: 'plat', bnc: [0.75, 1], cel: 0 },
+  bo:    { rdy: [0.04, -0.14, 0, 0.03, 0.3, -0.3], sway: [0.02, 1.6], tb: 'long', fh: 'over', bh: 'level', sv: 'plat', svc: 0.02, bnc: [0.8, 2], cel: 1 },
+  mei:   { rdy: [0, 0.02, 0, 0.05], sway: [0.1, 7.5], tb: 'loop', fh: 'over', bh: 'high', sv: 'pin', bnc: [0.42, 4], cel: 0, cr: 0.02 },
+  rico:  { rdy: [0.06, -0.06, 0.02, 0.02, 0.35], sway: [0.06, 6], tb: 'long', fh: 'low', bh: 'level', sv: 'pin', svc: 0.05, bnc: [0.4, 2], cel: 0 },
+  ines:  { rdy: [0, 0, 0, 0.06], sway: [0.09, 5.5], tb: 'loop', fh: 'lasso', bh: 'high', sv: 'plat', svc: 0.05, bnc: [0.55, 3], cel: 1, cr: 0.03 },
+  otto:  { rdy: [0.02, 0.1, 0, -0.02], sway: [0.015, 1.4], tb: 'short', fh: 'punch', bh: 'level', sv: 'plat', svc: 0.07, bnc: [0.85, 2], cel: 1 },
+  suki:  { rdy: [0.1, 0.02, 0, 0, 0.5, 0.2], sway: [0.13, 4.2], tb: 'loop', fh: 'low', bh: 'high', sv: 'pin', bnc: [0.36, 5], cel: 2 },
+  dario: { rdy: [0, 0.12, 0.06, 0.05, 0, 0.3], sway: [0.08, 8], tb: 'short', fh: 'punch', bh: 'level', sv: 'pin', svc: 0.03, bnc: [0.6, 1], cel: 0 },
+  greta: { rdy: [0, 0, 0, 0.02], sway: [0, 1], tb: 'low', fh: 'over', bh: 'high', sv: 'plat', bnc: [0.7, 3], cel: 0 },
+  kaz:   { rdy: [0.05, -0.04, 0, 0.03, 0.4], sway: [0.12, 7], tb: 'long', fh: 'lasso', bh: 'level', sv: 'pin', svc: 0.06, bnc: [0.34, 3], cel: 1 },
+  nadia: { rdy: [0, -0.05, 0, 0.07], sway: [0.1, 6.2], tb: 'low', fh: 'lasso', bh: 'high', sv: 'plat', bnc: [0.5, 4], cel: 1, cr: 0.03 },
+  silas: { rdy: [0.02, 0.03, 0.02, 0.01], sway: [0.04, 3], tb: 'loop', fh: 'over', bh: 'high', sv: 'plat', svc: 0.03, bnc: [0.62, 3], cel: 0 },
+  juno:  { rdy: [0.03, 0.04, 0, 0.02, 0.2], sway: [0.05, 4], tb: 'long', fh: 'over', bh: 'high', sv: 'pin', svc: 0.06, bnc: [0.55, 2], cel: 2 },
+  leon:  { rdy: [0, -0.08, 0, 0.08], sway: [0.12, 7], tb: 'loop', fh: 'lasso', bh: 'high', sv: 'pin', svc: 0.04, bnc: [0.45, 4], cel: 1, cr: 0.03 },
+  vera:  { rdy: [0, 0.05, 0.03, 0.01, 0, 0.2], sway: [0.03, 2.4], tb: 'low', fh: 'over', bh: 'level', sv: 'pin', bnc: [0.7, 2], cel: 2 },
+  zed:   { rdy: [0.01, 0.02, 0.02, 0.04], sway: [0.06, 5.2], tb: 'loop', fh: 'low', bh: 'high', sv: 'plat', svc: 0.06, bnc: [0.5, 3], cel: 2 }
+};
 export const rivalById = Object.fromEntries(RIVALS.map(r => [r.id, r]));
 
 /* ---- strength: a level 0..1.25 on the scale easy (0) - normal (0.5) - hard (1), and a little beyond ---- */
