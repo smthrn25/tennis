@@ -298,6 +298,16 @@ if (CAT_ED) {
   .tro{display:flex;gap:6px;justify-content:space-between;margin:4px 0 8px} .tc{flex:1;text-align:center;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.05)} .tc.no{opacity:.4} .tc b{display:block;font-size:20px;font-style:italic;font-weight:900} .tc small{font-size:10px;color:var(--txt2)} .tc i{display:block;width:26px;height:26px;margin:0 auto 2px;--k:#9aa7b4;background:var(--k);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2h4v3c0 3-2 5-5 5.500-.8 1.800-2.200 3-4 3.400V19h4v3H7v-3h4v-3.100c-1.800-.4-3.200-1.600-4-3.400C4 12 2 10 2 7V4h4zM4 6v1c0 1.500.8 2.700 2.100 3.200C6 9.500 6 9 6 8.500V6zm14 0v2.500c0 .5 0 1-.1 1.700C19.200 9.700 20 8.500 20 7V6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2h4v3c0 3-2 5-5 5.500-.8 1.800-2.200 3-4 3.400V19h4v3H7v-3h4v-3.100c-1.800-.4-3.200-1.600-4-3.400C4 12 2 10 2 7V4h4z'/%3E%3C/svg%3E") center/contain no-repeat}
   .tc.t4 i{--k:#ffd257}.tc.t3 i{--k:#ff8a3a}.tc.t2 i{--k:#8a6cf0}.tc.t1 i{--k:#4fb0e8}
   .rs{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:12.5px;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.05)} .rs small{color:var(--txt2)} .rs i{font-style:normal;font-weight:800}
+  /* walk-on and winner's moment */
+  #cine{position:fixed;inset:0;z-index:30;display:none;touch-action:none;overflow:hidden} #cine.on{display:block} #cine::before,#cine::after{content:'';position:absolute;left:0;right:0;height:9%;background:#000;animation:cbar .45s ease-out} #cine::before{top:0} #cine::after{bottom:0} @keyframes cbar{from{height:0}}
+  body.cine #hud,body.cine #ctl,body.cine #say,body.cine #kpTag{opacity:0!important;pointer-events:none}
+  #cine u{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(9% + 10px);font-size:11.5px;color:rgba(255,255,255,.6);text-decoration:none}
+  #cineBig,#cineLow{position:absolute;opacity:0;color:#fff;font-style:italic} #cineBig small,#cineLow small,#cineBig b,#cineLow b,#cineBig i,#cineLow i{display:block}
+  #cineBig{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;text-shadow:0 4px 30px rgba(0,0,0,.65)} #cineBig b{font-size:clamp(40px,8.4vw,86px);font-weight:900;line-height:1.05;letter-spacing:.02em} #cineBig i{font-size:clamp(14px,2vw,20px);font-weight:700;margin-top:8px;color:var(--acc)} #cineBig.on{animation:cbig 2.3s both}
+  @keyframes cbig{0%{opacity:0;letter-spacing:.3em}22%{opacity:1;letter-spacing:.02em}88%{opacity:1}100%{opacity:0}}
+  #cineLow{left:calc(5% + env(safe-area-inset-left));bottom:20%;max-width:52%;padding:12px 40px 12px 20px;background:linear-gradient(100deg,rgba(10,18,40,.94) 70%,rgba(10,18,40,0));border-left:6px solid var(--acc)} #cineLow.op{border-color:#ff5a7a} #cineLow.win{border-color:#ffd257}
+  #cineLow small{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--acc)} #cineLow.op small{color:#ff8aa2} #cineLow.win small{color:#ffd257} #cineLow b{font-size:clamp(30px,5.6vw,56px);font-weight:900;line-height:1.1} #cineLow i{font-size:clamp(13px,1.9vw,18px);font-weight:700;color:#dbe6f2;margin-top:2px}
+  #cineLow.on{animation:clow .5s cubic-bezier(.2,.9,.2,1) both} #cineLow.on.me{animation-name:clow2} @keyframes clow{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}} @keyframes clow2{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
   /* collection */
   .gtop{display:flex;justify-content:space-between;align-items:center} .gtop h2{margin:0} .gtop span{font-size:12px;color:var(--txt2)} .gtop b{font-size:18px;font-style:italic;color:#ffd257;margin-left:4px}
   #gBody{overflow-y:auto;flex:1;min-height:0;padding:10px 2px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y} #gBody.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:start} #gBuy{margin:6px 0 10px} #gBuy:disabled{background:rgba(255,255,255,.1);color:#cfd8e0;box-shadow:none}
@@ -420,7 +430,7 @@ if (CAT_ED) {
 </div></div>
 <div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">比賽會停住，等你轉成橫向才繼續</div><div class="verTag" id="verTag2"></div></div>
 
-<div id="toast"></div><div id="say"></div><div id="drl"></div>
+<div id="cine"><div id="cineBig"></div><div id="cineLow"></div><u>點一下跳過</u></div><div id="toast"></div><div id="say"></div><div id="drl"></div>
 <div class="screen on" id="scMenu"><div class="menu">
   <div class="hero">
     <div class="kicker">TENNIS DUEL</div>
@@ -571,6 +581,10 @@ if (CAT_ED) {
   <div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div>
   <label class="f">音效（擊球、觀眾）</label>
   <div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div>
+  <label class="f">音樂（選單、開場、頒獎）</label>
+  <div class="seg" data-key="music"><button data-v="1">開</button><button data-v="0">關</button></div>
+  <label class="f">開場與頒獎畫面（點一下跳過）</label>
+  <div class="seg" data-key="cine"><button data-v="1">開</button><button data-v="0">關</button></div>
   <label class="f">震動（iPhone 的 Safari 不支援）</label>
   <div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div>
   <label class="f">場次燈光</label>
@@ -664,13 +678,15 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=73';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=73';
-import { Post } from './js/post.js?v=73';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=73';
-import { createCareer } from './js/career.js?v=73';
-import { createDrills, COACH } from './js/drills.js?v=73';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=73';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=74';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=74';
+import { Post } from './js/post.js?v=74';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=74';
+import { createCareer } from './js/career.js?v=74';
+import { createDrills, COACH } from './js/drills.js?v=74';
+import { Sound } from './js/audio.js?v=74';
+import { createShow } from './js/show.js?v=74';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=74';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -689,7 +705,7 @@ const store = {
 };
 const qs = new URLSearchParams(location.search);
 const settings = {
-  name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
+  name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), music: store.get('music', '1'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
   assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), gfx: store.get('gfx', 'auto')
@@ -1727,7 +1743,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   if (c > 1.05 && type !== 'frame') {
     addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
     const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6 * ballClock());
-    addPop(p, '超級重擊！', `${kk} km/h`, '#ff5a3a', true); sfx.boom(); sfx.gasp(1); L.shake = Math.max(L.shake, 0.28);
+    addPop(p, '超級重擊！', `${kk} km/h`, '#ff5a3a', true); L.zoom = 1; sfx.boom(); sfx.gasp(1); L.shake = Math.max(L.shake, 0.28);
     if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop, 0.12);
     vibrate([30, 20, 50]);
   }
@@ -1767,6 +1783,7 @@ function hitFeedback(p, type, cls, mine, c) {
     if (type === 'smash' || c > 0.9) { vibrate(40); L.shake = 0.18; }
     if (S.cfg.mode === 'ai') L.hitStop = type === 'smash' ? 0.09 : cls === 'perfect' ? 0.06 : cls === 'good' ? 0.03 : 0;
   }
+  if (type === 'smash' || (cls === 'perfect' && kmh > 118)) L.zoom = Math.max(L.zoom || 0, type === 'smash' ? 0.85 : 0.6);
   if (kmh > 140) sfx.gasp(0.6);
 }
 /* ---- taunt & racket smash ----
@@ -3629,7 +3646,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v73';
+const VERSION_TAG = 'v74';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4709,7 +4726,8 @@ function resize() {
   camera.fov = CAM.base.fov; camera.updateProjectionMatrix();
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function farK(vz) { return 1 + ({ real: 0, std: 0.55, big: 0.9 }[settings.far] ?? 0.55) * clamp(vz / HL, 0, 1.2); }
+let farOff = false;   // close-up shots show everyone at their real size
+function farK(vz) { return farOff ? 1 : 1 + ({ real: 0, std: 0.55, big: 0.9 }[settings.far] ?? 0.55) * clamp(vz / HL, 0, 1.2); }
 
 let playerMeshes = [null, null, null, null];
 buildCourt(settings.surface); updateScoreboardTex();
@@ -4807,7 +4825,7 @@ function drawCrowdFlashes(c, dt) {
     if (f.t < 0 || !f.s) continue;
     const st = f.s.seats[f.i]; if (!st) continue;
     const q = proj(st[0], st[1] + 0.5, st[2]); if (q.x < -20 || q.x > W + 20 || q.y < -20 || q.y > H + 20) continue;
-    const a = 1 - f.t / 0.14, R = 4 + q.s * 0.25;
+    const a = 1 - f.t / 0.14, R = 4 + q.s * 0.25; if (R > 34) continue;   // too near, or behind the camera
     const g = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 2.2); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.fillRect(q.x - R * 2.2, q.y - R * 2.2, R * 4.4, R * 4.4);
   }
@@ -4823,7 +4841,8 @@ function updateCamera(dt) {
   if (side !== CAM.side) fitCamera(side);
   const want = { pos: CAM.base.pos.clone(), tgt: CAM.base.tgt.clone(), fov: CAM.base.fov };
   let rate = 2.6;
-  if (!S) {
+  if (S && show3.on) { show3.cam(want); rate = 400; }
+  else if (!S) {
     CAM.t += dt * 0.3; rate = stageCam(want);
   } else if (L.replay) {
     const b = S.ball, R = L.replay, alt = Math.floor(R.t / 2.6) % 2;
@@ -4848,7 +4867,8 @@ function updateCamera(dt) {
     want.pos.lerp(V3(0, 7.2, side * (HL + 9)), 0.12); want.fov *= 0.98;
   }
   if (L.debugCam) { const d = L.debugCam; want.pos.set(...d.pos); want.tgt.set(...d.tgt); want.fov = d.fov || 40; rate = 50; }
-  const showAll = !S || !!L.replay || !!(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7);
+  if (CAM.snap) { CAM.snap = false; rate = 400; }
+  const showAll = !S || !!show3.on || !!L.replay || !!(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7);
   if (endGroups[0]) { endGroups[0].visible = showAll || side !== -1; endGroups[1].visible = showAll || side !== 1; }
   const k = 1 - Math.exp(-dt * rate);
   CAM.cur.pos.lerp(want.pos, k); CAM.cur.tgt.lerp(want.tgt, k); CAM.cur.fov += (want.fov - CAM.cur.fov) * k;
@@ -5010,6 +5030,7 @@ const SKIP_DRAW = +store.get('skipDraw', 0) || 0;   // automated tests on machin
 function render(dt) {
   if (S && L.replay) { L.replay.t += dt; applyReplayFrame(); }
   update3D(dt); updateStage(dt); updateCrowd(dt);
+  if (show3.on) { ballMesh.visible = ballBlob.visible = streak.m.visible = false; }
   updateCamera(dt);
   // test hook only (set from the console / automated checks): fixed camera in game coordinates
   if (L.devCam) { const d = L.devCam; camera.position.set(-d.pos[0], d.pos[1], d.pos[2]); camera.lookAt(-d.tgt[0], d.tgt[1], d.tgt[2]); camera.fov = d.fov || 30; camera.updateProjectionMatrix(); }
@@ -5018,7 +5039,7 @@ function render(dt) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!S) return;
-  drawCrowdFlashes(c, dt);
+  drawCrowdFlashes(c, dt); if (show3.on) return;
   const bb = S.ball, me = S.players[S.local];
   if (bb.act && !bb.dead && bb.lh >= 0 && bb.lh !== me.i && L.passSeq !== S.hitSeq && Math.hypot(bb.vx, bb.vy, bb.vz) > 16 && Math.hypot(bb.x - me.x, bb.z - me.z) < 1.1) { L.passSeq = S.hitSeq; sfx.whoosh(0.45); }
   drawFX(c, dt);
@@ -5377,6 +5398,7 @@ function umpireScore(ev, w) {
 }
 
 /* ================= AUDIO / HAPTICS ================= */
+const SND = new Sound(settings);
 const sfx = (() => {
   let ac = null, nb = null, amb = null, humO = null, humG = null;
   const ok = () => settings.sfx === '1' && ac;
@@ -5390,10 +5412,10 @@ const sfx = (() => {
         const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.5;
         const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 1400;
         amb = ac.createGain(); amb.gain.value = 0;
-        src.connect(f); f.connect(f2); f2.connect(amb); amb.connect(ac.destination); src.start();
+        src.connect(f); f.connect(f2); f2.connect(amb); amb.connect(ac.destination); src.start(); SND.start(ac);
       } catch (e) { ac = null; }
     }
-    if (ac && ac.state === 'suspended') ac.resume();
+    if (ac && ac.state !== 'running' && !document.hidden) { const q = ac.resume(); if (q && q.catch) q.catch(() => {}); }
   }
   function noise(dur, freq, q, gain, t0 = 0, type = 'bandpass') {
     const src = ac.createBufferSource(); src.buffer = nb;
@@ -5432,8 +5454,8 @@ const sfx = (() => {
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
   }
   return {
-    init,
-    ambient(level) { if (!amb || !ac) return; amb.gain.setTargetAtTime(settings.sfx === '1' ? level : 0, ac.currentTime, 0.4); },
+    init, sleep(h) { if (!ac) return; if (h) { const q = ac.suspend(); if (q && q.catch) q.catch(() => {}); } else init(); },
+    ambient(level) { if (!amb || !ac) return; if (SND.ambient(Math.min(0.32, level * 9))) level *= 0.15; amb.gain.setTargetAtTime(settings.sfx === '1' ? level : 0, ac.currentTime, 0.4); },
     // Ball-on-strings, as measured on real rackets: the contact lasts ~5 ms and the sound has two parts - an
     // impulsive "pop" that dies away almost at once, then a much quieter ring from the string bed (modes around
     // 0.9-1.6 kHz, set by string tension) and the frame's bending modes; in a stadium a faint echo follows.
@@ -5513,9 +5535,9 @@ const sfx = (() => {
     bounce(v = 0.5) { if (!ok()) return; const clay = S && S.cfg.surface === 'clay', grass = S && S.cfg.surface === 'grass';
       noise(0.05, clay ? 650 : grass ? 500 : 1300, 1, (grass ? 0.15 : 0.3) * v); tone(240, 100, 0.07, 0.25 * v); },
     net() { if (!ok()) return; noise(0.22, 380, 0.7, 0.4); tone(130, 60, 0.18, 0.3); },
-    gasp(v = 1) { if (!ok()) return; swell(0.9, 520, 0.12 * v); swell(0.8, 900, 0.06 * v, 0.05); },
+    gasp(v = 1) { if (!ok() || SND.gasp(v)) return; swell(0.9, 520, 0.12 * v); swell(0.8, 900, 0.06 * v, 0.05); },
     crowd(v = 1) {
-      if (!ok()) return;
+      if (!ok() || SND.react(v)) return;
       for (let i = 0; i < 80 * v; i++) { const t = Math.random() * (1.2 + v); const env = Math.max(0.1, 1 - t / (1.4 + v)); noise(0.03 + Math.random() * 0.04, 1200 + Math.random() * 2800, 0.9, 0.06 * env * Math.min(1.3, v) * (0.4 + Math.random()), 0.15 + t); }
       if (v > 0.9) { swell(1.6, 700, 0.07 * v, 0.05); }
     }
@@ -5726,9 +5748,9 @@ function enterGame() {
   $('#netTag').textContent = S.cfg.mode === 'ai' ? '' : (Net.kind === 'p2p' ? 'P2P' : 'Server');
   WIND.n = -1; updateWind();
   showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
-  tryFullscreen();
+  tryFullscreen(); setTimeout(() => S && !L.ended && !show3.on && S.time < 1 && playIntro(), 0);
 }
-function exitGame() { if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function exitGame() { show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
 /* ---- tournament: four knock-out rounds against the AI, harder each round, one trophy per surface ---- */
 const TOUR_EV = { hard: '硬地大師賽', clay: '紅土公開賽', grass: '草地錦標賽' }, TOUR_RD = ['首輪', '八強', '四強', '決賽'];
 const TOUR_DIFF = ['easy', 'normal', 'normal', 'hard'];
@@ -5809,8 +5831,23 @@ function aimed(bx, by, bz, tx, tz, t, w, clear) {
 const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L, aimed, serveBox: () => serveBox(), show: id => { if (S) exitGame(); show(id); }, click: () => sfx.init(), crowd: v => sfx.crowd(v), chime: n => sfx.chime(n), pop: (p, a, b, c) => addPop(p, a, b, c, true),
   begin: (cfg, srv) => { newMatch(Object.assign(cfg, { looks: [myLook, sanitizeLook(COACH.look, LOOK_DEF)] }), srv); enterGame(); L.msg = null; document.body.classList.add('drill'); },
   feed: v => { S.phase = 'inPlay'; applyHitBall(1, v, false); S.hitSeq++; S.rally = 0; sfx.hit('drive', 'good', 0, 70); }, reward: (c, x) => { if (c) career.addCoins(c); if (x) career.train(x); setTimeout(() => gear.check(), 50); }, hasCareer: () => !!career.data });
-const gear = createGear({ $, store, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => sfx.chime(n), look: () => myLook,
+const gear = createGear({ $, store, busy: () => !!show3.on, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => sfx.chime(n), look: () => myLook,
   wear: (k, id) => { if (id === 'std' || id === 'none') delete myLook[k]; else myLook[k] = id; store.set('look', myLook); syncSegs(); }, preview: (t, tab) => { stage.wear = t; stage.focus = tab; } });
+const show3 = createShow({ scene, $, S: () => S, moves: CAT_ED ? [0, 1] : [1, 2, 0] });
+// the walk-on: names, ranking or style, and the event. Not in practice; online games start at once with a camera sweep.
+function playIntro() {
+  if (settings.cine === '0' || S.cfg.mode !== 'ai' || S.cfg.drill) { if (!S.cfg.drill && settings.cine !== '0') { CAM.cur.pos.set(0, 17, CAM.base.pos.z * 1.35); CAM.cur.fov = 46; } return; }
+  const c = S.cfg, q = c.rival, m = L.msg; L.msg = null;
+  const ev = c.career && c.career.ev ? c.career.ev.name : c.tour ? TOUR_EV[c.tour.ev || c.tour] || '錦標賽' : c.doubles ? '雙打' : q ? '友誼賽' : '快速比賽';
+  show3.intro({ title: ev, sub: `${S.surf.name} · ${isNight() ? '夜場' : '日場'} · ${S.fmt.name}`, done: () => { CAM.snap = true; if (S && m) { L.msg = m; m.t = 2.0; } S && (S.aiServeDelay = Math.max(S.aiServeDelay, 2)); },
+    cards: [{ name: pname(0), tag: gear.title() || (c.career ? '挑戰者' : '玩家'), line: c.career ? career.tile().split(' · ')[0] : `${TOP_NAME(myLook)}` }, { name: /^AI·/.test(pname(1)) ? pname(1).split('·')[1] : pname(1), tag: q ? `擅長${(SURF[q.home] || {}).name || '各種場地'}` : '對手', line: q ? `世界第 ${q.rank} · ${q.s.name}` : /^AI·/.test(pname(1)) ? `難度　${pname(1).split('·')[2] || ''}` : aiStyle().name, v: q && q.show > 0.5 ? 2 : 0 }] });
+}
+function TOP_NAME(l) { return l.bh === '1' ? '單手反拍' : '雙手反拍'; }
+function playOutro(w, champ, name, then) {
+  if (settings.cine === '0') return then(); const mine = w === S.local; L.cflash.length = 0;
+  show3.outro({ w, champ, happy: mine, done: then, tag: champ ? name : mine ? '勝利' : '獲勝', title: champ ? '冠軍！' : pname(w), sub: (champ ? pname(w) + '　' : '') + S.score.sets.map(x => `${x[w]}-${x[1 - w]}`).join('　') });
+  sfx.crowd(champ ? 1.6 : mine ? 1.2 : 0.8); spawnCrowdFlash(champ ? 60 : 30);
+}
 function startAI() {
   const d = settings.diff === 'auto' ? { name: '自動' } : DIFF[settings.diff];
   let style = settings.style === 'rand' ? ['base', 'net', 'big', 'all'][Math.floor(Math.random() * 4)] : settings.style;
@@ -5870,11 +5907,11 @@ function endMatch() {
   } else $('#endH2H').textContent = '';
   if (S.cfg.tour) { const tr = tourAfter(w === S.local); if (tr) { ser = tr.msg; againTxt = tr.again; } }
   $('#endCareer').style.display = 'none'; $('#scEnd').classList.toggle('car', !!S.cfg.career);
-  if (S.cfg.career) { const o = career.after(w === S.local, S, L); careerEnd(o); ser = o.lines.join(' · '); againTxt = o.again; }
+  if (S.cfg.career) { const o = career.after(w === S.local, S, L); L.champ = !!o.champ; careerEnd(o); ser = o.lines.join(' · '); againTxt = o.again; }
   { const c = gear.match(S, L, w === S.local); if (c) ser = (ser ? ser + ' · ' : '') + `+${c} 金幣`; }
   $('#again').style.display = 'block'; $('#again').textContent = againTxt;
   $('#endStatus').textContent = ser;
-  show('scEnd');
+  const champ = w === S.local && ((S.cfg.tour && /冠軍/.test(ser)) || (S.cfg.career && L.champ)), g0 = S; playOutro(w, champ, S.cfg.career && S.cfg.career.ev ? S.cfg.career.ev.name : '錦標賽', () => { if (S === g0) show('scEnd'); });
 }
 function tryFullscreen() {
   const el = document.documentElement;
@@ -5907,7 +5944,7 @@ function syncSegs() {
 document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   settings[seg.dataset.key] = b.dataset.v; store.set(seg.dataset.key, b.dataset.v); syncSegs();
-  if (seg.dataset.key === 'gfx') gfxMode();
+  if (seg.dataset.key === 'gfx') gfxMode(); if (seg.dataset.key === 'music') { sfx.init(); if (SND.ac) SND.play(); }
   if (seg.dataset.key === 'light') applyLighting();
   if (seg.dataset.key === 'surface' && !S) { buildCourt(settings.surface); updateScoreboardTex(); }
   if (seg.dataset.key === 'voice' && b.dataset.v !== 'off') umpire('Fifteen love', '十五比零');
@@ -6213,7 +6250,8 @@ const unscroll = () => { if ((scrollX || scrollY) && !(document.activeElement &&
 addEventListener('scroll', unscroll, { passive: true });
 addEventListener('focusout', () => setTimeout(() => { scrollTo(0, 0); resize(); }, 80));
 addEventListener('orientationchange', resizeSoon); addEventListener('pageshow', resizeSoon);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) resizeSoon(); });
+document.addEventListener('visibilitychange', () => { sfx.sleep(document.hidden); if (!document.hidden) resizeSoon(); });
+addEventListener('pointerup', () => sfx.init(), true);   // the first tap anywhere may start the music (browsers need a tap)
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { resize(); joyHome(); });
 resize(); joyHome();
 let acc = 0, last = performance.now();
@@ -6346,6 +6384,11 @@ function updateSay(dt) {
   const p = S.players[q.i], g = proj(p.x, 2.15, p.z), w = el.offsetWidth, h = el.offsetHeight;
   el.style.transform = `translate(${Math.round(clamp(g.x - 20, 8, W - w - 8))}px,${Math.round(clamp(g.y - h - 10, 6, H - h - 6))}px)`;
 }
+// a hit you can feel: the picture snaps inwards for a moment on a smash, a super shot or a perfect fast ball
+function impactFx(dt) {
+  const u = post.comp && post.comp.uniforms; if (!u) return; L.zoom = Math.max(0, (L.zoom || 0) - dt * 3.2);
+  u.zoom.value = S && !show3.on ? L.zoom * L.zoom * 0.55 : 0; u.flash.value = S && L.zoom > 0.86 ? (L.zoom - 0.86) * 0.5 : 0;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (!document.hidden) post.govern((now - last) / 1000);
@@ -6353,7 +6396,8 @@ function frame(now) {
   winnerCam(dt0);
   const dt = dt0 * timeScale();
   if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + (momOK(me) ? 0.8 * overOf(me.chg) : 0) : 0); } else sfx.hum(false);
-  updateRallyTag(); updateSay(dt0); keyPointWatch(dt0); LG.tick(dt0);
+  show3.tick(dt0); farOff = !!show3.on; SND.music(!S || (L.ended && !show3.on) ? 'menu' : show3.on ? 'show' : null, L.ended ? 0.6 : 1); if (show3.on && S) S.aiServeDelay = Math.max(S.aiServeDelay, 1.5);
+  impactFx(dt0); updateRallyTag(); updateSay(dt0); keyPointWatch(dt0); LG.tick(dt0);
   const h = 1 / 120; let alpha = 1;
   const held = !!S && !L.paused && !L.replay && holdState(dt0);
   if (S && !L.paused && !L.replay && !held) {
@@ -6382,7 +6426,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

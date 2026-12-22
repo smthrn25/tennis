@@ -699,3 +699,15 @@ tennis-duel/
 - 25 個成就（ACE、零封、馬拉松回合、花式得分、看穿對手弱點、大滿貫、世界第一…），完成給金幣，部分解鎖黃金球拍、星塵球軌、王冠球衣和稱號。
 - 連線時對方看得到你的球拍、鞋子、球軌（雙方都要 v73 以上）。
 - 程式：`js/gear.js`；圖案畫在 `js/hero.js`。
+
+## 12/22 開場、頒獎與聲音（v74）
+
+- 賽前介紹：球場全景 → 對手 → 你，附名牌；賽後有贏家特寫，拿冠軍時有獎盃和彩帶。點一下就跳過，也可以在設定關掉。連線對戰不播開場（只有鏡頭拉近），賽後兩邊都有。
+- 觀眾改用真實錄音（歡呼、鼓掌、驚呼、低聲交談），回合越長人聲越大，關鍵分會安靜下來；檔案還沒載入時退回原本的合成音。
+- 選單與開場／頒獎有音樂，比賽中沒有；設定可單獨關掉。
+- 殺球、超級重擊、完美快球會有瞬間的畫面衝擊感。
+- 程式：`js/audio.js`、`js/show.js`；聲音檔在 `audio/`（約 1.4 MB，會離線快取）。
+
+聲音來源（全部 CC0）：
+- 音樂：[Funky House](https://opengameart.org/content/funky-house)、[Liquid Flame](https://opengameart.org/content/liquid-flame)，Of Far Different Nature（各剪成 30 秒循環）
+- 觀眾：[Crowd Cheer](https://freesound.org/s/397434)（FoolBoyMedia）、[hockey crowd](https://freesound.org/s/629884) 與 [crowd murmur](https://freesound.org/s/637466)（kyles）、[applause1](https://freesound.org/s/732591)（ondrosik）、[Light Applause](https://freesound.org/s/391326)（ojosdedurazno）、[small crowd gasp](https://freesound.org/s/264376)（HowardV）
