@@ -281,8 +281,9 @@ export function heroMat(src, part, pal, fx, shell) {
 // the lower edge of a shirt moves with the shorts under it: it takes over their bone weights (fading out upwards), so a
 // bent hip no longer pushes the shorts through the shirt. Done once per model, in the rest pose
 export function hemFollows(root) {
-  const by = {}; root.traverse(o => { if (o.isSkinnedMesh) { const n = partName(o); if (/^(bot_shorts|top_tee|top_tank)$/.test(n)) (by[n] = by[n] || []).push(o); } });
-  const B = by.bot_shorts && by.bot_shorts[0]; if (!B) return; restAttr(B); const g = B.geometry.attributes, R = g.aR.array, near = [], ids = B.skeleton.bones.map(b => b.name); let top = -9;
+  const by = {}; root.traverse(o => { if (o.isSkinnedMesh) { const n = partName(o); if (/^(bot_shorts|bot_skirt|top_tee|top_tank)$/.test(n)) (by[n] = by[n] || []).push(o); } });
+  const B = by.bot_shorts && by.bot_shorts[0]; if (!B || by.bot_skirt) return;      // (over a skirt the hem already moves with the hips, as the skirt does)
+  restAttr(B); const g = B.geometry.attributes, R = g.aR.array, near = [], ids = B.skeleton.bones.map(b => b.name); let top = -9;
   for (let j = 0; j < g.aR.count; j++) top = Math.max(top, R[j * 3 + 1]);
   const own = [...(by.top_tee || []), ...(by.top_tank || [])], R2 = 0.03 * 0.03; for (let j = 0; j < g.aR.count; j++) near.push(j); near.sort((a, b) => R[a * 3 + 1] - R[b * 3 + 1]);
   for (const o of own) {
