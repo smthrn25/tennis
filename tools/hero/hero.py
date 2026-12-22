@@ -223,6 +223,7 @@ def ao(o, others, n=24, dist=0.22, lo=0.45, pw=1.0):
     for _ in range(3): col = [(c + sum(col[j] for j in adj[i]) / max(1, len(adj[i]))) / 2 for i, c in enumerate(col)]
     for i, c in enumerate(col): ca.data[i].color = (c, c, c, 1)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shape.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drape.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clothes.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hairs.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face.py')).read())

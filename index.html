@@ -696,17 +696,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=82';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=82';
-import { Post } from './js/post.js?v=82';
-import { swingFoot } from './js/gait.js?v=82';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=82';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=82';
-import { createCareer } from './js/career.js?v=82';
-import { createDrills, COACH } from './js/drills.js?v=82';
-import { Sound } from './js/audio.js?v=82';
-import { createShow } from './js/show.js?v=82';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=82';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=83';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=83';
+import { Post } from './js/post.js?v=83';
+import { swingFoot } from './js/gait.js?v=83';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=83';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=83';
+import { createCareer } from './js/career.js?v=83';
+import { createDrills, COACH } from './js/drills.js?v=83';
+import { Sound } from './js/audio.js?v=83';
+import { createShow } from './js/show.js?v=83';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=83';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -3303,7 +3303,7 @@ const GFX = { env: true, contact: true, self: true };
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 const playerEnv = { tex: null, k: 0.6 };
-function setPlayerEnv(m) { if (!('envMap' in m)) return; m.envMap = playerEnv.tex; m.envMapIntensity = (m.name === 'eyes' ? 2.5 : 1) * playerEnv.k; m.needsUpdate = true; }
+function setPlayerEnv(m) { if (!('envMap' in m)) return; m.envMap = playerEnv.tex; m.envMapIntensity = (m.name === 'eyes' ? 2.5 : /^hair_/.test(m.name) ? 0.6 : 1) * playerEnv.k; m.needsUpdate = true; }
 function buildEnv(k, night) {
   const es = new THREE.Scene(), C = h => new THREE.Color(h), [top, hor, gnd, lamp] = k.env;
   es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false,
@@ -3915,7 +3915,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v82';
+const VERSION_TAG = 'v83';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4163,14 +4163,16 @@ function buildRealBody(P, pal, R) {
   const want = heroParts(pal), bones = {}, morph = [], drop = [], keep = [], mc = {}; let hairK = '';
   body.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) (want.has(o.userData.part = partName(o)) ? keep : drop).push(o); });
   for (const o of drop) { if (o.skeleton) o.skeleton.dispose(); o.removeFromParent(); }
+  P.fx = heroFx(); if (!R.byGeo) { R.byGeo = new Map(); R.root.updateMatrixWorld(true); R.root.traverse(o => { if (o.isSkinnedMesh) R.byGeo.set(o.geometry, o); }); }
   for (const o of keep) {
-    const n = o.material.name; o.material = mc[n] || (mc[n] = heroMat(o.material, o.userData.part, pal)); setPlayerEnv(o.material);
+    const n = o.material.name; o.material = mc[n] || (mc[n] = heroMat(o.material, o.userData.part, pal, P.fx)); setPlayerEnv(o.material); restAttr(R.byGeo.get(o.geometry) || o); if (n === 'brows') browAttr(o);
     o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth)$/.test(o.userData.part); o.receiveShadow = GFX.self;
     if (n === 'skin') P.skinMat = o.material;
     if (o.userData.part.startsWith('hair_')) hairK = o.userData.part;
     if (o.morphTargetDictionary) morph.push(o);
   }
-  shareSkeleton(keep);
+  shareSkeleton(keep); heroMarks(P.fx, keep, R.rest, pal.fig === 'f');
+  for (const o of keep) if (o.userData.part.startsWith('hair_') && o.material.name.startsWith('hair')) for (const q of hairShells(o, pal, P.fx)) { setPlayerEnv(q.material); q.visible = shellOn(); o.parent.add(q); }
   P.real = { R, cont, bones, morph, wq: {}, wp: {}, face: { blinkT: 1 + Math.random() * 2, blink: 0, effort: 0, smile: 0, shout: 0, frown: 0 } };
   // headband or cap, sized to this head and hair style, riding on the head bone
   // a band/cap presses the hair down: size it from the skull, not from the fluffed-out hair
@@ -4220,13 +4222,16 @@ function buildRealBody(P, pal, R) {
     }
     hb.add(pv); P.headwear = pv;
   } else if (pal.head === 'cap') {
-    const g = new THREE.Group();
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), acc);
-    const hh = R.head[hairK] || sk0;   // a cap sits over the hair
-    dome.scale.set(Math.max(hs.rx, hh.rx) + 0.006, R.head.top - R.head.bandY + 0.03, Math.max(hs.rz, hh.rz) + 0.006); dome.position.set(0, R.head.bandY - 0.004, hs.zc); g.add(dome);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.008, 24, 1, false, -Math.PI / 2, Math.PI), acc);
-    brim.scale.set(Math.max(hs.rx, hh.rx), 1, 0.075); brim.position.set(0, R.head.bandY - 0.002, hs.zc + Math.max(hs.rz, hh.rz) * 0.92); brim.rotation.x = 0.12; g.add(brim);
-    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), acc); btn.position.set(0, R.head.top + 0.028, hs.zc); g.add(btn);
+    // six panels with stitched seams, a raised front and a long curved peak with a coloured edge
+    const g = new THREE.Group(), hh = R.head[hairK] || sk0, rx = Math.max(hs.rx, hh.rx) + 0.006, rz = Math.max(hs.rz, hh.rz) + 0.006, H = R.head.top - R.head.bandY + 0.036, y0 = R.head.bandY - 0.016;   // a cap sits over the hair
+    const grid = (nu, nv, f) => { const a = [], ix = []; for (let i = 0; i <= nu; i++) for (let k = 0; k <= nv; k++) a.push(...f(i / nu, k / nv)); for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const p = i * (nv + 1) + k, q = p + nv + 1; ix.push(p, q, p + 1, q, q + 1, p + 1); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); o.setIndex(ix); o.computeVertexNormals(); return o; };
+    const crown = grid(96, 18, (u, v) => { const a = u * Math.PI * 2, t = v * v * 0.25 + v * 0.75, fr = Math.max(0, Math.cos(a)), k = Math.pow(Math.max(0, 1 - Math.pow(t, 2.5 + fr * 0.9)), 0.5) * (1 - 0.011 * Math.pow(Math.abs(Math.cos(a * 3)), 40)) * (1 + 0.02 * Math.sin(t * Math.PI)); return [Math.sin(a) * rx * k, y0 + H * t, hs.zc + Math.cos(a) * rz * k]; });
+    acc.normalMap = fabricNormal; acc.normalScale = new THREE.Vector2(0.4, 0.4); acc.roughness = 0.82; acc.side = THREE.DoubleSide; g.add(new THREE.Mesh(crown, acc));
+    const edge = stdMat(trimOf(pal), { roughness: 0.8 }); edge.userData.real = true; edge.side = THREE.DoubleSide;
+    const peak = (v, u, up) => { const a = (u - 0.5) * 2 * 1.13, w = Math.abs(u - 0.5) * 2, out = v * 0.078 * Math.pow(1 - Math.pow(w, 3.2), 0.55); return [Math.sin(a) * (rx + out * 0.35), y0 + 0.004 + up - 0.20 * out - 0.030 * w * w * (0.35 + v), hs.zc + Math.cos(a) * rz + out]; };
+    for (const up of [0.0035, 0]) g.add(new THREE.Mesh(grid(30, 8, (u, v) => peak(v, u, up)), acc)); g.add(new THREE.Mesh(grid(30, 3, (u, v) => peak(1.012, u, 0.0045 * v - 0.0005)), edge));
+    const band2 = new THREE.Mesh(grid(64, 1, (u, v) => { const a = u * Math.PI * 2; return [Math.sin(a) * (rx + 0.001), y0 - 0.002 + v * 0.007, hs.zc + Math.cos(a) * (rz + 0.001)]; }), edge); g.add(band2);
+    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), edge); btn.scale.y = 0.6; btn.position.set(0, y0 + H, hs.zc); g.add(btn);
     hb.add(g); P.headwear = g;
   }
   if (P.headwear) { P.headwear.quaternion.copy(inv); P.headwear.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
@@ -5095,11 +5100,12 @@ function farK(vz) { return farOff ? 1 : 1 + ({ real: 0, std: 0.55, big: 0.9 }[se
 let playerMeshes = [null, null, null, null];
 buildCourt(settings.surface); updateScoreboardTex();
 Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([a, b]) => new a.GLTFLoader().setMeshoptDecoder(b.MeshoptDecoder).loadAsync('./models/people.glb')).then(g => { setPeople(g); buildVenueNow(true); }).catch(() => {});
-post.onLevel = () => { resize(); crowdQuality(); }; gfxMode();
+post.onLevel = () => { resize(); crowdQuality(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.userData.shell) o.visible = shellOn(); }); }; gfxMode();
 // soft dark patch under each player: grounds the feet (the sharp shadow-map shadow alone makes them look pasted on)
 const contactTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.45, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
 const contactDecals = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
-function applyGfx() { applyLighting(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name); }); }
+const shellOn = () => post.level < 3;      // loose strands: skipped when the phone is struggling
+function applyGfx() { applyLighting(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.userData.shell) o.visible = shellOn(); if (o.isMesh && o.material && o.material.userData && o.material.userData.real) o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name); }); }
 function ensurePlayerMeshes() {
   for (let i = 0; i < S.pals.length; i++) {
     const pal = S.pals[i];
@@ -5341,7 +5347,7 @@ function update3D(dt) {
     if (P.cat) poseCat(P, p, dt);
     { const cd = contactDecals[p.mi ?? p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
       const sc = (0.95 + up * 0.6) * (P.g.scale.x || 1); cd.scale.set(sc, sc * 0.8, 1); cd.material.opacity = clamp(1 - up / 1.1, 0, 1); }
-    if (P.real) { updateTails(P, dt); swingTail(P, dt, farK(vz)); if (P.skinMat) P.skinMat.roughness = 0.55 - 0.18 * (p.sweat || 0); }
+    if (P.real) { updateTails(P, dt); swingTail(P, dt, farK(vz)); heroTick(P, p.sweat, L.paused ? 0 : dt, farK(vz)); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
     if (ps0(p).k === 'brk' && ps0(p).u >= 0.85 && !L.replay) p.rkBent = true;
     { const bp = P.racket && P.racket.userData.bend; if (bp) { const k = bp.userData.k = lerp(bp.userData.k || 0, p.rkBent ? 1 : 0, Math.min(1, dt * 30)); bp.rotation.set(0.55 * k, 0.12 * k, 0.24 * k); } }
@@ -6487,7 +6493,7 @@ function stagePlayer() { return Object.assign(mkPlayer(0, 1), { stg: true, x: 0,
 function stagePose(P, p, t0, di, dt) {
   const t = stage.t + t0; p.brPh = t * 1.8; p.blink = 0; p.figF = !!P.fem;
   P.g.visible = true; updatePlayerMesh(P, p, smoothSk(p, skeleton(p, t), dt), 1, dt); if (P.cat) poseCat(P, p, dt);
-  if (P.real) { updateTails(P, dt); swingTail(P, dt, 1); }
+  if (P.real) { updateTails(P, dt); swingTail(P, dt, 1); heroTick(P, 0, dt, 1); }
   const cd = contactDecals[di]; cd.visible = true; cd.position.set(p.x, 0.012, p.z); cd.scale.set(0.95, 0.76, 1); cd.material.opacity = 1;
 }
 function stageCam(want) {

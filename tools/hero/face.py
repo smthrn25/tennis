@@ -36,6 +36,13 @@ def f_shout(c):
     if not front(c): return Vector()
     t = sm((MZ + 0.001 - c.z) / (0.010 * HK)) * sm(1.5 - abs(c.x) / (0.045 * HK)) * sm((c.z - (MZ - 0.075 * HK)) / (0.030 * HK)); up = g2(c.x, c.z - (MZ + 0.005 * HK), MW, 0.007 * HK); q = g2(abs(c.x) - MW, c.z - MZ, 0.012 * HK, 0.014 * HK)
     return Vector((-0.004 * HK * q * (1 if c.x > 0 else -1), 0.004 * t, -0.0165 * HK * t + 0.0030 * HK * up))
+# at rest: a friendlier mouth (corners slightly up) and a clear, open look
+bs_, bl_ = (0.18, 0.05) if M else (0.24, 0.12)
+for v in body.data.vertices: v.co = v.co + f_smile(v.co) * bs_ - f_blink(v.co) * bl_
+if not M:                             # softer brows: the inner ends a little higher
+    for i, v in enumerate(brows.data.vertices):
+        if i not in lash: v.co = v.co + Vector((0, 0, 0.0011 * HK * (1 - sm((abs(v.co.x) - 0.010 * HK) / (0.026 * HK)))))
+for i in lash: v = brows.data.vertices[i]; v.co = v.co - Vector((0, 0, f_blink(v.co).z * bl_))
 for n, f in (('blink', f_blink), ('smile', f_smile), ('frown', f_frown), ('effort', f_effort), ('shout', f_shout)): morph(body, n, f)
 k = key(brows, 'blink')               # the lashes go down with the lid
 for i, v in enumerate(brows.data.vertices):

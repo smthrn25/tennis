@@ -79,13 +79,15 @@ def top(name, sleeve, hem, rx, ry, cy, zfront, zback, d=0.012, loose=1.0):
         s = noise.noise(Vector((p.x * 9, p.y * 22, p.z * 22))) if abs(p.x) > SH.x else 0
         pull = noise.noise(Vector((p.x * 14, p.z * 14 - abs(p.x) * 14, 5.0))) * max(0, 1 - ((abs(p.x) - 0.15) ** 2 + (p.z - 1.36) ** 2) / 0.02) * 0.7
         return t * (0.9 * n1 + 0.5 * n2) + 0.9 * w + 0.6 * s + pull
-    folds(o, 0.016 * loose + 0.003, fd); outside(o, skin_bvh, d * 0.7); smooth(o, 1, 0.3)
-    edge(o, 12); planar(o); thicken(o, 0.005); shade(o); return o
+    folds(o, 0.004 * loose, fd); outside(o, skin_bvh, d * 0.7); smooth(o, 1, 0.3); edge(o, 12)
+    nk = [o.data.vertices[i].co.copy() for i in boundary(o)]; nk = [c for c in nk if c.z > 1.2 and abs(c.x) < (0.14 if 'tee' in name else 0.16)]; kd = kdtree.KDTree(len(nk)); [kd.insert(c, i) for i, c in enumerate(nk)]; kd.balance()
+    drape(o, lambda c: 1.0 - max(0, kd.find(c)[2] - 0.006) / 0.035, grow=(0.055 if M else 0.045) if 'tee' in name else 0.035, d=d * 0.55)
+    planar(o); lowcopy(o); thicken(o, 0.005); shade(o); return o
 SLV = SH.x + (0.165 if M else 0.12)
 shirtM = mat('shirt', rough=0.85, double=True); shortsM = mat('shorts', rough=0.85, double=True); trimM = mat('trim', rough=0.8, double=True)
 nx, ny, ncy = (0.083, 0.088, 0.035) if M else (0.074, 0.080, 0.032)
-tee = top('top_tee', SLV, 0.90 if M else 0.955, nx, ny, ncy, NK.z - 0.12, NK.z + (0.03 if M else -0.015), loose=1.0 if M else 0.75); setmat(tee, shirtM)
-tank = top('top_tank', SH.x - 0.028 if M else SH.x - 0.036, 0.90 if M else 0.945, nx + 0.022, ny + 0.02, ncy, NK.z - 0.17, NK.z - (0.0 if M else 0.05), d=0.009, loose=0.95 if M else 0.35); setmat(tank, shirtM)
+tee = top('top_tee', SLV, 0.90 if M else 0.955, nx, ny, ncy, NK.z - 0.12, NK.z + (0.03 if M else -0.015), loose=1.0 if M else 0.75); setmat(tee, shirtM); setmat(tee, mat('shirt_tee', nimg=bakefolds(tee), rough=0.85, double=True))
+tank = top('top_tank', SH.x - 0.028 if M else SH.x - 0.036, 0.90 if M else 0.945, nx + 0.022, ny + 0.02, ncy, NK.z - 0.17, NK.z - (0.0 if M else 0.05), d=0.009, loose=0.95 if M else 0.35); setmat(tank, mat('shirt_tank', nimg=bakefolds(tank), rough=0.85, double=True))
 def tube_on(o, sel, rad, mt, name, close=True):
     """a round piping along an open edge of a garment (collar rib, sleeve trim)"""
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
@@ -186,8 +188,9 @@ def shorts(name, waist, hem, flare, d):
     def fd(p):
         t = max(0, min(1, (0.98 - p.z) / (0.98 - hem))); s = 1 if p.x > 0 else -1; a = math.atan2(p.x - s * TH.x, -(p.y - TH.y))
         return t * (noise.noise(Vector((a * 2.2 + s * 9, p.z * 3, 2.2))) + 0.5 * noise.noise(Vector((a * 5 + s, p.z * 6, 4.4)))) + 0.7 * noise.noise(Vector((p.x * 10, p.z * 26, 1.1))) * math.exp(-((p.z - 0.88) / 0.05) ** 2)
-    folds(o, 0.014, fd); outside(o, skin_bvh, d * 0.7); planar(o, 0.30, 0.55, 0.52); thicken(o, 0.005); shade(o); setmat(o, shortsM); return o
-short = shorts('bot_shorts', 0.962, 0.635 if M else 0.73, 0.16 if M else 0.10, 0.010)
+    folds(o, 0.004, fd); outside(o, skin_bvh, d * 0.7); drape(o, lambda c: (c.z - (waist - 0.045)) / 0.02, grow=0.05, d=d * 0.55)
+    planar(o, 0.30, 0.55, 0.52); lowcopy(o); thicken(o, 0.005); shade(o); setmat(o, shortsM); return o
+short = shorts('bot_shorts', 0.962, 0.635 if M else 0.73, 0.16 if M else 0.10, 0.010); setmat(short, mat('shorts_legs', nimg=bakefolds(short), rough=0.85, double=True))
 def skirt():
     N, K = 96, 12; vs = []; fs = []; uvs = []; top_, hem = 0.960, 0.715; o0 = Vector((0, 0.045, 0)); ps = 16
     for j in range(K + 1):
@@ -198,15 +201,21 @@ def skirt():
             vs.append(Vector((0, 0.045, z - 0.012 * math.cos(2 * a) * t)) + d * (R + pl)); uvs.append((i / N, 1 - t))
     for j in range(K):
         for i in range(N): i2 = (i + 1) % N; fs.append((j * N + i, (j + 1) * N + i, (j + 1) * N + i2, j * N + i2))
-    o = meshobj('bot_skirt', vs, fs, uvs); fixn(o); thicken(o, 0.003); shade(o); setmat(o, shortsM)
+    o = meshobj('bot_skirt', vs, fs, uvs); fixn(o); uv = o.data.uv_layers[0]
+    for p_ in o.data.polygons:            # the last strip closes the circle at u = 1, not back at 0
+        us = [uv.data[l].uv[0] for l in p_.loop_indices]
+        if max(us) - min(us) > 0.5:
+            for l in p_.loop_indices:
+                if uv.data[l].uv[0] < 0.5: uv.data[l].uv = (uv.data[l].uv[0] + 1, uv.data[l].uv[1])
+    drape(o, lambda c: (c.z - 0.905) / 0.02, grow=0.03, d=0.004, stiff=20, bend=1.2, keep=2, mix=0.38); lowcopy(o); o.name = 'bot_skirt'; thicken(o, 0.003); shade(o); setmat(o, mat('shorts_skirt', nimg=bakefolds(o, 1024, 256), rough=0.85, double=True))
     for v in o.data.vertices:
-        c = v.co; t = max(0, min(1, (0.98 - c.z) / 0.26)); s = c.x / 0.18; l = max(0, min(1, 0.5 + s * 0.9)); w = 0.62 * t
+        c = v.co; t = max(0, min(1, (0.98 - c.z) / 0.26)); s = c.x / 0.18; l = max(0, min(1, 0.5 + s * 0.9)); fr = max(0, min(1, (0.075 - c.y) / 0.09)); w = (0.66 + 0.30 * fr) * min(1, t * (1 + 0.8 * fr))
         setw(o, v.index, {'pelvis': 1 - w, 'thigh_l': w * l, 'thigh_r': w * (1 - l)})
     return o
 parts = [tee, tank, teetrim, tanktrim, polo, short]
 if not M:
     sk = skirt()
-    und = dup(body, 'bot_under'); cut(und, lambda p: max(p.z - 1.01, 0.77 - p.z, abs(p.x) - 0.33)); smooth(und, 12, 0.5); envelope(und, 0.005, 3, 5); shade(und); setmat(und, trimM); parts += [sk, und]
+    und = dup(body, 'bot_under'); cut(und, lambda p: max(p.z - 0.945, 0.77 - p.z, abs(p.x) - 0.33)); smooth(und, 12, 0.5); envelope(und, 0.005, 3, 5); shade(und); setmat(und, mat('under', rough=0.85, double=True)); parts += [sk, und]
 
 # ---------------------------------------------------------------- socks, shoes
 sockM = mat('socks', rough=0.9, double=True)
@@ -322,7 +331,22 @@ def armband(name, x0, x1, d, mt, rib=True):
     o = dup(body, name); cut(o, lambda p: max(abs(p.x - (x0 + x1) / 2) - (x1 - x0) / 2, 1.2 - p.z)); subdiv(o); smooth(o, 8, 0.5); outside(o, skin_bvh, lambda c: d * (1 - 0.35 * abs((c.x - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 4) if rib else d)
     thicken(o, d * 1.1); shade(o); setmat(o, mt); return o
 bandM = mat('band', rough=0.95)
-wr = armband('wrist_r', WR.x - 0.072, WR.x - 0.012, 0.009, bandM); wl = mirror(wr, 'wrist_l')
+def cuff(name, x0, x1, d, mt):
+    """a towelling wristband: an even, rounded tube that follows the forearm"""
+    ax = (WR - EL).normalized(); P0 = EL + (WR - EL) * ((x0 - EL.x) / (WR.x - EL.x)); P1 = EL + (WR - EL) * ((x1 - EL.x) / (WR.x - EL.x)); u = Vector((0, 0, 1)); u = (u - ax * u.dot(ax)).normalized(); w = ax.cross(u); N = 28
+    prof = [(0.03, -0.001), (0.0, 0.35), (0.02, 0.75)] + [(k / 8, 1 - 0.12 * abs(k / 4 - 1) ** 3 + 0.05 * (k % 2)) for k in range(1, 8)] + [(0.98, 0.75), (1.0, 0.35), (0.97, -0.001)]; vs = []; fs = []; uvs = []; R = []
+    for t, h in prof:
+        c = P0.lerp(P1, t); row = []
+        for i in range(N): a = i / N * math.tau; q = u * math.cos(a) + w * math.sin(a); r = skin_bvh.ray_cast(c + q * 0.09, -q, 0.09); row.append((r[0] - c).length if r[0] is not None else 0.027)
+        R.append(row)
+    for _ in range(3): R = [[(r[i - 1] + 2 * r[i] + r[(i + 1) % N]) / 4 for i in range(N)] for r in R]
+    for (t, h), row in zip(prof, R):
+        c = P0.lerp(P1, t)
+        for i in range(N): a = i / N * math.tau; vs.append(c + (u * math.cos(a) + w * math.sin(a)) * (row[i] + 0.0008 + d * h)); uvs.append((i / N, t))
+    for j in range(len(prof) - 1):
+        for i in range(N): i2 = (i + 1) % N; fs.append((j * N + i, j * N + i2, (j + 1) * N + i2, (j + 1) * N + i))
+    o = meshobj(name, vs, fs, uvs); fixn(o); shade(o); setmat(o, mt); copyweights(o, body); return o
+wr = cuff('wrist_r', WR.x - 0.072, WR.x - 0.014, 0.0075, bandM); wl = mirror(wr, 'wrist_l')
 wr2 = mirror(wl, 'tmp'); bpy.data.objects.remove(wr2)
 # (the pack's left is +x: the band above is on the left arm)
 wr.name = 'tmpx'; wl.name = 'wrist_r'; wr.name = 'wrist_l'; parts += [wr, wl]
