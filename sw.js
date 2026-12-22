@@ -1,12 +1,12 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v83';
+const VERSION = 'tennis-duel-v84';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=83', './js/venues.js?v=83', './js/post.js?v=83', './js/serve.js?v=83', './js/gait.js?v=83', './js/rivals.js?v=83', './js/career.js?v=83', './js/drills.js?v=83', './js/gear.js?v=83', './js/audio.js?v=83', './js/show.js?v=83',
+  './js/hero.js?v=84', './js/venues.js?v=84', './js/post.js?v=84', './js/serve.js?v=84', './js/gait.js?v=84', './js/rivals.js?v=84', './js/career.js?v=84', './js/drills.js?v=84', './js/gear.js?v=84', './js/audio.js?v=84', './js/show.js?v=84',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',

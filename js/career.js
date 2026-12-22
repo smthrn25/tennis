@@ -1,6 +1,6 @@
 // Career: a season of twelve weeks on three surfaces, a ranking to climb, skills to train, rivals who remember you.
 // All state lives on this phone (store key "career"). The game passes in what it needs through `G`.
-import { RIVALS, rivalById, WEAK } from './rivals.js?v=83';
+import { RIVALS, rivalById, WEAK } from './rivals.js?v=84';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -237,7 +237,7 @@ export function createCareer(G) {
     else if (d.a === 'rest') { nextWeek(); render(); }
     else if (d.a === 'play') play();
     else if (d.a === 'friend') { const r = rivalById[sel]; preview(matchCfg(r, { kind: 'fr', surf: r.home, night: Math.random() < 0.5, len: 'tb10' })); }
-    else if (d.a === 'reset') { if (confirm('刪除目前的生涯進度，從頭開始？（金幣與收藏會保留）')) { C = fresh(); checkMail(); save(); tab = 'week'; render(); } }
+    else if (d.a === 'reset') { G.ask('刪除目前的生涯進度，從頭開始？金幣與收藏會保留。', '刪除', () => { C = fresh(); checkMail(); save(); tab = 'week'; render(); }); }
   });
   function play() { if (!C.ev || C.ev.out || C.ev.champ) { G.show('scCareer'); return; } const T = TIERS[C.ev.t]; preview(matchCfg(who(oppId()), { kind: 'ev', surf: C.ev.surf, night: C.ev.night, len: C.ev.rd === T.rounds - 1 && T.id >= 3 ? 'one' : T.len })); }
   return {
