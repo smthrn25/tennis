@@ -727,3 +727,13 @@ tennis-duel/
 - 邊跑邊打正手時髖保留一半轉向，不會突然轉正。
 - 程式：`js/gait.js`（資料表）、`index.html` 的 `skeleton()`。
 - 動作資料：[Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) 的 walk-relaxed、jog、run-female、sprint（CC0）。
+
+## 12/22 揮拍動作（v77）
+
+- 發球：全身改用真人發球資料，38 次發球取平均，60 Hz（側身、拋球、蹲下蓄力、拍頭落到背後、蹬地離地、左腳落地、後腿抬起）。殺球的上半身共用同一份。
+- 拋球：球先跟著左手上去，肩膀高度離手，落到球拍位置正好是時機條的綠區；擊球點改成身前 0.7 公尺、高 2.64 公尺，和球拍對齊。
+- 正反拍：肩膀轉更多，髖跟著轉（差約 25–30 度）；外側腳先轉向踩穩，內側腳再上步（開放站姿則兩腳站寬）；屈膝蓄力、擊球時蹬直，後腳跟翻起。
+- 正拍收拍繞到左肩，左手接住拍頸。截擊有同樣的踩步，幅度較小。
+- 程式：`js/serve.js`、`index.html` 的 `KEYS`、`shapeSwing()`、`skeleton()`。
+- 發球資料：Durlind、Martinez-Hernandez、Assaf（2025），University of Bath，https://doi.org/10.15125/BATH-01454 ，CC BY 4.0（由標記點估算關節、取平均並轉成骨頭方向）。
+- 轉體角度參考：[Landlinger 等 2010](https://www.jssm.org/jssm-09-643.xml-Fulltext)（正拍）、[JSSM 14:194](https://jssm.org/volume14/iss1/XML/jssm-14-194.xml)（反拍）。
