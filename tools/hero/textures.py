@@ -13,7 +13,8 @@ for k, f, n in (('m', 'T_Superhero_Male_Dark.png', 'T_Superhero_Male_Normal.png'
     sat = a.max(2) - a.min(2); cloth = (sat < 0.09) & (a.max(2) < 0.38)
     m = np.asarray(Image.fromarray((cloth * 255).astype('uint8')).filter(ImageFilter.MaxFilter(9))) > 0
     l = lin(a); ref = np.median(l[~m & (sat > 0.2)], axis=0); r = l / ref; r[m] = 1.0
-    r = 1 + (r - 1) * 1.05                                   # a touch more painted contrast
+    r = 1 + (r - 1) * 0.68                                   # softer than painted: even, healthy skin
+    lum = r.mean(2, keepdims=True); blue = np.clip((r[..., 2:] - r[..., :1]) * 2.2, 0, 1); r = r * (1 - 0.6 * blue) + (0.35 * lum + 0.65) * 0.6 * blue      # no blue stubble or eye shadow
     im = Image.fromarray((srgb(np.clip(r * 0.6, 0, 1)) * 255).round().astype('uint8'))
     mk = Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(4)); im = Image.composite(im.filter(ImageFilter.GaussianBlur(4)), im, mk)
     im.save(os.path.join(out, f'skin_{k}.jpg'), quality=93); print(k, 'ref', ref.round(3))

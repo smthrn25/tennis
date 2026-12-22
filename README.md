@@ -737,3 +737,12 @@ tennis-duel/
 - 程式：`js/serve.js`、`index.html` 的 `KEYS`、`shapeSwing()`、`skeleton()`。
 - 發球資料：Durlind、Martinez-Hernandez、Assaf（2025），University of Bath，https://doi.org/10.15125/BATH-01454 ，CC BY 4.0（由標記點估算關節、取平均並轉成骨頭方向）。
 - 轉體角度參考：[Landlinger 等 2010](https://www.jssm.org/jssm-09-643.xml-Fulltext)（正拍）、[JSSM 14:194](https://jssm.org/volume14/iss1/XML/jssm-14-194.xml)（反拍）。
+
+## 12/22 臉、身材與手肘（v78）
+
+- 臉（`tools/hero/shape.py`，在產生器裡塑形）：眼睛放大、眉毛變細抬高（不再像在瞪人）、嘴角微揚；女生的下巴、鼻子變柔，眼線變細。皮膚貼圖對比降低，去掉藍色鬍渣和眼影。
+- 眨眼會完全閉上，睫毛跟著眼皮走。
+- 身材：男女的脖子、手臂、腿、肩膀比例微調。
+- 修掉舊錯誤：握拍準備時左手肘陷進胸口、袖口跑到胸前。手肘現在會自己避開軀幹。
+- 頭帶貼著頭型；領口白邊重做；球衣和短褲的側條沿著身體繞，不再糊成一塊；衣襬不再有鋸齒。
+- 換模型：`hero.py m|f <素材> <貼圖> out.glb` → `pack.mjs`，約 10 秒。

@@ -678,17 +678,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=77';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=77';
-import { Post } from './js/post.js?v=77';
-import { swingFoot } from './js/gait.js?v=77';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=77';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=77';
-import { createCareer } from './js/career.js?v=77';
-import { createDrills, COACH } from './js/drills.js?v=77';
-import { Sound } from './js/audio.js?v=77';
-import { createShow } from './js/show.js?v=77';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=77';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=78';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=78';
+import { Post } from './js/post.js?v=78';
+import { swingFoot } from './js/gait.js?v=78';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=78';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=78';
+import { createCareer } from './js/career.js?v=78';
+import { createDrills, COACH } from './js/drills.js?v=78';
+import { Sound } from './js/audio.js?v=78';
+import { createShow } from './js/show.js?v=78';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=78';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -2411,7 +2411,7 @@ function syncScore(gameEnd) {
 
 /* ================= POSE / SKELETON ================= */
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
-const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.035, 0.08);
+const READY = K(0, [0.12, 1.03, 0.37], [0, 1, 0.38], 1, [0.0, 0.6, 0.8], 0.035, 0.08);
 const RELAX = K(0.07, [0.31, 0.87, 0.15], [-0.285, 0.85, 0.06], 0, [-0.1, -0.3, 0.95], 0.02, 0.02);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
 const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.2, -0.04);
@@ -2671,7 +2671,7 @@ function skeleton(p, tNow) {
     // (measured from people running: each hand is furthest forward when the other side's foot lands)
     const cs = Math.cos(ph + 0.5), ry = 0.5 * hy, cy = Math.cos(ry), sy = Math.sin(ry), T = a => [a[0] * cy + a[2] * sy, a[1], a[2] * cy - a[0] * sy];
     const SPR = K(ry, T([0.27, 1.04 + 0.03 * cs, 0.27 + 0.09 * cs]), T([-0.25, 1.1 + 0.05 * cs, 0.12 - (0.17 + 0.08 * sprint) * cs]), 0, T([0.12, 0.62, 0.78]), 0.05 + 0.03 * sprint, 0.05);
-    const CARRY = K(ry, T([0.16, 1.0, 0.34]), T([0, 1, 0.36]), 1, T([0.05, 0.6, 0.8]), 0.07, 0.07);
+    const CARRY = K(ry, T([0.14, 1.02, 0.38]), T([0, 1, 0.38]), 1, T([0.05, 0.6, 0.8]), 0.07, 0.07);
     const go = clamp((spd - 2.6) / 1.4, 0, 1), RUN = go <= 0 ? CARRY : go >= 1 ? SPR : Object.assign(lerpK(CARRY, SPR, go), { two: go < 0.5 ? 1 : 0 });
     Kf = lerpK(Kf, RUN, runW);
   }
@@ -2815,13 +2815,20 @@ function skeleton(p, tNow) {
   };
   // elbow direction: out and back for a hand on its own side; down and forward when the hand reaches across
   const crossPole = (T, right, base) => { const k = clamp(((right ? -1 : 1) * sideOf(T) + 0.05) / 0.2, 0, 1); return k > 0 ? vnorm(V(lerp(base.x, right ? 0.2 : -0.2, k), lerp(base.y, -1, k), lerp(base.d, 0.75, k))) : base; };
-  // an elbow that would end up inside the chest is pushed out: solve again with the elbow aimed away from the torso
+  // With shoulder and hand fixed the elbow can lie anywhere on a circle. Take the side asked for, unless that puts the
+  // elbow (or the upper arm) in the chest: then it slides round to where it clears the ribs, down and outward or in front.
   const armIK = (sh, T, pole) => {
-    let r = ik(sh, T, D.upper, D.fore, pole);
-    const top = V(chestC.x, shY - 0.03, chestC.d);      // the ribcage reaches up to the collarbones
-    const ab = vsub(bellyC, top), q = clamp(vdot(vsub(r.e, top), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(top, ab, q), off = vsub(r.e, c), dl = vlen(off);
-    if (dl < 0.17) { const out = dl > 1e-3 ? off : cF; r = ik(sh, T, D.upper, D.fore, vnorm(vadd(out, cF, 0.6))); }
-    return r;
+    const sd = sh === shR ? 1 : -1, n = vnorm(vsub(T, sh)), k0 = vdot(pole, n), a = vnorm(vsub(pole, V(n.x * k0, n.y * k0, n.d * k0))), b = V(n.y * a.d - n.d * a.y, n.d * a.x - n.x * a.d, n.x * a.y - n.y * a.x);
+    const clear = q => { const v = vsub(q, chestC); return Math.hypot(vdot(v, cL) / 1.35, vdot(v, cF)) + Math.max(0, q.y - shY + 0.02) * 1.5; };
+    const r0 = ik(sh, T, D.upper, D.fore, pole), ok = r => Math.min(clear(r.e), clear(vadd(vadd(sh, vsub(r.e, sh), 0.62), cL, 0)) + 0.045);
+    const c0 = ok(r0); if (c0 > 0.2) return r0;
+    let sx = 0, sy = 0, sw = 0;
+    for (let i = 0; i < 16; i++) {
+      const an = i / 16 * Math.PI * 2, c = Math.cos(an), z = Math.sin(an), P = V(a.x * c + b.x * z, a.y * c + b.y * z, a.d * c + b.d * z), e = ik(sh, T, D.upper, D.fore, P);
+      const w = Math.exp(55 * Math.min(0.2, ok(e)) + 1.6 * c + 1.2 * (sd * vdot(P, cL)) - 1.2 * P.y - 14 * Math.max(0, e.e.y - shY + 0.04)); sx += w * c; sy += w * z; sw += w;
+    }
+    const m = Math.hypot(sx, sy) || 1, k = ease(clamp((0.2 - c0) / 0.05, 0, 1)), c = lerp(1, sx / m, k), z = lerp(0, sy / m, k);
+    return ik(sh, T, D.upper, D.fore, vnorm(V(a.x * c + b.x * z, a.y * c + b.y * z, a.d * c + b.d * z)));
   };
   const rMinR = 0.2 + 0.1 * clamp(Kf.two, 0, 1);
   const rT0 = safeHand(V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), shR, false, true, rMinR);
@@ -3690,7 +3697,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v77';
+const VERSION_TAG = 'v78';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -3882,7 +3889,7 @@ function headShapes(root, rest) {
     let xs = 0, zf = -1, zb = 1; for (const q of arr) if (Math.abs(q.y - y) < 0.012) { xs = Math.max(xs, Math.abs(q.x)); zf = Math.max(zf, q.z); zb = Math.min(zb, q.z); }
     return { rx: xs, zc: (zf + zb) / 2, rz: (zf - zb) / 2 };
   };
-  const bandY = top - 0.065, out = { top, bandY, skin: oval(skin, bandY) };
+  const bandY = top - 0.065, out = { top, bandY, skin: oval(skin, bandY), pts };
   for (const k in pts) if (k.startsWith('hair_')) { const o = oval(skin.concat(pts[k]), bandY); out[k] = o; }
   return out;
 }
@@ -3954,17 +3961,32 @@ function buildRealBody(P, pal, R) {
   if (pal.head === 'band' || pal.head === 'bandana') {
     // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
     // knotted at the back with two tails that swing as the head moves
-    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.04, th = bd ? 0.004 : 0.008;
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, y0 = R.head.bandY - 0.006, tilt = 0.14;
     acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
-    // cross-section: a flattened rounded rectangle; the inner face sits on the skull (the band presses the hair flat)
-    const rx = hs.rx, rz = hs.rz, prof = [];   // a little clearance: the forehead slopes forward under the band
-    for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI * 2; prof.push(new THREE.Vector2(1 + (th / rx) * (0.5 + 0.5 * Math.cos(a)), (hgt / 2) * Math.max(-1, Math.min(1, Math.sin(a) * 1.3)))); }
-    const ring = new THREE.LatheGeometry(prof, 48);
+    // it follows the head itself: how far the skin (and the hair, pressed half flat) reaches in each direction, at the
+    // band's lower and upper edge
+    const girth = low => {
+      const rs = new Array(TN).fill(0), rh = new Array(TN).fill(0), ct = Math.cos(tilt), st = Math.sin(tilt);
+      for (const k of ['skin', hairK]) for (const q of R.head.pts[k] || []) {
+        const dy = q.y - y0, dz = q.z - hs.zc, y = dy * ct + dz * st, z = dz * ct - dy * st; if (Math.abs(y - low * hgt / 2) > 0.011) continue;
+        const r = Math.hypot(q.x, z), a = (Math.atan2(q.x, z) / (Math.PI * 2) + 1) % 1 * TN, A = k === 'skin' ? rs : rh; for (const n of [Math.floor(a), Math.ceil(a)]) A[n % TN] = Math.max(A[n % TN], r);
+      }
+      let o = rs.map((v, n) => { const b = v || (rs[(n + 1) % TN] || rs[(n + TN - 1) % TN] || (hs.rx + hs.rz) / 2); return b + Math.max(0, Math.min(0.03, rh[n] - b)) * lerp(0.4, 0.95, ease(clamp((Math.min(n, TN - n) / TN * 2 - 0.22) / 0.25, 0, 1))); });
+      for (let k = 0; k < 3; k++) o = o.map((v, n) => Math.max(v, (o[(n + 1) % TN] + o[(n + TN - 1) % TN]) / 2) * 0.5 + (o[(n + 1) % TN] + o[(n + TN - 1) % TN] + v * 2) / 8);
+      return o.map(v => v + 0.0035);
+    };
+    const gLo = girth(-1), gHi = girth(1), prof = [];
+    for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI * 2; prof.push(new THREE.Vector2(1.5 + 0.5 * Math.cos(a), (hgt / 2) * Math.max(-1, Math.min(1, Math.sin(a) * 1.3)))); }
+    const ring = new THREE.LatheGeometry(prof, TN);
+    { const pa = ring.attributes.position, M2 = prof.length;
+      for (let n = 0; n <= TN; n++) for (let j = 0; j < M2; j++) { const i = n * M2 + j, y = pa.getY(i), an = n / TN * Math.PI * 2, q = lerp(gLo[n % TN], gHi[n % TN], y / hgt + 0.5) + (prof[j].x - 1) * th; pa.setXYZ(i, Math.sin(an) * q, y, Math.cos(an) * q); }
+      ring.computeVertexNormals(); const N3 = ring.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3();
+      for (let j = 0; j < M2; j++) { const e = TN * M2 + j; v.fromBufferAttribute(N3, j).add(w.fromBufferAttribute(N3, e)).normalize(); N3.setXYZ(j, v.x, v.y, v.z); N3.setXYZ(e, v.x, v.y, v.z); } }
     const band = new THREE.Mesh(ring, acc);
-    band.scale.set(rx, 1, rz); band.position.z += 0.002; band.position.set(0, R.head.bandY - 0.006, hs.zc); band.rotation.x = 0.14;
+    band.position.set(0, y0, hs.zc); band.rotation.x = tilt;
     const pv = new THREE.Group(); pv.add(band);
     if (bd) {
-      const by = R.head.bandY - 0.01, bz = hs.zc - (hs.rz + 0.004 + th) - 0.002;
+      const by = R.head.bandY - 0.01, bz = hs.zc - (gLo[TN / 2] + gHi[TN / 2]) / 2 - th;
       const knot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), acc); knot.scale.set(1.2, 0.85, 0.7); knot.position.set(0, by, bz); pv.add(knot);
       P.tails = [];
       for (const sx of [-1, 1]) {
@@ -4108,10 +4130,12 @@ function updateRealPlayer(P, p, sk, kb, dt) {
       const at = s === 'l' ? gripC.clone().addScaledVector(dirL, 0.098) : hd.clone().addScaledVector(df.clone().addScaledVector(dirL, -0.25).normalize(), rest.middle_01_r.lp.length() * 0.55);
       {
         // a folded arm turns a lot when its wrist moves a little, so step half-way and stop once the wrist fits
-        const D = R.dims, h0 = hd.clone(), e0 = el.clone(), min = Math.abs(D.upper - D.fore) + 0.05;
+        const D = R.dims, h0 = hd.clone(), e0 = el.clone(), out = sh.clone().sub(J['sh' + (s === 'l' ? 'R' : 'L')]).normalize(),
+          // when the arm was nearly straight its bend says nothing about where the elbow belongs: then it hangs down and out
+          pref = out.multiplyScalar(0.7).add(chestF.clone().multiplyScalar(0.3)).addScaledVector(up, -1).multiplyScalar(s === 'l' ? 0.1 : 0.02), min = Math.abs(D.upper - D.fore) + 0.05;
         for (let it = 0; it < 10; it++) {
           const w = at.clone().sub(H.off.clone().applyQuaternion(Qg)), miss = w.distanceTo(hd); if (it && miss < 0.004) break;
-          if (it) w.lerp(hd, 0.45); const pole = el.clone().sub(sh), v = w.clone().sub(sh), dd = clamp(v.length(), min, (D.upper + D.fore) * 0.998), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd);
+          if (it) w.lerp(hd, 0.45); const pole = e0.clone().sub(sh).add(pref), v = w.clone().sub(sh), dd = clamp(v.length(), min, (D.upper + D.fore) * 0.998), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd);
           pole.addScaledVector(n, -pole.dot(n)); if (pole.lengthSq() < 1e-6) pole.set(0, -1, 0).addScaledVector(n, n.y); pole.normalize();
           hd.copy(sh).addScaledVector(n, dd); el.copy(sh).addScaledVector(n, x).addScaledVector(pole, Math.sqrt(Math.max(0, D.upper * D.upper - x * x)));
           df.copy(hd).sub(el).normalize(); solve();

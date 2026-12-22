@@ -25,10 +25,17 @@ def edge(o, it):
 def planar(o, x0=0.46, z0=0.80, zs=0.78):
     """front of the garment in the left half of the texture, back in the right half"""
     me = o.data; uv = me.uv_layers[0]
+    def wrap(c, fr):
+        if x0 < 0.4:                  # shorts: round the outside of each leg, the side seam at the edge of the picture
+            a = abs(c.x) - TH.x
+            return c.x if a <= 0 else math.copysign(TH.x + math.atan2(a, max((TH.y - c.y) if fr else (c.y - TH.y), 1e-4)) * (x0 - TH.x) / (math.pi / 2), c.x)
+        # below the armpits the picture goes round the body instead of being projected flat (stripes keep their width)
+        t = max(0, min(1, (SH.z - 0.10 - c.z) / 0.07)) * (1 if abs(c.x) < 0.30 else 0) * (1 if x0 > 0.4 else 0); t = t * t * (3 - 2 * t); dy = 0.02 - c.y if fr else c.y - 0.02
+        return c.x + (math.atan2(c.x, max(dy, 1e-4)) * (0.155 if M else 0.135) - c.x) * t
     for p in me.polygons:
-        fr = p.normal.y < 0
+        cy = sum((me.vertices[i].co.y for i in p.vertices)) / len(p.vertices); fr = (cy < 0.02 if p.center.z < SH.z - 0.10 else p.normal.y < 0) if x0 > 0.4 else cy < TH.y
         for li in p.loop_indices:
-            c = me.vertices[me.loops[li].vertex_index].co; u = (c.x + x0) / (2 * x0) * 0.5
+            c = me.vertices[me.loops[li].vertex_index].co; u = (wrap(c, fr) + x0) / (2 * x0) * 0.5
             uv.data[li].uv = (u if fr else 1.0 - u, (c.z - z0) / zs)
 def envelope(o, d, rounds=6, it=8, tree=None):
     for _ in range(rounds): smooth(o, it, 0.6); outside(o, tree or skin_bvh, d)
@@ -84,15 +91,26 @@ def tube_on(o, sel, rad, mt, name, close=True):
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
     be = [e for e in bm.edges if e.is_boundary and sel(e.verts[0].co) and sel(e.verts[1].co)]; nb = {}
     for e in be: a, b = e.verts; nb.setdefault(a.index, []).append(b.index); nb.setdefault(b.index, []).append(a.index)
-    loops = []; seen = set()
+    # follow the edge both ways from each start, then join the pieces end to end (the edge can pinch and branch)
+    frag = []; seen = set()
     for s in nb:
         if s in seen: continue
         L = [s]; seen.add(s)
-        while True:
-            nx_ = [j for j in nb[L[-1]] if j not in seen]
-            if not nx_: break
-            L.append(nx_[0]); seen.add(nx_[0])
-        if len(L) > 8: loops.append([bm.verts[i].co.copy() for i in L])
+        for _ in range(2):
+            while True:
+                nx_ = [j for j in nb[L[-1]] if j not in seen]
+                if not nx_: break
+                L.append(nx_[0]); seen.add(nx_[0])
+            L.reverse()
+        frag.append([bm.verts[i].co.copy() for i in L])
+    frag.sort(key=len, reverse=True); loops = []
+    while frag:
+        L = frag.pop(0)
+        while frag:
+            best = min(((L[-1] - f[-k]).length, i, k) for i, f in enumerate(frag) for k in (0, 1))
+            if best[0] > 0.03 or best[0] >= (L[-1] - L[0]).length: break
+            f = frag.pop(best[1]); L += f[::-1] if best[2] else f
+        if len(L) > 24: loops.append(L); print('LOOP', o.name, len(L), 'gap', round((L[0] - L[-1]).length, 4), 'z', round(L[0].z, 3))
     bm.free(); obs = []
     for L in loops:
         # resample evenly, smooth
