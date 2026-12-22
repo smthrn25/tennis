@@ -678,15 +678,15 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=74';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=74';
-import { Post } from './js/post.js?v=74';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=74';
-import { createCareer } from './js/career.js?v=74';
-import { createDrills, COACH } from './js/drills.js?v=74';
-import { Sound } from './js/audio.js?v=74';
-import { createShow } from './js/show.js?v=74';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=74';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=75';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=75';
+import { Post } from './js/post.js?v=75';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=75';
+import { createCareer } from './js/career.js?v=75';
+import { createDrills, COACH } from './js/drills.js?v=75';
+import { Sound } from './js/audio.js?v=75';
+import { createShow } from './js/show.js?v=75';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=75';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -2409,7 +2409,7 @@ function syncScore(gameEnd) {
 /* ================= POSE / SKELETON ================= */
 const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
 const READY = K(0, [0.14, 1.0, 0.3], [0, 1, 0.34], 1, [0.05, 0.55, 0.83], 0.035, 0.08);
-const RELAX = K(0.05, [0.3, 0.74, 0.06], [-0.27, 0.76, 0.05], 0, [0.2, -0.7, 0.5], 0.02, 0.03);
+const RELAX = K(0.07, [0.31, 0.87, 0.15], [-0.285, 0.85, 0.06], 0, [-0.1, -0.3, 0.95], 0.02, 0.02);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
 const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.2, -0.04);
 // racket drop: legs drive up, shoulders start to open, the racket head falls behind the back pointing at the ground
@@ -2692,7 +2692,7 @@ function skeleton(p, tNow) {
   else if (dv) Kf = lerpK(K(0, [0.12, 1.6, 0.3], [-0.12, 1.5, 0.22], 0, [0.2, 0.8, 0.3], 0.05, 0.1), READY, ease((dv.t - 1.25) / 0.35));
   if (la > 0) Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.2 * la, rh: [Kf.rh[0] + ls * 0.14 * la, Kf.rh[1], Kf.rh[2]], lh: [Kf.lh[0] + ls * 0.1 * la, Kf.lh[1], Kf.lh[2]] });
   const sx0 = ls * 0.22 * la;
-  const fem = !!(typeof S !== 'undefined' && S && S.pals && S.pals[p.mi ?? p.i] && S.pals[p.mi ?? p.i].fig === 'f'), D = bodyDims(fem), shW = D.shW;
+  const fem = typeof S !== 'undefined' && S ? !!(S.pals && S.pals[p.mi ?? p.i] && S.pals[p.mi ?? p.i].fig === 'f') : !!p.figF, D = bodyDims(fem), shW = D.shW;
   // hand targets in the keys are made for the built-in figure; a body with other proportions reaches the same
   // places relative to its shoulders
   const armK = (D.upper + D.fore) / 0.59, shRest = D.hipY + D.shUp;
@@ -2783,7 +2783,7 @@ function skeleton(p, tNow) {
       const a = sideOf(t), cross = right ? -a : a, f = vdot(vsub(t, chestC), cF);
       if (cross > -0.05 && f < 0.32) t = vadd(t, cF, (0.32 - f) * clamp((cross + 0.05) / 0.15, 0, 1)); else break;
     }
-    { const rel = vsub(t, chestC), f = vdot(rel, cF), a = vdot(rel, cL), need = free && t.y > chestC.y ? 0.16 : 0.26;
+    { const rel = vsub(t, chestC), f = vdot(rel, cF), a = vdot(rel, cL), need = (free && t.y > chestC.y ? 0.16 : 0.26) * (1 - relaxK * clamp((Math.abs(a) - 0.16) / 0.06, 0, 1));   // relaxed arms hang beside the body
       if (((free && t.y < shY + 0.05) || t.y < shY - 0.05) && f < need && Math.abs(a) < 0.46) t = vadd(t, cF, (need - f) * (1 - Math.max(0, Math.abs(a) - 0.34) / 0.12)); }
     const ab = vsub(bellyC, chestC), q = clamp(vdot(vsub(t, chestC), ab) / (vdot(ab, ab) || 1), 0, 1), c = vadd(chestC, ab, q), off = vsub(t, c), dl = vlen(off);
     if (dl < rMin) t = vadd(c, dl > 1e-3 ? off : cF, rMin / Math.max(dl, 1e-3) * (dl > 1e-3 ? 1 : rMin));
@@ -2803,7 +2803,9 @@ function skeleton(p, tNow) {
   };
   const rMinR = 0.2 + 0.1 * clamp(Kf.two, 0, 1);
   const rT0 = safeHand(V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), shR, false, true, rMinR);
-  let R = armIK(shR, rT0, highElbow ? rPole : crossPole(rT0, true, rPole));
+  // a hanging arm folds with the elbow behind it, not out to the side
+  const hangPole = (base, T, sd) => { const k = relaxK * clamp((shY - T.y - 0.3) / 0.15, 0, 1); return k > 0 ? vnorm(V(lerp(base.x, sd * 0.34, k), lerp(base.y, -0.3, k), lerp(base.d, -1, k))) : base; };
+  let R = armIK(shR, rT0, highElbow ? rPole : hangPole(crossPole(rT0, true, rPole), rT0, 1));
   // move the hand by the gap between the string bed's centre and the ball (twice: the arm may run out of reach)
   for (let it = 0; cA > 0 && it < 2; it++) {
     const Hd = vadd(R.h, dir, 0.47);
@@ -2816,7 +2818,7 @@ function skeleton(p, tNow) {
   // on the grip (two-handed) the left hand goes wherever the racket is; only a free hand gets the limits
   const lT = Kf.two > 0.5 ? lhT : safeHand(lhT, shL, true, false);
   // a free arm hangs from the shoulder: the elbow points down (and only a little out), never sticking out sideways
-  const Lf = armIK(shL, lT, crossPole(lT, false, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : vnorm(V(-0.3, -1, -0.05))));
+  const Lf = armIK(shL, lT, hangPole(crossPole(lT, false, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : vnorm(V(-0.3, -1, -0.05))), lT, -1));
   let fL = V(-0.22 - ssWide, 0.08, 0.03), fR = V(0.22 + ssWide, 0.08, 0.03);
   // heel raise (0..1, the foot pivots on its ball) and toe-down pitch of a lifted foot, per foot
   let htL = 0, htR = 0;
@@ -2998,7 +3000,9 @@ function skeleton(p, tNow) {
       out.head.y = Math.max(out.head.y, 0.12);
     }
   }
-  return out;
+  p.twirl = 0; p.gz = null; p.rlx = dv ? 0 : relaxK; if (spd >= 0.6 || dv || (vs && vs.mk > 0.3)) return out;
+  // waiting for a serve is not frozen either, only quieter than between the points (and the eyes stay on the ball)
+  const lk = Math.max(relaxK, idleK && !swinging ? 0.5 : 0) * (1 - spd / 0.6); if (lk > 0.02) { idleLife(p, out, tNow, lk); if (relaxK < 0.5) p.gz = null; } return out;
 }
 
 /* ================= 3D RENDERING (three.js) ================= */
@@ -3646,7 +3650,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v74';
+const VERSION_TAG = 'v75';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -3759,7 +3763,8 @@ function prepReal(root, SU) {
   for (const s of ['l', 'r']) {
     const hand = P('hand_' + s), hd = P('middle_01_' + s).clone().sub(hand).normalize();
     let pn = P('index_01_' + s).clone().sub(P('pinky_01_' + s)).cross(hd).normalize();
-    if (pn.x * Math.sign(hand.x) + pn.y > 0) pn.negate();                   // palms face the body (arms down) or the ground (T-pose)
+    if (pn.x * Math.sign(hand.x) + pn.y > 0) pn.negate();
+    flex['pn_' + s] = pn.clone();                   // palms face the body (arms down) or the ground (T-pose)
     for (const f of FINGERS) for (const j of ['01', '02', '03']) {
       const n = `${f}_${j}_${s}`, nx = `${f}_0${+j + 1}_${s}`;
       const d = rest[nx] ? P(nx).clone().sub(P(n)).normalize() : P(n).clone().sub(P(`${f}_0${+j - 1}_${s}`)).normalize();
@@ -3768,8 +3773,54 @@ function prepReal(root, SU) {
       if (n === `thumb_01_${s}`) flex['add_' + n] = d.clone().cross(hd).normalize().applyQuaternion(rest[n].q.clone().invert());   // swings the thumb in toward the fingers
     }
   }
-  const head = headShapes(root, rest);
-  return { root, SU, rest, dims, aim, flex, head, hipOff: P('pelvis').clone().sub(hipC) };
+  const head = headShapes(root, rest), hand = {};
+  for (const s of ['l', 'r']) hand[s] = fitGrip(rest, flex, s);
+  return { root, SU, rest, dims, aim, flex, head, hand, hipOff: P('pelvis').clone().sub(hipC) };
+}
+// How a hand holds the handle, worked out from the hand's own bones: the handle lies across the palm (never through
+// it) at an angle of 40-95 deg to the hand, and every finger bends until it touches it. Solved once per model for a
+// few angles; in between it interpolates.
+const GRIP_A = [0.7, 0.98, 1.26, 1.66], GRIP_R = 0.0165, FLESH = 0.0055;
+function fitGrip(rest, flex, s) {
+  const P = n => rest[n + '_' + s].p, W = P('hand'), hd = P('middle_01').clone().sub(W), len = hd.length(); hd.normalize();
+  const pn = flex['pn_' + s].clone(); pn.addScaledVector(hd, -pn.dot(hd)).normalize();
+  let side = P('index_01').clone().sub(P('pinky_01')); side.addScaledVector(hd, -side.dot(hd)).addScaledVector(pn, -side.dot(pn)).normalize();
+  const off = hd.clone().multiplyScalar(len * 0.86).addScaledVector(pn, 0.012 + GRIP_R), fits = [];
+  const inv = rest['hand_' + s].q.clone().invert(), q0 = new THREE.Quaternion(), ax = new THREE.Vector3();
+  // positions of the joints of one finger (rest frame) for given local rotations
+  const chain = (f, rots) => {
+    let q = rest['hand_' + s].q.clone(), p = W.clone(); const out = [];
+    for (let j = 1; j <= 3; j++) { const b = rest[`${f}_0${j}_${s}`]; p = p.clone().add(b.lp.clone().applyQuaternion(q)); q = q.clone().multiply(b.lq); for (const [x, a] of rots[j - 1]) q.multiply(q0.setFromAxisAngle(x, a)); out.push(p); }
+    const l3 = rest[`${f}_03_${s}`].lp.clone().multiplyScalar(0.85); out.push(p.clone().add(l3.applyQuaternion(q))); return out;
+  };
+  for (const th of GRIP_A) {
+    const a = hd.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th)), C = W.clone().add(off), fit = {};
+    const dist = p => { ax.copy(p).sub(C); return ax.addScaledVector(a, -ax.dot(a)).length(); };
+    const mid = (p, q) => p.clone().add(q).multiplyScalar(0.5), want = GRIP_R + FLESH;
+    for (const f of ['index', 'middle', 'ring', 'pinky']) {
+      const ang = [0, 0, 0], rots = () => [1, 2, 3].map(j => [[flex[`${f}_0${j}_${s}`], ang[j - 1]]]);
+      for (let j = 0; j < 3; j++) {      // close this joint until its bone (or its end) meets the handle
+        let best = 9, ba = 0; const seen = j === 0 ? 1.45 : j === 1 ? 1.75 : 1.2;
+        for (let v = 0.1; v <= seen; v += 0.05) { ang[j] = v; const c = chain(f, rots()), d = Math.min(dist(c[j + 1]), dist(mid(c[j], c[j + 1]))); const e = Math.abs(d - want) + (d < want ? (want - d) * 3 : 0); if (e < best - 1e-5) { best = e; ba = v; } }
+        ang[j] = ba;
+      }
+      fit[f] = ang;
+    }
+    // the thumb goes round the other way and rests on the handle next to the middle finger
+    let best = 1e9; const F = j => flex[`thumb_0${j}_${s}`], A = flex['add_thumb_01_' + s], tip = chain('middle', [1, 2, 3].map(j => [[flex[`middle_0${j}_${s}`], fit.middle[j - 1]]]))[2];
+    for (let ad = -0.2; ad <= 1.21; ad += 0.2) for (let f1 = -0.4; f1 <= 1.21; f1 += 0.2) for (let f2 = 0; f2 <= 1.01; f2 += 0.25) for (let f3 = 0; f3 <= 0.91; f3 += 0.3) {
+      const c = chain('thumb', [[[A, ad], [F(1), f1]], [[F(2), f2]], [[F(3), f3]]]); let e = 0;
+      for (const [p, w] of [[c[1], 0.5], [mid(c[1], c[2]), 0.7], [c[2], 1], [mid(c[2], c[3]), 1], [c[3], 1]]) { const d = dist(p) - want; e += w * (d < 0 ? -d * 5 : d); }
+      e += 0.35 * c[3].distanceTo(tip) + 0.002 * (Math.abs(ad) + Math.abs(f2) + Math.abs(f3)); if (e < best) { best = e; fit.thumb = [f1, f2, f3, ad]; }
+    }
+    fits.push(fit);
+  }
+  return { hd, side, pn, off: off.clone(), fits, base: basisQ(hd, side, new THREE.Quaternion()).invert() };
+}
+const GRIP_J = ['index', 'middle', 'ring', 'pinky', 'thumb'];
+function gripFit(H, th) {
+  let i = 0; while (i < GRIP_A.length - 2 && th > GRIP_A[i + 1]) i++; const k = clamp((th - GRIP_A[i]) / (GRIP_A[i + 1] - GRIP_A[i]), 0, 1), a = H.fits[i], b = H.fits[i + 1], o = {};
+  for (const f of GRIP_J) o[f] = a[f].map((v, j) => lerp(v, b[f][j], k)); return o;
 }
 // measure the head from the mesh: top of the skull and the oval at headband height, for the skin alone and with
 // each hair style (vertices bound mostly to the head bone), in the head bone's rest frame
@@ -3958,7 +4009,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   const chestF = new THREE.Vector3(0, 0, 1).applyQuaternion(qChest), hipF = new THREE.Vector3(0, 0, 1).applyQuaternion(qHip);
   // head: chest frame turned toward the ball (eyes on the contact point for a moment after a hit)
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
-  let ty = 0, tp = -0.08;
+  let ty = p.gz ? p.gz.y : 0, tp = -0.08 + (p.gz ? p.gz.p : 0);
   const bp = (typeof S !== 'undefined' && S) ? ballPos() : null;
   const hold = P.pal && P.pal.leg ? 0.5 : 0.25;      // coaches' frame-by-frame: still from ~0.1 s before contact to ~0.1 s after (the classic one-hander: far longer)
   const tgt = p.cHit && S.time - p.cHit.t < hold && S.time >= p.cHit.t ? p.cHit : (bp && (bp.virt ? p.toss > 0 : !S.ball.dead)) ? bp : null;
@@ -3997,28 +4048,56 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     setW(n, Q);
     return d;
   };
-  for (const [s, S2] of [['l', 'L'], ['r', 'R']]) {
-    const sh = J['sh' + S2], el = J['el' + S2], hd = J['h' + S2];
+  // arms: the racket hand first (it decides where the handle is), then the other one, which may join it on the handle
+  let gripC = null; const two = p.rkG ? 0 : sk.two || 0;
+  for (const [s, S2] of [['r', 'R'], ['l', 'L']]) {
+    const sh = J['sh' + S2], el = J['el' + S2], hd = J['h' + S2], H = R.hand[s];
+    const on = s === 'r' ? (p.rkG ? 0 : 1) : ease(clamp((two - 0.35) / 0.6, 0, 1));       // how much this hand holds the racket (nothing while it lies on the court)
+    let df = hd.clone().sub(el).normalize(), th = 1, Qg = null;
+    if (on > 0) {
+      const solve = () => {
+        // the handle's direction is given; the hand turns about it to stay in line with the forearm, and the wrist takes up the rest
+        th = clamp(Math.acos(clamp(df.dot(dirL), -1, 1)), GRIP_A[0], GRIP_A[3]);
+        const pr = df.clone().addScaledVector(dirL, -df.dot(dirL)); if (pr.lengthSq() < 1e-4) pr.copy(chestF).addScaledVector(dirL, -chestF.dot(dirL)); pr.normalize();
+        const h = dirL.clone().multiplyScalar(Math.cos(th)).addScaledVector(pr, Math.sin(th)), sd = dirL.clone().addScaledVector(h, -Math.cos(th)).normalize();
+        Qg = basisQ(h, sd, new THREE.Quaternion()).multiply(H.base);
+      };
+      solve();
+      // the racket stays where the stroke wants it (the strings must meet the ball): the wrist goes to where the palm
+      // meets the handle, and the elbow bends to suit
+      const at = s === 'l' ? gripC.clone().addScaledVector(dirL, 0.098) : hd.clone().addScaledVector(df.clone().addScaledVector(dirL, -0.25).normalize(), rest.middle_01_r.lp.length() * 0.55);
+      {
+        // a folded arm turns a lot when its wrist moves a little, so step half-way and stop once the wrist fits
+        const D = R.dims, h0 = hd.clone(), e0 = el.clone(), min = Math.abs(D.upper - D.fore) + 0.05;
+        for (let it = 0; it < 10; it++) {
+          const w = at.clone().sub(H.off.clone().applyQuaternion(Qg)), miss = w.distanceTo(hd); if (it && miss < 0.004) break;
+          if (it) w.lerp(hd, 0.45); const pole = el.clone().sub(sh), v = w.clone().sub(sh), dd = clamp(v.length(), min, (D.upper + D.fore) * 0.998), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd);
+          pole.addScaledVector(n, -pole.dot(n)); if (pole.lengthSq() < 1e-6) pole.set(0, -1, 0).addScaledVector(n, n.y); pole.normalize();
+          hd.copy(sh).addScaledVector(n, dd); el.copy(sh).addScaledVector(n, x).addScaledVector(pole, Math.sqrt(Math.max(0, D.upper * D.upper - x * x)));
+          df.copy(hd).sub(el).normalize(); solve();
+        }
+        if (on < 1) { hd.lerpVectors(h0, hd, on); el.lerpVectors(e0, el, on); df.copy(hd).sub(el).normalize(); solve(); }
+      }
+    }
     aimB('clavicle_' + s, sh, chestF);
     const du = el.clone().sub(sh).normalize();
     const elbF = hd.clone().sub(el); elbF.addScaledVector(du, -elbF.dot(du));      // the elbow bends toward the forearm
     aimB('upperarm_' + s, el, elbF.lengthSq() > 1e-4 ? elbF : chestF);
-    const onR = !p.rkG && (s === 'r' || (sk.two || 0) > 0.5);       // a hand on the racket (none while it lies on the court)
-    const thumb = onR ? dirL : chestF.clone().add(up.clone().multiplyScalar(-0.3));
-    const df = aimB('lowerarm_' + s, hd, thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.5) : chestF));
-    const hdir = df.clone().addScaledVector(onR ? dirL : up, onR ? -0.25 : 0).normalize();
-    aimB('hand_' + s, hdir, thumb, true);
-    // fingers: wrapped round the handle, or loosely curled
-    const fist = !onR && s === 'l' && (sk.ps && (sk.ps.k === 'tnt' || sk.ps.k === 'tn2'));
-    const grip = onR || fist ? [1.25, 1.35, 0.9] : [0.55, 0.8, 0.45];
+    const free = chestF.clone().add(up.clone().multiplyScalar(-0.3)).addScaledVector(J['sh' + (s === 'l' ? 'R' : 'L')].clone().sub(sh).normalize(), 0.75 * (p.rlx || 0)),   // hanging loose, the palms turn a little to the back
+      thumb = Qg ? free.clone().normalize().lerp(H.side.clone().applyQuaternion(Qg), on) : free;
+    df = aimB('lowerarm_' + s, hd, thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.4) : chestF));
+    aimB('hand_' + s, df, free, true);
+    if (on > 0) setW('hand_' + s, wq['hand_' + s].clone().slerp(relQ(Qg, 'hand_' + s), on));
+    // fingers: wrapped round the handle, a fist, or loosely curled
+    const fist = s === 'l' && on < 0.5 && (sk.ps && (sk.ps.k === 'tnt' || sk.ps.k === 'tn2')), G2 = on > 0 ? gripFit(H, th) : null;
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
-      const a = f === 'thumb' ? (onR || fist ? [0.45, 0.6, 0.5] : [0.55, 0.45, 0.35])[j - 1] : grip[j - 1] * (f === 'index' && onR ? 0.85 : f === 'index' ? 0.8 : f === 'pinky' && !onR ? 1.15 : 1);
+      const lo = f === 'thumb' ? (fist ? [0.45, 0.6, 0.5] : [0.4, 0.35, 0.3])[j - 1] : (fist ? [1.25, 1.35, 0.9] : [0.42, 0.62, 0.35])[j - 1] * ({ index: 0.72, middle: 0.95, ring: 1.1, pinky: 1.2 })[fist ? 'middle' : f];
       B[n].quaternion.copy(rest[n].lq);
-      // a relaxed thumb lies along the index finger (the rest pose has it spread out)
-      if (f === 'thumb' && j === 1 && !onR && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], THUMB_ADD));
-      B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], a));
+      if (f === 'thumb' && j === 1 && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], lerp(fist ? 0.3 : THUMB_ADD, G2 ? G2.thumb[3] : 0, on)));   // a relaxed thumb lies along the index finger
+      B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], G2 ? lerp(lo, G2[f][j - 1], on) : lo));
     }
+    if (s === 'r') gripC = wp.hand_r.clone().add(H.off.clone().applyQuaternion(wq.hand_r.clone().multiply(rest.hand_r.q.clone().invert())));
   }
   for (const [s, S2] of [['l', 'L'], ['r', 'R']]) {
     const hip = J['hip' + S2], kn = J['kn' + S2], an = J['an' + S2];
@@ -4038,10 +4117,9 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     setW('ball_' + s, relQ(new THREE.Quaternion().setFromRotationMatrix(_bm), 'ball_' + s));
   }
   // racket in the palm
-  const hq = wq.hand_r, hp = wp.hand_r;
-  const toMid = rest.middle_01_r.lp.clone().applyQuaternion(hq).multiplyScalar(0.55);
-  const gp = G(hp.clone().add(toMid));
+  const gp = G(gripC);
   const dirW = V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize();
+  P.gripW = gp.clone();
   placeRacket(P, p, sk, kb, gp, dirW, dt);
   P.headTop = G(wp.head).add(V3(0, 0.25 * kb, 0));
   updateFace(P, p, sk, dt);
@@ -4355,7 +4433,7 @@ function updatePlayerMesh(P, p, sk, kb, dt = 1 / 60) {
   _m.makeBasis(xv, yv, zv); P.head.quaternion.setFromRotationMatrix(_m);
   // eyes on the ball: turn the head toward it (within what a neck can do), otherwise look ahead
   const lk = P.look || (P.look = { yaw: 0, pitch: 0 });
-  let ty = 0, tp = -0.08;
+  let ty = p.gz ? p.gz.y : 0, tp = -0.08 + (p.gz ? p.gz.p : 0);
   const bp = (typeof S !== 'undefined' && S) ? ballPos() : null;
   if (p.cHit && S.time - p.cHit.t < 0.2 && S.time >= p.cHit.t) {   // eyes stay on the contact point for a moment
     const d = V3(p.cHit.x, p.cHit.y, p.cHit.z).sub(J.head), lx = d.dot(xv), ly = d.dot(yv), lz = d.dot(zv);
@@ -4475,7 +4553,7 @@ function placeRacket(P, p, sk, kb, gp, dirW, dt = 1 / 60) {
   const fc = sk.face || 0, nRef = V3(rs * (1 - fc), -0.12 * fc, fw * fc);   // face normal: sideways at rest, to the target at contact
   const n = nRef.addScaledVector(dirW, -nRef.dot(dirW));
   if (n.lengthSq() < 0.02) n.set(dirW.z, 0, -dirW.x).cross(dirW);
-  n.normalize(); const ac = V3().crossVectors(dirW, n).normalize();
+  n.normalize(); if (p.twirl) n.applyAxisAngle(dirW, p.twirl); const ac = V3().crossVectors(dirW, n).normalize();
   const jit = (p.vibT || 0) > 0 ? Math.sin(performance.now() * 0.14) * p.vibT * 0.08 : 0;
   gp.addScaledVector(ac, jit * kb);
   P.racket.matrixAutoUpdate = false;
@@ -4888,6 +4966,21 @@ function updateCamera(dt) {
 const SK_TREE = (t, a, l) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'pel', t], ['shR', 'pel', t], ['neck', 'pel', t], ['head', 'neck', t],
   ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'hR', a], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
 function ps0(p) { return (p._sk && p._sk.ps) || { k: 'ready', u: 0 }; }
+// Standing still is never still: the weight drifts from foot to foot (hip up on the loaded side, that shoulder down,
+// the other knee loose), the arms follow a little later, and now and then the racket is spun in the hand.
+function idleLife(p, o, t, k) {
+  if (k < 0.02) return o; const q = t + (p.i || 0) * 3.7, w0 = Math.sin(q * 0.42) + 0.4 * Math.sin(q * 0.97 + 1.3), w = clamp(w0 * 1.1, -1, 1) * k, w1 = clamp((Math.sin((q - 0.5) * 0.42) + 0.4 * Math.sin((q - 0.5) * 0.97 + 1.3)) * 1.1, -1, 1) * k;
+  const sx = 0.034 * w, up = 0.014 * w, sd = 0.012 * w, mv = (a, x, y, d) => { o[a] = V(o[a].x + x, o[a].y + y, o[a].d + d); };
+  for (const a of ['pel', 'hipL', 'hipR']) mv(a, sx, a === 'hipR' ? up : a === 'hipL' ? -up : 0, 0);
+  for (const a of ['shL', 'shR', 'neck', 'head']) mv(a, sx * 0.55, a === 'shR' ? -sd : a === 'shL' ? sd : 0, 0);
+  mv('knR', sx * 0.5 + 0.012 * Math.max(0, -w), 0, 0.035 * Math.max(0, -w)); mv('knL', sx * 0.5 - 0.012 * Math.max(0, w), 0, 0.035 * Math.max(0, w));
+  const sw = 0.55 * 0.034 * w1, a1 = 0.012 * Math.sin(q * 1.13) * k, a2 = 0.014 * Math.sin(q * 0.89 + 2) * k;
+  mv('elR', sw, -sd, a1 * 0.3); mv('hR', sw, -sd, a1); mv('elL', sw, sd, a2 * 0.3); mv('hL', sw, sd, a2); if (o.grip) o.grip = o.hR;
+  o.dir = vnorm(V(o.dir.x + 0.05 * Math.sin(q * 0.7) * k, o.dir.y + 0.05 * Math.sin(q * 0.53 + 1) * k, o.dir.d));
+  p.gz = { y: k * clamp(0.5 * Math.sin(q * 0.31) + 0.35 * Math.sin(q * 0.77 + 2), -0.6, 0.6) * (p.stg ? 0.5 : 1), p: k * 0.06 * Math.sin(q * 0.47) };
+  const c = q % 7.3, sp = c < 0.55 ? ease(c / 0.55) : 0; p.twirl = k > 0.8 ? sp * Math.PI * 2 : 0;
+  return o;
+}
 function smoothSk(p, raw, dt) {
   const ps = raw.ps, sm = p._sm || (p._sm = {}), h = Math.min(dt, 0.1);
   const swingFast = (ps.k !== 'ready' && ps.u > 0.5 && ps.u < 1.7) || ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw';
@@ -5980,9 +6073,9 @@ function updateStage(dt) {
   } else if (stage.P2) { disposePlayerMesh(stage.P2); stage.P2 = null; stage.key2 = ''; contactDecals[1].visible = false; }
   stage.t += dt; stagePose(stage.P, stage.p, 0, 0, dt);
 }
-function stagePlayer() { return Object.assign(mkPlayer(0, 1), { x: 0, z: 6.4, mv: 0, vs: { relax: 1, mk: 0, ms: 0, moodT: 0, bnc: -1, ss: -1, hs: 0, tb: 0, prep: 0, open: 0, slide: 0, slCd: 0, slX: 0, slD: 1 } }); }
+function stagePlayer() { return Object.assign(mkPlayer(0, 1), { stg: true, x: 0, z: 6.4, mv: 0, vs: { relax: 1, mk: 0, ms: 0, moodT: 0, bnc: -1, ss: -1, hs: 0, tb: 0, prep: 0, open: 0, slide: 0, slCd: 0, slX: 0, slD: 1 } }); }
 function stagePose(P, p, t0, di, dt) {
-  const t = stage.t + t0; p.brPh = t * 1.8; p.blink = 0;
+  const t = stage.t + t0; p.brPh = t * 1.8; p.blink = 0; p.figF = !!P.fem;
   P.g.visible = true; updatePlayerMesh(P, p, smoothSk(p, skeleton(p, t), dt), 1, dt); if (P.cat) poseCat(P, p, dt);
   if (P.real) { updateTails(P, dt); swingTail(P, dt, 1); }
   const cd = contactDecals[di]; cd.visible = true; cd.position.set(p.x, 0.012, p.z); cd.scale.set(0.95, 0.76, 1); cd.material.opacity = 1;
@@ -6426,7 +6519,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

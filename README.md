@@ -711,3 +711,10 @@ tennis-duel/
 聲音來源（全部 CC0）：
 - 音樂：[Funky House](https://opengameart.org/content/funky-house)、[Liquid Flame](https://opengameart.org/content/liquid-flame)，Of Far Different Nature（各剪成 30 秒循環）
 - 觀眾：[Crowd Cheer](https://freesound.org/s/397434)（FoolBoyMedia）、[hockey crowd](https://freesound.org/s/629884) 與 [crowd murmur](https://freesound.org/s/637466)（kyles）、[applause1](https://freesound.org/s/732591)（ondrosik）、[Light Applause](https://freesound.org/s/391326)（ojosdedurazno）、[small crowd gasp](https://freesound.org/s/264376)（HowardV）
+
+## 12/22 握拍與站姿（v75）
+
+- 右手真的握住握把：依每個人物的手骨算出握把穿過手掌的位置，手指逐節收到碰到握把，拇指從另一側扣住；雙手反拍和準備姿勢時左手也一樣。
+- 球拍位置不變、由手腕和手肘去配合，所以擊球點跟之前一樣（多數動作差 2 公分內；胯下回球因手臂已伸直，差約 10 公分）。
+- 選單、介紹和每分之間的站姿重做：手臂下垂、手肘微彎、掌心朝內；會換腳站、轉頭、偶爾轉拍。發球前等待也不再完全靜止。
+- 程式：`index.html` 的 `fitGrip()`、`gripFit()`、`idleLife()`、`RELAX`。
