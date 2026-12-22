@@ -14,9 +14,10 @@ def morph(o, n, f):
 front = lambda c: c.y < HP.y - 0.02 and c.z > HP.z - 0.03
 def f_blink(c):
     if not front(c): return Vector()
-    dx = abs(c.x) - EX; dz = c.z - EZ; lat = sm(1.35 - abs(dx) / (0.0175 * HK)); zc = EZ - 0.0045 * HK - 0.12 * abs(dx)
-    if lat <= 0 or dz < -0.004 * HK or dz > 0.021 * HK: return Vector()
-    w = lat * (1 - sm((dz - 0.010 * HK) / (0.011 * HK))); nz = c.z + (zc - c.z) * w; r = eyeb.ray_cast(Vector((c.x, -0.6, nz)), Vector((0, 1, 0))); y = c.y
+    dx = abs(c.x) - EX; dz = c.z - EZ; lat = sm(1.35 - abs(dx) / (0.0175 * HK * EYE_K[0])); zc = EZ - 0.0064 * HK * EYE_K[1] - (0.02 if M else 0.10) * dx * 0.5
+    KZ = HK * EYE_K[1]
+    if lat <= 0 or dz < -0.0055 * KZ or dz > 0.026 * KZ: return Vector()
+    w = lat * (1 - sm((dz - 0.0125 * KZ) / (0.0125 * KZ))); nz = c.z + (zc - c.z) * w; r = eyeb.ray_cast(Vector((c.x, -0.6, nz)), Vector((0, 1, 0))); y = c.y
     if r[0] is not None and w > 0.05: y = min(c.y, r[0].y - 0.0016)
     return Vector((0, (y - c.y) * min(1, w * 1.6), nz - c.z))
 def mouth(c, up, out_, y=0.0):
@@ -36,6 +37,9 @@ def f_shout(c):
     t = sm((MZ + 0.001 - c.z) / (0.010 * HK)) * sm(1.5 - abs(c.x) / (0.045 * HK)) * sm((c.z - (MZ - 0.075 * HK)) / (0.030 * HK)); up = g2(c.x, c.z - (MZ + 0.005 * HK), MW, 0.007 * HK); q = g2(abs(c.x) - MW, c.z - MZ, 0.012 * HK, 0.014 * HK)
     return Vector((-0.004 * HK * q * (1 if c.x > 0 else -1), 0.004 * t, -0.0165 * HK * t + 0.0030 * HK * up))
 for n, f in (('blink', f_blink), ('smile', f_smile), ('frown', f_frown), ('effort', f_effort), ('shout', f_shout)): morph(body, n, f)
+k = key(brows, 'blink')               # the lashes go down with the lid
+for i, v in enumerate(brows.data.vertices):
+    d = f_blink(v.co) if i in lash else Vector(); k.data[i].co = v.co + Vector((0, d.y - (0.0012 if d.length > 1e-5 else 0), d.z))
 inner = lambda c: 1 - sm((abs(c.x) - 0.010 * HK) / (0.040 * HK))
 morph(brows, 'smile', lambda c: Vector((0, 0, 0.0025 * HK))); morph(brows, 'frown', lambda c: Vector((0, 0, 0.0045 * HK * (inner(c) - 0.45))))
 morph(brows, 'effort', lambda c: Vector((-0.002 * HK * inner(c) * (1 if c.x > 0 else -1), -0.0008, -0.0062 * HK * inner(c)))); morph(brows, 'shout', lambda c: Vector((0, 0, 0.0035 * HK)))
@@ -55,7 +59,7 @@ def mouthpiece():
     def place(p, dy):
         ys = [r[0].y for r in (skb.ray_cast(Vector((p.x, -0.6, MZ + q * HK)), Vector((0, 1, 0))) for q in (-0.010, -0.006, -0.003, 0, 0.003, 0.006)) if r[0] is not None]
         y = (min(ys) if dy < 0 else max(ys)) if ys else my; return Vector((p.x, y + dy + p.y, MZ + p.z))
-    o = meshobj('mouth', [place(v, 0.008) for v in vs], fs, [(0, 0)] * len(vs)); shade(o); setmat(o, mouthM, teethM)
+    o = meshobj('mouth', [place(v, 0.015) for v in vs], fs, [(0, 0)] * len(vs)); shade(o); setmat(o, mouthM, teethM)
     for i, p in enumerate(o.data.polygons): p.material_index = 0 if i < nm else 1
     for name, amt in (('shout', 1.0), ('effort', 0.32)):
         k = key(o, name)

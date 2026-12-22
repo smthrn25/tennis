@@ -86,7 +86,7 @@ function legTex(pal) {
   const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), A = css(pal.shorts), B = pal.pat === 'plain' ? A : (lumOf(pal.shorts) > 0.75 ? css(lumOf(pal.shirt) > 0.75 ? pal.sole : pal.shirt) : trimOf(pal));
   g.fillStyle = A; g.fillRect(0, 0, W, H);
   if (pal.bot === 'skirt') { g.fillStyle = B; g.fillRect(0, H - 26, W, 12); }
-  else { for (const x of [0, W / 2, W]) { g.fillStyle = B; g.fillRect(x - 38, 0, 76, H); g.fillStyle = A; g.fillRect(x - 28, 0, 8, H); g.fillRect(x + 20, 0, 8, H); } g.strokeStyle = 'rgba(0,0,0,0.15)'; g.lineWidth = 2; g.beginPath(); const y = H * (1 - (0.655 - 0.55) / 0.52); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  else { for (const x of [0, W / 2, W]) { g.fillStyle = B; g.fillRect(x - 22, 0, 44, H); g.fillStyle = A; g.fillRect(x - 17, 0, 5, H); g.fillRect(x + 12, 0, 5, H); } g.strokeStyle = 'rgba(0,0,0,0.15)'; g.lineWidth = 2; g.beginPath(); const y = H * (1 - (0.655 - 0.55) / 0.52); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   return own(c);
 }
 function own(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; t.userData.own = true; return t; }
@@ -107,7 +107,7 @@ export function partName(o) { for (let q = o; q; q = q.parent) { const n = (q.na
 
 export function heroMat(src, part, pal) {
   const n = src.name.replace(/\.\d+$/, ''), m = src.clone(); m.name = n; m.userData = { real: true };
-  const front = /skirt/.test(part) ? 0.05 : /^(top|bot)_/.test(part) ? 0.012 : 0, S = (col, rough, kind = 'cloth') => { m.color.set(col); m.roughness = rough; m.metalness = 0; return painted(m, kind, null, front); };
+  const front = /skirt/.test(part) ? 0.05 : /^top_/.test(part) ? 0.03 : /^bot_/.test(part) ? 0.012 : 0, S = (col, rough, kind = 'cloth') => { m.color.set(col); m.roughness = rough; m.metalness = 0; return painted(m, kind, null, front); };
   if (n === 'skin') { m.color.set(pal.skin).multiplyScalar(1.72); m.vertexColors = true; m.roughness = 0.52; m.metalness = 0; if (m.normalScale) m.normalScale.multiplyScalar(0.85); return painted(m, 'skin', new THREE.Color(pal.hair).multiplyScalar(0.8)); }
   if (n === 'shirt') { S('#ffffff', 0.82); m.map = kitTex(pal); m.vertexColors = true; }
   else if (n === 'shorts') { S('#ffffff', 0.82); m.map = legTex(pal); m.vertexColors = true; }

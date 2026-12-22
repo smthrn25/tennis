@@ -47,14 +47,14 @@ def bone(n): return A.bones[n].head_local.copy()
 # ---------------------------------------------------------------- proportions
 # leaner than the superhero (a tennis player's build), a slightly larger head and hands: reads better from far away
 HEAD_K = 1.13 if M else 1.12; HAND_K = 1.10 if M else 1.08; FOOT_K = 1.06
-TOR_K = 0.90 if M else 0.97; ARM_R = 0.86 if M else 0.98; LEG_R = 0.94 if M else 0.97
+TOR_K = 0.92 if M else 0.93; ARM_R = 0.88 if M else 0.92; LEG_R = 0.92 if M else 0.92
 B0 = {b.name: b.head_local.copy() for b in A.bones}
 shx = B0['upperarm_l'].x * (1 - TOR_K)
 def deform(name, p):
     """where a point that belongs to bone `name` goes"""
     q = p.copy(); s = 1 if p.x >= 0 else -1; side = name[-2:] in ('_l', '_r')
     if name.startswith(('spine', 'pelvis', 'clavicle')) or name == 'Root': q.x *= TOR_K if not name.startswith('pelvis') else (TOR_K + 1) / 2
-    elif name == 'neck_01': q.x *= 0.93; q.y = B0['neck_01'].y + (p.y - B0['neck_01'].y) * 0.93
+    elif name == 'neck_01': nk = 0.92 if M else 0.86; q.x *= nk; q.y = B0['neck_01'].y + (p.y - B0['neck_01'].y) * nk
     elif name == 'head': q = B0['head'] + (p - B0['head']) * HEAD_K
     elif name.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')):
         ax = B0['upperarm_l']; w = B0['hand_l']
@@ -222,6 +222,7 @@ def ao(o, others, n=24, dist=0.22, lo=0.45, pw=1.0):
     for e in me.edges: a, b = e.vertices; adj[a].append(b); adj[b].append(a)
     for _ in range(3): col = [(c + sum(col[j] for j in adj[i]) / max(1, len(adj[i]))) / 2 for i, c in enumerate(col)]
     for i, c in enumerate(col): ca.data[i].color = (c, c, c, 1)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shape.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clothes.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hairs.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face.py')).read())
