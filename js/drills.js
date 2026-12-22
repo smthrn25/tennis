@@ -32,7 +32,7 @@ const STEPS = [
   { t: '高吊', d: HOW.lob + '：越過網前的對手', feed: 'easy', need: 1, ok: r => r.typ === 'lob' },
   { t: '小球', d: HOW.drop + '：讓底線的對手跑到死', feed: 'easy', need: 1, ok: r => r.typ === 'drop' },
   { t: '截擊', d: '站到網前，球沒落地就打', feed: 'vol', pos: 3.2, need: 1, ok: r => r.air && r.hit },
-  { t: '超級重擊', d: '氣勢條過半就能用：先按「超級重擊」，再正常擊球', feed: 'easy', need: 1, mom: true, ok: r => r.sup },
+  { t: '超級重擊', d: '氣勢條過半就能用：球飛過來時，按一下紅色的「超級重擊」', feed: 'easy', need: 1, mom: true, ok: r => r.sup },
   { t: '發球', d: '按住拋球 → 指針到綠區放開', serve: true, need: 2, ok: r => r.in }
 ];
 

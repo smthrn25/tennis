@@ -133,9 +133,11 @@ if (CAT_ED) {
   #whyTag{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:12;transform:translate(-50%,0);padding:6px 14px;border-radius:10px;background:rgba(60,18,8,.86);color:#ffd9c2;font-weight:700;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none} #whyTag.on{opacity:1}
   #bSuper .lb{font-size:calc(16px*var(--bs));font-style:italic;font-weight:900}
   #bSuper.on{display:flex;animation:supIn .28s cubic-bezier(.2,1.6,.4,1)}
-  #bSuper.armed{box-shadow:0 0 0 4px #ffd23a,0 0 26px rgba(255,130,40,.95);animation:over .2s ease-in-out infinite alternate}
+  #bSuper .lb,#bSuper small,#bSuper{transition:opacity .15s,filter .15s}
+  #bSuper:not(.live):not(.go){opacity:.45;filter:saturate(.55)}
+  #bSuper.live{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 3px rgba(255,210,58,.9),0 0 22px rgba(255,120,40,.7)}
+  #bSuper.go{box-shadow:0 0 0 4px #ffd23a,0 0 26px rgba(255,130,40,.95);animation:over .2s ease-in-out infinite alternate}
   @keyframes supIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-  #bFH.supArm{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px #ff5a3a,0 0 24px rgba(255,90,58,.85)}
   #tourBracket{display:grid;gap:6px;margin:10px 0 4px}
   #tourBracket .tr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px}
   #tourBracket .tr b{min-width:44px;color:rgba(255,255,255,.6);font-weight:700}
@@ -659,7 +661,7 @@ if (CAT_ED) {
     <div><i>2</i><b>按住擊球鍵蓄力</b><p>按越久越大力。正拍、反拍會自動選。</p></div>
     <div><i>3</i><b>指針到綠區放開</b><p>聽「滴、滴、噹」，在「噹」的時候放開。越準越好球。</p></div>
     <div><i>4</i><b>滑動決定打法</b><p>按住時左右滑選方向；上滑平擊、下滑切球，滑更遠是高吊和小球。</p></div>
-    <p class="tiny">電腦：WASD／方向鍵移動，J、K 或空白鍵擊球。</p>
+    <p class="tiny">電腦：WASD／方向鍵移動，J 或空白鍵擊球，K 超級重擊。</p>
   </div>
   <div class="tab hb nn" data-t="shot">
     <div><b>上旋</b><p>手指不動。最穩，平常就用這個。</p></div>
@@ -669,7 +671,7 @@ if (CAT_ED) {
     <div><b>小球</b><p>往下滑到底。對手站很後面時用。</p></div>
     <div><b>方向和深淺</b><p>左右滑選左右；搖桿往前打深、往後打短。</p></div>
     <div><b>截擊和殺球</b><p>球沒落地就打是截擊，在頭頂打是殺球，會自動切換。</p></div>
-    <div><b>超級重擊</b><p>氣勢過半後，蓄滿再按住半秒，或先點紅色「超級」鍵。打到就一定在界內。</p></div>
+    <div><b>超級重擊</b><p>氣勢過半會出現紅色鍵。球飛過來時按下去就直接打，時機自動抓，打到一定在界內。搖桿或在鍵上左右滑決定方向。</p></div>
     <p class="tiny">電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。</p>
   </div>
   <div class="tab hb nn" data-t="serve">
@@ -754,18 +756,19 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=85';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=85';
-import { Post } from './js/post.js?v=85';
-import { swingFoot } from './js/gait.js?v=85';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=85';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=85';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=85';
-import { createCareer } from './js/career.js?v=85';
-import { createDrills, COACH } from './js/drills.js?v=85';
-import { Sound } from './js/audio.js?v=85';
-import { createShow } from './js/show.js?v=85';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=85';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=86';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=86';
+import { Post } from './js/post.js?v=86';
+import { swingFoot } from './js/gait.js?v=86';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=86';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=86';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=86';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=86';
+import { createCareer } from './js/career.js?v=86';
+import { createDrills, COACH } from './js/drills.js?v=86';
+import { Sound } from './js/audio.js?v=86';
+import { createShow } from './js/show.js?v=86';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=86';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -1166,9 +1169,10 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   if (sp && p.i === S.local) sp *= 1 + 0.011 * perk('power');
   // super shot (overcharged): much faster with heavy topspin, and it always lands in (the risk is in the timing
   // and in spending the momentum bar, not in the result)
-  const sup = clamp((c - 1) / 0.7, 0, 1), supIn = sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley');
+  let supN = 0; const sup = clamp((c - 1) / 0.7, 0, 1), supIn = sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley');
   if (supIn) {
     sp *= 1 + 0.6 * sup; w += (type === 'flat' ? 0.9 : 1.45) * sup; margin *= 1 - 0.6 * sup;
+    if (type !== 'smash') { supN = clamp(1 - Math.abs(b.z) / 7, 0, 1) * sup; depth += 3 * supN * (0.4 + 0.6 * fwd); w += 0.9 * supN; margin *= 1 - 0.7 * supN; }      // out of the air near the net: deep, skimming the tape with more dip, or it would have to be slow
   }
   c = Math.min(c, 1);
   const g = GRAV + MAG * w;
@@ -1182,7 +1186,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   if (supIn) { tx = clamp(tx, -(courtW() - 0.35), courtW() - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
   const tz = d * depth;
   if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * pace()); else T /= pace();
-  const netMargin = supIn ? Math.max(0.15, margin) : margin - Math.abs(randn()) * err * 0.18;
+  const netMargin = supIn ? Math.max(0.15 - 0.07 * supN, margin) : margin - Math.abs(randn()) * err * 0.18;
   for (let k = 0; k < 50; k++) {
     const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g);
     const tn = (0 - b.z) / v.vz;
@@ -1339,7 +1343,7 @@ function bcShot(dt) {
   if (S.phase !== 'pointOver' || L.replay || S.players[S.local].rkG) { L.bc = null; CAM.snap = true; return null; }
   B.t += dt; if (B.t < 0) return null; let t = B.t, i = 0; while (i < B.q.length && t > B.q[i].d) { t -= B.q[i].d; i++; }
   if (i >= B.q.length) { L.bc = null; CAM.snap = true; return null; }
-  if (i !== B.n) { B.n = i; CAM.snap = true; if (B.q[i].k === 'crowd') { const a = crowd3d ? crowd3d.sections.filter(c => c.seats.length > 40) : []; B.q[i].s = a.length ? a[Math.floor(Math.random() * a.length)].seats : null; if (!B.q[i].s) { B.t += 9; return bcShot(0); } } }
+  if (i !== B.n) { B.n = i; CAM.snap = true; { const c = B.q[i], v = c.i != null && S.players[c.i].vs; if (v && c.k === 'win' && !S.score.done) startCheer(S.players[c.i], 'big', 0.02); else if (v && c.k === 'lose') startCheer(S.players[c.i], 'lost', 0.12); } if (B.q[i].k === 'crowd') { const a = crowd3d ? crowd3d.sections.filter(c => c.seats.length > 40) : []; B.q[i].s = a.length ? a[Math.floor(Math.random() * a.length)].seats : null; if (!B.q[i].s) { B.t += 9; return bcShot(0); } } }
   return Object.assign(B.q[i], { t });
 }
 function bcCam(c, want) {
@@ -1619,7 +1623,7 @@ function predictLanding() {
 }
 
 /* ================= PLAYERS / SWINGS ================= */
-function swingSlow(p) { if (p.emo) return p.emo.k === 'tnt' ? 0.45 : 0.15; if (p.chg) return lerp(1, 0.6, clamp(p.chg.t / 0.28, 0, 1));      // eases into the shot instead of braking at the press
+function swingSlow(p) { if (p.emo) return p.emo.k === 'tnt' ? 0.45 : 0.15; if (p.chg) return p.chg.sup ? lerp(1, 0.75, clamp((p.chg.nt || 0) / 0.28, 0, 1)) : lerp(1, 0.6, clamp(p.chg.t / 0.28, 0, 1));      // eases into the shot instead of braking at the press
   if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
 function movePlayer(p, mx, my, speed, dt) {
   if (p.down) { p.mvx = p.mvz = 0; return; }
@@ -1662,7 +1666,7 @@ function reachOf(p) {
 }
 function chargeOf(ch) { return clamp((ch.t - 0.12) / 0.75, 0, 1); }
 // overcharge: holding on ~0.45 s past a full charge winds up a super shot
-function overOf(ch) { return clamp((ch.t - 0.99) / 0.45, 0, 1); }
+function overOf(ch) { return ch.sup ? 1 : clamp((ch.t - 0.99) / 0.45, 0, 1); }
 // career skills (only in career matches, only for the local player)
 function perk(k) { return S && S.cfg.perk ? S.cfg.perk[k] || 0 : 0; }
 function momOK(p) { return !!S && (partyOf().freeSuper || (S.mom ? S.mom[p.i] : 0) >= 0.5); }
@@ -1691,7 +1695,7 @@ function tweenerSpot(p, c) {
 
 function updateSwing(p, dt) {
   updateJump(p, dt);
-  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.over && overOf(p.chg) >= 1 && p.i === S.local && momOK(p)) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
+  if (p.chg) { p.chg.t += dt; if (p.i === S.local && !p.remote) p.chg.side = autoSide(p); if (!p.chg.sup && !p.chg.full && chargeOf(p.chg) >= 1) { p.chg.full = true; sfx.full(); vibrate(10); } if (!p.chg.sup && !p.chg.over && overOf(p.chg) >= 1 && p.i === S.local && momOK(p)) { p.chg.over = true; sfx.over(); vibrate([15, 30, 15]); addPop(p, '超級重擊', '放開！', '#ff5a3a', true); } }
   const w = p.sw; if (!w) return;
   w.t += dt;
   // the serve's leg drive carries the server ~0.4 m into the court before landing
@@ -1768,32 +1772,63 @@ function cancelCharge() {
   if (!S) return false;
   const p = S.players[S.local];
   if (!p.chg) return false;
-  p.chg = null; addPop(p, '取消', '', '#9fd3ff'); vibrate(8); sfx.whoosh(0.25);
+  p.chg = null; L.sup = null; addPop(p, '取消', '', '#9fd3ff'); vibrate(8); sfx.whoosh(0.25);
   return true;
 }
-function localRelease(side) {
+// where and when the ball can be met by a swing started now (the jump smash reaches higher)
+function swingContact(p, T = 0.6) {
+  let pc = predictContact(p, T);
+  if (!pc || pc.y > 2.3) { const pj = predictContact(p, T, JUMP_TOP); if (pj && pj.y > 2.3 && (!pc || pj.d < pc.d - 0.05)) pc = pj; }
+  return pc;
+}
+/* ---- the super shot button: pressing it IS the shot. The racket goes back at once and the player swings by
+   himself when the ball arrives; where it goes is still up to the stick, or to a sideways swipe on the button. ---- */
+function superLive() {      // the opponent's ball is on its way: a press hits it
+  if (!S) return false; const b = S.ball, p = S.players[S.local];
+  return S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i && !p.down && !p.rkG && !p.emo;
+}
+function superPress() {
+  if (!S || L.paused || L.ended || L.replay) return inLog('S-blocked');
+  sfx.init(); const p = S.players[S.local], b = S.ball; if (L.sup || !momOK(p)) return;
+  const soon = S.phase === 'inPlay' && b.act && !b.dead && b.lh === p.i;      // a moment before the opponent hits: meant for the ball that is about to come
+  if (!(soon || superLive()) || (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) || S.time < (p.recover || 0)) { btnNope('bSuper'); vibrate(5); return inLog('S-nope'); }
+  L.sup = { t: 0, soon }; L.swAim = null; if (p.chg) p.chg.sup = true;      // (the hit button was already held: that swing becomes the super shot)
+  sfx.over(); vibrate([10, 20, 10]); inLog('S-press'); LG.c('press');
+}
+function superTick(p, dt) {
+  const q = L.sup; if (!q) return; const b = S.ball; q.t += dt;
+  const drop = () => { L.sup = null; if (p.chg && p.chg.sup) p.chg = null; };
+  if (S.phase !== 'inPlay' || !b.act || b.dead || p.down || p.rkG || p.emo || !momOK(p)) return drop();
+  if (b.lh === p.i) { if (!q.soon || q.t > 0.5) { if (q.soon) btnNope('bSuper'); drop(); } return; }
+  q.soon = false;
+  if (!p.chg) { p.sw = null; p.chg = { side: autoSide(p), t: 0, type: 'drive', full: false, sup: true }; }
+  const pc = swingContact(p); if (!pc) return;
+  if (pc.t < 0.32) p.chg.nt = (p.chg.nt || 0) + dt;      // running stays free until the last steps
+  // (a lob still rising near the net is no contact yet; a ball that goes past out of reach is swung at, so that you see why)
+  if (pc.t <= SWING_T + timingBias() + dt * 0.5 && (pc.d < reachOf(p) + 1.9 || (b.z - p.z) * p.s > -0.6)) { L.sup = null; localRelease(p.chg.side, true); }
+}
+function localRelease(side, auto) {
   if (!S) return;
   inLog(L.meterOn ? 'R-serve' : S.players[S.local].chg ? 'R-swing' : 'R-none');
   if (L.meterOn) { serveRelease(); return; }
   const p = S.players[S.local];
-  if (!p.chg) return;
+  if (!p.chg || (p.chg.sup && !auto)) return;      // (a super shot swings by itself)
   side = p.chg.side = autoSide(p);
-  const sup0 = momOK(p) ? overOf(p.chg) : 0;
-  const c = chargeOf(p.chg) + 0.7 * sup0, type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot (costs half the momentum bar)
+  const sup = !!p.chg.sup, sup0 = momOK(p) ? overOf(p.chg) : 0;
+  const c = sup ? 1.6 : chargeOf(p.chg) + 0.7 * sup0, type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot (costs half the momentum bar)
   p.chg = null;
   const reach = reachOf(p);
-  let pc = predictContact(p, 0.6);
-  if (!pc || pc.y > 2.3) { const pj = predictContact(p, 0.6, JUMP_TOP); if (pj && pj.y > 2.3 && (!pc || pj.d < pc.d - 0.05)) pc = pj; }
+  const pc = swingContact(p);
   let tc = SWING_T, timing = 'none', pen = 0, vol = false, high = false, jump = false, tween = false;
   if (pc && pc.d < reach + 1.9) {
     const isV = pc.bounces === 0 && Math.abs(p.z) < 9, tw = TW() * (isV ? 1.3 : 1);    // a volley is more reflex than timing
     // let go far too early and the swing is over before the ball arrives (it used to stretch to meet the ball,
     // so tapping the button as fast as possible always found it)
-    if (pc.t - timingBias() > SWING_T + (isV ? 1.8 : 2.2) * tw) { timing = 'early'; pen = 0.6; noteTiming(pc.t - SWING_T); }
+    if (pc.t - timingBias() > SWING_T + (isV ? 1.8 : 2.2) * tw) { timing = 'early'; pen = 0.6; if (!auto) noteTiming(pc.t - SWING_T); }
     else {
       tc = clamp(pc.t, 0.05, 0.24);
       const raw = pc.t - SWING_T, off = raw - timingBias(), a = Math.abs(off) - tw;
-      noteTiming(raw);
+      if (!auto) noteTiming(raw);
       // a volley punched early or late goes soft and wide (the window is wider, but missing it costs more)
       pen = a > 0 ? clamp(a / (isV ? 0.13 : 0.25), 0, 1) * (isV ? 0.55 : 0.45) : 0;
       timing = off > tw ? 'early' : off < -tw ? 'late' : 'ok';
@@ -1802,13 +1837,13 @@ function localRelease(side) {
     // jump smash: a full charge on a high ball, or a ball too high to reach standing
     jump = high && !p.jp && pc.d < reach + 0.75 && (pc.y > 2.6 || c >= 0.95);
     tween = !high && type !== 'lob' && type !== 'drop' && tweenerSpot(p, pc);
-    vol = !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
+    vol = !sup && !high && pc.bounces === 0 && Math.abs(p.z) < 9 && GROUND_TYPES.includes(type);
     const ad = Math.abs(pc.t - SWING_T - timingBias());
-    L.lastTiming = { f: meterPos(pc.t - timingBias()), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
+    if (!auto) L.lastTiming = { f: meterPos(pc.t - timingBias()), col: ad <= TW() ? '#5be36b' : ad <= 0.12 ? '#ffd23a' : '#ff6b5b', t: 0.7 };
   }
   const kind = jump ? 'js' : high ? 'oh' : tween ? 'tw' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   if (jump) startJump(p);
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, off: pc ? pc.t - SWING_T - timingBias() : 0 };
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, sup, off: pc ? pc.t - SWING_T - timingBias() : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -1833,7 +1868,7 @@ function attemptLocalHit(p) {
     }
     return;
   }
-  const volley = !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);
+  const volley = !w.sup && !smash && b.bounces === 0 && GROUND_TYPES.includes(w.type);      // (a super shot out of the air is a full swing)
   const rel = (b.x - p.x) * rightSign(p);
   let sidePen = 0;
   const tw = w.kind === 'tw' && !smash && b.bounces >= 1 && b.y < 1.3;
@@ -1877,8 +1912,7 @@ function shotLabel(type, side, c) {
 }
 function localHit(p, type, q, bias, c, side, awkward, tier) {
   const w = p.sw;
-  // the super shot button: an armed shot becomes a super shot (drives, flats, smashes, volleys that meet the ball)
-  if (L.supArm && p.i === S.local && !tier && ['drive', 'flat', 'smash', 'volley'].includes(type) && momOK(p)) { c = Math.max(c, 1.6); L.supArm = false; }
+  if (w.sup && !['drive', 'flat', 'smash', 'volley'].includes(type)) c = Math.min(c, 1);      // a dive or a shot between the legs stays what it is, and costs nothing
   const [lbl, col, cls, sub] = grade(q, w, awkward);
   if (cls === 'poor' && !tier && type !== 'smash' && type !== 'tweener' && c <= 1.05 && (w.pen || 0) > 0.3 && Math.random() < 0.15) type = 'frame';   // a super shot is never framed
   if (S.brain && !tier) S.brain.hitBy(side === 'bh' ? 'bh' : 'fh', cls === 'poor');
@@ -1918,7 +1952,7 @@ function screenAngle(b) {
   return { ang: Math.atan2(q.y - a.y, q.x - a.x), dx: q.x - a.x, dy: q.y - a.y };
 }
 // the reminders beside the buttons fade away once you have played a little
-const learnt = { hit: +store.get('nHit', 0), sv: +store.get('nSv', 0) };
+const learnt = { hit: +store.get('nHit', 0), sv: +store.get('nSv', 0), sup: +store.get('nSup', 0) };
 if (learnt.hit >= 25) $('#swHint').classList.add('off');
 function learn(k, key, max) { if (learnt[k] < max) store.set(key, ++learnt[k]); if (k === 'hit') $('#swHint').classList.toggle('off', learnt.hit >= max); }
 function hitFeedback(p, type, cls, mine, c) {
@@ -1948,9 +1982,9 @@ function hitFeedback(p, type, cls, mine, c) {
 /* ---- taunt & racket smash ----
    racket abuse is a code violation, as in real tennis: a warning first, then a point penalty every time */
 const EMO_T = { tnt: 1.6, brk: 1.9, thr: 2.2 };
-// three celebrations seen on tour: Hewitt's crouched "C'mon!" fist pump, Nadal's "Vamos!" uppercut with the knee
-// coming up, and the arms-up / hand-to-the-ear call to the crowd
-const TAUNTS = ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3'];
+// the celebrations on the button (js/cheer.js): a low double fist pump, an uppercut with the knee coming up, and both
+// arms lifting the noise out of the stands; the fourth, both arms in the air, is for the winner of the match
+const TAUNTS = ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3', 'tn4'], CHEER = { tnt: 'b0', tn2: 'b1', tn3: 'up', tn4: 'won' };
 function emoU(e) { return clamp(e.t / EMO_T[e.k], 0, 1) * 2.6; }
 function canEmote(p, k) { return !!S && !S.cfg.coop && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(p.rkG && k !== 'tnt'); }
 function startEmote(p, k, n) {
@@ -2107,6 +2141,13 @@ function updateBody(p, dt) {
   }
 }
 function bounceY(u) { return u < 0.4 ? 0.95 - 0.91 * (u / 0.4) ** 2 : 0.04 + 0.91 * (1 - (1 - (u - 0.4) / 0.6) ** 2); }
+// the winner of a point (and the loser): a small fist pump after most of them, a big celebration for a winner or an ace (every rival
+// has a favourite), both arms up for the match
+const WON_HOLD = 1.3;
+function startCheer(p, how, t = 0) {
+  const v = p.vs; if (!v || p.emo) return; const cel = p.i !== S.local && moveOf(p) ? moveOf(p).cel : null, one = a => { const b = a.filter(k => k !== v.cp); return b[Math.floor(Math.random() * b.length)]; };
+  v.cl = v.cp = how === 'won' ? 'won' : how === 'big' ? (cel != null && Math.random() < 0.7 ? ['b0', 'b1', 'up'][cel] : one(['b0', 'b1'])) : how === 'lost' ? one(['l0', 'l1']) : one(['s0', 's0', 's1', 's2']); v.ct = t;
+}
 function visState(p, dt, inst) {
   const v = p.vs || (p.vs = { hs: S.hitSeq, ss: -1, relax: 0, mk: 0, ms: 0, moodT: 0, big: false, bnc: -1, slide: 0, slCd: 0, slX: 0, slD: 1, ph: S.phase, phT: 0 });
   if (v.ph !== S.phase) { v.ph = S.phase; v.phT = 0; } else v.phT += dt;
@@ -2156,10 +2197,13 @@ function visState(p, dt, inst) {
   v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9)));
   // celebrate / frustration right after the point
   const moodOn = !L.replay && S.phase === 'pointOver' && S.lastW != null && S.lastW !== undefined;
-  if (moodOn && v.phT < 0.05) { v.ms = S.lastW === p.i ? 1 : -1; v.big = !!(L.celebrate && L.celebrate.w === p.i) || (S.score.done && S.lastW === p.i); }
+  if (moodOn && v.phT < 0.05) {
+    v.ms = S.lastW === p.i ? 1 : -1; const big = !!(L.celebrate && L.celebrate.w === p.i) || (S.score.done && S.lastW === p.i);
+    if (v.ms > 0 && (!v.cl || big !== v.big)) startCheer(p, S.score.done ? 'won' : big ? 'big' : 'small', -0.15); else if (v.ms < 0 && !v.cl) startCheer(p, 'lost', -0.2); v.big = big; }
   if (!moodOn) v.big = false;
-  v.moodT = Math.max(0, v.phT - 0.15);
-  v.mk = lerp(v.mk, moodOn && v.ms && v.phT < (v.big ? 1.95 : 1.4) ? 1 : 0, Math.min(1, dt * 6));
+  if (v.cl) { v.ct += dt; if (v.ct > cheerLen(v.cl) + (v.cl === 'won' ? WON_HOLD : 0) || p.emo || L.replay) v.cl = null; }
+  v.cf = clamp((v.cf || 0) + dt * (v.cl && moodOn && !p.sw && !p.down && !p.dv ? 9 : -6), 0, 1); if (!v.cf && !moodOn) v.cl = null;
+  v.mk = lerp(v.mk, moodOn && v.ms && (v.phT < (v.big ? 1.95 : 1.4) || v.cl) ? 1 : 0, Math.min(1, dt * 6));
   // server bounces the ball before tossing
   const pb = v.bnc;
   v.bnc = -1;
@@ -2244,6 +2288,7 @@ function serveCatch() {
 function updateLocal(dt) {
   const p = S.players[S.local];
   if (S.bot) return;
+  superTick(p, dt);
   if (L.meterOn) {
     if (!(S.phase === 'serveReady' && iServe())) L.meterOn = false;
     else { L.meterT += dt; p.toss = Math.min(1, L.meterT / METER_T); if (L.meterT >= METER_CATCH) serveCatch(); }
@@ -2738,29 +2783,7 @@ const KEYS = {
     [1.8, K(0.15, [0.2, 0.9, 0.12], [-0.32, 1.0, 0.22], 0, [0.15, 0.4, 0.9], 0.14, 0.2)],
     [2.6, READY]],
   // Hewitt's "C'mon!": crouched low, the free fist pumped forward twice, racket hand down by the knee
-  tnt: [[0, READY],
-    [0.3, K(-0.25, [0.36, 0.78, 0.2], [-0.12, 1.0, 0.62], 0, [0.3, -0.5, 0.8], 0.32, 0.34)],
-    [0.55, K(-0.25, [0.36, 0.78, 0.2], [-0.16, 1.18, 0.38], 0, [0.3, -0.5, 0.8], 0.34, 0.36)],
-    [0.8, K(-0.25, [0.36, 0.78, 0.2], [-0.12, 1.02, 0.64], 0, [0.3, -0.5, 0.8], 0.32, 0.34)],
-    [1.05, K(-0.25, [0.36, 0.78, 0.2], [-0.16, 1.18, 0.38], 0, [0.3, -0.5, 0.8], 0.34, 0.36)],
-    [1.35, K(-0.25, [0.36, 0.8, 0.2], [-0.12, 1.05, 0.6], 0, [0.3, -0.5, 0.8], 0.3, 0.32)],
-    [2.1, K(-0.1, [0.32, 0.85, 0.15], [-0.15, 1.0, 0.45], 0, [0.3, -0.6, 0.7], 0.18, 0.18)],
-    [2.6, READY]],
-  // Nadal's "Vamos!": the fist winds down low, comes up in an uppercut as the knee lifts, then pulls back down
-  tn2: [[0, READY],
-    [0.35, K(0.35, [0.3, 0.92, 0.08], [-0.18, 0.86, 0.2], 0, [0.25, -0.6, 0.7], 0.16, 0.08)],
-    [0.6, K(-0.45, [0.3, 0.95, 0.1], [-0.05, 1.72, 0.36], 0, [0.25, -0.5, 0.8], 0.04, -0.06)],
-    [0.95, K(-0.45, [0.3, 0.95, 0.1], [-0.05, 1.74, 0.36], 0, [0.25, -0.5, 0.8], 0.04, -0.06)],
-    [1.3, K(-0.2, [0.3, 0.92, 0.1], [-0.12, 1.02, 0.3], 0, [0.25, -0.6, 0.7], 0.2, 0.2)],
-    [2.1, K(-0.2, [0.3, 0.92, 0.1], [-0.12, 1.02, 0.3], 0, [0.25, -0.6, 0.7], 0.18, 0.18)],
-    [2.6, READY]],
-  // to the crowd: both arms up, then a hand cupped behind the ear ("louder!"), turned toward the stands
-  tn3: [[0, READY],
-    [0.45, K(0.2, [0.42, 2.0, 0.08], [-0.42, 2.0, 0.08], 0, [0.15, 1, 0.1], 0.06, -0.04)],
-    [0.85, K(0.3, [0.44, 2.02, 0.05], [-0.44, 2.02, 0.05], 0, [0.15, 1, 0.1], 0.04, -0.06)],
-    [1.25, K(0.55, [0.42, 1.6, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
-    [2.1, K(0.55, [0.42, 1.62, 0.12], [-0.21, 1.6, 0.05], 0, [0.2, 0.9, 0.3], 0.08, 0.06)],
-    [2.6, READY]],
+  tnt: [[0, RELAX], [2.6, RELAX]], tn2: [[0, RELAX], [2.6, RELAX]], tn3: [[0, RELAX], [2.6, RELAX]], tn4: [[0, RELAX], [2.6, RELAX]],   // laid over this: js/cheer.js
   // picking the racket up off the court
   pick: [[0, READY],
     [0.8, K(0.25, [0.32, 0.22, 0.42], [-0.22, 0.95, 0.15], 0, [0.6, 0.1, 0.8], 0.4, 0.5)],
@@ -2974,13 +2997,7 @@ function skeleton(p, tNow) {
       relaxK = vs.relax;
       let T = RELAX;
       if (vs.mk > 0.01) {
-        let M;
-        if (vs.ms > 0) {
-          const t = vs.moodT, pump = t < 1.0 ? Math.abs(Math.sin(t * 9)) : 0.7;
-          M = vs.big ? K(-0.2, [0.32, 1.95, 0.12], [-0.14, 1.1 + 0.3 * pump, 0.22], 0, [0.05, 1, 0.2], 0.08, 0.02)
-                     : K(-0.3, [0.3, 0.8, 0.1], [-0.16, 1.12 + 0.3 * pump, 0.3], 0, [0.15, -0.5, 0.6], 0.13, 0.1);
-        } else { M = K(0.12, [0.26, 0.68, 0.0], [-0.22, 0.72, 0.04], 0, [0.3, -0.8, 0.2], 0.06, 0.22); headDrop = vs.mk; }
-        T = lerpK(RELAX, M, vs.mk);
+        if (vs.ms < 0) headDrop = vs.mk * 0.6;      // (what winner and loser do is laid over the finished pose further down)
       }
       Kf = lerpK(Kf, T, relaxK);
     }
@@ -3161,8 +3178,6 @@ function skeleton(p, tNow) {
     fyG = 1 - clamp(runAmt / 0.35, 0, 1);
     if (gfh) { fR = V(O.x, O.y, O.d); fL = V(I.x, I.y, I.d); htR = heelO; htL = heelI; } else { fL = V(-O.x, O.y, O.d); fR = V(-I.x, I.y, I.d); htL = heelO; htR = heelI; fyO = -fyO; fyI = -fyI; }
   }
-  if (ps.k === 'tnt') { const w = bump(ps.u, 0.1, 0.3, 1.8, 2.4); fL = V(fL.x - 0.14 * w, fL.y, fL.d + 0.05 * w); fR = V(fR.x + 0.14 * w, fR.y, fR.d - 0.08 * w); }
-  if (ps.k === 'tn2') { const kn = bump(ps.u, 0.4, 0.58, 0.95, 1.25); fR = V(fR.x - 0.06 * kn, fR.y + 0.34 * kn, fR.d + 0.2 * kn); }
   if (ps.k === 'tw') { const w = bump(ps.u, 0.6, 0.9, 1.15, 1.5); fL = V(fL.x - 0.11 * w, fL.y, fL.d); fR = V(fR.x + 0.11 * w, fR.y, fR.d); }
   if (ps.k === 'sv' && ps.u < 2.4) {
     const t = 1 - ease(clamp((ps.u - 2.0) / 0.4, 0, 1));
@@ -3344,7 +3359,12 @@ function skeleton(p, tNow) {
       out.head.y = Math.max(out.head.y, 0.12);
     }
   }
-  p.twirl = 0; p.gz = null; p.rlx = dv ? 0 : relaxK; if (spd >= 0.6 || dv || (vs && vs.mk > 0.3)) return out;
+  p.twirl = 0; p.gz = null; p.rlx = dv ? 0 : relaxK;
+  // celebrations: from the button (part of the pose, so the other phone sees it too), or after a won point
+  { let ck = CHEER[ps.k], ct = ps.u / 2.6 * EMO_T.tnt, cw = 1; if (!ck && vs && vs.cf > 0 && ps.k === 'ready') { ck = vs.cl; ct = vs.ct; cw = ease(vs.cf); if (ck === 'won' && ct > 0.68) ct = ct < 0.68 + WON_HOLD ? 0.52 + 0.16 * Math.cos((ct - 0.68) / WON_HOLD * Math.PI * 4) : ct - WON_HOLD; }
+    const catP = inGame && S.pals && (S.pals[p.mi ?? p.i] || {}).fig === 'cat'; if (catP && (ck === 'won' || ck === 'up')) ck = ck === 'won' ? 'b1' : 'b0';      // (the cat's mouth is where the racket hand is: it must stay low, or the cat is pulled long)
+    if (ck && !dv && !p.down) { cw *= cheerW(ck, ct); if (cw > 0.001) { const q = cheerAt(ck, ct); if (fem) { q.fr[1] = Math.min(q.fr[1], 0.19); q.fr[2] = Math.min(q.fr[2], 0.12); } if (catP) { q.ra = [0.25, -0.96, 0.05]; q.rb = [0.1, -0.55, 0.83]; } applyCheer(out, q, cw, cw * clamp((0.65 - spd) / 0.5, 0, 1), D, ik); p.gz = { y: -q.hw * cw, p: (q.hp + 0.7 * q.ln + 0.08) * cw }; out.cf = { s: CLIPS[ck].shout * cw, g: CLIPS[ck].smile * cw }; p.rlx *= 1 - cw; return out; } } }
+  if (spd >= 0.6 || dv || (vs && vs.mk > 0.3)) return out;
   // waiting for a serve is not frozen either, only quieter than between the points (and the eyes stay on the ball)
   const lk = Math.max(relaxK, idleK && !swinging ? 0.5 : 0) * (1 - spd / 0.6); if (lk > 0.02) { idleLife(p, out, tNow, lk); if (relaxK < 0.5) p.gz = null; } return out;
 }
@@ -3994,7 +4014,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v85';
+const VERSION_TAG = 'v86';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4050,7 +4070,7 @@ function playClip(c, speed) {
 }
 // a press that cannot start a swing (still swinging, or recovering from a swing at air) used to do nothing at all,
 // which reads as "the button didn't work": the button now gives a short shake
-function btnNope() { const b = document.getElementById('bFH'); if (!b) return; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); }
+function btnNope(id = 'bFH') { const b = document.getElementById(id); if (!b) return; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); }
 function inLog(k) { if (S) { (L.inLog || (L.inLog = [])).push([+S.time.toFixed(2), k]); if (L.inLog.length > 60) L.inLog.shift(); } }
 /* ================= REALISTIC PLAYER MODELS =================
    Bodies made in Blender from MakeHuman's CC0 assets (MPFB2 add-on; scripts in tools/blender): one skinned mesh
@@ -4089,6 +4109,7 @@ function prepReal(root, SU) {
     const q = new THREE.Quaternion(), p = new THREE.Vector3(); o.getWorldQuaternion(q); o.getWorldPosition(p);
     rest[o.name] = { q, p, lp: o.position.clone(), lq: o.quaternion.clone(), parent: o.parent && o.parent.isBone ? o.parent.name : null };
   });
+  try { const t0 = performance.now(); hemFollows(root); LG.meta('hemMs', Math.round(performance.now() - t0)); } catch (e) { console.warn('hem', e); }
   const P = n => rest[n].p, mid = (a, b) => P(a).clone().add(P(b)).multiplyScalar(0.5), dist = (a, b) => P(a).distanceTo(P(b));
   const hipC = mid('thigh_l', 'thigh_r'), shC = mid('upperarm_l', 'upperarm_r');
   const dims = { hipY: hipC.y, hw: Math.abs(P('thigh_l').x - hipC.x), shUp: shC.y - hipC.y, shW: Math.abs(P('upperarm_l').x - shC.x),
@@ -4159,7 +4180,24 @@ function fitGrip(rest, flex, s) {
     }
     fits.push(fit);
   }
-  return { hd, side, pn, off: off.clone(), fits, base: basisQ(hd, side, new THREE.Quaternion()).invert() };
+  // a clenched fist (the free hand): the fingers fold right in and the thumb closes over them, its pad on the middle
+  // finger. The thumb has to turn about its own length for that, as a real one does; without it, it stuck out like a handle
+  const fist = { index: [1.5, 1.8, 1.05], middle: [1.56, 1.82, 1.05], ring: [1.6, 1.84, 1.05], pinky: [1.62, 1.82, 1.0] };
+  if (s === 'l') {
+    const C2 = {}, mix = (p, q, k) => p.clone().lerp(q, k), A = flex['add_thumb_01_l'], F = j => flex[`thumb_0${j}_l`], X = flex.twist_l = rest.thumb_02_l.lp.clone().normalize(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), e3 = new THREE.Vector3();
+    for (const f of ['index', 'middle']) C2[f] = chain(f, [1, 2, 3].map(j => [[flex[`${f}_0${j}_l`], fist[f][j - 1]]]));
+    const gap = (p, q, a, b) => {      // between two bones
+      e1.copy(q).sub(p); e2.copy(b).sub(a); e3.copy(p).sub(a); const A1 = e1.dot(e1), E = e2.dot(e2), f = e2.dot(e3), c = e1.dot(e3), g = e1.dot(e2), den = A1 * E - g * g; let u = den > 1e-12 ? clamp((g * f - c * E) / den, 0, 1) : 0, v = (g * u + f) / E;
+      if (v < 0) { v = 0; u = clamp(-c / A1, 0, 1); } else if (v > 1) { v = 1; u = clamp((g - c) / A1, 0, 1); } return e3.addScaledVector(e1, u).addScaledVector(e2, -v).length(); };
+    const tip = mix(C2.middle[1], C2.middle[2], 0.4).addScaledVector(pn, 0.0185), ip = mix(C2.index[1], C2.index[2], 0.45).addScaledVector(pn, 0.019).addScaledVector(side, 0.007);
+    const cost = a => { const c = chain('thumb', [[[A, a[3]], [F(1), a[0]], [X, a[4]]], [[F(2), a[1]]], [[F(3), a[2]]]]); let e = c[2].distanceTo(ip) + 1.3 * c[3].distanceTo(tip) + 0.002 * (Math.abs(a[1] - 0.4) + Math.abs(a[2] - 0.5) + 0.6 * Math.abs(a[4]));
+      for (const f in C2) for (let j = 0; j < 3; j++) for (let i = 1; i < 3; i++) e += 3 * Math.max(0, 0.0175 - gap(c[i], c[i + 1], C2[f][j], C2[f][j + 1])); return e; };
+    let be = 9; for (const st0 of [[0.1, 0.49, 1.22, 0.22, 1.4], [0.13, 0.57, 0.55, 0.07, 1.4]]) {      // (found by a full search, once per model; here it only settles)
+      let v = st0, e = cost(v); for (let st = 0.1; st > 0.008; st *= 0.6) for (let go = true, n = 0; go && n < 30; n++) { go = false; for (let k = 0; k < 5; k++) for (const g of [-st, st]) { const w = v.slice(); w[k] += g; if ((k === 1 || k === 2) && (w[k] < 0 || w[k] > 1.3) || k === 4 && Math.abs(w[k]) > 1.45) continue; const x = cost(w); if (x < e - 1e-6) { e = x; v = w; go = true; } } }
+      if (e < be) { be = e; fist.thumb = v; } }
+    fist.err = be;
+  }
+  return { hd, side, pn, fist, off: off.clone(), fits, base: basisQ(hd, side, new THREE.Quaternion()).invert() };
 }
 const GRIP_J = ['index', 'middle', 'ring', 'pinky', 'thumb'];
 function gripFit(H, th) {
@@ -4323,11 +4361,11 @@ function updateFace(P, p, sk, dt) {
   if (F.bl != null) { F.bl += dt; F.blink = F.bl < 0.06 ? F.bl / 0.06 : Math.max(0, 1 - (F.bl - 0.06) / 0.1); if (F.bl > 0.2) F.bl = null; } else F.blink = 0;
   if (P.pal && P.pal.leg && p.cHit && typeof S !== 'undefined' && S && S.time - p.cHit.t < 0.45 && S.time >= p.cHit.t - 0.05) F.blink = Math.max(F.blink, 0.42);   // eyes narrow at contact
   const u = ps.u || 0, k = ps.k;
-  const stroke = k && k !== 'ready' && !ps.prep && k !== 'tnt' && k !== 'brk' && k !== 'thr' ? bump(u, 0.6, 0.9, 1.25, 1.7) : 0;
+  const stroke = k && k !== 'ready' && !ps.prep && !CHEER[k] && k !== 'brk' && k !== 'thr' ? bump(u, 0.6, 0.9, 1.25, 1.7) : 0;
   const tgt = {
     effort: Math.max(stroke, p.dv ? 0.8 : 0, k === 'brk' ? 0.6 : 0, k === 'thr' ? bump(u, 0.35, 0.7, 0.9, 1.2) : 0),
-    smile: vs.ms > 0 ? (vs.mk || 0) : 0,
-    shout: k === 'tnt' ? bump(u, 0.1, 0.35, 1.2, 1.6) : vs.ms > 0 && vs.big ? (vs.mk || 0) * 0.8 : 0,
+    smile: Math.max(vs.ms > 0 && !CHEER[k] ? (vs.mk || 0) * (sk.cf ? 1 - sk.cf.s : 1) : 0, sk.cf ? sk.cf.g : 0),
+    shout: sk.cf ? sk.cf.s : 0,
     frown: vs.ms < 0 ? (vs.mk || 0) : k === 'brk' ? bump(u, 0.2, 0.6, 2.0, 2.5) * 0.7 : k === 'thr' ? bump(u, 1.0, 1.4, 2.2, 2.5) * 0.8 : 0,
   };
   const a = 1 - Math.exp(-14 * Math.min(dt, 0.1));
@@ -4452,19 +4490,27 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     const du = el.clone().sub(sh).normalize();
     const elbF = hd.clone().sub(el); elbF.addScaledVector(du, -elbF.dot(du));      // the elbow bends toward the forearm
     aimB('upperarm_' + s, el, elbF.lengthSq() > 1e-4 ? elbF : chestF);
+    const fh = s === 'l' && on < 0.5 ? sk.fh : null, fw2 = fh ? fh.w * (1 - on) : 0;      // a free hand that has something to say: a fist, an open palm
     const free = chestF.clone().add(up.clone().multiplyScalar(-0.3)).addScaledVector(J['sh' + (s === 'l' ? 'R' : 'L')].clone().sub(sh).normalize(), 0.75 * (p.rlx || 0)),   // hanging loose, the palms turn a little to the back
       thumb = Qg ? free.clone().normalize().lerp(H.side.clone().applyQuaternion(Qg), on) : free;
-    df = aimB('lowerarm_' + s, hd, thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.4) : chestF));
-    aimB('hand_' + s, df, free, true);
+    const fwd = thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.4) : chestF);
+    if (fw2 > 0) fwd.normalize().lerp(L(fh.m), fw2);
+    df = aimB('lowerarm_' + s, hd, fwd);
+    if (fw2 > 0) {      // the forearm turns half-way, the hand all the way; the wrist bends toward the palm
+      const t = free.clone().normalize().lerp(L(fh.t), fw2).addScaledVector(df, -free.clone().normalize().lerp(L(fh.t), fw2).dot(df)).normalize(), pn = df.clone().cross(t), b = fh.b * fw2;
+      aimB('hand_' + s, df.clone().multiplyScalar(Math.cos(b)).addScaledVector(pn, Math.sin(b)), t, true);
+    } else aimB('hand_' + s, df, free, true);
     if (on > 0) setW('hand_' + s, wq['hand_' + s].clone().slerp(relQ(Qg, 'hand_' + s), on));
     // fingers: wrapped round the handle, a fist, or loosely curled
-    const fist = s === 'l' && on < 0.5 && (sk.ps && (sk.ps.k === 'tnt' || sk.ps.k === 'tn2')), G2 = on > 0 ? gripFit(H, th) : null;
+    const fk2 = fw2 > 0 ? fh.k * fw2 : 0, G2 = on > 0 ? gripFit(H, th) : null, FS = H.fist;
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
-      const lo = f === 'thumb' ? (fist ? [0.45, 0.6, 0.5] : [0.4, 0.35, 0.3])[j - 1] : (fist ? [1.25, 1.35, 0.9] : [0.42, 0.62, 0.35])[j - 1] * ({ index: 0.72, middle: 0.95, ring: 1.1, pinky: 1.2 })[fist ? 'middle' : f];
+      let lo = f === 'thumb' ? [0.4, 0.35, 0.3][j - 1] : [0.42, 0.62, 0.35][j - 1] * ({ index: 0.72, middle: 0.95, ring: 1.1, pinky: 1.2 })[f], ad = THUMB_ADD;
+      if (fk2 > 0) { lo = lerp(lo, FS[f][j - 1], fk2); ad = lerp(ad, FS.thumb[3], fk2); } else if (fk2 < 0) { lo *= 1 + 0.75 * fk2; ad = lerp(ad, 0.35, -fk2); }
       B[n].quaternion.copy(rest[n].lq);
-      if (f === 'thumb' && j === 1 && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], lerp(fist ? 0.3 : THUMB_ADD, G2 ? G2.thumb[3] : 0, on)));   // a relaxed thumb lies along the index finger
+      if (f === 'thumb' && j === 1 && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], lerp(ad, G2 ? G2.thumb[3] : 0, on)));   // a relaxed thumb lies along the index finger
       B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], G2 ? lerp(lo, G2[f][j - 1], on) : lo));
+      if (fk2 > 0 && f === 'thumb' && j === 1) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex.twist_l, FS.thumb[4] * fk2));
     }
     if (s === 'r') gripC = wp.hand_r.clone().add(H.off.clone().applyQuaternion(wq.hand_r.clone().multiply(rest.hand_r.q.clone().invert())));
   }
@@ -5308,6 +5354,7 @@ function updateCamera(dt) {
     rate = 3.5;
   } else if ((bcs = bcShot(dt))) { bcCam(bcs, want); rate = 9; }
   else if (!L.bc && L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7 && L.celebrate.t < 2.2 && settings.cine === '0') {
+    if (L.celebrate.t > 1.05 && !L.celebrate.k) { L.celebrate.k = 1; startCheer(S.players[L.celebrate.w], 'big', 0.02); }      // the camera has got there: now for the crowd
     const p = S.players[L.celebrate.w], fwd = fwdSign(p);
     want.pos.set(p.x + 1.6 * rightSign(p), 1.75, p.z + fwd * 4.6); want.tgt.set(p.x, 1.25, p.z); want.fov = 38; rate = 2.2;
   } else if (settings.cam === 'behind') {
@@ -5375,12 +5422,12 @@ function smoothSk(p, raw, dt) {
   // to snap at swing speed: blend it over ~0.25 s instead
   if (sm.k !== ps.k) { if (sm.k && sm.k !== 'ready' && ps.k !== 'ready' && ps.u < 0.6) sm.blendT = 0.25; sm.k = ps.k; }
   const blend = sm.blendT > 0 && ps.u < 0.6; if (sm.blendT > 0) sm.blendT -= h;
-  const aArm = 1 - Math.exp(-(blend ? 11 : ps.k === 'sv' ? 110 : swingFast || body ? 45 : (p.mv || 0) > 2.5 ? 22 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
-  const out = { ps };
+  const aArm = 1 - Math.exp(-(blend ? 11 : ps.k === 'sv' ? 110 : swingFast || body ? 45 : (p.mv || 0) > 2.5 ? 22 : 13 + 34 * (raw.cw || 0)) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12 + 20 * (raw.cw || 0)) * h);
+  const out = { ps, fh: raw.fh, cf: raw.cf };
   // filter each joint relative to its parent (pelvis -> hips/shoulders/neck -> elbows/knees -> hands/ankles),
   // so the body stays connected: before, shoulders and hips were filtered separately at different speeds
   // and the torso visibly stretched and squashed while running
-  const aRoot = 1 - Math.exp(-(moving || body || swingFast ? 55 : 16) * h), aTor = 1 - Math.exp(-(blend ? 12 : ps.k === 'sv' ? 90 : swingFast || body ? 45 : 20) * h);
+  const aRoot = 1 - Math.exp(-(moving || body || swingFast ? 55 : 16 + 24 * (raw.cw || 0)) * h), aTor = 1 - Math.exp(-(blend ? 12 : ps.k === 'sv' ? 90 : swingFast || body ? 45 : 20 + 24 * (raw.cw || 0)) * h);
   if (!sm.ok || !sm.rel) sm.rel = {};
   const rq = sm.root;
   if (!rq || !sm.ok) sm.root = { x: raw.pel.x, y: raw.pel.y, d: raw.pel.d }; else { rq.x += (raw.pel.x - rq.x) * aRoot; rq.y += (raw.pel.y - rq.y) * aRoot; rq.d += (raw.pel.d - rq.d) * aRoot; }
@@ -5446,7 +5493,7 @@ function update3D(dt) {
       // says "now" makes everyone late. Instead: two lead-in beats 0.15 s apart and the third on the ideal moment -
       // a rhythm can be anticipated, so the release lands on the third beat instead of after it.
       let rem = null;
-      if (me.chg && !bp.virt && S.phase === 'inPlay') { const pc = predictContact(me, 0.9); if (pc && pc.d < reachOf(me) + 1.9) { rem = pc.t - SWING_T - timingBias(); const ad = Math.abs(rem); cue = ad <= TW() ? 2 : ad <= 0.14 ? 1 : 0; } }
+      if (me.chg && !me.chg.sup && !bp.virt && S.phase === 'inPlay') { const pc = predictContact(me, 0.9); if (pc && pc.d < reachOf(me) + 1.9) { rem = pc.t - SWING_T - timingBias(); const ad = Math.abs(rem); cue = ad <= TW() ? 2 : ad <= 0.14 ? 1 : 0; } }
       const pr = L.cueRem;
       if (rem != null && pr != null && rem < pr + 0.05) {
         for (const [th, k] of [[0.3, 1], [0.15, 2], [0, 3]]) if (pr > th && rem <= th) { sfx.beat(k); L.cueFlash = { k, t: 0.09 }; }
@@ -5683,13 +5730,13 @@ function drawOverlay(c, dt) {
     }
   }
   if (settings.meter === '1') {
-    if (me.chg) drawTimingMeter(c, me, null);
+    if (me.chg && !me.chg.sup) drawTimingMeter(c, me, null);
     else if (L.lastTiming && L.lastTiming.t > 0) { L.lastTiming.t -= dt; drawTimingMeter(c, me, L.lastTiming); }
   }
   const st = { fh: { lb: '擊球', sub: '按住蓄力', hot: false, cd: 0, cls: '' }, bh: { lb: '反拍', sub: 'K', hot: false, cd: 0, cls: '' } };
   if (myServe) { for (const k of ['fh', 'bh']) { st[k].lb = L.meterOn ? (L.jumpSv ? '跳發' : '放開') : '發球'; st[k].sub = L.meterOn ? (L.jumpSv ? '綠區放開' : '上滑＝跳發') : '按住拋球'; st[k].cls = L.meterOn ? (L.jumpSv ? 'hold jump' : 'hold') : 'serve'; } }
   else if (me.down) { st.fh.lb = st.bh.lb = '起身中'; st.fh.sub = st.bh.sub = ''; st.fh.cd = st.bh.cd = 1; }
-  else if (me.chg) {
+  else if (me.chg && !me.chg.sup) {
     const k = 'fh', cc = chargeOf(me.chg), sd = me.chg.side === 'fh' ? '正拍' : '反拍';
     st[k].lb = TYPELABEL[me.chg.type] || '上旋';
     const oc = overOf(me.chg);
@@ -6420,7 +6467,7 @@ const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L,
 const gaunt = createGauntlet({ store });
 const gear = createGear({ $, store, busy: () => !!show3.on, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => sfx.chime(n), look: () => myLook,
   wear: (k, id) => { if (id === 'std' || id === 'none') delete myLook[k]; else myLook[k] = id; store.set('look', myLook); syncSegs(); }, preview: (t, tab) => { stage.wear = t; stage.focus = tab; } });
-const show3 = createShow({ scene, $, S: () => S, moves: CAT_ED ? [0, 1] : [1, 2, 0] });
+const show3 = createShow({ scene, $, S: () => S, moves: CAT_ED ? [0, 1] : [3, 1, 2, 0] });
 // the walk-on: names, ranking or style, and the event. Not in practice; online games start at once with a camera sweep.
 function playIntro() {
   if (settings.cine === '0' || S.cfg.mode !== 'ai' || S.cfg.drill) { if (!S.cfg.drill && settings.cine !== '0') { CAM.cur.pos.set(0, 17, CAM.base.pos.z * 1.35); CAM.cur.fov = 46; } return; }
@@ -6767,11 +6814,10 @@ function controlsWatchdog(dt) {
 }
 const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), bThrow = $('#bThrow'), SMASH_HOLD = 0.35;
 document.getElementById('bUnder').addEventListener('pointerdown', e => { e.preventDefault(); if (!S || L.paused || L.ended || L.replay) return; sfx.init(); inLog('P-under'); underServe(S.players[S.local]); });
-document.getElementById('bSuper').addEventListener('pointerdown', e => {
-  e.preventDefault(); if (!S || !momOK(S.players[S.local])) return;
-  L.supArm = !L.supArm; vibrate(L.supArm ? [10, 20, 10] : 5); inLog(L.supArm ? 'S-arm' : 'S-off');
-  if (L.supArm) { sfx.over(); addPop(S.players[S.local], '超級重擊準備', '下一拍打到球就是超級重擊', '#ff5a3a'); }
-});
+{ const bs = $('#bSuper'); let pid = null, x0 = 0; const off = e => { if (e.pointerId === pid) { pid = null; bs.classList.remove('down'); } };
+  bs.addEventListener('pointerdown', e => { e.preventDefault(); if (pid !== null) return; pid = e.pointerId; x0 = e.clientX; bs.classList.add('down'); try { bs.setPointerCapture(pid); } catch (er) {} superPress(); });
+  bs.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - x0; if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bs.addEventListener(ev, off); }
 bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));
 const smashHold = { on: false, t0: 0 };
@@ -6804,7 +6850,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   input.keys[e.code] = true; combineInput();
   if (e.code === 'KeyJ' || e.code === 'Space') { bFH.classList.add('down'); localPress('fh'); }
-  else if (e.code === 'KeyK') { bFH.classList.add('down'); localPress('fh'); }
+  else if (e.code === 'KeyK') superPress();
   else if (e.code === 'KeyU') setChargeType('lob');
   else if (e.code === 'KeyN') setChargeType('slice');
   else if (e.code === 'KeyM') setChargeType('drop');
@@ -6821,7 +6867,6 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   input.keys[e.code] = false; combineInput();
   if (e.code === 'KeyJ' || e.code === 'Space') { bFH.classList.remove('down'); localRelease('fh'); }
-  else if (e.code === 'KeyK') { bFH.classList.remove('down'); localRelease('fh'); }
 });
 addEventListener('blur', () => { input.keys = {}; combineInput(); releaseAllControls(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -6952,11 +6997,11 @@ function keyPointWatch(dt) {
   if (L.hlAt != null && S.phase === 'pointOver') { L.hlAt -= dt; if (L.hlAt <= 0) { L.hlAt = null; startReplay(true); } }
   L.kpPhase = S.phase;
   const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
-  { const me = S.players[S.local], can = momOK(me) && !L.ended && !L.replay && ['inPlay', 'serveReady', 'pointOver', 'fault'].includes(S.phase);
-    if (!can) L.supArm = false;
+  { const me = S.players[S.local], can = momOK(me) && !L.ended && !L.replay && (['inPlay', 'pointOver', 'fault'].includes(S.phase) || (S.phase === 'serveReady' && !iServe())), bs = $('#bSuper'), was = bs.classList.contains('on');
+    bs.classList.toggle('on', can); bs.classList.toggle('live', can && superLive()); bs.classList.toggle('go', !!L.sup);      // bright = the ball is coming, a press hits it
+    if (can && !was && learnt.sup < 3 && !S.bot) { learn('sup', 'nSup', 3); addPop(me, '可以超級重擊了', '球飛過來時，按紅色鍵就打', '#ff7a4a'); }
     document.getElementById('bUnder').classList.toggle('on', S.phase === 'serveReady' && iServe() && !L.meterOn && !L.ended && !L.replay && !S.cfg.drill && !me.rkG && !(me.sw && me.sw.serve) && !(L.rz || L.oppAway));
-    const bs = document.getElementById('bSuper'); bs.classList.toggle('on', can); bs.classList.toggle('armed', !!L.supArm);
-    document.getElementById('bFH').classList.toggle('supArm', !!L.supArm); }
+  }
 }
 const HINTS = { lob: '對手在網前 → 往上滑到底＝高吊過頂', slice: '被壓在底線後 → 往下滑＝切球（低、穩、爭取時間）', drop: '對手退到底線後 → 往下滑到底＝小球' };
 function shotHint(dt) {
@@ -7075,7 +7120,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { startCheer, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
