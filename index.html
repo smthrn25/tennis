@@ -678,15 +678,16 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=75';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=75';
-import { Post } from './js/post.js?v=75';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=75';
-import { createCareer } from './js/career.js?v=75';
-import { createDrills, COACH } from './js/drills.js?v=75';
-import { Sound } from './js/audio.js?v=75';
-import { createShow } from './js/show.js?v=75';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=75';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=76';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=76';
+import { Post } from './js/post.js?v=76';
+import { swingFoot } from './js/gait.js?v=76';
+import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=76';
+import { createCareer } from './js/career.js?v=76';
+import { createDrills, COACH } from './js/drills.js?v=76';
+import { Sound } from './js/audio.js?v=76';
+import { createShow } from './js/show.js?v=76';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=76';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -2648,6 +2649,14 @@ function skeleton(p, tNow) {
   const spd = p.mv, runAmt = clamp(spd / 4, 0, 1);
   const prep = ps.prep || 0, swinging = ps.k !== 'ready' && ps.u < 2.3 && !prep;
   const ph = p.run, sn = Math.sin(ph);
+  // Running across the court the hips turn into the run and the legs stride under them, while the shoulders stay
+  // half open to the net and the eyes on the ball. (They used to keep facing the net and scissor sideways.)
+  // Straight back the player backpedals; back and across, the hips turn side-on.
+  const va = Math.atan2(vbX, vbD), av = Math.abs(va), rlxW = p.vs && ps.k === 'ready' ? p.vs.relax || 0 : 0;
+  const hyT = Math.sign(va) * (av < 1.7 ? av : 1.7 * (1 - ease(clamp((av - 2.35) / 0.45, 0, 1)))) * Math.max(ease(clamp((spd - 2.1) / 1.5, 0, 1)), rlxW * ease(clamp((spd - 0.5) / 0.7, 0, 1)))
+    * (swinging ? 1 - (/f/.test(ps.k) === va > 0 ? 0.45 : 0.85) * bump(ps.u, 0.35, 0.8, 1.6, 2.2) : 1) * (dv || bs.lg || jtB >= 0 || yawB > 0.05 || ps.k === 'sv' ? 0 : 1);
+  { const dtY = clamp(tNow - (p._hyT ?? tNow), 0, 0.1); p._hyT = tNow; p._hy = (p._hy || 0) + (hyT - (p._hy || 0)) * (1 - Math.exp(-10 * dtY)); }
+  const hy = p._hy, spr = clamp((spd - 3) / 3, 0, 1);
   // fades in as the follow-through ends; while turned early the racket stays back as they run
   const runW = runAmt * 0.9 * (ps.k === 'ready' ? 1 : prep ? 1 - 0.7 * prep : clamp((ps.u - 2.0) / 0.5, 0, 1));
   if (runW > 0.04) {
@@ -2655,8 +2664,10 @@ function skeleton(p, tNow) {
     // racket arm: racket carried up in front, swinging only a little; free arm bent at ~90° and pumping with the legs
     // moving a few steps (split step, shuffle): both hands stay on the racket in front; sprinting: the free hand
     // lets go and the arms swing (a hand half on the grip had ended up on the hip)
-    const SPR = K(0, [0.24, 0.98 + Math.abs(sn) * 0.03, 0.3 + 0.07 * sn], [-0.27, 0.98 + 0.1 * Math.max(0, -sn), 0.14 - (0.26 + 0.1 * sprint) * sn], 0, [0.2, 0.55, 0.8], 0.06 + 0.03 * sprint, 0.16 + 0.1 * sprint);
-    const CARRY = K(0, [0.16, 1.0, 0.34], [0, 1, 0.36], 1, [0.05, 0.6, 0.8], 0.07, 0.12);
+    // (measured from people running: each hand is furthest forward when the other side's foot lands)
+    const cs = Math.cos(ph + 0.5), ry = 0.5 * hy, cy = Math.cos(ry), sy = Math.sin(ry), T = a => [a[0] * cy + a[2] * sy, a[1], a[2] * cy - a[0] * sy];
+    const SPR = K(ry, T([0.27, 1.04 + 0.03 * cs, 0.27 + 0.09 * cs]), T([-0.25, 1.1 + 0.05 * cs, 0.12 - (0.17 + 0.08 * sprint) * cs]), 0, T([0.12, 0.62, 0.78]), 0.05 + 0.03 * sprint, 0.05);
+    const CARRY = K(ry, T([0.16, 1.0, 0.34]), T([0, 1, 0.36]), 1, T([0.05, 0.6, 0.8]), 0.07, 0.07);
     const go = clamp((spd - 2.6) / 1.4, 0, 1), RUN = go <= 0 ? CARRY : go >= 1 ? SPR : Object.assign(lerpK(CARRY, SPR, go), { two: go < 0.5 ? 1 : 0 });
     Kf = lerpK(Kf, RUN, runW);
   }
@@ -2732,9 +2743,12 @@ function skeleton(p, tNow) {
   const fat = p.fat || 0, brA = (0.004 + 0.014 * fat) * (swinging ? 0.3 : 1), brPh = (p.brPh || 0);
   const brY = brA * (0.5 + 0.5 * Math.sin(brPh));
   const latR = runAmt > 0.05 ? Math.abs(vbX || 0) / (Math.hypot(vbX || 0, vbD || 0) || 1) : 0;
-  const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.7 * latR) * (1 - relaxK) : 0;
+  const shW2 = latR > 0.65 && relaxK < 0.5 ? 1 - ease(clamp((spd - 2.1) / 0.9, 0, 1)) : 0;       // side shuffle (1) or a real stride (0)
+  const ctr = (!swinging && !dv && runAmt > 0.05) ? runAmt * (1 - 0.8 * shW2) * (1 - 0.6 * relaxK) * (1 - 0.6 * prep) : 0;
   const idleBob = (!swinging && runAmt < 0.1) ? Math.sin(tNow * 7 + p.i) * 0.012 : 0;
-  const runBob = runAmt * Math.abs(Math.sin(ph)) * 0.035;
+  // the body is lowest with a foot flat under it and highest in the air between two steps; it runs a little lower than it stands
+  const dutyR = spd < 2 ? lerp(0.62, 0.42, clamp((spd - 0.5) / 1.5, 0, 1)) : lerp(0.42, 0.3, spr);
+  const runBob = runAmt * (lerp(0.012, 0.04, spr) * (1 + Math.cos(2 * (ph - dutyR * Math.PI))) + 0.025);
   // how hard the player is stopping: acceleration against the direction of travel
   const brake = runAmt > 0.15 && !dv ? clamp(-((aXB || 0) * (vbX || 0) + (aDB || 0) * (vbD || 0)) / 14, 0, 1) * clamp(spd / 2.5, 0, 1) : 0;
   // serve / smash leg drive: both feet leave the ground just before contact, the body rises and travels
@@ -2745,11 +2759,14 @@ function skeleton(p, tNow) {
   // open stance: weight sits on the outside leg during the backswing
   const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
   const hipY = D.hipY - 0.07 * brake - Kf.cr * (ground ? 0.8 : 1) - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
-  const twS = Kf.tw - 0.2 * Math.sin(ph) * ctr, twH = Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead + 0.13 * Math.sin(ph) * ctr, lean = Kf.lean + 0.05 * wt;
+  const twS = Kf.tw - lerp(0.14, 0.34, spr) * Math.cos(ph) * ctr, hyW = clamp(Math.abs(hy) / 0.7, 0, 1), lean = Kf.lean + 0.05 * wt;
+  const twH = clamp((Kf.tw * (0.45 - 0.12 * op + 0.15 * thru) + 0.6 * hipLead) * (1 - hyW) + hy, Kf.tw - 1.15 - 2 * (1 - hyW), Kf.tw + 1.15 + 2 * (1 - hyW)) + lerp(0.08, 0.2, spr) * Math.cos(ph) * ctr;
   const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
   const accX = clamp((aXB || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((aDB || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
-  const sxU = sx0 + 0.9 * oX + accX, shU = shD + 0.9 * oD + accD;
+  // the trunk leans the way they run
+  const mR = Math.hypot(vbX, vbD) || 1, rl = (swinging ? 1 - bump(ps.u, 0.35, 0.75, 1.75, 2.3) : 1) * (dv || jtB >= 0 ? 0 : 1) * (1 - 0.7 * relaxK) * (1 - shW2) * lerp(0.02, 0.13, spr) * runAmt * (vbD < -0.3 * mR ? 0.4 : 1), rlX = vbX / mR * rl, rlD = vbD / mR * rl;
+  const sxU = sx0 + 0.9 * oX + accX + rlX, shU = shD + 0.9 * oD + accD + rlD;
   const hw = D.hw;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
@@ -2757,7 +2774,7 @@ function skeleton(p, tNow) {
   const shR = V(sxU + shW * Math.cos(twS), shY - tilt, lean + shU - shW * Math.sin(twS));
   const shL = V(sxU - shW * Math.cos(twS), shY + tilt, lean + shU + shW * Math.sin(twS));
   const neck = V(sxU, shY + D.neckUp, lean + shU + 0.01);
-  const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1, shY + D.headUp - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.08 * headDrop * relaxK);
+  const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1 + rlX * 1.15, shY + D.headUp - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.15 * rlD + 0.08 * headDrop * relaxK);
   const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
   const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
@@ -2821,7 +2838,7 @@ function skeleton(p, tNow) {
   const Lf = armIK(shL, lT, hangPole(crossPole(lT, false, Kf.two > 0.5 ? V(-0.4, -1, 0.1) : vnorm(V(-0.3, -1, -0.05))), lT, -1));
   let fL = V(-0.22 - ssWide, 0.08, 0.03), fR = V(0.22 + ssWide, 0.08, 0.03);
   // heel raise (0..1, the foot pivots on its ball) and toe-down pitch of a lifted foot, per foot
-  let htL = 0, htR = 0;
+  let htL = 0, htR = 0, pcL = null, pcR = null;
   if (ground) {
     const w = ease(Math.min(ps.u, 2.6 - ps.u) / 0.4) * 0.1;
     fL.x -= w; fR.x += w;
@@ -2860,44 +2877,40 @@ function skeleton(p, tNow) {
   }
   if (runAmt > 0.05) {
     const m = Math.hypot(vbX, vbD) || 1, bx = vbX / m, bd = vbD / m;
-    const lat = Math.abs(bx), sg = Math.sign(bx) || 1;
-    const lift = (1 - 0.55 * relaxK) * runAmt;
-    if (lat > 0.65 && spd < 2.6 && relaxK < 0.5) {
+    const cad = runCadence(spd), kbG = typeof S !== 'undefined' && S ? farK(S.local === 1 ? -p.z : p.z) : 1, bL = fL, bR = fR;
+    let sL = null, sR = null;
+    if (shW2 > 0) {
       // side shuffle: wide base, lead foot reaches, trail foot follows, feet never cross
       // each foot is planted for part of the cycle and moves sideways at exactly the body's speed while it is
       // (no skating); short quick steps so the feet do not cross
-      const cad = runCadence(spd), kbG = typeof S !== 'undefined' && S ? farK(S.local === 1 ? -p.z : p.z) : 1, duty = 0.42;
-      const Lc = spd * duty * (2 / cad) / kbG;
+      const duty = 0.42, Lc = spd * duty * (2 / cad) / kbG;
       const step = (phase) => { const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
         if (u < duty) return [Lc / 2 - (u / duty) * Lc, 0];
-        const s2 = (u - duty) / (1 - duty); return [-Lc / 2 + Lc * s2 * s2 * (3 - 2 * s2), Math.sin(Math.PI * s2) * 0.07 * lift]; };
+        const s2 = (u - duty) / (1 - duty); return [-Lc / 2 + Lc * s2 * s2 * (3 - 2 * s2), Math.sin(Math.PI * s2) * 0.1 * runAmt]; };
       const [oL, yL] = step(ph), [oR, yR] = step(ph + Math.PI);
-      fL = V(fL.x - 0.06 + bx * oL, fL.y + yL, fL.d + bd * oL);
-      fR = V(fR.x + 0.06 + bx * oR, fR.y + yR, fR.d + bd * oR);
-      if (fR.x - fL.x < 0.2) { const c = (fR.x + fL.x) / 2; fL.x = c - 0.1; fR.x = c + 0.1; }
-    } else {
-      // stride from speed and cadence (half a stride each way, so the planted foot moves back at running speed
-      // and does not skate); the swing foot comes up behind first (heel recovery), more when sprinting
+      sL = V(bL.x - 0.06 + bx * oL, bL.y + yL, bL.d + bd * oL);
+      sR = V(bR.x + 0.06 + bx * oR, bR.y + yR, bR.d + bd * oR);
+      if (sR.x - sL.x < 0.2) { const c = (sR.x + sL.x) / 2; sL.x = c - 0.1; sR.x = c + 0.1; }
+      fL = sL; fR = sR;
+    }
+    if (shW2 < 1) {
       // a real gait: each foot is on the ground for only part of its cycle (about 60% walking, 30% sprinting -
       // the rest is a swing, with both feet in the air when running fast). While on the ground the foot moves
-      // back exactly at running speed, so it never skates; in the air it swings forward over a smooth arc.
-      const cad = runCadence(spd), spr = clamp((spd - 3) / 3, 0, 1), kbG = typeof S !== 'undefined' && S ? farK(S.local === 1 ? -p.z : p.z) : 1;
-      const duty = spd < 2 ? lerp(0.62, 0.42, clamp((spd - 0.5) / 1.5, 0, 1)) : lerp(0.42, 0.3, spr);
-      const Lc = spd * duty * (2 / cad) / kbG * (1 - 0.3 * relaxK);        // ground-contact length, body units
-      const up = (0.11 + 0.13 * spr) * lift, kick = 0.1 * spr * lift;
-      const leg = (phase, f) => {
-        const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
-        let o, y = 0, ht = 0;
-        if (u < duty) { const s2 = u / duty; o = Lc / 2 - s2 * Lc; ht = clamp((s2 - 0.6) / 0.4, 0, 1) * 0.75 * lift; }
-        else { const s2 = (u - duty) / (1 - duty), e = s2 * s2 * (3 - 2 * s2); o = -Lc / 2 + Lc * e; y = Math.sin(Math.PI * s2) * up; o -= kick * Math.sin(Math.PI * Math.min(1, s2 * 1.6)) * (1 - s2); }
-        return [V(f.x + bx * o, f.y + y, f.d + bd * o), ht, o];
+      // back exactly at running speed, so it never skates; in the air it follows the path measured from people
+      // running: the heel comes up behind first, then the knee drives through and the foot reaches down.
+      const duty = dutyR, Lc = spd * duty * (2 / cad) / kbG, amt = clamp(runAmt / 0.3, 0, 1) * (1 - 0.35 * relaxK), nar = ease(clamp((spd - 0.6) / 1.8, 0, 1)) * (swinging ? 1 - bump(ps.u, 0.35, 0.75, 1.75, 2.3) : 1);
+      const cH = Math.cos(twH), sH = Math.sin(twH), back = bd < -0.75 && Math.abs(hy) < 0.6;
+      const leg = (phase, f, sd) => {
+        const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1, w = sd * 0.085, base = V(lerp(f.x, pel.x + w * cH, nar), f.y, lerp(f.d, pel.d - w * sH, nar));
+        let o, y = 0, ht = 0, pc = null;
+        if (u < duty) { const s2 = u / duty; o = Lc * (0.45 - s2); ht = clamp((s2 - 0.6) / 0.4, 0, 1) * 0.75 * amt; }
+        else if (back) { const s2 = (u - duty) / (1 - duty); o = Lc * (-0.55 + s2 * s2 * (3 - 2 * s2)); y = Math.sin(Math.PI * s2) * 0.15 * amt; }
+        else { const g = swingFoot((u - duty) / (1 - duty), spd); o = Lc * (g[0] - 0.55); y = g[1] * amt; pc = clamp(g[2], -0.3, 0.8) * amt * Math.min(1, y / 0.06); }
+        return [V(base.x + bx * o, base.y + y, base.d + bd * o), ht, pc];
       };
-      let htA, htB, oL, oR;
-      [fL, htA, oL] = leg(ph, fL); [fR, htB, oR] = leg(ph + Math.PI, fR);
-      htL = Math.max(htL, htA); htR = Math.max(htR, htB);
-      if (lat > 0.65 && Lc > 0.01) { // fast lateral run: crossover step passes in front
-        if (sg > 0 && oL > 0) fL.d += 0.12 * Math.min(1, oL / (Lc / 2)); if (sg < 0 && oR < 0) fR.d += 0.12 * Math.min(1, -oR / (Lc / 2));
-      }
+      const [gL, htA, pA] = leg(ph, bL, -1), [gR, htB, pB] = leg(ph + Math.PI, bR, 1), m = shW2;
+      fL = sL ? V(lerp(gL.x, sL.x, m), lerp(gL.y, sL.y, m), lerp(gL.d, sL.d, m)) : gL; fR = sR ? V(lerp(gR.x, sR.x, m), lerp(gR.y, sR.y, m), lerp(gR.d, sR.d, m)) : gR;
+      htL = Math.max(htL, htA * (1 - m)); htR = Math.max(htR, htB * (1 - m)); if (m < 0.5) { pcL = pA; pcR = pB; }
     }
   }
   // adjustment steps: once the racket is back and the player has (nearly) arrived, quick small steps in place
@@ -2968,14 +2981,14 @@ function skeleton(p, tNow) {
   }
   if (dv) { fL = V(-0.15, 0.08, 0); fR = V(0.15, 0.08, 0); htL = htR = 0; }
   // pivoting on the ball of the foot lifts the ankle; a foot in the air points its toe down a little
-  const ptL = Math.max(htL * 0.85, clamp((fL.y - 0.08) * 3, 0, 0.45)), ptR = Math.max(htR * 0.85, clamp((fR.y - 0.08) * 3, 0, 0.45));
+  const ptL = pcL ?? Math.max(htL * 0.85, clamp((fL.y - 0.08) * 3, 0, 0.45)), ptR = pcR ?? Math.max(htR * 0.85, clamp((fR.y - 0.08) * 3, 0, 0.45));
   const lift = a => 0.125 * Math.sin(a) - 0.08 * (1 - Math.cos(a));
   fL.y = Math.max(fL.y, 0.08 + lift(htL * 0.85)); fR.y = Math.max(fR.y, 0.08 + lift(htR * 0.85));
   // knees track over the toes: the pole follows the hips' turn
   const kp = s => V(s * 0.1 + Math.sin(twH) * 0.6, 0, Math.cos(twH));
   const LL = ik(hipL, fL, D.thigh, D.shin, kp(-1)), LR = ik(hipR, fR, D.thigh, D.shin, kp(1));
   const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps,
-    two: Kf.two, ptL, ptR, twH, brake,
+    two: Kf.two, ptL, ptR, twH: lerp(twH, twH / 0.55, hyW), brake,      // while running the feet point where the hips do
     // strings face the target through contact; otherwise the face is held side-on, as a real grip holds it
     face: ps.k === 'ready' || prep ? 0 : bump(ps.u, 0.72, 0.92, 1.12, 1.45) };
   if (yawB > 1e-3 || jyB > 1e-4) {
@@ -3650,7 +3663,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v75';
+const VERSION_TAG = 'v76';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4990,7 +5003,7 @@ function smoothSk(p, raw, dt) {
   // to snap at swing speed: blend it over ~0.25 s instead
   if (sm.k !== ps.k) { if (sm.k && sm.k !== 'ready' && ps.k !== 'ready' && ps.u < 0.6) sm.blendT = 0.25; sm.k = ps.k; }
   const blend = sm.blendT > 0 && ps.u < 0.6; if (sm.blendT > 0) sm.blendT -= h;
-  const aArm = 1 - Math.exp(-(blend ? 11 : swingFast || body ? 45 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
+  const aArm = 1 - Math.exp(-(blend ? 11 : swingFast || body ? 45 : (p.mv || 0) > 2.5 ? 22 : 13) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12) * h);
   const out = { ps };
   // filter each joint relative to its parent (pelvis -> hips/shoulders/neck -> elbows/knees -> hands/ankles),
   // so the body stays connected: before, shoulders and hips were filtered separately at different speeds
