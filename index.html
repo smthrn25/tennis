@@ -163,7 +163,8 @@ if (CAT_ED) {
     background:radial-gradient(circle at 40% 32%,rgba(120,120,135,.85),rgba(30,30,42,.85))}
   .gbtn.emo .lb{font-size:calc(13px*var(--bs))}
   .gbtn.emo small{font-size:9px;margin-top:1px}
-  #emoBar{position:absolute;left:max(10px,env(safe-area-inset-left));top:var(--sbB,84px);display:flex;gap:10px;pointer-events:none}
+  #emoBar{opacity:0;transition:opacity .2s;position:absolute;left:max(10px,env(safe-area-inset-left));top:var(--sbB,84px);display:flex;gap:10px;pointer-events:none}
+  #emoBar.on{opacity:1} #emoBar:not(.on) .gbtn{pointer-events:none}
   #emoBar .gbtn,#tauntBar .gbtn{position:relative;right:auto;bottom:auto;width:46px;height:46px}
   #tauntBar{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(62px,calc(env(safe-area-inset-top) + 56px));pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
   #tauntBar.on{opacity:1;transform:scale(1)}
@@ -181,7 +182,7 @@ if (CAT_ED) {
   #momBar b{font-size:10px;color:#ff7a4a;min-width:42px;text-shadow:0 1px 2px #000}
   #momBar.ok i{box-shadow:inset 0 0 0 1px #ffb02e,0 0 8px rgba(255,120,40,.8)}
   body.mirror #momBar{right:auto;left:0}
-  #swHint{position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
+  #swHint.off{opacity:0} #swHint{transition:opacity .6s;position:absolute;right:0;bottom:calc(152px*var(--bs));width:calc(200px*var(--bs));font-size:10px;line-height:1.35;text-align:right;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000}
   body.mirror #swHint{right:auto;left:0;text-align:left}
   /* in-game keypad for the room code: the phone's keyboard would cover most of a landscape screen */
   .keypad{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,10,16,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:none}
@@ -325,7 +326,7 @@ if (CAT_ED) {
   .gd.fx::before{content:'';position:absolute;left:3px;top:15px;width:34px;height:14px;border-radius:8px;background:linear-gradient(90deg,transparent,var(--a));filter:blur(1px)} .gd.fx::after{content:'';position:absolute;right:5px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--ball);box-shadow:0 0 10px var(--b)} .gd.pt{background-size:cover;background-position:center}
   #gBody.gl .gi{display:flex;justify-content:space-between;width:100%;padding:9px 14px;margin-bottom:5px} #gBody.gl .gi b{margin:0}
   .ga{display:grid;grid-template-columns:auto 1fr auto;gap:1px 10px;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.06);align-items:center} .ga b{font-size:13.5px} .ga small{font-size:11.5px;color:var(--txt2)} .ga u{text-decoration:none;font-size:11.5px;font-weight:700;color:#ffd257} .ga u{grid-row:1;grid-column:3} .ga span{grid-row:2;grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden} .ga i{display:block;height:100%;background:#8fa3b5} .ga.ok i{background:var(--acc)} .ga.ok u{color:var(--acc)}
-  #toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:60;padding:10px 22px;border-radius:16px;background:linear-gradient(120deg,#ffd257,#ffb02e);color:#2a1a00;text-align:center;pointer-events:none;opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s;box-shadow:0 12px 34px rgba(0,0,0,.45)} #toast.on{opacity:1;transform:translate(-50%,0)} #toast b{display:block;font-size:16px;font-style:italic;font-weight:900} #toast small{font-size:12px;font-weight:700}
+  #toast{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));transform:translate(20px,-140%);z-index:60;padding:10px 22px;border-radius:16px;background:linear-gradient(120deg,#ffd257,#ffb02e);color:#2a1a00;text-align:center;pointer-events:none;opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s;box-shadow:0 12px 34px rgba(0,0,0,.45)} #toast.on{opacity:1;transform:none} #toast b{display:block;font-size:16px;font-style:italic;font-weight:900} #toast small{font-size:12px;font-weight:700}
   /* practice */
   .dcard h2 small{margin-left:auto;font-size:13px;font-style:normal;color:#ffd257} #drList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .dr{position:relative;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--hair);background:var(--glass2);min-height:78px} .dr b{font-size:16.5px;font-weight:900;font-style:italic;display:block} .dr small{display:block;font-size:11px;color:var(--txt2);margin-top:3px} .dr i{font-style:normal} .dr>i{position:absolute;right:10px;top:12px;font-size:10.5px;opacity:.65} .dr:active{transform:scale(.97)}
@@ -344,12 +345,32 @@ if (CAT_ED) {
   .vp{position:absolute;top:26%;width:27%;box-sizing:border-box;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,transparent,rgba(5,9,22,.72))} .vp.r{background:linear-gradient(270deg,transparent,rgba(5,9,22,.72))} .vp.l{left:1%;text-align:right} .vp.r{right:1%} .vp b{display:block;font-size:26px;font-style:italic;font-weight:900;line-height:1.1;text-shadow:0 2px 12px rgba(0,0,0,.6)} .vp small{font-size:12px;color:#dfe8f0;text-shadow:0 1px 4px #000}
   .vp.l b{color:var(--acc)} .vmid{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none} .vmid i{font-size:42px;font-weight:900;text-shadow:0 4px 24px rgba(0,0,0,.7)} .vmid small{display:block;font-size:12px;text-shadow:0 1px 3px #000}
   .vbot{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 190px 1fr;gap:18px;align-items:end} .vbot small{color:var(--txt2);font-size:11px} .vbot ul{margin:3px 0 0;padding:0;list-style:none} .vbot li{font-size:13px;line-height:1.7} .vbot li::before{content:'';display:inline-block;width:7px;height:7px;border:1.5px solid var(--acc);border-radius:50%;margin-right:7px} .vbot .btn{margin:6px 0 0} .vr{text-align:right} .vr p{margin:0 0 4px;font-size:13px} #vsLine{font-weight:800;font-style:italic;font-size:15px} #vsWeak{color:#dfe8f0;font-size:12px}
-  /* career result */
-  #scEnd.car .card{width:min(620px,100%);display:flex;flex-direction:column} #scEnd.car #endStats{display:none} #scEnd.car #endStatus{order:1;margin:0 0 4px} #scEnd.car #again,#scEnd.car #endQuit{order:2;margin:4px 0} #scEnd.car #endTable,#scEnd.car .tiny,#scEnd.car #endFeel{order:3}
-  #scEnd.car #endTitle{font-size:25px;margin:0} #scEnd.car #endScore{font-size:22px!important;margin:2px 0!important}
+  /* result: headline and buttons on the left, numbers on the right */
+  #scEnd .card,#scPause .card{width:min(800px,100%);max-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;column-gap:26px;padding:20px 24px;overflow:hidden}
+  .eL{text-align:center;align-self:center} .eR{overflow-y:auto;min-height:0;max-height:calc(var(--app-h,100vh) - 74px);touch-action:pan-y;-webkit-overflow-scrolling:touch} #endStatus{margin:2px 0 6px} #endH2H{margin-bottom:8px} .feel{display:flex;gap:10px;align-items:center;margin-top:10px} .feel .seg{flex:1} .feel .tiny{flex:none} .feel .seg button{font-size:12.5px;padding:7px 2px} #endStats{margin-top:8px;text-align:center}
+  #scEnd.car #endStats{display:none} #scEnd .ec{grid-template-columns:1fr 1fr}
+  @media (max-width:640px){#scEnd .card,#scPause .card{grid-template-columns:1fr;overflow-y:auto}.eR{max-height:none}}
   #endCareer{display:none;text-align:left} .ql{text-align:center;font-weight:700;font-style:italic;margin:2px 0 8px;font-size:14px} .ec{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center;margin-bottom:8px} .goals{list-style:none;margin:0;padding:0} .goals li{font-size:12.5px;padding:3px 0;color:var(--txt2)} .goals li::before{content:'○ ';} .goals li.ok{color:#fff;font-weight:700} .goals li.ok::before{content:'✓ ';color:var(--acc)} .goals i{float:right;font-style:normal;opacity:.7}
   .er{display:flex;flex-wrap:wrap;gap:6px} .er p{flex:1 0 40%;margin:0;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06)} .er small{display:block;font-size:10.5px;color:var(--txt2)} .er b{font-size:19px;font-style:italic;font-weight:900} .er em{font-size:12px;color:#7be38a;margin-left:6px} .er em.dn{color:#ff8a6b} .lvu{background:linear-gradient(120deg,#e6fa58,#c6df24)!important;color:#111c06} .lvu small{color:rgba(17,28,6,.7)}
   @media (max-width:640px){#scCareer .card,#scGear .card{width:100%;height:74%;margin-top:auto}.brk{overflow-x:auto}.vbot{grid-template-columns:1fr}.vr{text-align:left}.vp b{font-size:20px}.ec{grid-template-columns:1fr}}
+  #ask{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);box-sizing:border-box;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.6);padding:20px} #ask.on{display:flex} #ask .card{width:min(380px,100%);text-align:center;margin:0} #ask p{font-size:16px;font-weight:700;line-height:1.5;margin:4px 0 12px}
+  /* sheets: a header with the way back, a scrolling middle, and the main button always in reach */
+  .screen.side{background:linear-gradient(90deg,transparent 26%,rgba(5,9,22,.55) 100%);align-items:stretch;overflow:hidden}
+  .sheet{padding:0;display:flex;flex-direction:column;box-sizing:border-box;min-height:0;max-height:100%;overflow:hidden} .screen.side .sheet{width:min(600px,66%);margin:0 0 0 auto}
+  .sh{display:flex;align-items:center;gap:10px;padding:10px 16px 4px 12px;flex:none} .sh h2{margin:0;flex:1} .sh h2::before{display:none} .sh.in{padding:0 0 8px;margin:-6px 0 0 -8px} .bkb{width:44px;height:38px;border-radius:12px;border:1px solid var(--hair);background:var(--glass2);font-size:24px;line-height:1;padding:0 2px 4px 0} .bkb:active{transform:scale(.95)}
+  .sbd{flex:1;min-height:0;overflow-y:auto;padding:2px 18px 8px;touch-action:pan-y;-webkit-overflow-scrolling:touch} .sheet>.tabs{margin:0 18px 6px}
+  .sft{flex:none;display:grid;grid-template-columns:1fr minmax(150px,210px);gap:16px;align-items:center;padding:8px 18px 10px;border-top:1px solid var(--hair);background:rgba(4,8,20,.28)} .sft .btn{margin:0} .hint{margin:0;font-size:12px;line-height:1.45;color:var(--txt2)}
+  .opt{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;margin:5px 0} .opt>span{font-size:13.5px;font-weight:700;color:#e8eef5} .opt small{display:block;font-size:10.5px;font-weight:500;color:var(--txt2);margin-top:1px} .opt .seg button{padding:8px 1px;white-space:nowrap}
+  .more summary{list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--txt2);padding:7px 0 6px;display:flex;gap:10px;align-items:baseline} .more summary::-webkit-details-marker{display:none} .more summary::before{content:'＋';color:var(--acc);font-weight:900} .more[open] summary::before{content:'－'} .more summary small{font-size:11.5px;font-weight:500;color:var(--acc)}
+  .sheet .tab{display:none} .sheet .tab.on{display:block} .sheet .cols p{font-size:13px;line-height:1.6}
+  .sheet.two{width:min(820px,100%);height:100%} .cols2{flex:1;min-height:0;display:grid;grid-template-columns:.72fr 1.28fr;gap:14px;padding:4px 16px 14px} .pane{border-radius:16px;border:1px solid var(--hair);background:rgba(255,255,255,.04);padding:10px 14px;min-height:0;display:flex;flex-direction:column} .pane h3{margin:0 0 4px;font-size:15px;font-weight:800} .pane.join{overflow-y:auto} .pane .sbd{padding:0} .pane .btn{margin:8px 0 0;flex:none}
+  .codeIn .txt{width:100%;box-sizing:border-box;height:58px;text-align:center;font-size:26px;font-weight:900;font-style:italic;letter-spacing:.18em;text-transform:uppercase;cursor:pointer} .codeIn .txt::placeholder{font-size:15px;font-weight:600;font-style:normal;letter-spacing:.05em}
+  .sheet.help{width:min(820px,100%);height:100%} .hb.on{display:grid!important;grid-template-columns:1fr 1fr;gap:10px} .hb>div{position:relative;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--hair);padding:12px 14px 12px 54px} .hb i{position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#111c06;font-weight:900;text-align:center;line-height:28px} .hb b{font-size:15.5px;font-weight:900} .hb div p{margin:3px 0 0;font-size:13px;line-height:1.5;color:#d5dee8} .hb .tiny{grid-column:1/-1;margin:0}
+  #scLook .tabs button.on{color:#111c06}
+  #scPause .row{gap:8px} #scPause .row .btn{margin:3px 0} #pauseTitle{justify-content:center;font-size:26px;margin-bottom:10px} #pauseTitle::before{display:none} .eR .stbl{margin:0 0 6px} .eR .stbl td,.eR .stbl th{padding:3px 6px}
+  .hb.nn>div{padding:9px 14px} .hb.nn b{color:#fff}
+  body:has(#scEnd.on) #toast{right:auto;left:max(28px,env(safe-area-inset-left))}
+  @media (max-width:640px){.screen.side .sheet{width:100%;max-height:78%;margin-top:auto}.cols2{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}.pane .sbd{overflow:visible}.hb.on{grid-template-columns:1fr}.sheet .opt{grid-template-columns:72px 1fr;gap:8px}.sft{grid-template-columns:1fr 150px}}
   /* end screen */
   #endTitle{justify-content:center;font-size:30px}
   #endTitle::before{display:none}
@@ -385,6 +406,7 @@ if (CAT_ED) {
   #tauntBar .gbtn{background:linear-gradient(180deg,#ffd257,#f0a91c) !important;color:#3a2400;text-shadow:none;border:0}
   /* the hit button is a ball in every state: serving adds a cool ring, holding a pulsing ring, a jump serve an orange one */
   #bFH{background:var(--seam) center/100% no-repeat,var(--ball);color:#142006;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  #bFH::after{content:'';position:absolute;inset:calc(-22px*var(--bs));border-radius:50%}   /* a near miss of the button is still a press */
   #bFH .lb{font-style:italic;font-weight:900}
   #bFH small{opacity:.75;font-weight:700}
   #bFH.serve{box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 4px rgba(120,190,255,.85),0 0 22px rgba(120,190,255,.55)}
@@ -442,14 +464,14 @@ if (CAT_ED) {
 </div></div>
 <div id="rotate"><div class="ph"></div><div style="font-size:18px;font-weight:700">請把手機轉成橫向</div><div class="tiny">比賽會停住，等你轉成橫向才繼續</div><div class="verTag" id="verTag2"></div></div>
 
-<div id="cine"><div id="cineBig"></div><div id="cineLow"></div><u>點一下跳過</u></div><div id="toast"></div><div id="say"></div><div id="drl"></div>
+<div id="cine"><div id="cineBig"></div><div id="cineLow"></div><u>點一下跳過</u></div><div id="toast"></div><div id="ask"><div class="card"><p></p><div class="row"><button class="btn" id="askNo">取消</button><button class="btn pri" id="askYes"></button></div></div></div><div id="say"></div><div id="drl"></div>
 <div id="netHold"><b></b><span></span><button class="btn" id="netGiveUp">放棄這場</button></div>
 <button class="btn pri" id="resumeBar"></button>
 <div class="screen on" id="scMenu"><div class="menu">
   <div class="hero">
     <div class="kicker">TENNIS DUEL</div>
     <h1>網球對決<span class="ball"></span></h1>
-    <p class="sub">正式計分 · 真人模型 · 單人或和同學連線</p>
+    <p class="sub" id="meLine">單人生涯 · 和同學連線</p>
     <label class="f">你的名字</label>
     <input class="txt" id="inName" maxlength="12" placeholder="玩家">
   </div>
@@ -462,25 +484,20 @@ if (CAT_ED) {
   <div id="verTag"></div>
 </div></div>
 
-<div class="screen" id="scAI"><div class="card wide">
-  <h2>單人對 AI</h2>
-  <label class="f">難度</label>
-  <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div>
-  <label class="f">AI 打法</label>
-  <div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button><button data-v="mimic">模仿連線對手</button></div>
-  <label class="f">賽制</label>
-  <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
-  <label class="f">場地</label>
-  <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
-  <label class="f">風</label>
-  <div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風（每兩局變一次）</button></div>
-  <label class="f">單打／雙打</label>
-  <div class="seg" data-key="doubles"><button data-v="0">單打</button><button data-v="1">雙打（你＋AI 隊友）</button></div>
-  <label class="f">派對模式</label>
-  <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
-  <p class="tiny">派對模式：超快球＝每一球快約三成；大球＝球變大、變慢，比較容易打到；無限超級重擊＝不用氣勢就能打超級重擊（AI 也一樣）。搶七／搶十：一局定勝負，下課十分鐘打得完。自動難度：你連續得分 AI 會變強，連續失分會變弱。底線型：重上旋、穩定。上網型：發球上網、截擊。發球型：大砲發球、球速快但失誤多。</p>
-  <button class="btn pri" id="goAI">開始比賽</button>
-  <button class="btn" data-go="scMenu">返回</button>
+<div class="screen side" id="scAI"><div class="card sheet">
+  <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>快速比賽</h2></div>
+  <div class="sbd">
+  <div class="opt"><span>難度</span><div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div></div>
+  <div class="opt"><span>場地</span><div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div></div>
+  <div class="opt"><span>賽制</span><div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div></div>
+  <div class="opt"><span>人數</span><div class="seg" data-key="doubles"><button data-v="0">單打</button><button data-v="1">雙打（和電腦隊友）</button></div></div>
+  <details class="more"><summary>更多選項<small id="aiMore"></small></summary>
+  <div class="opt"><span>對手打法</span><div class="seg" data-key="style"><button data-v="rand">隨機</button><button data-v="base">底線</button><button data-v="net">上網</button><button data-v="big">發球</button><button data-v="all">全能</button><button data-v="leg">傳奇</button><button data-v="mimic">同學</button></div></div>
+  <div class="opt"><span>風</span><div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風</button></div></div>
+  <div class="opt"><span>派對</span><div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限重擊</button></div></div>
+  </details>
+  </div>
+  <div class="sft"><p class="hint" id="aiHint"></p><button class="btn pri" id="goAI">開始比賽</button></div>
 </div></div>
 
 <div class="screen" id="scCareer"><div class="card">
@@ -490,9 +507,8 @@ if (CAT_ED) {
 </div></div>
 
 <div class="screen" id="scDrill"><div class="card wide dcard">
-  <h2>練習教學<small id="drSum"></small></h2>
+  <div class="sh in"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>練習教學<small id="drSum"></small></h2><button class="chip" data-go="scHelp" style="padding:0 16px">操作說明</button></div>
   <div id="drList"></div>
-  <button class="btn" data-go="scHelp">操作說明</button><button class="btn" data-go="scMenu">返回</button>
 </div></div>
 <div class="screen" id="scDrEnd"><div class="card" style="text-align:center">
   <h2 id="deTitle" style="justify-content:center"></h2><div id="deStars"></div><div id="deScore"></div><p id="deInfo" class="sub"></p><p id="deCoin"></p>
@@ -512,41 +528,41 @@ if (CAT_ED) {
   <div class="vbot"><div><small>本場目標（各有獎勵）</small><ul id="vsGoals"></ul></div><div class="vg"><button class="btn pri" id="vsGo">開打</button></div><div class="vr"><p id="vsLine"></p><p id="vsWeak"></p></div></div>
 </div></div>
 
-<div class="screen" id="scTour"><div class="card wide">
-  <h2>錦標賽</h2>
-  <label class="f">賽事（三種場地，各有一座獎盃）</label>
-  <div class="seg" id="tourPick"><button data-v="hard">硬地大師賽</button><button data-v="clay">紅土公開賽</button><button data-v="grass">草地錦標賽</button></div>
-  <div id="tourBracket"></div>
-  <p class="tiny" id="tourInfo"></p>
-  <button class="btn pri" id="tourGo">開始</button>
-  <button class="btn" id="tourReset">放棄並重新報名</button>
-  <button class="btn" data-go="scMenu">返回</button>
+<div class="screen side" id="scTour"><div class="card sheet">
+  <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>錦標賽</h2><button class="chip" id="tourReset" style="padding:0 16px">重新抽籤</button></div>
+  <div class="sbd">
+    <div class="seg" id="tourPick"><button data-v="hard">硬地大師賽</button><button data-v="clay">紅土公開賽</button><button data-v="grass">草地錦標賽</button></div>
+    <div id="tourBracket"></div>
+  </div>
+  <div class="sft"><p class="hint" id="tourInfo"></p><button class="btn pri" id="tourGo">開始</button></div>
 </div></div>
 
-<div class="screen" id="scOnline"><div class="card wide">
-  <h2>連線對戰</h2>
-  <label class="f">連線方式</label>
-  <div class="seg" data-key="net"><button data-v="p2p">P2P 直連</button><button data-v="ws">伺服器</button></div>
-  <p class="tiny" id="netHint"></p>
-  <label class="f">（建立房間用）玩法</label>
-  <div class="seg" data-key="coop"><button data-v="0">一對一</button><button data-v="1">合作雙打（一起打兩個電腦）</button></div>
-  <label class="f">（合作雙打用）電腦強度</label>
-  <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div>
-  <label class="f">（建立房間用）賽制</label>
-  <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
-  <label class="f">（建立房間用）場地</label>
-  <div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div>
-  <label class="f">（建立房間用）風</label>
-  <div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風（每兩局變一次）</button></div>
-  <label class="f">（建立房間用）派對模式</label>
-  <div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限超級重擊</button></div>
-  <label class="f">（建立房間用）系列賽</label>
-  <div class="seg" data-key="series"><button data-v="1">單場</button><button data-v="2">三戰兩勝</button><button data-v="3">五戰三勝</button></div>
-  <button class="btn pri" id="goHost">建立房間</button>
-  <label class="f">或輸入同學給你的房間代碼</label>
-  <div class="row"><input class="txt" id="inCode" maxlength="6" placeholder="點這裡輸入，例如 K7QP2" readonly inputmode="none" style="text-transform:uppercase;flex:1;cursor:pointer"><button class="btn pri" id="goJoin" style="flex:0 0 96px;margin:0">加入</button></div>
-  <div class="status" id="onStatus"></div>
-  <button class="btn" data-go="scMenu">返回</button>
+<div class="screen" id="scOnline"><div class="card sheet two">
+  <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>連線對戰</h2></div>
+  <div class="cols2">
+  <div class="pane join">
+    <h3>加入同學的房間</h3>
+    <div class="codeIn"><input class="txt" id="inCode" maxlength="6" placeholder="輸入代碼" readonly inputmode="none"></div>
+    <button class="btn pri" id="goJoin">加入</button>
+    <div class="status" id="onStatus"></div>
+    <details class="more"><summary>連線方式<small id="netNow"></small></summary><div class="seg" data-key="net"><button data-v="p2p">P2P 直連</button><button data-v="ws">伺服器</button></div><p class="tiny" id="netHint"></p></details>
+  </div>
+  <div class="pane host">
+    <h3>建立房間</h3>
+    <div class="sbd">
+  <div class="opt"><span>玩法</span><div class="seg" data-key="coop"><button data-v="0">一對一</button><button data-v="1">合作雙打</button></div></div>
+  <div class="opt coopOnly"><span>電腦強度</span><div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
+  <div class="opt"><span>賽制</span><div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div></div>
+  <div class="opt"><span>場地</span><div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div></div>
+    <details class="more"><summary>更多選項<small id="onMore"></small></summary>
+  <div class="opt vsOnly"><span>系列賽</span><div class="seg" data-key="series"><button data-v="1">單場</button><button data-v="2">三戰兩勝</button><button data-v="3">五戰三勝</button></div></div>
+  <div class="opt"><span>風</span><div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風</button></div></div>
+  <div class="opt"><span>派對</span><div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限重擊</button></div></div>
+    </details>
+    </div>
+    <button class="btn pri" id="goHost">建立房間，拿代碼</button>
+  </div>
+  </div>
 </div></div>
 
 <div class="screen" id="scLobby"><div class="card">
@@ -559,7 +575,7 @@ if (CAT_ED) {
 </div></div>
 
 <div class="screen" id="scLook"><div class="card">
-  <h2>球員外觀</h2>
+  <div class="sh in"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>球員外觀</h2></div>
   <div class="seg tabs" id="lookTabs"><button data-t="body" class="on">身體</button><button data-t="hair">頭髮</button><button data-t="kit">球衣</button><button data-t="gear">配件</button></div>
   <div class="tab" data-t="body">
     <label class="f">體態</label><div class="seg" data-lookseg="fig"><button data-v="m">男</button><button data-v="f">女</button><button data-v="cat">貓</button></div>
@@ -581,102 +597,135 @@ if (CAT_ED) {
     <label class="f">頭飾</label><div class="seg" data-lookseg="head"><button data-v="band">頭帶</button><button data-v="bandana">頭巾</button><button data-v="cap">帽子</button><button data-v="none">無</button></div>
     <label class="f">手腕</label><div class="seg" data-lookseg="wrist"></div>
   </div>
-  <button class="btn pri" data-go="scMenu">完成</button>
 </div></div>
 
 <div class="screen" id="scData"><div class="card">
-  <h2>數據報告</h2>
-  <p class="tiny">只存在這支手機（不會上傳）。玩幾場後按「複製報告」，貼給開發者就能依數字調整。比賽中看到怪事，按暫停 →「回報剛剛的畫面」，再到這裡複製片段。</p>
+  <div class="sh in"><button class="bkb" data-go="scSet" aria-label="返回">‹</button><h2>數據報告</h2></div>
+  <p class="tiny">只存在這支手機（不會上傳）。玩幾場後按「複製報告」，貼給開發者就能依數字調整。比賽中看到怪事，按暫停 →「回報怪畫面」，再到這裡複製片段。</p>
   <pre id="dataTxt" style="white-space:pre-wrap;font-size:11px;line-height:1.4;max-height:45vh;overflow:auto;background:rgba(0,0,0,.35);padding:8px;border-radius:8px;user-select:text;-webkit-user-select:text"></pre>
   <div class="row"><button class="btn pri" id="copyData">複製報告</button><button class="btn" id="clearData">清除數據</button></div>
   <div id="clipList"></div>
-  <button class="btn" data-go="scSet">返回</button>
 </div></div>
 
-<div class="screen" id="scSet"><div class="card wide">
-  <h2>設定</h2>
-  <label class="f">裁判報分語音</label>
-  <div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div>
-  <label class="f">音效（擊球、觀眾）</label>
-  <div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div>
-  <label class="f">音樂（選單、開場、頒獎）</label>
-  <div class="seg" data-key="music"><button data-v="1">開</button><button data-v="0">關</button></div>
-  <label class="f">開場、頒獎、得分鏡頭與殺球慢動作</label>
-  <div class="seg" data-key="cine"><button data-v="1">開</button><button data-v="0">關</button></div>
-  <label class="f">震動（iPhone 的 Safari 不支援）</label>
-  <div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div>
-  <label class="f">場次燈光</label>
-  <div class="seg" data-key="light"><button data-v="day">日場</button><button data-v="night">夜場</button></div>
-  <label class="f">畫質</label>
-  <div class="seg" data-key="gfx"><button data-v="auto">自動</button><button data-v="high">最高</button><button data-v="low">省電</button></div>
-  <label class="f">視角</label>
-  <div class="seg" data-key="cam"><button data-v="behind">身後</button><button data-v="tv">轉播</button></div>
-  <label class="f">遠端球員放大（看清楚對手動作）</label>
-  <div class="seg" data-key="far"><button data-v="real">真實比例</button><button data-v="std">標準</button><button data-v="big">加大</button></div>
-  <label class="f">按鍵大小</label>
-  <div class="seg" data-key="bsize"><button data-v="s">小</button><button data-v="m">中</button><button data-v="l">大</button></div>
-  <label class="f">按鍵位置</label>
-  <div class="seg" data-key="layout"><button data-v="std">搖桿左・按鍵右</button><button data-v="mir">搖桿右・按鍵左</button></div>
-  <label class="f">擊球時機條</label>
-  <div class="seg" data-key="meter"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
-  <label class="f">擊球時機（完美判定的寬度；連線對戰固定用標準）</label>
-  <div class="seg" data-key="assist"><button data-v="easy">寬鬆</button><button data-v="std">標準</button><button data-v="pro">專業</button></div>
-  <label class="f">時機校正（抵銷手機觸控延遲與固定習慣，最多 ±45 ms）</label>
-  <div class="seg" data-key="tcal"><button data-v="1">自動</button><button data-v="0">關</button></div>
-  <label class="f">精華重播（超級重擊致勝、長回合、關鍵分，最多每 4 分一次，點一下跳過）</label>
-  <div class="seg" data-key="hl"><button data-v="1">自動</button><button data-v="0">關</button></div>
-  <label class="f">落點與瞄準提示</label>
-  <div class="seg" data-key="guides"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div>
-  <label class="f">備援伺服器網址（伺服器模式用，wss:// 開頭）</label>
-  <input class="txt" id="inWs" placeholder="wss://你的服務名稱.onrender.com" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <button class="btn pri" id="saveSet">儲存</button>
-  <button class="btn" data-go="scData" id="goData">數據報告</button>
-  <button class="btn" data-go="scMenu">返回</button>
+<div class="screen side" id="scSet"><div class="card sheet">
+  <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>設定</h2></div>
+  <div class="tabs" id="setTabs"><button data-t="play">操作</button><button data-t="pic">畫面</button><button data-t="snd">聲音</button><button data-t="adv">其他</button></div>
+  <div class="sbd">
+  <div class="tab" data-t="play">
+  <div class="opt"><span>完美判定<small>連線固定用標準</small></span><div class="seg" data-key="assist"><button data-v="easy">寬鬆</button><button data-v="std">標準</button><button data-v="pro">專業</button></div></div>
+  <div class="opt"><span>時機校正<small>抵銷觸控延遲</small></span><div class="seg" data-key="tcal"><button data-v="1">自動</button><button data-v="0">關</button></div></div>
+  <div class="opt"><span>擊球時機條</span><div class="seg" data-key="meter"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div></div>
+  <div class="opt"><span>落點與瞄準</span><div class="seg" data-key="guides"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div></div>
+  <div class="opt"><span>按鍵大小</span><div class="seg" data-key="bsize"><button data-v="s">小</button><button data-v="m">中</button><button data-v="l">大</button></div></div>
+  <div class="opt"><span>按鍵位置</span><div class="seg" data-key="layout"><button data-v="std">按鍵在右</button><button data-v="mir">按鍵在左</button></div></div>
+  </div>
+  <div class="tab" data-t="pic">
+  <div class="opt"><span>畫質</span><div class="seg" data-key="gfx"><button data-v="auto">自動</button><button data-v="high">最高</button><button data-v="low">省電</button></div></div>
+  <div class="opt"><span>視角</span><div class="seg" data-key="cam"><button data-v="behind">身後</button><button data-v="tv">轉播</button></div></div>
+  <div class="opt"><span>遠端球員<small>看清楚對手動作</small></span><div class="seg" data-key="far"><button data-v="real">真實</button><button data-v="std">標準</button><button data-v="big">放大</button></div></div>
+  <div class="opt"><span>場次燈光</span><div class="seg" data-key="light"><button data-v="day">日場</button><button data-v="night">夜場</button></div></div>
+  <div class="opt"><span>電影鏡頭<small>開場、得分、頒獎</small></span><div class="seg" data-key="cine"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+  <div class="opt"><span>精華重播<small>點一下可跳過</small></span><div class="seg" data-key="hl"><button data-v="1">自動</button><button data-v="0">關</button></div></div>
+  </div>
+  <div class="tab" data-t="snd">
+  <div class="opt"><span>音效</span><div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+  <div class="opt"><span>音樂</span><div class="seg" data-key="music"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+  <div class="opt"><span>裁判報分</span><div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div></div>
+  <div class="opt"><span>震動</span><div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+  </div>
+  <div class="tab" data-t="adv">
+    <div class="row"><button class="btn" data-go="scHelp">操作說明</button><button class="btn" data-go="scData" id="goData">數據報告</button></div>
+    <label class="f">備援伺服器網址（連線方式選「伺服器」才需要）</label>
+    <div class="row"><input class="txt" id="inWs" placeholder="wss://你的服務名稱.onrender.com" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn pri" id="saveSet" style="flex:0 0 90px;margin:0">儲存</button></div>
+  </div>
+  </div>
 </div></div>
 
-<div class="screen" id="scHelp"><div class="card help">
-  <h2>操作說明</h2>
-  <p><b>移動</b>：左半邊螢幕拖曳（可在設定換邊）。電腦：WASD／方向鍵。</p>
-  <p><b>擊球鍵</b>：只有一顆擊球鍵，球員會依球的位置自動選正拍或反拍（按鍵下方會顯示）。球快到時按鍵會發亮。電腦：J、K 或空白鍵。</p>
-  <p><b>蓄力與時機條</b>：<b>按住</b>開始拉拍蓄力（外圈會填滿），<b>放開</b>才揮拍，約 0.12 秒後觸球。按住時頭上會出現<b>時機條</b>：白色指針跑進<b>綠區</b>時放開就是完美擊球；不用看時機條也可以：聽<b>節拍「滴、滴、噹」</b>，在<b>第三聲「噹」</b>的同時放開（跟著節奏預判，不要等聽到才反應；球也會跟著閃黃、黃、綠）。設定裡的「時機校正」會依你平均早或晚多少，自動修正最多 ±45 ms。蓄越滿球越快、旋轉越強，但時機差時失誤也越大；蓄力時跑比較慢。輕點等於不蓄力。<b>蓄滿後繼續按住約 0.45 秒</b>，外圈變紅、按鍵閃爍＝<b>超級重擊</b>；氣勢夠的時候擊球鍵旁也會冒出紅色「超級重擊」鍵，點一下準備好，下一拍（抽球、平擊、殺球、截擊）打到球就是超級重擊，再點一次取消：球速快很多、上旋更重，<b>只要打到球就一定在界內</b>（會用掉半條氣勢；離球太遠還是會揮空）。電腦版可按 L 取消蓄力。</p>
-  <p><b>球種</b>：按住時手指不動＝<b>上旋</b>；往上滑一段＝<b>平擊</b>（最快、最容易失誤）；往上滑很遠（約兩個指節以上）＝<b>高吊</b>；往下滑一段＝<b>切球</b>（低、飄、彈得低）；往下滑很遠＝<b>小球</b>。按鍵上會顯示目前選到的球種。電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。球在頭頂時放開會變<b>殺球</b>；網前球還沒落地就打會變<b>截擊</b>。對手衝到網前時，深的高吊很難被直接殺掉。</p>
-  <p><b>跳殺</b>：球在頭頂時把殺球<b>蓄滿</b>再放開，或球高到站著搆不到（約 2.6 公尺以上），球員會<b>跳起來殺</b>，空中剪刀腳。跳殺打得到更高的球（約 3.4 公尺），角度更陡、球速更快。蓄力時球員會先屈膝、手指著球。</p>
-  <p><b>胯下球</b>：被高吊越過頭頂時往後跑追，球員會<b>轉身背對球網</b>衝刺；追到球落地彈起、在身前低處時按擊球鍵，就會<b>從胯下把球打回去</b>。球比較軟、比較不準，但能救回本來救不到的球，打成致勝球會自動重播。AI 也會這兩招，難度越高越常用。</p>
-  <p><b>跨步與飛撲</b>：球稍微超出手長時，球員會自動<b>跨一大步</b>去救；再遠一點、球不高時會<b>飛撲</b>，能救回來但球很軟，而且撲完要約 1.3 秒才能爬起來。</p>
-  <p><b>方向</b>：按住擊球鍵時<b>左右滑</b>決定往左或往右打（滑越多越偏），沒有滑就看觸球時搖桿的左右；搖桿往前推打深、往後拉打短。球飛來時場上的瞄準圈會跟著動。</p>
-  <p><b>發球（2K 罰球式）</b>：拋球前可以用搖桿沿底線移動（不能超過中線和邊線）。按住擊球鍵拋球，按著時搖桿改成瞄準：左右選方向、上推打深、下拉打短角度，發球區會出現落點圈；在綠色區放開。太早放球慢，太晚放容易失誤，不放就會接住重拋。按住時在擊球鍵上滑動可以選發球球種：<b>不滑＝平擊</b>（一發預設，最快、彈得低）；<b>左右滑＝切削</b>（慢約一成、往你的左邊外彎、落地後再往外拐、彈得最低）；<b>往下滑＝上旋</b>（慢約兩成、過網比較高、落地彈很高，最安全，二發預設）；<b>往上滑＝跳發</b>（按鍵外圈變橘色）：從更高的點發、球速快約一成，但綠區窄約三分之一。發球條下方會顯示目前的球種。</p>
-  <p><b>鷹眼</b>：壓線附近的出界判決，線審偶爾會看錯。你的球被判出界時，上方會出現「挑戰鷹眼」，每盤 3 次，挑戰成功不扣次數。</p>
-  <p><b>重播</b>：單機模式每分結束後可以按「▶ 重播」慢動作回放。</p>
-  <p><b>摔拍／丟拍／炫耀</b>：左上角的「摔拍」「丟拍」點一下就會做（對打中按會中斷揮拍）。照職業巡迴賽的罰則，兩者都算「摔拍」違例：第一次警告、第二次罰一分、第三次罰一局（搶七中＝輸掉這個搶七），第四次<b>取消比賽資格</b>（直接輸掉比賽）。摔過的拍子框會變形，下一分會從球袋拿出新拍。<b>丟出去的拍子會留在場上</b>，要走過去站到拍子旁邊一下才會撿起來；沒撿回來不能擊球也不能發球。<b>炫耀</b>只有在你贏下一分後才會出現在右上角，隨機做三種巡迴賽常見的慶祝：Hewitt 式蹲低喊 C'mon、Nadal 式抬膝上勾拳喊 Vamos、舉手再把手放耳邊要觀眾更大聲。連線時對手看得到，AI 也會這樣做。電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
-  <button class="btn" data-go="scMenu">返回</button>
+<div class="screen" id="scHelp"><div class="card sheet help">
+  <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>操作說明</h2></div>
+  <div class="tabs" id="helpTabs"><button data-t="base">基本</button><button data-t="shot">擊球</button><button data-t="serve">發球</button><button data-t="adv">高手技</button><button data-t="rule">規則</button></div>
+  <div class="sbd">
+  <div class="tab hb" data-t="base">
+    <div><i>1</i><b>跑到球旁邊</b><p>左邊螢幕拖曳就會跑，放開就停。</p></div>
+    <div><i>2</i><b>按住擊球鍵蓄力</b><p>按越久越大力。正拍、反拍會自動選。</p></div>
+    <div><i>3</i><b>指針到綠區放開</b><p>聽「滴、滴、噹」，在「噹」的時候放開。越準越好球。</p></div>
+    <div><i>4</i><b>滑動決定打法</b><p>按住時左右滑選方向；上滑平擊、下滑切球，滑更遠是高吊和小球。</p></div>
+    <p class="tiny">電腦：WASD／方向鍵移動，J、K 或空白鍵擊球。</p>
+  </div>
+  <div class="tab hb nn" data-t="shot">
+    <div><b>上旋</b><p>手指不動。最穩，平常就用這個。</p></div>
+    <div><b>平擊</b><p>往上滑。最快，也最容易失誤。</p></div>
+    <div><b>切球</b><p>往下滑。球低又飄，被壓著打時爭取時間。</p></div>
+    <div><b>高吊</b><p>往上滑到底。對手衝到網前時用。</p></div>
+    <div><b>小球</b><p>往下滑到底。對手站很後面時用。</p></div>
+    <div><b>方向和深淺</b><p>左右滑選左右；搖桿往前打深、往後打短。</p></div>
+    <div><b>截擊和殺球</b><p>球沒落地就打是截擊，在頭頂打是殺球，會自動切換。</p></div>
+    <div><b>超級重擊</b><p>氣勢過半後，蓄滿再按住半秒，或先點紅色「超級」鍵。打到就一定在界內。</p></div>
+    <p class="tiny">電腦：按住時加按 U 高吊、N 切球、M 小球、H 平擊。</p>
+  </div>
+  <div class="tab hb nn" data-t="serve">
+    <div><b>① 站位</b><p>拋球前，用搖桿沿著底線移動。</p></div>
+    <div><b>② 拋球</b><p>按住擊球鍵。一直不放，就會接住重拋。</p></div>
+    <div><b>③ 瞄準</b><p>按著時，搖桿左右選方向、上下選深淺。</p></div>
+    <div><b>④ 擊球</b><p>到綠區放開。太早球慢，太晚容易失誤。</p></div>
+    <div><b>球種</b><p>按住時滑動：不滑是平擊；左右是切削，往外拐；往下是上旋，最安全。</p></div>
+    <div><b>跳發</b><p>按住時往上滑。球更快，但綠區比較窄。</p></div>
+    <div><b>下手發球</b><p>點藍色「下手」鍵。對手站很後面時，可以偷一分。</p></div>
+    <div><b>第二發</b><p>預設上旋。再失誤就丟一分。</p></div>
+  </div>
+  <div class="tab hb nn" data-t="adv">
+    <div><b>跳殺</b><p>球在頭頂時蓄滿再放開，會跳起來殺，更高更陡。</p></div>
+    <div><b>胯下球</b><p>被高吊越過頭頂時往回追，等球彈起、在身前低處再按。</p></div>
+    <div><b>跨步</b><p>球差一點搆不到時，會自動跨一大步。</p></div>
+    <div><b>飛撲</b><p>再遠一點、球不高時會飛撲。救得到，但要一秒多才爬得起來。</p></div>
+    <div><b>滑步</b><p>紅土和草地上跑得快時會滑步，搆得比較遠。</p></div>
+    <div><b>騙對手</b><p>一直打同一邊會被看穿；突然換方向，對手會踩錯腳。</p></div>
+  </div>
+  <div class="tab hb nn" data-t="rule">
+    <div><b>鷹眼</b><p>覺得線審看錯，就點上方的「挑戰鷹眼」。每盤 3 次，挑戰成功不扣。</p></div>
+    <div><b>重播</b><p>單機時，每分結束後可以點「重播」看慢動作。</p></div>
+    <div><b>摔拍、丟拍</b><p>得失分後左上角會出現。第 1 次警告、第 2 次罰一分、第 3 次罰一局、第 4 次輸掉比賽。</p></div>
+    <div><b>撿拍子</b><p>丟出去的拍子要走過去撿，沒撿回來不能擊球和發球。</p></div>
+    <div><b>炫耀</b><p>贏下一分後，右上角會出現。</p></div>
+    <div><b>出怪事</b><p>暫停時點「回報怪畫面」，會存下最近 10 秒。</p></div>
+    <p class="tiny">電腦：Y 摔拍、G 丟拍、T 炫耀。</p>
+  </div>
+  </div>
 </div></div>
 
-<div class="screen" id="scPause"><div class="card">
-  <h2 id="pauseTitle">暫停</h2>
-  <div id="pauseStats"></div>
-  <button class="btn pri" id="resume">繼續</button>
-  <button class="btn" id="clipOpen">回報剛剛的畫面</button>
+<div class="screen" id="scPause"><div class="card two2">
+  <div class="eL">
+    <h2 id="pauseTitle">暫停</h2>
+    <button class="btn pri" id="resume">繼續</button>
+    <div class="row"><button class="btn" data-go="scSet">設定</button><button class="btn" data-go="scHelp">操作說明</button></div>
+    <div class="row"><button class="btn" id="clipOpen">回報怪畫面</button><button class="btn" id="quit">離開比賽</button></div>
+  </div>
+  <div class="eR">
+    <div id="pauseStats"></div>
   <div id="clipTags" style="display:none">
     <div class="tiny" style="margin:4px 0 6px">哪裡怪？點一下就會存下最近 10 秒</div>
     <div class="seg clipSeg"><button data-c="pose">動作怪</button><button data-c="clip">穿模</button><button data-c="ball">球怪</button><button data-c="call">判決怪</button></div>
     <div class="seg clipSeg" style="margin-top:4px"><button data-c="input">按了沒反應</button><button data-c="lag">卡頓</button><button data-c="ai">AI 怪</button><button data-c="other">其他</button></div>
   </div>
   <div class="tiny" id="clipMsg" style="text-align:center"></div>
-  <button class="btn" id="quit">離開比賽</button>
+  </div>
 </div></div>
 
-<div class="screen" id="scEnd"><div class="card" style="text-align:center">
-  <h2 id="endTitle">比賽結束</h2>
-  <div id="endScore" style="font-size:22px;font-weight:700;margin:8px 0 6px;font-variant-numeric:tabular-nums"></div>
-  <div id="endCareer"></div>
-  <div id="endTable"></div>
-  <div id="endStats" class="tiny" style="margin-bottom:8px"></div>
-  <div class="tiny" style="margin-bottom:4px">這場感覺？（給開發者參考）</div>
-  <div class="seg" id="endFeel" style="margin-bottom:10px"><button data-v="hard">太難</button><button data-v="ok">剛好</button><button data-v="easy">太簡單</button><button data-v="bug">有怪事</button></div>
-  <button class="btn pri" id="again">再來一場</button>
-  <button class="btn" id="endQuit">回主選單</button>
-  <div class="status" id="endStatus"></div>
-  <div class="tiny" id="endH2H" style="text-align:center"></div>
+<div class="screen" id="scEnd"><div class="card">
+  <div class="eL">
+    <h2 id="endTitle">比賽結束</h2>
+    <div id="endScore"></div>
+    <div class="status" id="endStatus"></div>
+    <div class="tiny" id="endH2H"></div>
+    <button class="btn pri" id="again">再來一場</button>
+    <button class="btn" id="endQuit">回主選單</button>
+  </div>
+  <div class="eR">
+    <div id="endCareer"></div>
+    <div id="endTable"></div>
+    <div id="endStats" class="tiny"></div>
+    <div class="feel"><span class="tiny">這場感覺？</span><div class="seg" id="endFeel"><button data-v="hard">太難</button><button data-v="ok">剛好</button><button data-v="easy">太簡單</button><button data-v="bug">有怪事</button></div></div>
+  </div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -696,17 +745,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=83';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=83';
-import { Post } from './js/post.js?v=83';
-import { swingFoot } from './js/gait.js?v=83';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=83';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=83';
-import { createCareer } from './js/career.js?v=83';
-import { createDrills, COACH } from './js/drills.js?v=83';
-import { Sound } from './js/audio.js?v=83';
-import { createShow } from './js/show.js?v=83';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=83';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=84';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=84';
+import { Post } from './js/post.js?v=84';
+import { swingFoot } from './js/gait.js?v=84';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=84';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=84';
+import { createCareer } from './js/career.js?v=84';
+import { createDrills, COACH } from './js/drills.js?v=84';
+import { Sound } from './js/audio.js?v=84';
+import { createShow } from './js/show.js?v=84';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=84';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -1555,7 +1604,8 @@ function predictLanding() {
 }
 
 /* ================= PLAYERS / SWINGS ================= */
-function swingSlow(p) { if (p.emo) return p.emo.k === 'tnt' ? 0.45 : 0.15; if (p.chg) return 0.6; if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
+function swingSlow(p) { if (p.emo) return p.emo.k === 'tnt' ? 0.45 : 0.15; if (p.chg) return lerp(1, 0.6, clamp(p.chg.t / 0.28, 0, 1));      // eases into the shot instead of braking at the press
+  if (p.lg && p.lg.t < 0.5) return 0.3; const w = p.sw; return w && (!w.hit || w.t - w.th < 0.16) ? 0.55 : 1; }
 function movePlayer(p, mx, my, speed, dt) {
   if (p.down) { p.mvx = p.mvz = 0; return; }
   if (p.jp) { stepMove(p, p.mvx || 0, p.mvz || 0, dt); return; }      // in the air: carried by the take-off
@@ -1852,7 +1902,12 @@ function screenAngle(b) {
   const a = proj(b.x, b.y, b.z), q = proj(b.x + b.vx * 0.05, b.y + b.vy * 0.05, b.z + b.vz * 0.05);
   return { ang: Math.atan2(q.y - a.y, q.x - a.x), dx: q.x - a.x, dy: q.y - a.y };
 }
+// the reminders beside the buttons fade away once you have played a little
+const learnt = { hit: +store.get('nHit', 0), sv: +store.get('nSv', 0) };
+if (learnt.hit >= 25) $('#swHint').classList.add('off');
+function learn(k, key, max) { if (learnt[k] < max) store.set(key, ++learnt[k]); if (k === 'hit') $('#swHint').classList.toggle('off', learnt.hit >= max); }
 function hitFeedback(p, type, cls, mine, c) {
+  if (mine && !S.bot) learn('hit', 'nHit', 25);
   const b = S.ball; c = c || 0;
   { const pl = S.pals && S.pals[p.mi ?? p.i]; if (pl && pl.fig === 'cat') sfx.meow(p.i === S.local ? 1 : 0.6); }   // a cat meows when it hits
   p.cHit = { x: b.x, y: b.y, z: b.z, t: S.time };
@@ -2120,7 +2175,7 @@ function roundV(v) { return { hv: r3(num(v.heavy, 0)), lb: v.lob ? 1 : 0, un: v.
 
 /* ---- 2K-style serve ---- */
 function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
-function serveHold() { if (L.meterOn || (S.players[S.local].sw && S.players[S.local].sw.un)) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; L.svKind = ''; sfx.toss(); }
+function serveHold() { if (L.meterOn || (S.players[S.local].sw && S.players[S.local].sw.un)) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; L.svKind = ''; learn('sv', 'nSv', 16); sfx.toss(); }
 function serveRelease() {
   if (!L.meterOn || !S) return;
   const v = meterVal(); L.meterOn = false;
@@ -2179,11 +2234,12 @@ function updateLocal(dt) {
     else { L.meterT += dt; p.toss = Math.min(1, L.meterT / METER_T); if (L.meterT >= METER_CATCH) serveCatch(); }
   } else if (!(p.sw && p.sw.serve)) p.toss = 0;
   if (Math.hypot(input.mx, input.my) < 0.15 && !p.rkG && autoWalk(p, dt)) return;
+  const rv = runVec();
   if (S.phase === 'serveReady' && srvP() === p) {
     // before the toss you can walk along the baseline; once the button is held the stick aims instead
-    if (p.rkG) movePlayer(p, input.mx, input.my, PLAYER_SPEED * 0.8, dt);
-    else if (!L.meterOn && !(p.sw && p.sw.serve) && !(p.toss > 0)) { movePlayer(p, input.mx, input.my, PLAYER_SPEED * 0.55, dt); clampServer(p); }
-  } else if (!serverLocked(p) || p.rkG) movePlayer(p, input.mx, input.my, PLAYER_SPEED * (1 + 0.012 * perk('speed')), dt);
+    if (p.rkG) movePlayer(p, rv.x, rv.y, PLAYER_SPEED * 0.8, dt);
+    else if (!L.meterOn && !(p.sw && p.sw.serve) && !(p.toss > 0)) { movePlayer(p, rv.x, rv.y, PLAYER_SPEED * 0.55, dt); clampServer(p); }
+  } else if (!serverLocked(p) || p.rkG) movePlayer(p, rv.x, rv.y, PLAYER_SPEED * (1 + 0.012 * perk('speed')), dt);
 }
 
 /* ---------------- AI ---------------- */
@@ -3915,7 +3971,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v83';
+const VERSION_TAG = 'v84';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5240,7 +5296,7 @@ function updateCamera(dt) {
     let hgt = 3.3 + 1.0 * CAM.far, back = 5.6 + 1.3 * CAM.far, look = 5.5 + 2.2 * CAM.far;
     if (S.phase === 'serveReady') { if (iServe()) { hgt = 2.9; back = 5.0; } else { hgt = 3.9; back = 6.6; look = 8; } }
     want.pos.set(me.x * 0.8, hgt, mz + side * back);
-    want.tgt.set(me.x * 0.45, 0.7, mz * 0.15 - side * look);
+    want.tgt.set(me.x * 0.45, S.phase === 'serveReady' && iServe() ? -0.5 : 0.7, mz * 0.15 - side * look);      // serving: the whole body in the picture, feet included
     want.fov = clamp(50 * (1.9 / Math.max(1.2, W / Math.max(1, H))) ** 0.35, 44, 58); rate = 5;
   } else if (S.phase === 'serveReady' && !L.hawk) {
     want.pos.lerp(V3(0, 7.2, side * (HL + 9)), 0.12); want.fov *= 0.98;
@@ -5258,7 +5314,7 @@ function updateCamera(dt) {
   CAM.cur.pos.lerp(want.pos, k); CAM.cur.tgt.lerp(want.tgt, k); CAM.cur.fov += (want.fov - CAM.cur.fov) * k;
   camera.position.copy(CAM.cur.pos); camera.position.x = -camera.position.x;
   // shake / kick
-  if (L.shake > 0) { L.shake = Math.max(0, L.shake - dt); const a = L.shake * 0.5; camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }
+  if (L.shake > 0) { L.shake = Math.max(0, L.shake - dt); const a = L.shake * 0.28, q = performance.now() * 0.001; camera.position.x += Math.sin(q * 57) * a; camera.position.y += Math.sin(q * 69 + 1) * a; }      // a swing that dies out, not noise
   if (L.kick && L.kick.t > 0) { L.kick.t -= dt; const q = Math.max(0, L.kick.t / L.kick.T); camera.position.x -= L.kick.dx * q * q * 0.012 * -side; camera.position.y -= L.kick.dy * q * q * 0.012; }
   camera.lookAt(-CAM.cur.tgt.x, CAM.cur.tgt.y, CAM.cur.tgt.z);
   let fovW = CAM.cur.fov;
@@ -5495,6 +5551,7 @@ function drawFX(c, dt) {
     }
     const k = q.t / T, sc = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.55 : 1.15 - Math.min(0.15, (q.t - 0.12) * 0.6);
     const y = y0 - rise * ease(k);
+    if (L.msg && !q.side && y > H * 0.17 && y < H * 0.46 && Math.abs(x - W / 2) < W * 0.3) continue;      // the banner is there
     c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.textAlign = 'center';
     c.font = `900 ${Math.round(fs * sc)}px system-ui,sans-serif`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)';
     c.strokeText(q.a, x, y); c.fillStyle = q.col; c.fillText(q.a, x, y);
@@ -5533,11 +5590,11 @@ function drawTimingMeter(c, me, frozen) {
 }
 function drawStatsCard(c, a) {
   const st = S.st, w = 300, rowH = 17, rows = [
-    ['得分', 'pts'], ['致勝球', 'win'], ['失誤', 'err'], ['ACE', 'ace'], ['雙發失誤', 'df'],
+    ['得分', 'pts'], ['致勝球', 'win'], ['失誤', 'err'],      // short: the player stays in view, the whole table is in the pause menu
     ['一發進球率', o => o.fs ? Math.round(o.fsIn / o.fs * 100) + '%' : '-'], ['最快球速', o => o.max ? o.max + ' km/h' : '-']];
-  const h = 34 + rows.length * rowH + 20, x = W / 2 - w / 2, y = clamp(H * 0.38, 70, H - h - 10);
+  const h = 30 + rows.length * rowH, x = W / 2 - w / 2, y = clamp(H * 0.43, 70, H - h - 8);
   c.save(); c.globalAlpha = a; c.textBaseline = 'middle';
-  c.fillStyle = 'rgba(6,14,11,.9)'; roundRect(c, x, y, w, h, 12); c.fill();
+  c.fillStyle = 'rgba(9,14,32,.9)'; roundRect(c, x, y, w, h, 12); c.fill();
   c.strokeStyle = 'rgba(216,239,58,.4)'; c.lineWidth = 1; c.stroke();
   c.font = '800 13px system-ui,sans-serif'; c.fillStyle = '#d8ef3a';
   c.textAlign = 'left'; c.fillText('比賽統計', x + 12, y + 16);
@@ -5549,7 +5606,6 @@ function drawStatsCard(c, a) {
     c.fillStyle = '#fff'; c.textAlign = 'center';
     for (let k = 0; k < 2; k++) c.fillText(String(typeof r[1] === 'function' ? r[1](st[k]) : st[k][r[1]]), x + w * (k ? 0.84 : 0.58), yy);
   });
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.textAlign = 'center'; c.fillText(`最長回合 ${S.longest} 拍`, x + w / 2, y + h - 11);
   c.restore();
 }
 function statsTable() {
@@ -5593,13 +5649,14 @@ function drawOverlay(c, dt) {
     c.fillStyle = svk === 'JUMP' ? '#ffb070' : svk === 'SLICE' ? '#7fd8ff' : svk === 'KICK' ? '#c7a6ff' : 'rgba(255,255,255,.7)'; c.fillText(svk, x + bw / 2, y + bh + 18);
     if (L.meterOn && L.meterT > METER_T * 0.98) { c.fillStyle = 'rgba(255,80,60,.9)'; c.font = '800 11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('快放!', x + bw / 2, y - 10); }
     if (L.meterRes && !L.meterOn) L.meterRes.t -= dt;
-    if (myServe && !L.meterOn) {
-      c.font = '700 13px system-ui,sans-serif'; c.textAlign = 'center';
-      const txt = `${second ? '第二發（預設上旋）· ' : ''}按住拋球、綠區放開 · 按住時 ↑滑＝跳發 ←→滑＝切削 ↓滑＝上旋`;
-      const tw = c.measureText(txt).width + 18;
-      c.fillStyle = 'rgba(9,21,31,.72)'; roundRect(c, W / 2 - tw / 2, H - 46, tw, 26, 13); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke();
-      c.fillStyle = '#fff'; c.fillText(txt, W / 2, H - 28);
+    // how to serve: at the top, away from the player, and only for the first few serves
+    if (myServe && !L.meterOn && !L.msg && !L.statCard) {
+      const ln = learnt.sv < 16 ? [(second ? '第二發 · ' : '') + '按住拋球，綠區放開', '按住時滑動：↑跳發　←→切削　↓上旋'] : second ? ['第二發'] : [];
+      if (ln.length) {
+        c.textAlign = 'center'; c.font = '700 13px system-ui,sans-serif'; const tw = Math.max(...ln.map(t => c.measureText(t).width)) + 30, y1 = Math.max(44, H * 0.115), th = 10 + ln.length * 19;
+        c.fillStyle = 'rgba(9,14,32,.72)'; roundRect(c, W / 2 - tw / 2, y1, tw, th, 13); c.fill();
+        ln.forEach((t, i) => { c.fillStyle = i ? 'rgba(255,255,255,.72)' : '#fff'; c.fillText(t, W / 2, y1 + 19 + i * 19); });
+      }
     }
   }
   if (settings.meter === '1') {
@@ -5644,7 +5701,7 @@ function drawOverlay(c, dt) {
       c.font = `italic 900 ${fs}px system-ui,sans-serif`;
       const bw = c.measureText(L.msg.a).width + fs * 2.4, x0 = W / 2 - bw / 2, sx = (1 - ease(clamp((2.0 - L.msg.t) / 0.2, 0, 1))) * -60;
       const para = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + sl, y); c.lineTo(x + w + sl, y); c.lineTo(x + w - sl, y + h); c.lineTo(x - sl, y + h); c.closePath(); c.fill(); };
-      para(x0 + sx, y0 - fs * 1.05, bw, fs * 1.5, 'rgba(10,36,26,.9)');
+      para(x0 + sx, y0 - fs * 1.05, bw, fs * 1.5, 'rgba(9,14,32,.9)');
       para(x0 + sx - fs * 0.5, y0 - fs * 1.05, fs * 0.35, fs * 1.5, '#d8ef3a');
       c.fillStyle = '#fff'; c.fillText(L.msg.a, W / 2 + sx, y0);
       if (L.msg.b) {
@@ -6273,7 +6330,7 @@ function renderTour() {
     box.appendChild(r);
   });
   const tr = trophies();
-  $('#tourInfo').textContent = `${TOUR_EV[tourEv]} · 每場短盤 · ${t.champ ? '你是這屆冠軍！🏆 ' : t.done ? `止步${TOUR_RD[t.res.length - 1]}。` : ''}獎盃：硬地 ${tr.hard}・紅土 ${tr.clay}・草地 ${tr.grass}${tr.hard + tr.clay + tr.grass ? '（已解鎖金色球衣）' : '（拿到第一座獎盃可解鎖金色球衣）'}`;
+  $('#tourInfo').textContent = `${TOUR_EV[tourEv]} · 每場短盤 · ${t.champ ? '你是這屆冠軍！' : t.done ? `止步${TOUR_RD[t.res.length - 1]}。` : ''}獎盃：硬地 ${tr.hard}・紅土 ${tr.clay}・草地 ${tr.grass}${tr.hard + tr.clay + tr.grass ? '（已解鎖金色球衣）' : '（拿到第一座獎盃可解鎖金色球衣）'}`;
   $('#tourGo').textContent = t.done ? '重新報名' : `開始${TOUR_RD[t.round]}`;
 }
 function startTourMatch() {
@@ -6291,7 +6348,7 @@ function tourAfter(won) {
   t.res[t.round] = { w: won, sc };
   let msg;
   if (!won) { t.done = true; msg = `止步${TOUR_RD[t.round]}。`; }
-  else if (t.round === 3) { t.done = true; t.champ = true; const tr = trophies(); tr[ev]++; store.set('trophies', tr); unlockGold(); msg = `🏆 ${TOUR_EV[ev]}冠軍！`; sfx.crowd && sfx.crowd(1.2); }
+  else if (t.round === 3) { t.done = true; t.champ = true; const tr = trophies(); tr[ev]++; store.set('trophies', tr); unlockGold(); msg = `${TOUR_EV[ev]}冠軍！`; sfx.crowd && sfx.crowd(1.2); }
   else { t.round++; msg = `晉級${TOUR_RD[t.round]}！下一位對手：${t.opps[t.round].name}`; }
   store.set('tour_' + ev, t);
   return { msg, again: t.done ? '回到錦標賽' : `下一輪：${TOUR_RD[t.round]}` };
@@ -6301,7 +6358,7 @@ function unlockGold() {
   const sw = document.querySelector('.sw[data-look="shirt"]'); if (sw) { const b = document.createElement('button'); b.dataset.v = g; b.style.background = g; b.setAttribute('aria-label', '金色（冠軍）'); sw.appendChild(b); }
 }
 function windSeed() { return settings.wind === '1' ? ((Math.random() * 4294967295) >>> 0) || 1 : 0; }
-const career = createCareer({ $, store, settings, LOOK_OPTS, STYLES, FORMATS, windSeed, newOb, show: id => show(id), click: () => sfx.init(),
+const career = createCareer({ ask: (a, b, c) => ask(a, b, c), $, store, settings, LOOK_OPTS, STYLES, FORMATS, windSeed, newOb, show: id => show(id), click: () => sfx.init(),
   fixLooks: l => { const a = sanitizeLook(l, LOOK_DEF); if (colDist(myLook.shirt, a.shirt) < 90) { const alt = a.trim && colDist(myLook.shirt, a.trim) > 130 ? a.trim : contrastLook(myLook).shirt; a.trim = a.shirt; a.shirt = alt; } return [myLook, a]; },
   stageLook: q => { stage.alt = q; }, onTitle: s => { const tr = trophies(); tr[s]++; store.set('trophies', tr); unlockGold(); }, versus: showVersus });
 let vsCfg = null;
@@ -6352,11 +6409,11 @@ function startAI() {
   let mimic = null;
   if (style === 'mimic') {
     const pf = mimicProfile();
-    if (!pf) { alert('還沒有足夠的連線對戰紀錄（至少要有對手 40 拍）。先和同學連線打一場吧！這次改用全能型。'); style = 'all'; }
+    if (!pf) { style = 'all'; }
     else mimic = mimicStyle(pf);
   }
   newMatch({ mode: 'ai', diff: settings.diff, style, mimic, doubles: settings.doubles === '1', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(),
-    names: [settings.name, `AI·${mimic ? mimic.name : STYLES[style].name}·${d.name}`], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
+    names: [settings.name, mimic ? `AI·${mimic.name}·${d.name}` : TOUR_NAMES[Math.floor(Math.random() * TOUR_NAMES.length)]], looks: [myLook, style === 'leg' ? legendOpp(myLook) : contrastLook(myLook)] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
 function startHost() {
@@ -6395,7 +6452,7 @@ function endMatch() {
   LG.end(S.score.winner); rzClear();
   const sc = S.score, w = sc.winner;
   if (S.cfg.mode === 'host') Net.send({ t: 'end', w });
-  $('#endTitle').textContent = w === S.local ? (S.cfg.coop ? '你們贏了！🎾' : '你贏了！🎾') : `${pname(w)} 獲勝`;
+  $('#endTitle').textContent = w === S.local ? (S.cfg.coop ? '你們贏了！' : '你贏了！') : `${pname(w)} 獲勝`;
   $('#endScore').textContent = sc.sets.map(s => `${s[0]}-${s[1]}${s[2] != null ? `(${s[2]})` : ''}`).join('　');
   const st = L.stats;
   $('#endStats').textContent = st ? `你的擊球：完美 ${st.perfect}・好球 ${st.good}・勉強 ${st.poor}・揮空 ${st.miss}（選錯邊 ${st.wrong}）　ACE ${st.aces}　最快發球 ${st.fastest} km/h` : '';
@@ -6432,8 +6489,24 @@ function tryFullscreen() {
 /* ================= UI WIRING ================= */
 // layout: in the two-column pages every label travels with its control; the help text flows in columns
 document.querySelectorAll('.card.wide label.f').forEach(l => { const n = l.nextElementSibling; if (!n) return; const f = document.createElement('div'); f.className = 'field'; l.before(f); f.append(l, n); });
-{ const h = document.querySelector('.card.help'); if (h) { const c = document.createElement('div'); c.className = 'cols'; h.querySelector('h2').after(c); h.querySelectorAll(':scope > p').forEach(p => c.appendChild(p)); } }
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { sfx.init(); show(b.dataset.go); onlineStatus(''); }));
+// a page leads back to where it was opened (menu, settings, practice or the pause menu)
+const backTo = {};
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { sfx.init(); const from = stage.scr, to = b.classList.contains('bkb') && b.dataset.go === 'scMenu' && backTo[stage.scr] ? backTo[stage.scr] : b.dataset.go; if (!b.classList.contains('bkb')) backTo[to] = from; show(S && to === 'scMenu' ? 'scPause' : to); onlineStatus(''); }));
+// a question in the game's own style instead of the browser's grey box
+function ask(text, yes, cb) { const d = $('#ask'); d.querySelector('p').textContent = text; $('#askYes').textContent = yes; $('#askYes').onclick = () => { d.classList.remove('on'); cb(); }; $('#askNo').onclick = () => d.classList.remove('on'); d.classList.add('on'); }
+const pageTabs = (bar, page, first) => { const go = t => { document.querySelectorAll(`${bar} button`).forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll(`${page} .tab`).forEach(d => d.classList.toggle('on', d.dataset.t === t)); const q = $(`${page} .sbd`); if (q) q.scrollTop = 0; }; $(bar).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.t) go(b.dataset.t); }); go(first); };
+document.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { if (d.open) d.scrollIntoView({ block: 'end', behavior: 'smooth' }); }));
+pageTabs('#setTabs', '#scSet', 'play'); pageTabs('#helpTabs', '#scHelp', 'base');
+// one line under the choices says what the last one you touched does
+const OPT_HINT = { diff: { easy: '對手慢、失誤多，適合剛開始。', normal: '對手會調動你，也會失誤。', hard: '球快、角度大、很少失誤。', auto: '你連續得分對手會變強，連續失分會變弱。' }, surface: { hard: '彈跳高度中等，速度中等。', clay: '球變慢、彈得高，回合比較長，可以滑步。', grass: '球快、彈得低，發球和上網有利。' }, format: { fast4: '先拿 4 局，平常打剛剛好。', one: '先拿 6 局，一盤決勝。', bo3: '正式比賽，最久。', tb7: '先拿 7 分，最快打完。', tb10: '先拿 10 分，下課時間打得完。' }, doubles: { 0: '一對一。', 1: '你和電腦隊友，對兩個電腦。' },
+  style: { rand: '每場換一種打法。', base: '重上旋、很穩，長回合。', net: '發球上網、截擊。', big: '發球又重又快，但失誤多。', all: '什麼都會一點。', leg: '單手反拍、節奏變化多。', mimic: '照你和同學連線時記下的習慣打。' }, wind: { 0: '沒有風。', 1: '每兩局換一次風向，球會飄。' }, party: { none: '正式規則。', fast: '每一球快約三成。', big: '球變大、變慢，比較好打。', super: '不用氣勢就能打超級重擊，對手也一樣。' } };
+const optName = k => { const b = document.querySelector(`.seg[data-key=${k}] button.on`); return b ? b.textContent : ''; };
+function optSync(key) {
+  const h = $('#aiHint'); if (h && key === 'style' && settings.style === 'mimic' && !mimicProfile()) h.textContent = '還沒有同學的紀錄：先連線打一場（對手滿 40 拍）。現在會用全能型。';
+  else if (h) h.textContent = key && OPT_HINT[key] && OPT_HINT[key][settings[key]] ? OPT_HINT[key][settings[key]] : OPT_HINT.diff[settings.diff] || '';
+  const extra = ks => ks.filter(([k, d]) => String(settings[k]) !== d).map(([k]) => optName(k)).join('・'); $('#aiMore').textContent = extra([['style', 'rand'], ['wind', '0'], ['party', 'none']]); $('#onMore').textContent = extra([['series', '1'], ['wind', '0'], ['party', 'none']]); $('#netNow').textContent = settings.net === 'p2p' ? 'P2P 直連' : '伺服器';
+  const co = String(settings.coop) === '1'; document.querySelectorAll('.coopOnly').forEach(e => e.style.display = co ? '' : 'none'); document.querySelectorAll('.vsOnly').forEach(e => e.style.display = co ? 'none' : '');
+}
 function applyLayout() {
   document.documentElement.style.setProperty('--bs', { s: 0.85, m: 1, l: 1.2 }[settings.bsize] || 1);
   document.body.classList.toggle('mirror', settings.layout === 'mir');
@@ -6448,11 +6521,11 @@ function syncSegs() {
   $('#netHint').textContent = settings.net === 'p2p'
     ? 'P2P：兩支手機直接相連，延遲最低。配對時會用到免費公用配對服務；部分校園 Wi-Fi／行動網路可能連不上。雙方必須選同一種方式。'
     : (settings.ws ? '伺服器：經過你架的備援伺服器轉送，較穩但多一點延遲。雙方必須選同一種方式。' : '伺服器模式還沒設定網址，請先到「設定」填入。');
-  applyLayout();
+  applyLayout(); optSync(syncSegs.key); syncSegs.key = null;
 }
 document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  settings[seg.dataset.key] = b.dataset.v; store.set(seg.dataset.key, b.dataset.v); syncSegs();
+  settings[seg.dataset.key] = b.dataset.v; store.set(seg.dataset.key, b.dataset.v); syncSegs.key = seg.dataset.key; syncSegs();
   if (seg.dataset.key === 'gfx') gfxMode(); if (seg.dataset.key === 'music') { sfx.init(); if (SND.ac) SND.play(); }
   if (seg.dataset.key === 'light') applyLighting();
   if (seg.dataset.key === 'surface' && !S) { buildCourt(settings.surface); updateScoreboardTex(); }
@@ -6497,24 +6570,24 @@ function stagePose(P, p, t0, di, dt) {
   const cd = contactDecals[di]; cd.visible = true; cd.position.set(p.x, 0.012, p.z); cd.scale.set(0.95, 0.76, 1); cd.material.opacity = 1;
 }
 function stageCam(want) {
-  const wide = W / Math.max(1, H) > 1.2, p = stage.p || { x: 0, z: 6.4 }, ge = stage.scr === 'scGear', car = stage.scr === 'scCareer' || ge, look = stage.scr === 'scLook' || car, t = CAM.t;
+  const wide = W / Math.max(1, H) > 1.2, p = stage.p || { x: 0, z: 6.4 }, ge = stage.scr === 'scGear', car = ['scCareer', 'scAI', 'scSet', 'scTour'].includes(stage.scr) || ge, look = stage.scr === 'scLook' || car, t = CAM.t;
   if (wide && ge && (stage.focus === 'rk' || stage.focus === 'sho')) { const y = stage.yaw, fx = Math.sin(y), fz = -Math.cos(y), lo = stage.focus === 'sho', d = lo ? 2.1 : 2.3, h = lo ? 0.16 : 0.62, sh = lo ? 0.36 : 0.16; want.pos.set(p.x + fx * d, h + (lo ? 0.5 : 0.35), p.z + fz * d); want.tgt.set(p.x - fz * sh, h, p.z + fx * sh); want.fov = 30; return 5; }
   if (wide && stage.scr === 'scVs') { const a = Math.sin(t * 1.2) * 0.12; want.pos.set(Math.sin(a) * 4.4, 1.25, p.z - Math.cos(a) * 4.4); want.tgt.set(0, 1.12, p.z); want.fov = 30; return 3; }
   if (!wide || !(look || stage.scr === 'scMenu')) { const a = 2.7 + Math.sin(t * 0.7) * 0.5; want.pos.set(Math.sin(a) * 15, 5.2, Math.cos(a) * 19); want.tgt.set(0, 3.2, 0); want.fov = 46; return 1.2; }
-  const yaw = look ? stage.yaw : 0.42 + Math.sin(t * 1.6) * 0.10, d = car ? 4.7 : look ? 4.3 : 4.9, fx = Math.sin(yaw), fz = -Math.cos(yaw), sh = car ? 0.98 : look ? 0.74 : 0.16;
+  const yaw = look ? stage.yaw : 0.42 + Math.sin(t * 1.6) * 0.10, d = car ? 4.7 : look ? 4.3 : 4.4, fx = Math.sin(yaw), fz = -Math.cos(yaw), sh = car ? 1.22 : look ? 0.74 : 0.16;
   want.pos.set(p.x + fx * d, look ? 1.35 : 1.15, p.z + fz * d); want.tgt.set(p.x - fz * sh, look ? 1.02 : 1.06, p.z + fx * sh); want.fov = look ? 30 : 30; return look ? 6 : 2.2;
 }
 addEventListener('pointermove', e => { if ((stage.scr === 'scLook' || stage.scr === 'scCareer' || stage.scr === 'scGear') && !S && e.buttons && !(e.target.closest && e.target.closest('.card'))) stage.yaw -= e.movementX * 0.012; });
 $('#inName').value = settings.name;
 $('#inName').addEventListener('input', e => { settings.name = e.target.value.trim().slice(0, 12) || '玩家'; store.set('name', settings.name); });
 $('#inWs').value = settings.ws || '';
-$('#saveSet').addEventListener('click', () => { settings.ws = $('#inWs').value.trim(); store.set('ws', settings.ws); syncSegs(); show('scMenu'); });
+$('#saveSet').addEventListener('click', () => { settings.ws = $('#inWs').value.trim(); store.set('ws', settings.ws); syncSegs(); $('#saveSet').textContent = '已儲存'; setTimeout(() => { $('#saveSet').textContent = '儲存'; }, 1200); });
 $('#vsGo').addEventListener('click', () => { sfx.init(); startVersus(); });
 $('#vsBack').addEventListener('click', () => show('scCareer'));
 $('#goAI').addEventListener('click', () => { sfx.init(); startAI(); });
 $('#tourPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tourEv = b.dataset.v; store.set('tourEv', tourEv); renderTour(); });
 $('#tourGo').addEventListener('click', () => { sfx.init(); const t = tourGet(tourEv); if (t && t.done) { tourNew(tourEv); renderTour(); return; } startTourMatch(); });
-$('#tourReset').addEventListener('click', () => { if (confirm('放棄這次錦標賽，重新抽籤？')) { tourNew(tourEv); renderTour(); } });
+$('#tourReset').addEventListener('click', () => { ask('放棄這次錦標賽，重新抽籤？', '重新抽籤', () => { tourNew(tourEv); renderTour(); }); });
 { const tr = trophies(); if (tr.hard + tr.clay + tr.grass) unlockGold(); tourTile(); }
 $('#goHost').addEventListener('click', () => { sfx.init(); hostRoom(); });
 $('#goJoin').addEventListener('click', () => { sfx.init(); if ($('#inCode').value.length < 4) return openKeypad(); joinRoom($('#inCode').value); });
@@ -6534,10 +6607,11 @@ $('#pauseBtn').addEventListener('click', () => {
   if (!S) return;
   if (S.cfg.mode === 'ai') { L.paused = true; $('#pauseTitle').textContent = '暫停'; $('#resume').textContent = '繼續'; }
   else { $('#pauseTitle').textContent = '選單（連線中，比賽不會暫停）'; $('#resume').textContent = '回到比賽'; }
-  L.meterOn = false; if (S) S.players[S.local].chg = null; $('#clipTags').style.display = 'none'; $('#clipMsg').textContent = ''; const ps = $('#pauseStats'); ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
+  L.meterOn = false; if (S) S.players[S.local].chg = null; $('#clipTags').style.display = 'none'; $('#clipMsg').textContent = ''; const ps = $('#pauseStats'); ps.style.display = ''; ps.textContent = ''; ps.appendChild(statsTable()); show('scPause');
 });
 $('#resume').addEventListener('click', () => { L.paused = false; show(null); });
-$('#quit').addEventListener('click', () => { const online = S && S.cfg.mode !== 'ai', car = S && S.cfg.career, dr = S && S.cfg.drill; exitGame(); if (online) quitNet(); show(car ? 'scCareer' : dr ? 'scDrill' : 'scMenu'); });
+function quitMatch() { const online = S && S.cfg.mode !== 'ai', car = S && S.cfg.career, dr = S && S.cfg.drill; exitGame(); if (online) quitNet(); show(car ? 'scCareer' : dr ? 'scDrill' : 'scMenu'); }
+$('#quit').addEventListener('click', () => { if (S && !L.ended && !S.cfg.drill && S.st && S.st[0].pts + S.st[1].pts > 0) ask('離開後，這場比賽不會保留。', '離開', quitMatch); else quitMatch(); });
 function rematchCheck() {
   if (!S || !L.ended || S.cfg.mode === 'ai') return;
   const base = seriesText();
@@ -6580,7 +6654,10 @@ joyZone.addEventListener('pointerdown', e => {
 joyZone.addEventListener('pointermove', e => {
   if (e.pointerId !== joyId) return;
   const r = joyZone.getBoundingClientRect(); let dx = e.clientX - r.left - joyO.x, dy = e.clientY - r.top - joyO.y;
-  const m = Math.hypot(dx, dy), R = 52; if (m > R) { dx *= R / m; dy *= R / m; }
+  const m = Math.hypot(dx, dy), R = 52, far = R * 1.2;
+  // the stick follows a thumb that goes too far, so turning back is always a short move
+  if (m > far) { joyO.x += dx * (1 - far / m); joyO.y += dy * (1 - far / m); joyBase.style.left = joyO.x + 'px'; joyBase.style.top = joyO.y + 'px'; }
+  if (m > R) { dx *= R / m; dy *= R / m; }
   joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
   input.jx = dx / R; input.jy = -dy / R; if (Math.hypot(input.jx, input.jy) < 0.12) { input.jx = 0; input.jy = 0; }
   combineInput(); e.preventDefault();
@@ -6665,6 +6742,8 @@ for (const [b, k] of [[bSmash, 'brk'], [bThrow, 'thr']]) {
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); vibrate(8); emote(k); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('down'));
 }
+// full speed is reached before the end of the stick's travel, and small pushes are small steps
+function runVec() { const m = Math.hypot(input.mx, input.my), k = m > 0.12 ? Math.min(1, (m - 0.06) / 0.72) / m : 0; return { x: input.mx * k, y: input.my * k }; }
 function combineInput() {
   const k = input.keys;
   const kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0);
@@ -6722,14 +6801,14 @@ function openData() {
       box.appendChild(b);
     });
     const del = document.createElement('button'); del.className = 'btn'; del.textContent = '刪除所有片段'; del.style.marginTop = '4px';
-    del.addEventListener('click', () => { if (confirm('刪除所有回報片段？')) { clipsSet([]); openData(); } }); box.appendChild(del);
+    del.addEventListener('click', () => { ask('刪除所有回報片段？', '刪除', () => { clipsSet([]); openData(); }); }); box.appendChild(del);
   }
 }
 $('#goData').addEventListener('click', openData);
 $('#copyData').addEventListener('click', () => copyText(packed.report || LG.report(), $('#copyData'), '複製報告'));
-$('#clearData').addEventListener('click', () => { if (confirm('清除所有比賽數據？')) { LG.clear(); openData(); } });
+$('#clearData').addEventListener('click', () => { ask('清除所有比賽數據？', '清除', () => { LG.clear(); openData(); }); });
 // pause menu: report what just happened
-$('#clipOpen').addEventListener('click', () => { const t = $('#clipTags'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; $('#clipMsg').textContent = ''; if (t.style.display === 'block') t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+$('#clipOpen').addEventListener('click', () => { const t = $('#clipTags'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; $('#clipMsg').textContent = ''; $('#pauseStats').style.display = t.style.display === 'block' ? 'none' : ''; });
 document.querySelectorAll('#clipTags button').forEach(b => b.addEventListener('click', () => {
   const n = saveClip(b.dataset.c);
   $('#clipTags').style.display = 'none';
@@ -6784,7 +6863,7 @@ function ipRestore() { const c = IP.cur, b = S.ball; b.x = c.b[0]; b.y = c.b[1];
 let rallyShown = -1;
 // the show-off button only appears right after you won a point
 function tauntAllowed() { return !!S && S.phase === 'pointOver' && S.lastW === S.local && !L.replay && !S.score.done; }
-function updateTauntBar() { const el = document.getElementById('tauntBar'); if (el) el.classList.toggle('on', tauntAllowed()); }
+function updateTauntBar() { const el = document.getElementById('tauntBar'); if (el) el.classList.toggle('on', tauntAllowed()); const em = document.getElementById('emoBar'); if (em) em.classList.toggle('on', !!S && (S.phase === 'pointOver' || S.phase === 'fault') && !L.replay && !S.score.done); }
 // what is at stake in the coming point: break / set / match point (computed on a copy of the score)
 function pointStakes(w) {
   const sc = JSON.parse(JSON.stringify(S.score)), srv = S.server, ch = S.chal && S.chal.slice();
@@ -6853,7 +6932,7 @@ function showHintAfterPoint(dt) {
 function updateRallyTag() {
   updateTauntBar(); shotHint(1 / 60); showHintAfterPoint(1 / 60);
   const el = document.getElementById('rallyTag'); if (!el) return;
-  const n = S && !L.replay && (S.phase === 'inPlay' || S.phase === 'pointOver') ? S.rally : 0;
+  const n = S && !L.replay && S.phase === 'inPlay' ? S.rally : 0;      // after the point the banner says it
   if (n === rallyShown) return; rallyShown = n;
   el.classList.toggle('on', n >= 5);
   if (n >= 5) { el.textContent = `${n} 拍`; el.style.color = n >= 15 ? '#ff7a4a' : n >= 10 ? '#ffb02e' : '#ffe14a'; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -6922,12 +7001,13 @@ function frame(now) {
   const h = 1 / 120; let alpha = 1;
   const held = !!S && !L.paused && !L.replay && holdState(dt0);
   if (S && !L.paused && !L.replay && !held) {
-    if (L.hitStop > 0) L.hitStop -= dt;
-    else { acc += dt; let n = 0; while (acc >= h && n < 12) { ipSave(); tick(h); acc -= h; n++; } if (n >= 12) acc = 0; alpha = acc / h; }
+    // the moment of a clean hit is stretched, not frozen: the ball still creeps off the strings
+    const hs = L.hitStop > 0; if (hs) L.hitStop -= dt;
+    acc += dt * (hs ? 0.14 : 1); let n = 0; while (acc >= h && n < 12) { ipSave(); tick(h); acc -= h; n++; if (!hs && L.hitStop > 0) { acc = Math.min(acc, h * 0.99); break; } } if (n >= 12) acc = 0; alpha = acc / h;
   } else IP.ok = false;
   // the crowd murmur builds as a rally gets longer (and goes quiet on a key point)
   if (S) sfx.ambient(S.phase === 'inPlay' ? (L.kp ? 0.0015 : 0.004 + Math.min(0.03, Math.max(0, S.rally - 3) * 0.0035)) : S.phase === 'serveReady' ? 0.004 : S.phase === 'hawk' ? 0.012 : 0.03);
-  const ip = !!S && !L.replay && !L.paused && L.hitStop <= 0 && ipApply(alpha);
+  const ip = !!S && !L.replay && !L.paused && ipApply(alpha);
   controlsWatchdog(dt); viewportCheck(dt);
   try { render(dt); } catch (e) { console.error(e); }
   if (ip && S && IP.cur) ipRestore();
