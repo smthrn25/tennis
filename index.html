@@ -127,6 +127,10 @@ if (CAT_ED) {
   .gbtn.nope{animation:nope .26s ease-in-out}
   #bSuper{left:calc(4px*var(--bs));bottom:calc(36px*var(--bs));width:calc(78px*var(--bs));height:calc(78px*var(--bs));display:none;
     background:radial-gradient(circle at 40% 32%,#ff9a52,#c8301a) !important;color:#fff;border:0}
+  body.bc #say{visibility:hidden}
+  #bUnder{right:calc(192px*var(--bs));bottom:calc(44px*var(--bs));width:calc(66px*var(--bs));height:calc(66px*var(--bs));display:none;background:radial-gradient(circle at 40% 32%,#6fd3ff,#1b6fb8) !important;color:#fff;border:0}
+  #bUnder.on{display:flex;animation:supIn .28s cubic-bezier(.2,1.6,.4,1)} #bUnder .lb{font-size:calc(16px*var(--bs));font-weight:900}
+  #whyTag{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:12;transform:translate(-50%,0);padding:6px 14px;border-radius:10px;background:rgba(60,18,8,.86);color:#ffd9c2;font-weight:700;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none} #whyTag.on{opacity:1}
   #bSuper .lb{font-size:calc(16px*var(--bs));font-style:italic;font-weight:900}
   #bSuper.on{display:flex;animation:supIn .28s cubic-bezier(.2,1.6,.4,1)}
   #bSuper.armed{box-shadow:0 0 0 4px #ffd23a,0 0 26px rgba(255,130,40,.95);animation:over .2s ease-in-out infinite alternate}
@@ -410,6 +414,7 @@ if (CAT_ED) {
   <div id="rallyTag"></div>
   <div id="kpTag"></div>
   <div id="hintTag"></div>
+  <div id="whyTag"></div>
   <button id="pauseBtn" aria-label="暫停">❚❚</button>
 </div>
 <div id="ctl">
@@ -419,6 +424,7 @@ if (CAT_ED) {
     <div id="swHint">按住蓄力・放開揮拍<br>←→瞄準 ↑平擊 ↑↑高吊 ↓切球 ↓↓小球</div>
     <div class="gbtn" id="bBH" style="display:none"><span class="lb">反拍</span><small>K</small></div>
     <div class="gbtn" id="bFH"><span class="lb">擊球</span><small>J</small></div>
+    <div class="gbtn" id="bUnder"><span class="lb">下手</span><small>發球</small></div>
     <div class="gbtn" id="bSuper"><span class="lb">超級</span><small>重擊</small></div>
   </div>
   <div id="emoBar">
@@ -590,7 +596,7 @@ if (CAT_ED) {
   <div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div>
   <label class="f">音樂（選單、開場、頒獎）</label>
   <div class="seg" data-key="music"><button data-v="1">開</button><button data-v="0">關</button></div>
-  <label class="f">開場、頒獎與殺球慢動作</label>
+  <label class="f">開場、頒獎、得分鏡頭與殺球慢動作</label>
   <div class="seg" data-key="cine"><button data-v="1">開</button><button data-v="0">關</button></div>
   <label class="f">震動（iPhone 的 Safari 不支援）</label>
   <div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div>
@@ -685,17 +691,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=80';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=80';
-import { Post } from './js/post.js?v=80';
-import { swingFoot } from './js/gait.js?v=80';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=80';
-import { RIVALS, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=80';
-import { createCareer } from './js/career.js?v=80';
-import { createDrills, COACH } from './js/drills.js?v=80';
-import { Sound } from './js/audio.js?v=80';
-import { createShow } from './js/show.js?v=80';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=80';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=81';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=81';
+import { Post } from './js/post.js?v=81';
+import { swingFoot } from './js/gait.js?v=81';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=81';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=81';
+import { createCareer } from './js/career.js?v=81';
+import { createDrills, COACH } from './js/drills.js?v=81';
+import { Sound } from './js/audio.js?v=81';
+import { createShow } from './js/show.js?v=81';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=81';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -890,7 +896,7 @@ function mkPlayer(i, s) {
     lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null, emo: null };
 }
 const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, max: 0 });
-function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false }; }
+function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false, ox: 0, oy: 0, oz: 0, un: 0 }; }
 
 function newMatch(cfg, firstServer) {
   const looks = catLooks(cfg.looks || [myLook, contrastLook(myLook)]);
@@ -993,7 +999,7 @@ function setupPoint() {
   for (const p of S.players) { if (p.rkBent) { p.rkBent = false; if (p.i === S.local) addPop(p, '從球袋拿出新拍', '', '#9fd3ff'); } }
   for (const p of S.players) { p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.jp = null; p.recover = 0; p.down = false; p.rbd = null; p.toss = 0; p.plan = null; p.rush = false; p.px = p.x; p.pz = p.z; p.tx = p.x; p.tz = p.z; }
   Object.assign(S.ball, mkBall());
-  S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null;
+  S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null; if (L.bc) { L.bc = null; CAM.snap = true; } L.why = null;
   S.aiServeDelay = 2.5 + Math.random() * 0.6;
   L.meterOn = false; L.trail = []; L.rec = []; L.aiChalT = 0; L.inLog = []; L.ptT0 = 0;
   if (S.cfg.mode === 'host') Net.send({ t: 'reset', p: S.players.map(p => [r3(p.x), r3(p.z)]), srv: S.server, sn: S.serveNum });
@@ -1024,18 +1030,21 @@ function serveAimPoint(i, power, mx, my) {
 const SERVE_KIND = {
   flat:  { name: '平擊', sp: 1, w: 0.15, sd: 0, riskK: 1, clear: 0 },
   slice: { name: '切削', sp: 0.86, w: -0.15, sd: 5.5, riskK: 0.85, clear: 0.05 },
+  under: { name: '下手', sp: 1, w: -0.85, sd: 3, riskK: 1, clear: 0.12 },
   kick:  { name: '上旋', sp: 0.87, w: 1.0, sd: -1.6, riskK: 0.6, clear: 0.25 }     // (the topspin term below already slows it ~8%)
 };
+const UN_BALL = [0.5, 0.62, 0.5];       // and an underarm serve
 const SV_BALL = [0.1, 2.64, 0.7];      // where a serve is struck: right, up, in front of the server
 function computeServe(i, power, mx, risk, w, my = 0, jump = false, kind = '') {
-  const p = S.players[i], K = SERVE_KIND[kind] || null;
+  const p = S.players[i], K = SERVE_KIND[kind] || null, un = kind === 'under';
   if (K) { w = K.w; risk *= K.riskK; }
   let { tx, tz } = serveAimPoint(i, power, mx, my);
   const sp = (19 + 25 * power - w * 4) * pace() * (jump ? 1.1 : 1) * (K ? K.sp : 1) * (i === S.local ? 1 + 0.011 * perk('serve') : 1);     // jump serve: hit from higher up, faster
+  if (un) tz = serveBox().zs * clamp(3.1 + (my > 0 ? 2.2 * my : 1.1 * my), 2, 5.4);      // short by nature: just over the net
   tx += randn() * risk * 0.85; tz += randn() * risk * 1.05;
-  const g = GRAV + MAG * w;
-  const bx = p.x + rightSign(p) * SV_BALL[0], by = SV_BALL[1] + (jump ? 0.38 : 0), bz = p.z + fwdSign(p) * SV_BALL[2];
-  let T = Math.hypot(tx - bx, tz - bz) / sp;
+  const g = GRAV + MAG * w, C = un ? UN_BALL : SV_BALL;
+  const bx = p.x + rightSign(p) * C[0], by = C[1] + (jump ? 0.38 : 0), bz = p.z + fwdSign(p) * C[2];
+  let T = Math.hypot(tx - bx, tz - bz) / (un ? 13.5 * pace() : sp);
   // a serve aimed into the tape is lifted a little (a slightly slower serve), unless the risk says it goes in the net
   const clear = 0.1 + (K ? K.clear : 0) - Math.abs(randn()) * risk * 0.3;
   for (let k = 0; k < 16; k++) {
@@ -1043,7 +1052,7 @@ function computeServe(i, power, mx, risk, w, my = 0, jump = false, kind = '') {
     if (!(tn > 0) || by + v.vy * tn - 0.5 * g * tn * tn >= netH(bx + v.vx * tn) + clear) break;
     T *= 1.025;
   }
-  const v = ballFrom(bx, by, bz, tx, tz, T, g); v.w = w;
+  const v = ballFrom(bx, by, bz, tx, tz, T, g); v.w = w; v.un = un ? 1 : 0;
   // sidespin: aimed so the curve brings it back onto the target (x(T) = x0 + vx T + sd T^2 / 2)
   if (K && K.sd) { v.sd = -rightSign(p) * K.sd; v.vx -= 0.5 * v.sd * T; }
   return v;
@@ -1079,7 +1088,11 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   }
   c = Math.min(c, 1);
   const g = GRAV + MAG * w;
-  const err = (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : type === 'tweener' ? 1.4 : 1) + 0.12;
+  // risk of the choice (both sides): hitting on the run, and turning a crosscourt ball down the line
+  const gs = type === 'drive' || type === 'flat' || type === 'slice', bs1 = Math.sign(b.x) || 1;
+  const runK = gs && !p.mate ? clamp(((p.mv || 0) - 3.4) / 2.8, 0, 1) : 0, dirK = gs ? clamp(b.vx * bs1 / 4, 0, 1) * clamp((tx * bs1 - 0.8) / 1.5, 0, 1) * clamp(Math.hypot(b.vx, b.vz) / 20, 0, 1) : 0;
+  p.rsk = { runK, dirK };
+  const err = (1 + 0.22 * runK + 0.2 * dirK) * (1 + 0.6 * sup) * errScale * (1 - q) * (1 + 0.7 * c) * (type === 'volley' ? 0.75 : type === 'flat' ? 1.15 : type === 'dive' ? 1.3 : type === 'tweener' ? 1.4 : 1) + 0.12;
   tx += randn() * err + (bias || 0); depth += randn() * err * 1.25;
   tx = clamp(tx, -6.5, 6.5); depth = clamp(depth, 0.6, 16);
   if (supIn) { tx = clamp(tx, -(courtW() - 0.35), courtW() - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
@@ -1094,7 +1107,12 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
     if (h >= netH(b.x + v.vx * tn) + netMargin) break;
     T += 0.035;
   }
-  const v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; v.heavy = sup; v.lob = type === 'lob' ? 1 : 0; return v;
+  let v = ballFrom(b.x, b.y, b.z, tx, tz, T, g); v.w = w; v.heavy = sup; v.lob = type === 'lob' ? 1 : 0;
+  if (supIn && (WIND.x || WIND.z)) for (let k = 0, ax = tx, az = tz; k < 3; k++) {   // the wind must not carry it out either
+    const o = Object.assign({ sd: 0, bnc: false, pk: v.y }, v); let t = 0; while (t < 3 && !simStep(o, 1 / 120)) t += 1 / 120;
+    ax += tx - o.x; az += tz - o.z; v = Object.assign(ballFrom(b.x, b.y, b.z, ax, az, T, g), { w, heavy: sup, lob: 0 });
+  }
+  return v;
 }
 function canHit(p) {
   const b = S.ball;
@@ -1117,7 +1135,8 @@ function applyHitBall(i, v, isServe) {
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
   b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.lob = num(v.lob, 0);
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
-  b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || '');
+  b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || ''); b.un = isServe && v.un ? 1 : 0;
+  if (isServe) S.unN = v.un ? Math.min(3, (S.unN || 0) + 1) : Math.max(0, (S.unN || 0) - 0.34);   // the receiver remembers it and moves up
   LG.c('balls');
   L.trail = []; S.rally++;
   if (L.landRow) { const ld = predictLanding(); if (ld) L.landRow[12] = +Math.abs(ld.x).toFixed(1); L.landRow = null; }   // row[12]: |x| where it lands
@@ -1219,12 +1238,38 @@ function momOnPoint(w, reason) {
   addMom(w, 0.12 + (reason === 'winner' || reason === 'ace' ? 0.1 : 0) + Math.min(0.1, Math.max(0, S.rally - 6) * 0.015));
   addMom(1 - w, reason === 'out' || reason === 'net' || reason === 'double' ? -0.1 : -0.04);
 }
+function showWhy(w, reason) {
+  if (w === S.local || (reason !== 'out' && reason !== 'net') || S.ball.lh !== S.local || S.ball.wasServe || !L.why || S.bot) return;
+  const k = S.players[S.local].rsk || {}, a = L.why.concat([[(k.runK || 0) * 0.55, '邊跑邊打'], [(k.dirK || 0) * 0.5, '斜線來球硬變直線']]).filter(q => q[0] > 0.12).sort((x, y) => y[0] - x[0]).slice(0, 2).map(q => q[1]);
+  const el = $('#whyTag'); el.textContent = (reason === 'net' ? '掛網：' : '出界：') + (a.length ? a.join('、') : '落點差一點，時機沒問題'); el.classList.add('on'); clearTimeout(L.whyT); L.whyT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+/* ---- between points the camera cuts like a broadcast: the better the point, the more shots ---- */
+function planShots(w, reason, x, wait = 0.75) {
+  L.bc = null; if (settings.cine === '0' || S.cfg.drill || S.bot || S.players.some(p => p.rkG && p.i === S.local) || !(x >= 0.55)) return;
+  const q = [{ k: 'win', i: w, d: x > 1 ? 1.15 : 1.5 }]; if (x > 0.8) q.push({ k: 'lose', i: 1 - w, d: 0.95 }); if (x > 1.1) q.push({ k: 'crowd', d: 1.0 });
+  if (x > 1.1 && reason !== 'winner' && reason !== 'ace') q.reverse();
+  L.bc = { t: -wait, q: wait > 1 ? q.slice(0, 2) : q, n: -1, sd: Math.random() < 0.5 ? 1 : -1 };
+}
+function bcShot(dt) {
+  const B = L.bc; if (!B) return null;
+  if (S.phase !== 'pointOver' || L.replay || S.players[S.local].rkG) { L.bc = null; CAM.snap = true; return null; }
+  B.t += dt; if (B.t < 0) return null; let t = B.t, i = 0; while (i < B.q.length && t > B.q[i].d) { t -= B.q[i].d; i++; }
+  if (i >= B.q.length) { L.bc = null; CAM.snap = true; return null; }
+  if (i !== B.n) { B.n = i; CAM.snap = true; if (B.q[i].k === 'crowd') { const a = crowd3d ? crowd3d.sections.filter(c => c.seats.length > 40) : []; B.q[i].s = a.length ? a[Math.floor(Math.random() * a.length)].seats : null; if (!B.q[i].s) { B.t += 9; return bcShot(0); } } }
+  return Object.assign(B.q[i], { t });
+}
+function bcCam(c, want) {
+  if (c.k === 'crowd') { const m = c.s[c.s.length >> 1], l = Math.hypot(m[0], m[2]) || 1, g = l - 2.5 - c.t * 0.5; want.tgt.set(m[0], m[1] + 0.4, m[2]); want.pos.set(m[0] - m[0] / l * g, Math.max(2.2, m[1] * 0.75), m[2] - m[2] / l * g); want.fov = 9 / l * 57; return; }
+  const p = S.players[c.i], fk = farK(S.local === 1 ? -p.z : p.z), f = fwdSign(p) * fk, sd = fk * (c.k === 'win' ? L.bc.sd : -L.bc.sd);
+  if (c.k === 'win') { want.pos.set(p.x + (1.5 + 0.35 * c.t) * sd, (1.3 + 0.12 * c.t) * fk, p.z + f * (4.5 - 0.35 * c.t)); want.tgt.set(p.x, 1.28 * fk, p.z); want.fov = 37; }
+  else { want.pos.set(p.x + 2.6 * sd, 1.65 * fk, p.z + f * (5.6 - 0.3 * c.t)); want.tgt.set(p.x, 1.15 * fk, p.z); want.fov = 30; }
+}
 function awardPoint(w, reason, prefix) {
   if (S.cfg.drill) { S.ball.dead = true; S.pending = null; S.phase = 'pointOver'; S.lastW = null; S.lastCall = null; S.timer = 0.3 + drills.ended(reason); return; }
   const sc = S.score;
   LG.point(w, reason); momOnPoint(w, reason); L.lastReason = reason;
   S.phase = 'pointOver'; S.timer = S.lastCall ? 3.5 : 2.8; S.ball.dead = true; S.pending = null; S.lastW = w;
-  if (S.cfg.mode === 'host') Net.send({ t: 'pw', w, r: reason || '' });
+  const lh0 = S.ball.lh, tight = S.score.pts.some(q => q >= 3); showWhy(w, reason);
   if (reason === 'ace' && w === S.local && L.stats) L.stats.aces++;
   if (S.cfg.mode === 'ai') S.adapt = clamp(S.adapt + (w === 0 ? 0.07 : -0.05), -1, 1);
   const wkHit = S.cfg.rival && w === S.local && S.hitSeq - L.wkSeq >= 0 && S.hitSeq - L.wkSeq <= 1 && reason !== 'double' && reason !== 'penalty';
@@ -1237,13 +1282,16 @@ function awardPoint(w, reason, prefix) {
   if (reason === 'out' || reason === 'net') stl.err++;
   if (reason === 'double') stl.df++;
   S.longest = Math.max(S.longest, S.rally);
-  if (ev.game) L.statCard = { t: 3.2 };
+  { const x = (reason === 'winner' ? 0.55 : reason === 'ace' ? 0.5 : 0.1) + Math.min(0.6, Math.max(0, S.rally - 3) * 0.06) + (ev.match ? 0.6 : ev.set ? 0.5 : ev.game ? 0.3 : 0) + (ev.brk ? 0.25 : 0) + (tight ? 0.1 : 0); void lh0;
+    if (reason !== 'penalty') planShots(w, reason, x, ev.game ? 1.9 : 0.75); if (L.bc) S.timer = Math.max(S.timer, 0.25 - L.bc.t + L.bc.q.reduce((a, c) => a + c.d, 0));
+    if (S.cfg.mode === 'host') Net.send({ t: 'pw', w, r: reason || '', x: r3(reason === 'penalty' ? 0 : x) }); }
+  if (ev.game) L.statCard = { t: L.bc ? 1.9 : 3.2 };
   if (reason === 'ace' || reason === 'winner') { spawnCrowdFlash(S.rally > 8 ? 40 : 22); L.celebrate = { w, t: 0 }; if (S.cfg.mode === 'host') Net.send({ t: 'cel', w }); }
   let a = (prefix || '') + (REASON[reason] || '');
   if (S.rally >= 7 && reason !== 'ace' && reason !== 'double') a += ` · ${S.rally} 拍`;
   if (reason === 'ace' && S.lastServeSpeed) a += ` ${S.lastServeSpeed} km/h`;
   let bline;
-  if (ev.match) { bline = `${pname(w)} 贏得比賽！`; S.timer = 3.0; }
+  if (ev.match) { bline = `${pname(w)} 贏得比賽！`; S.timer = Math.max(3.0, L.bc ? S.timer : 0); }
   else if (ev.set) bline = `${pname(w)} 拿下這盤 ${ev.setScore}`;
   else if (ev.game) bline = `${ev.brk ? '破發！' : 'Game'} ${pname(w)}  ·  局數 ${sc.games[0]}-${sc.games[1]}`;
   else bline = callText();
@@ -1391,10 +1439,14 @@ function simStep(o, dt) {
   if (WIND.x || WIND.z) { if (o.y > BR + 0.02) { o.vx += WIND.x * WIND_K * dt; o.vz += WIND.z * WIND_K * dt; } }
   if (o.sd && !o.bnc) o.vx += o.sd * dt;     // sidespin (slice / kick serves) curves the ball sideways in the air
   if (o.bnc) { const k = 1 - POST_DRAG * dt; o.vx *= k; o.vz *= k; }
-  o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
+  // exact for a constant pull, and the landing point is where the ball really crosses the ground: a 60 Hz and a 120 Hz
+  // phone get the same flight, and a fast ball is not called out for having been carried on to the end of the frame
+  const y0 = o.y, x0 = o.x, z0 = o.z;
+  o.x += o.vx * dt; o.y += o.vy * dt + 0.5 * g * dt * dt; o.z += o.vz * dt;
   if (!(o.pk >= o.y)) o.pk = o.y;                   // highest point since the last hit or bounce
   if (o.y <= BR && o.vy < 0) {
-    const sp0 = -o.vy; o.y = BR;
+    const fr = y0 > BR ? clamp((y0 - BR) / Math.max(1e-6, y0 - o.y), 0, 1) : 1; o.x = x0 + (o.x - x0) * fr; o.z = z0 + (o.z - z0) * fr; o.vy += g * dt * (1 - fr);
+    const sp0 = Math.max(0, -o.vy); o.y = BR;
     // The flight has no air drag, so a ball dropping from high up (a lob) arrives far faster than a real one: a
     // tennis ball tops out near 22 m/s, and from 9 m it lands at ~12 m/s, not ~16. For high balls the bounce
     // uses the drag-limited speed for the fall height, and the drag also takes off forward speed. Low balls
@@ -1560,7 +1612,7 @@ function updateSwing(p, dt) {
   if (w.serve && w.hit && w.t - w.th < 0.2 && !p.remote) { p.z += fwdSign(p) * 2 * dt; clampPlayer(p); }
   if (!w.hit && w.t >= w.tc) {
     if (w.local && !w.noHit) attemptLocalHit(p);
-    else if (!w.ai || w.noHit) { w.hit = true; w.th = w.t; }
+    else if (!w.ai || w.noHit) { w.hit = true; w.th = w.t; if (w.fire) { const f = w.fire; w.fire = null; f(); } }
   }
   if (w.ai && !w.hit && w.t > w.tc + 0.55) { p.sw = null; return; }
   if (w.hit && w.t - w.th > 0.34 * 1.6 + 0.25) p.sw = null;
@@ -1715,6 +1767,10 @@ function attemptLocalHit(p) {
   if (tw && tier === 2) q = clamp(0.35 + randn() * 0.06, 0.2, 0.5);
   if (tw) q += 0.12 * clamp((0.9 - b.y) / 0.6, 0, 1) - 0.12 * clamp((b.y - 0.9) / 0.35, 0, 1);   // the lower it is between the legs, the easier
   q = clamp(q, 0.15, 1);
+  // remembered in case this shot goes wrong
+  L.why = [[w.timing === 'early' ? w.pen * 2 : 0, `放太早${w.off > 0 ? ` ${w.off.toFixed(2)} 秒` : ''}`], [w.timing === 'late' ? w.pen * 2 : 0, `放太晚${w.off < 0 ? ` ${(-w.off).toFixed(2)} 秒` : ''}`], [sidePen * 1.2, '球在另一邊'],
+    [tier ? 0.7 : d / reach > 0.72 ? (d / reach - 0.5) * 0.9 : 0, '離球太遠'], [Math.hypot(b.vx, b.vz) * 3.6 > 115 ? 0.32 : 0, '來球太快'], [smash ? 0 : b.y > 1.6 ? 0.25 : b.y < 0.35 && !volley ? 0.22 : 0, b.y > 1 ? '擊球點太高' : '擊球點太低'],
+    [Math.abs(aimX()) > 0.85 ? 0.3 : 0, '瞄太靠邊線'], [input.my > 0.75 ? 0.28 : 0, '瞄太深']];
   const bias = (w.timing === 'early' ? 1 : w.timing === 'late' ? -1 : 0) * w.pen * 2.2 * (w.side === 'bh' ? 1 : -1) * rightSign(p);
   if (sidePen > 0.1 && L.stats) L.stats.wrong++;
   localHit(p, shot, q, bias, tier === 2 ? 0 : w.c, w.side, sidePen > 0.1, tier);
@@ -1748,7 +1804,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
     const v = computeShot(p, type, aimX(), input.my, q, HUMAN_ERR, bias, c, side); v.typ = type;
     applyHitBall(p.i, v, false);
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
-    Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls });
+    Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls, tm: Math.round(performance.now()) });
   } else type = doHit(p, type, aimX(), input.my, q, HUMAN_ERR * (1 - 0.03 * perk('touch')), bias, c, side);
   hitFeedback(p, type, cls, true, c); smashSlow(p, type, cls);
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
@@ -1885,7 +1941,7 @@ function emote(k) {
 }
 function aiEmote(k) {
   const p = S.players[1]; if (!canEmote(p, k)) return;
-  startEmote(p, k, Math.floor(Math.random() * TAUNTS.length));
+  startEmote(p, k, (moveOf(p) && moveOf(p).cel) ?? Math.floor(Math.random() * TAUNTS.length));
   if (k === 'brk' || k === 'thr') racketAbuse(1);
 }
 // the opponent's taunt / smash arriving over the network (the host decides any penalty)
@@ -2016,7 +2072,7 @@ function visState(p, dt, inst) {
   // server bounces the ball before tossing
   const pb = v.bnc;
   v.bnc = -1;
-  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn && !p.rkG) { const t = v.phT - 0.2; if (t > 0 && t < 1.4) v.bnc = (t / 0.7) % 1; }
+  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn && !p.rkG) { const M = moveOf(p), T = (M && M.bnc && M.bnc[0]) || 0.7, n = (M && M.bnc && M.bnc[1]) ?? 2, t = v.phT - 0.2; if (t > 0 && t < T * n) v.bnc = (t / T) % 1; }   // everyone has their own ritual
   if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
   // clay: slide into a hard stop
   v.slCd = Math.max(0, v.slCd - dt); v.slide = Math.max(0, v.slide - dt);
@@ -2039,11 +2095,11 @@ function bodyArr(p) { return [p.lg ? r3(p.lg.t) : -1, p.lg ? p.lg.side : 0, p.dv
 // how high a player is off the ground (jump smash), for local and remote players alike
 function jumpOf(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? jumpY(t) : 0; } return p.jp ? jumpY(p.jp.t) : 0; }
 function jumpT(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? t : -1; } return p.jp ? p.jp.t : -1; }
-function roundV(v) { return { x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)), sd: r3(num(v.sd, 0)) }; }
+function roundV(v) { return { hv: r3(num(v.heavy, 0)), lb: v.lob ? 1 : 0, un: v.un ? 1 : 0, x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)), sd: r3(num(v.sd, 0)) }; }
 
 /* ---- 2K-style serve ---- */
 function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
-function serveHold() { if (L.meterOn) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; L.svKind = ''; sfx.toss(); }
+function serveHold() { if (L.meterOn || (S.players[S.local].sw && S.players[S.local].sw.un)) return; L.meterOn = true; L.meterT = 0; L.meterRes = null; L.jumpSv = false; L.svKind = ''; sfx.toss(); }
 function serveRelease() {
   if (!L.meterOn || !S) return;
   const v = meterVal(); L.meterOn = false;
@@ -2065,11 +2121,29 @@ function serveRelease() {
     applyHitBall(p.i, vv, true);
     S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6 * ballClock());
-    Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv) });
+    Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv), tm: Math.round(performance.now()) });
   } else serveAction(p.i, power, input.mx, risk, input.my, jsv, kind);
   if (L.stats) L.stats.fastest = Math.max(L.stats.fastest, S.lastServeSpeed);
   hitFeedback(p, 'serve', cls, true, 0);
   addPop(p, jsv ? '跳發！' : lbl, `${jsv ? lbl + ' · ' : ''}${SERVE_KIND[kind].name}${second ? '二發' : '發球'} ${S.lastServeSpeed} km/h`, jsv ? '#ff9a3a' : col, jsv);
+}
+// underarm serve: a tap on its own button, no toss and no timing bar. Short and slow with backspin: it surprises a
+// receiver who stands deep, but one who sees it coming (or saw it a moment ago) gets an easy ball
+function underServe(p, my, mx) {
+  if (!S || S.phase !== 'serveReady' || S.server !== p.i || p.rkG || p.emo || (p.sw && p.sw.serve)) return false;
+  L.meterOn = false; L.meterRes = null; p.toss = 0;
+  const local = p.i === S.local;
+  p.sw = { kind: 'us', t: 0, tc: 0.42, hit: false, th: 0, amp: 1, local, noHit: true, serve: true, un: 1, fire: () => {
+    if (!S || S.phase !== 'serveReady' || S.server !== p.i) return;
+    const ax = mx != null ? mx : input.mx, ay = my != null ? my : input.my, risk = 0.17; LG.c('under');
+    if (S.cfg.mode === 'guest') {
+      const vv = computeServe(p.i, 0.3, ax, risk, 0, ay, false, 'under'); applyHitBall(p.i, vv, true);
+      S.phase = 'inPlay'; L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs; S.lastServeSpeed = Math.round(Math.hypot(vv.vx, vv.vy, vv.vz) * 3.6 * ballClock());
+      Net.send({ t: 'hit', serve: 1, hs: L.myHs, v: roundV(vv), tm: Math.round(performance.now()) });
+    } else serveAction(p.i, 0.3, ax, risk, ay, false, 'under');
+    hitFeedback(p, 'slice', 'good', local, 0); addPop(p, '下手發球！', `${S.lastServeSpeed} km/h`, '#7fd8ff', true); sfx.gasp(0.5);
+  } };
+  if (local) vibrate(8); return true;
 }
 function serveCatch() {
   L.meterOn = false; L.meterRes = null;
@@ -2103,6 +2177,9 @@ function aiUpdate(p, dt) {
   }
   if (S.phase === 'serveReady' && S.server === p.i) {
     S.aiServeDelay -= dt;
+    if (p.sw && p.sw.un) return;
+    if (S.aiServeDelay < 0.95 && S.unPt !== S.ptN) { S.unPt = S.ptN; S.aiUn = S.serveNum === 1 && !S.mates && Math.random() < (ST.under || 0) * (1 - 0.3 * (S.unN || 0)); }
+    if (S.aiUn && S.aiServeDelay < 0.9) { S.aiUn = false; if (underServe(p, Math.random() - 0.6, Math.random() * 2 - 1)) return; }
     p.toss = S.aiServeDelay < TOSS_HIT ? clamp(TOSS_HIT - S.aiServeDelay, 0, 1) : 0;
     if (S.aiServeDelay <= 0) {
       const pw = S.serveNum === 1 ? clamp(D.serve + ST.serveAdd + (Math.random() - 0.5) * 0.18, 0, 1) : D.serve * 0.72;
@@ -2163,7 +2240,7 @@ function aiUpdate(p, dt) {
   } else if (S.phase === 'serveReady' && S.server !== p.i) {
     // receiving: mirror the server's sideways shift (a wider server can open a wider angle)
     const srv = S.players[S.server], h = homePos(p), hs = homePos(srv);
-    tx = h.x - (srv.x - hs.x) * 0.45; tz = h.z;
+    tx = h.x - (srv.x - hs.x) * 0.45; tz = h.z - p.s * Math.max(0, (S.unN || 0) - 0.4) * 0.9 * (0.4 + 0.6 * (D.learn || 0));   // you have been serving underarm: it waits further in
     if (S.brain) { const g = p.guess = S.brain.guessServe(serveKey()); g.sv = true; tx += (g.d - 1) * 0.75 * g.c * (D.learn || 0) * serveBox().tx; } spd *= 0.45;
   } else if (S.phase !== 'serveReady') spd *= 0.4;
   if (S.cfg.rival && S.phase === 'inPlay') S.en = Math.max(0, S.en - Math.hypot(p.mvx || 0, p.mvz || 0) * dt * 0.012 * (1 - S.cfg.rival.stam));
@@ -2207,7 +2284,7 @@ function say(i, text, dur = 2.4) { if (!text || !S || S.time < L.sayT) return; L
 //  chance: it landed short and slow; press: it landed deep, came fast or had to be run down; out: how far the
 //  other player stands from where they should cover, and on which side the court is open
 function aiSituation(p, tier, kmhIn) {
-  const b = S.ball, opp = S.players[1 - p.i], bz = b.bz || 9, sv = b.wasServe;
+  const b = S.ball, opp = S.players[1 - p.i], bz = b.un ? 5 : b.bz || 9, sv = b.wasServe && !b.un;
   const deep = sv ? 0 : clamp((bz - 9.4) / 2.0, 0, 1), slow = clamp((95 - kmhIn) / 40, 0, 1), ran = Math.hypot(p.x - (p.rx0 ?? p.x), p.z - (p.rz0 ?? p.z));
   const press = clamp(Math.max(deep * 0.7, (kmhIn - 105) / 50) + clamp((ran - 3.2) / 3, 0, 0.6) + (tier === 1 ? 0.6 : 0), 0, 1);
   const off = opp.x + b.x * 0.15;
@@ -2344,6 +2421,7 @@ function recFrame(dt) {
 }
 function tick(dt) {
   S.time += dt;
+  { const b = S.ball; if (b.ox || b.oy || b.oz) { const k = Math.exp(-dt * 13); b.ox *= k; b.oy *= k; b.oz *= k; if (Math.abs(b.ox) + Math.abs(b.oy) + Math.abs(b.oz) < 0.004) b.ox = b.oy = b.oz = 0; } }
   if (S.cfg.mode !== 'ai') recFrame(dt);
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
@@ -2372,7 +2450,7 @@ function tick(dt) {
     if (L.netT >= 1 / 30) {
       L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
       Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
-        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0)],
+        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0], tm: Math.round(performance.now()),
         p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)] });
     }
   }
@@ -2387,10 +2465,10 @@ function tickGuest(dt) {
   L.netT += dt;
   if (L.netT >= 1 / 30) {
     L.netT = 0; const p = S.players[1], ps = poseOf(p);
-    Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p) });
+    Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p), tm: Math.round(performance.now()) });
   }
 }
-const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12, tn2: 13, tn3: 14 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js', 'tn2', 'tn3'];
+const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12, tn2: 13, tn3: 14, us: 15 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js', 'tn2', 'tn3', 'us'];
 const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
 // pose kind and shot type packed in one small number for the network and replays
 function kenc(ps) { return (KCODE[ps.k] || 0) + 16 * (TCODE[ps.t] || 0); }
@@ -2400,8 +2478,10 @@ function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 16] || 'ready',
 function hostRecvHit(m) {
   const b = S.ball, v = m.v;
   if (!v || ![v.x, v.y, v.z, v.vx, v.vy, v.vz].every(n => typeof n === 'number' && isFinite(n))) return;
-  if (Math.abs(v.vx) > 60 || Math.abs(v.vy) > 40 || Math.abs(v.vz) > 60) return;
-  v.g = clamp(num(v.g, GRAV), 4, 16); v.w = clamp(num(v.w, 0), -1.2, 1.5); v.sd = clamp(num(v.sd, 0), -8, 8);
+  if (Math.abs(v.vx) > 110 || Math.abs(v.vy) > 60 || Math.abs(v.vz) > 110) return;   // (a super smash passes 60 m/s and was thrown away here)
+  v.g = clamp(num(v.g, GRAV), 4, 26); v.w = clamp(num(v.w, 0), -1.2, 3.6); v.heavy = clamp(num(v.hv, 0), 0, 1); v.lob = v.lb ? 1 : 0; v.un = v.un ? 1 : 0;   // (16 used to be the limit: a super shot falls at ~21, so the guest's sailed out)
+  v.sd = clamp(num(v.sd, 0), -8, 8);
+  const vis = Object.assign(ballVis(), { on: b.act }), age = netAge(m.tm);
   if (m.serve) {
     if (S.phase !== 'serveReady' || S.server !== 1) return;
     applyHitBall(1, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[1].fs++;
@@ -2413,6 +2493,40 @@ function hostRecvHit(m) {
   }
   S.hitSeq = Math.max(S.hitSeq + 1, m.hs | 0);
   hitFeedback(S.players[1], m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
+  // the ball left the racket a moment ago: catch up with it, so that both phones show it in the same place
+  for (let t = 0; t < age && S.phase === 'inPlay' && b.lh === 1; t += 1 / 120) stepBall(1 / 120, true);
+  if (vis.on) easeBall(vis);
+}
+/* ---- both phones share one "now": every message carries the sender's clock. The quickest of the last seconds gives
+   the clock difference, half the round trip the travel time; whatever arrives is moved forward by its age. ---- */
+function netAge(tm) {
+  if (typeof tm !== 'number' || !isFinite(tm)) return 0;
+  const now = performance.now(), d = now - tm, w = Net.clk || (Net.clk = { a: Infinity, b: Infinity, t: now });
+  if (now - w.t > 6000) { w.b = w.a; w.a = Infinity; w.t = now; }
+  w.a = Math.min(w.a, d); return clamp(d - Math.min(w.a, w.b) + (Net.rtt || 0) / 2, 0, 260) / 1000;
+}
+// where the ball is drawn online. Your shot reaches the other player and their answer needs a moment to arrive: just
+// behind them the ball is drawn slower, so that it does not first fly past and then jump back
+function ballVis() {
+  const b = S.ball, v = { x: b.x + (b.ox || 0), y: Math.max(BR, b.y + (b.oy || 0)), z: b.z + (b.oz || 0) };
+  if (b.lh !== S.local || S.phase !== 'inPlay' || b.dead) return v;
+  const o = S.players[1 - S.local], e = (v.z - o.z) * o.s - 0.2;
+  if (e > 0 && Math.abs(b.vz) > 4 && b.vz * o.s > 0 && Math.abs(v.x - o.x) < 2.6) { const bk = e < 4 ? 0.7 * e : 2.8, q = bk / Math.abs(b.vz); v.z -= bk * o.s; v.x -= b.vx * q; v.y = Math.max(BR, v.y - (b.bnc || b.y > 0.4 ? b.vy * q * 0.5 : 0)); }
+  return v;
+}
+// the ball is put where it belongs at once; what is drawn slides over in about a tenth of a second
+function easeBall(vis) {
+  const b = S.ball; b.ox = b.oy = b.oz = 0; const q = ballVis(), dx = vis.x - q.x, dy = vis.y - q.y, dz = vis.z - q.z;
+  if (Math.hypot(dx, dy, dz) > 9) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
+}
+function ageBall(o, age) {
+  let sv = !!o.serve;
+  for (let t = 0; t < age; t += 1 / 120) {
+    const pz = o.z, px = o.x, py = o.y, hit = simStep(o, 1 / 120);
+    if ((pz < 0) !== (o.z < 0) && Math.abs(o.x) < POST + 0.1 && o.y < netH(o.x) + BR) { o.x = px; o.y = py; o.z = pz; break; }   // the net is left to the real step
+    if (hit && o.lh >= 0 && (o.z > 0 ? 1 : -1) !== S.players[o.lh].s) { if (sv) { sv = false; o.bounces = 1; } else o.bounces++; }
+  }
+  o.serve = sv; return o;
 }
 function guestSnap(m) {
   const o = S.players[0], sp = m.p || [];
@@ -2428,19 +2542,20 @@ function guestSnap(m) {
   S.phase = typeof m.ph === 'string' ? m.ph : S.phase;
   if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
   const b = S.ball, sb = m.b; if (!sb) return;
-  const act = !!sb[6];
-  b.lh = sb[7]; b.bounces = sb[8]; b.serve = !!sb[9]; b.dead = !!sb[10]; b.bnc = !!sb[11]; b.g = num(sb[12], GRAV); b.w = num(sb[13], 0); b.sd = num(sb[14], 0);
-  const e = Math.hypot(sb[0] - b.x, sb[1] - b.y, sb[2] - b.z);
-  if (b.act && act && e > 0.7) LG.c('snap');
-  if (!b.act || !act || e > 0.7) { b.x = sb[0]; b.y = sb[1]; b.z = sb[2]; }
-  else { b.x += (sb[0] - b.x) * 0.3; b.y += (sb[1] - b.y) * 0.3; b.z += (sb[2] - b.z) * 0.3; }
-  b.vx = sb[3]; b.vy = sb[4]; b.vz = sb[5]; b.act = act;
+  const act = !!sb[6], o2 = { x: sb[0], y: sb[1], z: sb[2], vx: sb[3], vy: sb[4], vz: sb[5], lh: sb[7], bounces: sb[8], serve: !!sb[9], bnc: !!sb[11], g: num(sb[12], GRAV), w: num(sb[13], 0), sd: num(sb[14], 0), heavy: num(sb[15], 0), pk: num(sb[16], sb[1]) };
+  const was = b.act, same = was && act && b.lh === o2.lh, vis = ballVis(), bn0 = b.bnc;
+  if (act && !sb[10] && S.phase === 'inPlay') ageBall(o2, netAge(m.tm)); else netAge(m.tm);
+  if (was && act && Math.hypot(o2.x - b.x, o2.y - b.y, o2.z - b.z) > 0.7) LG.c('snap');
+  // near the bounce the two copies may be a hair apart in time: wait for the next message instead of bouncing twice
+  if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
+  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { sfx.bounce(0.6); addDust(b.x, b.z, 0.6); }
+  if (was && act) easeBall(vis); else b.ox = b.oy = b.oz = 0;
   if (heard) hitFeedback(o, 'drive', 'good', false, 0);
 }
 function guestReset(m) {
   (m.p || []).forEach((q, i) => { const p = S.players[i]; if (!p) return; p.x = num(q[0]); p.z = num(q[1], p.z); p.tx = p.x; p.tz = p.z; p.toss = 0; p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; });
   S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
-  Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.meterRes = null; L.trail = []; L.celebrate = null; S.lastW = null;
+  Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.meterRes = null; L.trail = []; L.celebrate = null; S.lastW = null; if (L.bc) { L.bc = null; CAM.snap = true; } L.why = null;
   renderScoreboard();
 }
 function syncScore(gameEnd) {
@@ -2496,7 +2611,14 @@ const KEYS = {
     [1.0, K(-0.1, [0.12, 2.35, 0.36], [-0.2, 1.3, 0.1], 0, [0.05, 0.95, 0.28], -0.08, 0.14)],
     [1.4, K(-0.75, [-0.26, 1.0, 0.45], [-0.3, 1.25, -0.05], 0, [-0.55, -0.6, 0.4], 0.1, 0.22)],
     [2.0, SV4], [2.6, READY]],
-  // tweener (body turned to face the back fence): racket up in front, down through the legs, finish behind
+  // underarm serve: ball held out low in front, the racket swings past the hip under it and carries it up
+  us: [[0, READY],
+    [0.5, K(0.75, [0.5, 0.86, -0.3], [0.06, 1.0, 0.5], 0, [0.4, -0.35, -0.85], 0.12, 0.12)],
+    [0.8, K(0.45, [0.5, 0.72, 0.02], [0.02, 1.02, 0.48], 0, [0.6, -0.7, -0.1], 0.17, 0.16)],
+    [1.0, K(0.12, [0.36, 0.78, 0.34], [-0.16, 1.08, 0.36], 0, [0.62, -0.55, 0.5], 0.17, 0.18)],
+    [1.4, K(-0.25, [0.14, 1.12, 0.56], [-0.28, 1.08, 0.2], 0, [0.2, 0.45, 0.85], 0.1, 0.14)],
+    [2.0, K(-0.35, [0.02, 1.34, 0.5], [-0.28, 1.05, 0.2], 0, [0.0, 0.85, 0.5], 0.06, 0.1)],
+    [2.6, READY]],
   // tweener (body turned to face the back fence), as coaches describe it: the arm hangs and swings like a
   // pendulum, racket head up in front, then down and back between the legs; contact under the body or just
   // behind it, a snap of the wrist instead of a follow-through, and the player keeps running
@@ -2595,6 +2717,27 @@ function oneHanded(p) {
 const bump = (u, a, b, c, d) => u <= a || u >= d ? 0 : u < b ? ease((u - a) / (b - a)) : u <= c ? 1 : 1 - ease((u - c) / (d - c));
 // each shot gets its own racket path: topspin brushes low-to-high, flat drives through,
 // slice and drop cut high-to-low with an open face, lob lifts. Offsets are in body space.
+// how this player moves (named opponents only): ready stance, take-back, finish, serve stance (js/rivals.js MOVES)
+function moveOf(p) { return S && S.cfg.rival && p.i === 1 && !p.mate && !CAT_ED ? MOVES[S.cfg.rival.id] || null : L.demoMove && p.demo ? MOVES[L.demoMove] : null; }
+function readyOf(M) { const R = M && M.rdy; return R ? M._r || (M._r = K(READY.tw, READY.rh.map((v, i) => v + R[i]), READY.lh, 1, [READY.dir[0] + (R[4] || 0), READY.dir[1] + (R[5] || 0), READY.dir[2]], READY.cr + (R[3] || 0), READY.lean + (R[3] || 0) * 0.5)) : READY; }
+function moveSwing(o, k, u, t, M) {
+  const { rh, dir } = o, top = t === 'drive' || t === 'flat', bk = bump(u, 0.2, 0.55, 0.62, 0.9), fin = bump(u, 1.08, 1.5, 2.05, 2.55);
+  const to = (h, d, w) => { for (let j = 0; j < 3; j++) { rh[j] = lerp(rh[j], h[j], w); dir[j] = lerp(dir[j], d[j], w); } };
+  if (k === 'fh' && t !== 'drop') {
+    if (M.tb === 'loop') { rh[1] += 0.3 * bk; dir[1] += 0.3 * bk; } else if (M.tb === 'low') { rh[1] -= 0.34 * bk; dir[1] -= 0.75 * bk; } else if (M.tb === 'short') { o.tw *= 1 - 0.3 * bk; rh[2] += 0.26 * bk; rh[0] -= 0.02 * bk; } else if (M.tb === 'long') { o.tw *= 1 + 0.12 * bk; rh[2] -= 0.12 * bk; dir[2] -= 0.4 * bk; dir[1] -= 0.4 * bk; }
+    if (top) {
+      if (M.fh === 'over') to([-0.27, 1.6, 0.2], [-0.35, 0.25, -0.9], 0.92 * fin);
+      else if (M.fh === 'lasso') { to([0.2, 1.86, 0.2], [-0.55, 0.45, -0.7], 0.95 * fin); o.tw = lerp(o.tw, -0.35, 0.7 * fin); }
+      else if (M.fh === 'punch') { to([0.0, 1.22, 0.6], [-0.1, 0.92, 0.36], 0.85 * fin); o.tw = lerp(o.tw, -0.25, 0.7 * fin); }
+      else if (M.fh === 'low') { to([-0.34, 1.0, 0.3], [-0.85, -0.3, -0.3], 0.9 * fin); }
+    }
+  }
+  if (k === 'bh' && top && o.two > 0.5) {
+    if (M.tb === 'low') rh[1] -= 0.14 * bk; else if (M.tb === 'loop') rh[1] += 0.12 * bk;
+    if (M.bh === 'high') to([0.26, 1.58, 0.26], [0.35, 0.3, -0.88], 0.85 * fin); else if (M.bh === 'level') to([0.36, 1.12, 0.4], [0.9, 0.1, -0.35], 0.85 * fin);
+  }
+  o.cr += (M.cr || 0) * (1 - fin * 0.5); return o;
+}
 function shapeSwing(Kf, ps, oneH) {
   const k = ps.k, u = ps.u, t = ps.t || 'drive';
   const ground = k === 'fh' || k === 'bh', back = bump(u, 0.25, 0.6, 0.9, 1.0), fin = bump(u, 1.02, 1.3, 2.0, 2.55);
@@ -2678,13 +2821,13 @@ function skeleton(p, tNow) {
   // kinetic chain: in a real stroke the hips turn first, then the shoulders, then the arm, and the racket
   // comes last and whips through. Each segment reads the same keys a little earlier or later; at contact
   // they all line up again. After contact the body settles first while the arm and racket keep going.
-  let Kf, hipLead = 0;
-  if (ps.k === 'ready') Kf = READY;
+  let Kf, hipLead = 0; const mvS = moveOf(p);
+  if (ps.k === 'ready') Kf = readyOf(mvS);
   else {
     const u = ps.u, oneH = oneHanded(p);
     const pre = u < 1 ? Math.sin(Math.PI * clamp((u - 0.45) / 0.55, 0, 1)) : 0;
     const post = u > 1 ? Math.sin(Math.PI * clamp((u - 1) / 1.4, 0, 1)) : 0;
-    const at = uu => shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH);
+    const at = uu => mvS ? moveSwing(shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH), ps.k, uu, ps.t || 'drive', mvS) : shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH);
     const KT = at(u + 0.07 * pre + 0.14 * post), KH = at(u + 0.17 * pre + 0.24 * post), KA = at(u - 0.05 * pre), KR = at(u - 0.11 * pre);
     Kf = { tw: KT.tw, cr: KT.cr, lean: KT.lean, rh: KA.rh, lh: KA.lh, two: KA.two, dir: KR.dir };
     hipLead = KH.tw - KT.tw;
@@ -2805,12 +2948,14 @@ function skeleton(p, tNow) {
   const hipY = D.hipY + 0.045 * drv - (gStr ? 0.05 * bump(ps.u, 0.25, 0.6, 0.8, 1.0) : 0) - 0.07 * brake - Kf.cr * (ground ? 0.8 : 1) - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
   const twS = Kf.tw - lerp(0.14, 0.34, spr) * Math.cos(ph) * ctr, hyW = clamp(Math.abs(hy) / 0.7, 0, 1), lean = Kf.lean + 0.05 * wt;
   const twH = clamp((Kf.tw * (0.45 - 0.12 * op + 0.15 * thru + (gStr ? 0.26 * bump(ps.u, 0.1, 0.5, 0.7, 1.0) : 0)) + 0.6 * hipLead) * (1 - hyW) + hy, Kf.tw - 1.15 - 2 * (1 - hyW), Kf.tw + 1.15 + 2 * (1 - hyW)) + lerp(0.08, 0.2, spr) * Math.cos(ph) * ctr;
-  const pel = V(ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
+  // waiting: some rock from foot to foot, some stand still
+  const swX = mvS && mvS.sway && ps.k === 'ready' && !dv && !bs.lg && inGame && S.phase === 'serveReady' && S.server !== p.i ? mvS.sway[0] * Math.sin(tNow * mvS.sway[1]) * (1 - clamp(runAmt * 5, 0, 1)) * (1 - relaxK) : 0;
+  const pel = V(swX + ls * 0.16 * la + 0.6 * oX + osx * 0.04 * op * load, hipY, lean * 0.25 + shD * (1 - 0.6 * op) + 0.6 * oD);
   // lean into acceleration: tip forward when sprinting off, back when braking, sideways when starting sideways
   const accX = clamp((aXB || 0) * 0.011, -0.09, 0.09) * (1 - relaxK), accD = clamp((aDB || 0) * 0.014, -0.09, 0.12) * (1 - relaxK);
   // the trunk leans the way they run
   const mR = Math.hypot(vbX, vbD) || 1, rl = (swinging ? 1 - bump(ps.u, 0.35, 0.75, 1.75, 2.3) : 1) * (dv || jtB >= 0 ? 0 : 1) * (1 - 0.7 * relaxK) * (1 - shW2) * lerp(0.02, 0.13, spr) * runAmt * (vbD < -0.3 * mR ? 0.4 : 1), rlX = vbX / mR * rl, rlD = vbD / mR * rl;
-  const sxU = sx0 + 0.9 * oX + accX + rlX, shU = shD + 0.9 * oD + accD + rlD;
+  const sxU = 0.85 * swX + sx0 + 0.9 * oX + accX + rlX, shU = shD + 0.9 * oD + accD + rlD;
   const hw = D.hw;
   const hipR = V(pel.x + hw * Math.cos(twH), hipY, pel.d - hw * Math.sin(twH));
   const hipL = V(pel.x - hw * Math.cos(twH), hipY, pel.d + hw * Math.sin(twH));
@@ -2818,7 +2963,7 @@ function skeleton(p, tNow) {
   const shR = V(sxU + shW * Math.cos(twS), shY - tilt, lean + shU - shW * Math.sin(twS));
   const shL = V(sxU - shW * Math.cos(twS), shY + tilt, lean + shU + shW * Math.sin(twS));
   const neck = V(sxU, shY + D.neckUp, lean + shU + 0.01);
-  const head = V(sx0 * 1.1 + 0.9 * oX + accX * 1.1 + rlX * 1.15, shY + D.headUp - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.15 * rlD + 0.08 * headDrop * relaxK);
+  const head = V(0.8 * swX + sx0 * 1.1 + 0.9 * oX + accX * 1.1 + rlX * 1.15, shY + D.headUp - 0.05 * headDrop * relaxK, lean + shU + 0.04 + 0.15 * rlD + 0.08 * headDrop * relaxK);
   const dir = vnorm(V(Kf.dir[0], Kf.dir[1], Kf.dir[2]));
   const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
@@ -3043,6 +3188,11 @@ function skeleton(p, tNow) {
   if ((ps.k === 'sv' || ps.k === 'oh') && !dv && ps.u < 2.56) {
     const sm = ps.k === 'oh', q = serveJoints(ps.u, D, sm), w = (sm ? ease(clamp((ps.u - 0.05) / 0.45, 0, 1)) : ease(clamp(ps.u / 0.3, 0, 1))) * (1 - ease(clamp((ps.u - 2.04) / 0.5, 0, 1)));
     if (sm) { const mx = pel.x - q.pel.x, my = pel.y - q.pel.y, md = pel.d - q.pel.d; for (const k of ['shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL']) q[k] = V(q[k].x + mx, q[k].y + my, q[k].d + md); }
+    if (!sm && mvS) {   // platform or pinpoint stance, and how deep the knees go
+      const pp = mvS.sv === 'pin' ? bump(ps.u, 0.3, 0.62, 0.95, 1.12) : 0, kb = (mvS.svc || 0) * bump(ps.u, 0.35, 0.72, 0.82, 0.96);
+      if (pp > 0) { q.anR = V(lerp(q.anR.x, q.anL.x + 0.2, 0.85 * pp), q.anR.y, lerp(q.anR.d, q.anL.d - 0.13, 0.85 * pp)); }
+      if (kb) for (const k of ['pel', 'hipL', 'hipR', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL']) q[k] = V(q[k].x, q[k].y - kb, q[k].d);
+    }
     // the strings meet the ball where it really is
     const hitK = bump(ps.u, 0.93, 1.0, 1.0, 1.25);
     if (hitK > 0) {
@@ -3736,7 +3886,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v80';
+const VERSION_TAG = 'v81';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4933,7 +5083,7 @@ function hidePlayers() { for (const P of playerMeshes) if (P) { P.g.visible = fa
 
 function ballPos() {
   const b = S.ball;
-  if (b.act) return b;
+  if (b.act) return S.cfg.mode === 'ai' ? b : Object.assign({}, b, ballVis());
   if (S.phase === 'serveReady' || (S.phase === 'fault' && S.timer < 0.3)) {
     const sp = S.players[S.server], t = sp.toss;
     if (sp.rkG) return null;      // the server is off fetching the racket: the ball is in the pocket
@@ -4945,6 +5095,8 @@ function ballPos() {
       const f = clamp((t - T0) / (TOSS_HIT - T0), 0, 1.2), dT = TOSS_HIT - T0, g = 9.8, x = q[0] + (SV_BALL[0] - q[0]) * f, d = q[2] + (SV_BALL[2] - q[2]) * f, y = q[1] + (SV_BALL[1] - q[1]) * f + 0.5 * g * dT * dT * f * (1 - f);
       return { x: sp.x + rightSign(sp) * x, y, z: sp.z + fwdSign(sp) * d, virt: true, w: 0 };
     }
+    { const q = poseOf(sp); if (q.k === 'us') { const u = ease(clamp((q.u - 0.62) / 0.38, 0, 1)), hx = lerp(0.18, UN_BALL[0], u), hd = lerp(0.52, UN_BALL[2], u);   // held out in front, then dropped onto the strings
+      return { x: sp.x + rightSign(sp) * hx, y: lerp(0.98, UN_BALL[1], u * u), z: sp.z + fwdSign(sp) * hd, virt: true, w: 0 }; } }
     const y = 1.0;
     return { x: sp.x + rightSign(sp) * 0.02, y, z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
   }
@@ -5031,7 +5183,7 @@ function updateCamera(dt) {
   const side = S && S.local === 1 ? 1 : -1;
   if (side !== CAM.side) fitCamera(side);
   const want = { pos: CAM.base.pos.clone(), tgt: CAM.base.tgt.clone(), fov: CAM.base.fov };
-  let rate = 2.6;
+  let rate = 2.6, bcs = null;
   if (S && show3.on) { show3.cam(want); rate = 400; }
   else if (!S) {
     CAM.t += dt * 0.3; rate = stageCam(want);
@@ -5040,7 +5192,8 @@ function updateCamera(dt) {
     if (alt === 0) { want.pos.set(13, 3.2, clamp(b.z * 0.7, -10, 10)); want.tgt.set(b.x * 0.5, 0.8, b.z); want.fov = 38; }
     else { want.pos.set(-3.5, 1.2, side * 2.2); want.tgt.set(b.x * 0.6, 0.9, b.z * 0.8 - side * 4); want.fov = 50; }
     rate = 3.5;
-  } else if (L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7) {
+  } else if ((bcs = bcShot(dt))) { bcCam(bcs, want); rate = 9; }
+  else if (!L.bc && L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7 && L.celebrate.t < 2.2 && settings.cine === '0') {
     const p = S.players[L.celebrate.w], fwd = fwdSign(p);
     want.pos.set(p.x + 1.6 * rightSign(p), 1.75, p.z + fwd * 4.6); want.tgt.set(p.x, 1.25, p.z); want.fov = 38; rate = 2.2;
   } else if (settings.cam === 'behind') {
@@ -5063,7 +5216,8 @@ function updateCamera(dt) {
   }
   if (L.debugCam) { const d = L.debugCam; want.pos.set(...d.pos); want.tgt.set(...d.tgt); want.fov = d.fov || 40; rate = 50; }
   if (CAM.snap) { CAM.snap = false; rate = 400; }
-  const showAll = !S || !!show3.on || !!L.replay || !!(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7);
+  document.body.classList.toggle('bc', !!bcs);
+  const showAll = !S || !!show3.on || !!L.replay || !!bcs || !!(settings.cine === '0' && L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7);
   if (endGroups[0]) { endGroups[0].visible = showAll || side !== -1; endGroups[1].visible = showAll || side !== 1; }
   const k = 1 - Math.exp(-dt * rate);
   CAM.cur.pos.lerp(want.pos, k); CAM.cur.tgt.lerp(want.tgt, k); CAM.cur.fov += (want.fov - CAM.cur.fov) * k;
@@ -5253,7 +5407,7 @@ function render(dt) {
   const bb = S.ball, me = S.players[S.local];
   if (bb.act && !bb.dead && bb.lh >= 0 && bb.lh !== me.i && L.passSeq !== S.hitSeq && Math.hypot(bb.vx, bb.vy, bb.vz) > 16 && Math.hypot(bb.x - me.x, bb.z - me.z) < 1.1) { L.passSeq = S.hitSeq; sfx.whoosh(0.45); }
   drawFX(c, dt);
-  if (!L.replay && !(L.celebrate && S.phase === 'pointOver' && L.celebrate.t > 0.7)) drawNameTags(c);
+  if (!L.replay && !(L.bc && L.bc.t > 0)) drawNameTags(c);
   if (L.replay) {
     c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, W / 2 - 64, 56, 128, 30, 15); c.fill();
     c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(W / 2 - 42, 71, 6, 0, 7); c.fill();
@@ -5289,6 +5443,7 @@ function drawFX(c, dt) {
   for (let i = L.parts.length - 1; i >= 0; i--) {
     const q = L.parts[i]; q.t += dt;
     if (q.t >= q.life) { L.parts.splice(i, 1); continue; }
+    if (L.bc && L.bc.t > 0) continue;      // a close camera would make a speck of dust fill the screen
     q.vy -= (q.dust ? 1.5 : 7) * dt; q.x += q.vx * dt; q.y = Math.max(0.01, q.y + q.vy * dt); q.z += q.vz * dt;
     const p = proj(q.x, q.y, q.z), a = 1 - q.t / q.life;
     c.globalAlpha = a * (q.dust ? 0.45 : 0.9); c.fillStyle = q.col;
@@ -5882,7 +6037,8 @@ function wsConnect(role, code) {
 // backgrounded iPhone just goes silent), so both sides ping every second and watch for silence
 const NET_WARN = 3000, NET_DROP = 15000;
 function startHeartbeat() {
-  clearInterval(Net.hb); Net.lastRecv = performance.now();
+  clearInterval(Net.hb); Net.lastRecv = performance.now(); Net.clk = null; Net.rtts = []; Net.rtt = 0;
+  for (const ms of [50, 250, 500]) setTimeout(() => Net.connected && Net.send({ t: 'pi', s: Math.round(performance.now()) }), ms);
   Net.hb = setInterval(() => {
     if (!Net.connected) return;
     Net.send({ t: 'hb' });
@@ -6005,7 +6161,7 @@ function onNetMsg(m) {
   switch (m.t) {
     case 'hb': break;
     case 'pi': Net.send({ t: 'po', s: m.s }); break;
-    case 'po': LG.rtt(performance.now() - num(m.s, NaN)); break;
+    case 'po': { const q = performance.now() - num(m.s, NaN); LG.rtt(q); if (q >= 0) { const a = Net.rtts || (Net.rtts = []); a.push(q); if (a.length > 8) a.shift(); Net.rtt = Math.min(...a); } } break;
     case 'away': if (S && !L.ended) { L.oppAway = canResume(); showMsg('對手切到背景了', canResume() ? '比賽先停住，等他回來' : '15 秒內沒回來，比賽會中止', true); } break;
     case 'back': L.oppAway = false; if (S && !L.ended) showMsg('對手回來了', '', true); break;
     case 'rejoin': if (role === 'host') { if (canResume() && m.mid === S.cfg.mid) hostResume(); else Net.send({ t: 'bye', q: 1 }); } break;
@@ -6022,7 +6178,7 @@ function onNetMsg(m) {
     case 'ori': L.remoteHold = !!m.p; break;          // the other phone is upright: hold the match
     case 'i':
       if (role === 'host' && S) {
-        const p = S.players[1];
+        const p = S.players[1]; netAge(m.tm);
         p.x = clamp(num(m.x, p.x), -9, 9); p.z = clamp(num(m.z, p.z), 0.5, HL + 6.2); p.toss = clamp(num(m.tos), 0, 1);
         p.rp = Object.assign(kdec(m.k), { u: clamp(num(m.u), 0, 2.6), a: clamp(num(m.a, 1), 0, 1) }); p.rbd = Array.isArray(m.bd) ? m.bd.slice(0, 5) : null;
       }
@@ -6035,7 +6191,7 @@ function onNetMsg(m) {
     case 'reset': if (role === 'guest' && S) guestReset(m); break;
     case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
     case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
-    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; const r = typeof m.r === 'string' ? m.r.slice(0, 10) : ''; LG.point(S.lastW, r); momOnPoint(S.lastW, r); } break;
+    case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; const r = typeof m.r === 'string' ? m.r.slice(0, 10) : ''; LG.point(S.lastW, r); momOnPoint(S.lastW, r); S.phase = 'pointOver'; showWhy(S.lastW, r); planShots(S.lastW, r, num(m.x, 0)); } break;
     case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
@@ -6438,6 +6594,7 @@ function controlsWatchdog(dt) {
   if (touchFreeT > 0.4) { touchFreeT = 0; releaseAllControls(); }
 }
 const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), bThrow = $('#bThrow'), SMASH_HOLD = 0.35;
+document.getElementById('bUnder').addEventListener('pointerdown', e => { e.preventDefault(); if (!S || L.paused || L.ended || L.replay) return; sfx.init(); inLog('P-under'); underServe(S.players[S.local]); });
 document.getElementById('bSuper').addEventListener('pointerdown', e => {
   e.preventDefault(); if (!S || !momOK(S.players[S.local])) return;
   L.supArm = !L.supArm; vibrate(L.supArm ? [10, 20, 10] : 5); inLog(L.supArm ? 'S-arm' : 'S-off');
@@ -6478,6 +6635,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyN') setChargeType('slice');
   else if (e.code === 'KeyM') setChargeType('drop');
   else if (e.code === 'KeyH') { if (L.meterOn) L.jumpSv = true; setChargeType('flat'); }
+  else if (e.code === 'KeyI') { if (S && !L.paused && !L.ended && !L.replay) underServe(S.players[S.local]); }
   else if (e.code === 'KeyB' && L.meterOn) L.svKind = 'slice';
   else if (e.code === 'KeyV' && L.meterOn) L.svKind = 'kick';
   else if (e.code === 'KeyL') cancelCharge();
@@ -6622,6 +6780,7 @@ function keyPointWatch(dt) {
   const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
   { const me = S.players[S.local], can = momOK(me) && !L.ended && !L.replay && ['inPlay', 'serveReady', 'pointOver', 'fault'].includes(S.phase);
     if (!can) L.supArm = false;
+    document.getElementById('bUnder').classList.toggle('on', S.phase === 'serveReady' && S.server === S.local && !L.meterOn && !L.ended && !L.replay && !S.cfg.drill && !me.rkG && !(me.sw && me.sw.serve) && !(L.rz || L.oppAway));
     const bs = document.getElementById('bSuper'); bs.classList.toggle('on', can); bs.classList.toggle('armed', !!L.supArm);
     document.getElementById('bFH').classList.toggle('supArm', !!L.supArm); }
 }
@@ -6741,7 +6900,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
