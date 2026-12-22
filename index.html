@@ -334,6 +334,7 @@ if (CAT_ED) {
   #deStars .st3{gap:10px;margin:8px 0} #deStars .st3 i{width:52px;height:52px} #deStars .st3 i.on{animation:pop .4s backwards} #deStars .st3 i:nth-child(2){animation-delay:.18s} #deStars .st3 i:nth-child(3){animation-delay:.36s} @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:none}}
   #deScore{font-size:34px;font-style:italic;font-weight:900;color:var(--acc)} #deCoin{font-weight:800;color:#ffd257;margin:4px 0}
   #drl{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9;display:none;text-align:center;padding:7px 20px 8px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--hair);pointer-events:none;max-width:62%} #drl.on{display:block} #drl b{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;font-style:italic;font-weight:900} #drl span{font-size:13px;color:#e6eef4} #drl em{font-style:normal;color:var(--acc);font-weight:900} #drl .st3{margin:0}
+  body.coop #emoBar,body.coop #tauntBar{display:none!important}
   body.drill #sb,body.drill #emoBar,body.drill #tauntBar,body.drill #rallyTag,body.drill #hintTag{display:none!important}
   @media (max-width:640px){#drList{grid-template-columns:1fr 1fr}#drl{max-width:92%;width:max-content}}
   /* versus */
@@ -527,6 +528,10 @@ if (CAT_ED) {
   <label class="f">連線方式</label>
   <div class="seg" data-key="net"><button data-v="p2p">P2P 直連</button><button data-v="ws">伺服器</button></div>
   <p class="tiny" id="netHint"></p>
+  <label class="f">（建立房間用）玩法</label>
+  <div class="seg" data-key="coop"><button data-v="0">一對一</button><button data-v="1">合作雙打（一起打兩個電腦）</button></div>
+  <label class="f">（合作雙打用）電腦強度</label>
+  <div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div>
   <label class="f">（建立房間用）賽制</label>
   <div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div>
   <label class="f">（建立房間用）場地</label>
@@ -691,17 +696,17 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=81';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=81';
-import { Post } from './js/post.js?v=81';
-import { swingFoot } from './js/gait.js?v=81';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=81';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=81';
-import { createCareer } from './js/career.js?v=81';
-import { createDrills, COACH } from './js/drills.js?v=81';
-import { Sound } from './js/audio.js?v=81';
-import { createShow } from './js/show.js?v=81';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=81';
+import { HERO_OPTS, printIcon, heroLight, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=82';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=82';
+import { Post } from './js/post.js?v=82';
+import { swingFoot } from './js/gait.js?v=82';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=82';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=82';
+import { createCareer } from './js/career.js?v=82';
+import { createDrills, COACH } from './js/drills.js?v=82';
+import { Sound } from './js/audio.js?v=82';
+import { createShow } from './js/show.js?v=82';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=82';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -723,7 +728,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), music: store.get('music', '1'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), gfx: store.get('gfx', 'auto')
+  coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), gfx: store.get('gfx', 'auto')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -852,10 +857,22 @@ const input = { mx: 0, my: 0, jx: 0, jy: 0, keys: {} };
 function allP() { return S && S.mates ? S.players.concat(S.mates) : (S ? S.players : []); }
 function courtW() { return S && S.cfg.doubles ? DW : SW; }
 function mateLook(l) { return Object.assign({}, l, { hair: l.hair === '#1a1410' ? '#4a3020' : '#1a1410', skin: l.skin === '#d9a07a' ? '#f1c9a5' : '#d9a07a', hs: l.hs === 'short' ? 'messy' : 'short', head: 'none' }); }
+/* Co-op doubles over the network: both people are team 0 (the near side on both phones) against two AI players that the
+   host runs. On each phone S.players[0] is its own player and S.mates[0] the friend. Who serves or receives follows from
+   the score alone, so both phones agree: the two take turns serving; receiving, the host has the deuce side. */
+function coopTurn() {
+  const sc = S.score, g = sc.sets.reduce((a, x) => a + x[0] + x[1], 0) + sc.games[0] + sc.games[1], n = sc.pts[0] + sc.pts[1];
+  return S.server === 0 ? (Math.floor(g / 2) + (sc.tb ? (n + 1) >> 2 : 0)) % 2 : serverDeuce() ? 0 : 1;      // 0 host, 1 guest
+}
+function teamP(t) { return t === 0 && S.cfg.coop && coopTurn() !== (S.cfg.mode === 'guest' ? 1 : 0) ? S.mates[0] : S.players[t]; }   // the one who serves or receives this point
+function srvP() { return teamP(S.server); }
+function iServe() { return srvP() === S.players[S.local]; }
+function oppW() { return S && S.cfg.coop ? '隊友' : '對手'; }
+function netGuest() { return S.cfg.coop ? S.mates[0] : S.players[1]; }      // on the host: the player of the other phone
 function placeMates() {
   if (!S.mates) return;
-  for (const m of S.mates) {
-    const main = S.players[m.i], srvTeam = S.server === m.i;
+  for (const t of [0, 1]) {
+    const main = teamP(t), m = main === S.players[t] ? S.mates[t] : S.players[t], srvTeam = S.server === t;
     m.x = -Math.sign(main.x || 1) * 2.4; m.z = m.s * (srvTeam ? 3.6 : 6.6);
     m.sw = null; m.chg = null; m.lg = null; m.dv = null; m.jp = null; m.down = false; m.plan = null; m.px = m.x; m.pz = m.z; m.toss = 0;
   }
@@ -907,15 +924,18 @@ function newMatch(cfg, firstServer) {
     st: [mkStat(), mkStat()], longest: 0,
     chal: [3, 3], cv: [0, 0], brain: cfg.mode === 'ai' && !cfg.doubles ? new Brain(cfg.mem) : null, en: 1, mood: 0, lastCall: null, prevPhase: null, prevTimer: 0,
     server: firstServer, serveNum: 1, phase: 'serveReady', timer: 0, hitSeq: 0, pending: null, rally: 0,
-    local: cfg.mode === 'guest' ? 1 : 0, aiServeDelay: 1, lastServeSpeed: 0, adapt: 0,
+    local: cfg.mode === 'guest' && !cfg.coop ? 1 : 0, aiServeDelay: 1, lastServeSpeed: 0, adapt: 0,
     pals: looks.map((l, i) => Object.assign(palFrom(l), { name: (cfg.names || [])[i] })), looks
   };
   if (cfg.doubles) {
     S.mates = [0, 1].map(i => Object.assign(mkPlayer(i, i ? 1 : -1), { mate: true, mi: 2 + i }));
     const ml = catLooks([mateLook(looks[0]), mateLook(looks[1])].concat([])).map((l, i) => CAT_ED ? Object.assign({}, l, { fig: 'cat', hair: CAT_COATS[(i + 2) % 5] }) : l); S.looks = looks.concat(ml); S.pals = S.looks.map(palFrom);
+    if (cfg.coop) { S.looks = catLooks(cfg.looks4); S.pals = S.looks.map((l, i) => Object.assign(palFrom(l), { name: (cfg.who || [])[i] || '' })); }
   }
-  if (cfg.mode === 'host') S.players[1].remote = true;
-  if (cfg.mode === 'guest') S.players[0].remote = true;
+  document.body.classList.toggle('coop', !!cfg.coop);
+  if (cfg.coop) { S.mates[0].remote = true; if (cfg.mode === 'guest') S.players[1].remote = S.mates[1].remote = true; }
+  else if (cfg.mode === 'host') S.players[1].remote = true;
+  else if (cfg.mode === 'guest') S.players[0].remote = true;
   if (S.fmt.quick) { S.score.tb = true; S.score.tbTo = S.fmt.quick; S.score.tbFirst = firstServer; }
   Object.assign(L, { flip: S.local === 1, meterOn: false, meterRes: null, msg: null, trail: [], myHs: 0, heardHs: -1, ended: false, paused: false,
     parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rec: [], replay: null, hawk: null,
@@ -942,7 +962,7 @@ function aiD() {
 function aiStyle() { if (S.cfg.rival) return S.cfg.rival.s; return S.cfg.style === 'mimic' && S.cfg.mimic ? S.cfg.mimic : STYLES[S.cfg.style] || STYLES.all; }
 /* ---- "mimic" AI: a style built from what an online opponent actually did (shot rows kept on this phone) ---- */
 function mimicProfile() {
-  const ms = LG.all().filter(m => (m.mode === 'host' || m.mode === 'guest') && m.shots && m.shots.length);
+  const ms = LG.all().filter(m => (m.mode === 'host' || m.mode === 'guest') && m.shots && m.shots.length && !m.dbl);
   if (!ms.length) return null;
   // the most recent opponent (old matches have no name: they count as the same unnamed opponent)
   const name = ms[ms.length - 1].opp || '';
@@ -973,6 +993,7 @@ function mimicStyle(pf) {
 function homePos(p) {
   if (S.cfg.drill && drills.on) { const h = drills.home(p); if (h) return h; }
   const deuce = serverDeuce(), sg = (deuce ? 1 : -1) * rightSign(p);
+  if (S.cfg.coop && p !== teamP(p.i)) { const st = S.server === p.i; return { x: -sg * 2.4, z: p.s * (st ? 3.6 : 6.6) }; }
   return S.server === p.i ? { x: sg * 0.9, z: p.s * (HL + 0.35) } : { x: sg * 2.6, z: p.s * (HL + 0.5) };
 }
 // between points: players walk back to their spots instead of teleporting
@@ -991,7 +1012,7 @@ function setupPoint() {
   if (S && S.cfg.drill && drills.on) drills.prep();
   if (S && S.score && S.score.pts && S.score.pts[0] + S.score.pts[1] === 0) clearBallMarks();   // swept between games
   L.meterRes = null;   // a fresh serve starts with an empty serve bar
-  const srv = S.players[S.server], rcv = S.players[1 - S.server];
+  const srv = srvP(), rcv = teamP(1 - S.server);
   let h = homePos(srv); srv.x = h.x; srv.z = h.z;
   h = homePos(rcv); rcv.x = h.x; rcv.z = h.z;
   placeMates();
@@ -1002,7 +1023,7 @@ function setupPoint() {
   S.phase = 'serveReady'; S.timer = 0; S.pending = null; S.lastCall = null; S.rally = 0; L.celebrate = null; S.lastW = null; if (L.bc) { L.bc = null; CAM.snap = true; } L.why = null;
   S.aiServeDelay = 2.5 + Math.random() * 0.6;
   L.meterOn = false; L.trail = []; L.rec = []; L.aiChalT = 0; L.inLog = []; L.ptT0 = 0;
-  if (S.cfg.mode === 'host') Net.send({ t: 'reset', p: S.players.map(p => [r3(p.x), r3(p.z)]), srv: S.server, sn: S.serveNum });
+  if (S.cfg.mode === 'host') Net.send({ t: 'reset', p: (S.cfg.coop ? allP() : S.players).map(p => [r3(p.x), r3(p.z)]), srv: S.server, sn: S.serveNum });
   renderScoreboard();
 }
 
@@ -1211,7 +1232,7 @@ function onWall() {
   b.bounces = 2; decide(b.lh, b.wasServe ? 'ace' : 'winner');
 }
 function decide(w, reason) {
-  if (S.cfg.mode === 'host' && (reason === 'winner' || reason === 'ace') && 1 - w === 1) { S.pending = { w, reason, t: 0.26 }; return; }
+  if (S.cfg.mode === 'host' && (reason === 'winner' || reason === 'ace') && 1 - w === netGuest().i) { S.pending = { w, reason, t: 0.26 }; return; }
   awardPoint(w, reason);
 }
 // serve clipped the net and landed in: replay the same serve
@@ -1239,7 +1260,7 @@ function momOnPoint(w, reason) {
   addMom(1 - w, reason === 'out' || reason === 'net' || reason === 'double' ? -0.1 : -0.04);
 }
 function showWhy(w, reason) {
-  if (w === S.local || (reason !== 'out' && reason !== 'net') || S.ball.lh !== S.local || S.ball.wasServe || !L.why || S.bot) return;
+  if (w === S.local || (reason !== 'out' && reason !== 'net') || S.ball.lh !== S.local || S.ball.wasServe || !L.why || L.whyS !== S.hitSeq || S.bot) return;
   const k = S.players[S.local].rsk || {}, a = L.why.concat([[(k.runK || 0) * 0.55, '邊跑邊打'], [(k.dirK || 0) * 0.5, '斜線來球硬變直線']]).filter(q => q[0] > 0.12).sort((x, y) => y[0] - x[0]).slice(0, 2).map(q => q[1]);
   const el = $('#whyTag'); el.textContent = (reason === 'net' ? '掛網：' : '出界：') + (a.length ? a.join('、') : '落點差一點，時機沒問題'); el.classList.add('on'); clearTimeout(L.whyT); L.whyT = setTimeout(() => el.classList.remove('on'), 2600);
 }
@@ -1567,7 +1588,7 @@ function clampServer(p) {
   p.x = clamp(p.x * sg, 0.2, SW - 0.25) * sg;
   p.z = clamp(p.z * p.s, HL + 0.2, HL + 1.6) * p.s;
 }
-function serverLocked(p) { return (S.phase === 'serveReady' || S.phase === 'fault') && S.server === p.i; }
+function serverLocked(p) { return (S.phase === 'serveReady' || S.phase === 'fault') && srvP() === p; }
 // on clay and grass a player arriving at speed slides into the shot and gets a little further
 function reachOf(p) {
   let r = HUMAN_REACH + (S.cfg.mode === 'guest' ? 0.3 : 0) + (partyOf().reach || 0);
@@ -1654,7 +1675,7 @@ function localPress(side) {
   sfx.init();
   const p = S.players[S.local];
   if (p.emo) return inLog('P-emote');
-  if (S.phase === 'serveReady' && S.server === S.local) { if (p.rkG) { addPop(p, '拍子還在地上', '先去撿回來才能發球', '#ff8a6b'); return inLog('P-noRacket'); } serveHold(); return inLog('P-serve'); }
+  if (S.phase === 'serveReady' && iServe()) { if (p.rkG) { addPop(p, '拍子還在地上', '先去撿回來才能發球', '#ff8a6b'); return inLog('P-noRacket'); } serveHold(); return inLog('P-serve'); }
   if (S.phase !== 'inPlay' && S.phase !== 'pointOver' && S.phase !== 'fault') return inLog('P-' + S.phase);
   if (p.chg || p.down) return inLog(p.chg ? 'P-charging' : 'P-down');
   if (p.rkG) { addPop(p, '拍子還在地上', '走過去撿回來', '#ff8a6b'); return inLog('P-noRacket'); }
@@ -1806,7 +1827,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
     L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs;
     Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty: type, gq: cls, tm: Math.round(performance.now()) });
   } else type = doHit(p, type, aimX(), input.my, q, HUMAN_ERR * (1 - 0.03 * perk('touch')), bias, c, side);
-  hitFeedback(p, type, cls, true, c); smashSlow(p, type, cls);
+  L.whyS = S.hitSeq; hitFeedback(p, type, cls, true, c); smashSlow(p, type, cls);
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
   if (c > 1.05 && type !== 'frame') {
     addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
@@ -1861,7 +1882,7 @@ const EMO_T = { tnt: 1.6, brk: 1.9, thr: 2.2 };
 // coming up, and the arms-up / hand-to-the-ear call to the crowd
 const TAUNTS = ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3'];
 function emoU(e) { return clamp(e.t / EMO_T[e.k], 0, 1) * 2.6; }
-function canEmote(p, k) { return !!S && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(p.rkG && k !== 'tnt'); }
+function canEmote(p, k) { return !!S && !S.cfg.coop && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(p.rkG && k !== 'tnt'); }
 function startEmote(p, k, n) {
   p.emo = { k, t: 0, hit: false };
   p.chg = null; if (p.sw && !p.sw.serve) p.sw = null;
@@ -2072,7 +2093,7 @@ function visState(p, dt, inst) {
   // server bounces the ball before tossing
   const pb = v.bnc;
   v.bnc = -1;
-  if (!L.replay && S.phase === 'serveReady' && S.server === p.i && !(p.toss > 0) && !p.sw && !L.meterOn && !p.rkG) { const M = moveOf(p), T = (M && M.bnc && M.bnc[0]) || 0.7, n = (M && M.bnc && M.bnc[1]) ?? 2, t = v.phT - 0.2; if (t > 0 && t < T * n) v.bnc = (t / T) % 1; }   // everyone has their own ritual
+  if (!L.replay && S.phase === 'serveReady' && srvP() === p && !(p.toss > 0) && !p.sw && !L.meterOn && !p.rkG) { const M = moveOf(p), T = (M && M.bnc && M.bnc[0]) || 0.7, n = (M && M.bnc && M.bnc[1]) ?? 2, t = v.phT - 0.2; if (t > 0 && t < T * n) v.bnc = (t / T) % 1; }   // everyone has their own ritual
   if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
   // clay: slide into a hard stop
   v.slCd = Math.max(0, v.slCd - dt); v.slide = Math.max(0, v.slide - dt);
@@ -2130,11 +2151,11 @@ function serveRelease() {
 // underarm serve: a tap on its own button, no toss and no timing bar. Short and slow with backspin: it surprises a
 // receiver who stands deep, but one who sees it coming (or saw it a moment ago) gets an easy ball
 function underServe(p, my, mx) {
-  if (!S || S.phase !== 'serveReady' || S.server !== p.i || p.rkG || p.emo || (p.sw && p.sw.serve)) return false;
+  if (!S || S.phase !== 'serveReady' || srvP() !== p || p.rkG || p.emo || (p.sw && p.sw.serve)) return false;
   L.meterOn = false; L.meterRes = null; p.toss = 0;
   const local = p.i === S.local;
   p.sw = { kind: 'us', t: 0, tc: 0.42, hit: false, th: 0, amp: 1, local, noHit: true, serve: true, un: 1, fire: () => {
-    if (!S || S.phase !== 'serveReady' || S.server !== p.i) return;
+    if (!S || S.phase !== 'serveReady' || srvP() !== p) return;
     const ax = mx != null ? mx : input.mx, ay = my != null ? my : input.my, risk = 0.17; LG.c('under');
     if (S.cfg.mode === 'guest') {
       const vv = computeServe(p.i, 0.3, ax, risk, 0, ay, false, 'under'); applyHitBall(p.i, vv, true);
@@ -2154,11 +2175,11 @@ function updateLocal(dt) {
   const p = S.players[S.local];
   if (S.bot) return;
   if (L.meterOn) {
-    if (!(S.phase === 'serveReady' && S.server === S.local)) L.meterOn = false;
+    if (!(S.phase === 'serveReady' && iServe())) L.meterOn = false;
     else { L.meterT += dt; p.toss = Math.min(1, L.meterT / METER_T); if (L.meterT >= METER_CATCH) serveCatch(); }
   } else if (!(p.sw && p.sw.serve)) p.toss = 0;
   if (Math.hypot(input.mx, input.my) < 0.15 && !p.rkG && autoWalk(p, dt)) return;
-  if (S.phase === 'serveReady' && S.server === p.i) {
+  if (S.phase === 'serveReady' && srvP() === p) {
     // before the toss you can walk along the baseline; once the button is held the stick aims instead
     if (p.rkG) movePlayer(p, input.mx, input.my, PLAYER_SPEED * 0.8, dt);
     else if (!L.meterOn && !(p.sw && p.sw.serve) && !(p.toss > 0)) { movePlayer(p, input.mx, input.my, PLAYER_SPEED * 0.55, dt); clampServer(p); }
@@ -2239,7 +2260,7 @@ function aiUpdate(p, dt) {
     if (p.guess && !p.rush) tx = clamp(tx + (p.guess.d - 1) * 1.5 * p.guess.c * (D.learn || 0), -3, 3);
   } else if (S.phase === 'serveReady' && S.server !== p.i) {
     // receiving: mirror the server's sideways shift (a wider server can open a wider angle)
-    const srv = S.players[S.server], h = homePos(p), hs = homePos(srv);
+    const srv = srvP(), h = homePos(p), hs = homePos(srv);
     tx = h.x - (srv.x - hs.x) * 0.45; tz = h.z - p.s * Math.max(0, (S.unN || 0) - 0.4) * 0.9 * (0.4 + 0.6 * (D.learn || 0));   // you have been serving underarm: it waits further in
     if (S.brain) { const g = p.guess = S.brain.guessServe(serveKey()); g.sv = true; tx += (g.d - 1) * 0.75 * g.c * (D.learn || 0) * serveBox().tx; } spd *= 0.45;
   } else if (S.phase !== 'serveReady') spd *= 0.4;
@@ -2427,9 +2448,9 @@ function tick(dt) {
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
   updateLocal(dt);
   if (S.cfg.drill) { drills.tick(dt); if (!S) return; }
-  if (S.cfg.mode === 'ai' && !autoWalk(S.players[1], dt) && !(S.cfg.drill && !drills.rally)) aiUpdate(S.players[1], dt);
+  if ((S.cfg.mode === 'ai' || S.cfg.coop) && !autoWalk(S.players[1], dt) && !(S.cfg.drill && !drills.rally)) aiUpdate(S.players[1], dt);
   for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
-  if (S.mates) for (const m of S.mates) { mateUpdate(m, dt); updateSwing(m, dt); updateBody(m, dt); }
+  if (S.mates) for (const m of S.mates) if (!m.remote) { mateUpdate(m, dt); updateSwing(m, dt); updateBody(m, dt); }
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
   if (L.aiEmo) { L.aiEmo.t -= dt; if (L.aiEmo.t <= 0) { const k = L.aiEmo.k; L.aiEmo = null; if (S.phase === 'pointOver') aiEmote(k); } }
   stepBall(dt, true);
@@ -2451,20 +2472,20 @@ function tick(dt) {
       L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
       Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
         b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0], tm: Math.round(performance.now()),
-        p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)] });
+        p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)],
+        q: S.cfg.coop ? [S.players[1], S.mates[1]].map(a => { const z = poseOf(a); return [r3(a.x), r3(a.z), kenc(z), r3(z.u), r3(z.a), r3(a.toss), ...bodyArr(a)]; }) : undefined });
     }
   }
 }
 function tickGuest(dt) {
   updateLocal(dt);
-  updateSwing(S.players[1], dt); updateBody(S.players[1], dt);
+  const me = S.players[S.local]; updateSwing(me, dt); updateBody(me, dt);
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
   if (S.phase !== 'hawk') stepBall(dt, false);
-  const o = S.players[0];
-  if (o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
+  for (const o of allP()) if (o !== me && o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
   L.netT += dt;
   if (L.netT >= 1 / 30) {
-    L.netT = 0; const p = S.players[1], ps = poseOf(p);
+    L.netT = 0; const p = me, ps = poseOf(p);
     Net.send({ t: 'i', x: r3(p.x), z: r3(p.z), tos: r3(p.toss), k: kenc(ps), u: r3(ps.u), a: r3(ps.a), bd: bodyArr(p), tm: Math.round(performance.now()) });
   }
 }
@@ -2476,25 +2497,25 @@ function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 16] || 'ready',
 
 /* ---------------- network game handlers ---------------- */
 function hostRecvHit(m) {
-  const b = S.ball, v = m.v;
+  const b = S.ball, v = m.v, gp = netGuest(), gi = gp.i, no = () => Net.send({ t: 'nohit', hs: S.hitSeq });   // refused: the guest goes back to the host's ball
   if (!v || ![v.x, v.y, v.z, v.vx, v.vy, v.vz].every(n => typeof n === 'number' && isFinite(n))) return;
   if (Math.abs(v.vx) > 110 || Math.abs(v.vy) > 60 || Math.abs(v.vz) > 110) return;   // (a super smash passes 60 m/s and was thrown away here)
   v.g = clamp(num(v.g, GRAV), 4, 26); v.w = clamp(num(v.w, 0), -1.2, 3.6); v.heavy = clamp(num(v.hv, 0), 0, 1); v.lob = v.lb ? 1 : 0; v.un = v.un ? 1 : 0;   // (16 used to be the limit: a super shot falls at ~21, so the guest's sailed out)
   v.sd = clamp(num(v.sd, 0), -8, 8);
   const vis = Object.assign(ballVis(), { on: b.act }), age = netAge(m.tm);
   if (m.serve) {
-    if (S.phase !== 'serveReady' || S.server !== 1) return;
-    applyHitBall(1, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[1].fs++;
+    if (S.phase !== 'serveReady' || srvP() !== gp) return no();
+    applyHitBall(gi, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[gi].fs++;
     S.lastServeSpeed = Math.round(Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock());
   } else {
-    if (S.phase !== 'inPlay' || !b.act || b.lh === 1 || (b.serve && b.bounces === 0)) return;
-    if (!S.pending && b.bounces > 1) return;
-    S.pending = null; v.typ = typeof m.ty === 'string' ? m.ty.slice(0, 12) : ''; applyHitBall(1, v, false);
+    if (S.phase !== 'inPlay' || !b.act || b.lh === gi || (b.serve && b.bounces === 0)) return no();
+    if (!S.pending && b.bounces > 1) return no();
+    S.pending = null; v.typ = typeof m.ty === 'string' ? m.ty.slice(0, 12) : ''; applyHitBall(gi, v, false);
   }
   S.hitSeq = Math.max(S.hitSeq + 1, m.hs | 0);
-  hitFeedback(S.players[1], m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
+  hitFeedback(gp, m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
   // the ball left the racket a moment ago: catch up with it, so that both phones show it in the same place
-  for (let t = 0; t < age && S.phase === 'inPlay' && b.lh === 1; t += 1 / 120) stepBall(1 / 120, true);
+  for (let t = 0; t < age && S.phase === 'inPlay' && b.lh === gi; t += 1 / 120) stepBall(1 / 120, true);
   if (vis.on) easeBall(vis);
 }
 /* ---- both phones share one "now": every message carries the sender's clock. The quickest of the last seconds gives
@@ -2509,15 +2530,20 @@ function netAge(tm) {
 // behind them the ball is drawn slower, so that it does not first fly past and then jump back
 function ballVis() {
   const b = S.ball, v = { x: b.x + (b.ox || 0), y: Math.max(BR, b.y + (b.oy || 0)), z: b.z + (b.oz || 0) };
-  if (b.lh !== S.local || S.phase !== 'inPlay' || b.dead) return v;
-  const o = S.players[1 - S.local], e = (v.z - o.z) * o.s - 0.2;
+  if (S.phase !== 'inPlay' || b.dead) return v;
+  let o;
+  if (S.cfg.coop && b.lh === 1) {      // the partner is about to hit it (racket already back) and this player is not: wait for that hit as well
+    o = S.mates[0]; const k = o.rp && o.rp.k; if (!k || k === 'ready' || S.players[0].chg || S.players[0].sw) return v;
+  } else if (b.lh !== S.local || (S.cfg.coop && S.cfg.mode === 'host')) return v;      // (in co-op the opponents live on the host's phone)
+  else o = S.cfg.coop ? nearAI(b) : S.players[1 - S.local];
+  const e = (v.z - o.z) * o.s - 0.2;
   if (e > 0 && Math.abs(b.vz) > 4 && b.vz * o.s > 0 && Math.abs(v.x - o.x) < 2.6) { const bk = e < 4 ? 0.7 * e : 2.8, q = bk / Math.abs(b.vz); v.z -= bk * o.s; v.x -= b.vx * q; v.y = Math.max(BR, v.y - (b.bnc || b.y > 0.4 ? b.vy * q * 0.5 : 0)); }
   return v;
 }
 // the ball is put where it belongs at once; what is drawn slides over in about a tenth of a second
 function easeBall(vis) {
   const b = S.ball; b.ox = b.oy = b.oz = 0; const q = ballVis(), dx = vis.x - q.x, dy = vis.y - q.y, dz = vis.z - q.z;
-  if (Math.hypot(dx, dy, dz) > 9) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
+  if (Math.hypot(dx, dy, dz) > (S.cfg.coop ? 14 : 9)) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
 }
 function ageBall(o, age) {
   let sv = !!o.serve;
@@ -2529,12 +2555,12 @@ function ageBall(o, age) {
   o.serve = sv; return o;
 }
 function guestSnap(m) {
-  const o = S.players[0], sp = m.p || [];
-  o.tx = num(sp[0], o.x); o.tz = num(sp[1], o.z);
-  o.rp = Object.assign(kdec(sp[2]), { u: num(sp[3]), a: num(sp[4], 1) }); o.toss = num(sp[5]); o.rbd = sp.length >= 10 ? sp.slice(6, 11) : null;
+  let o = S.cfg.coop ? S.mates[0] : S.players[0];
+  const put = (o, sp) => { o.tx = num(sp[0], o.x); o.tz = num(sp[1], o.z); o.rp = Object.assign(kdec(sp[2]), { u: num(sp[3]), a: num(sp[4], 1) }); o.toss = num(sp[5]); o.rbd = sp.length >= 10 ? sp.slice(6, 11) : null; };
+  put(o, m.p || []); if (S.cfg.coop && Array.isArray(m.q)) { put(S.players[1], m.q[0] || []); put(S.mates[1], m.q[1] || []); }
   S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
   const hs = m.hs | 0;
-  const heard = hs > L.heardHs && L.heardHs >= 0 && m.b && m.b[7] === 0;
+  const heard = hs > L.heardHs && L.heardHs >= 0 && m.b && (S.cfg.coop ? hs > L.myHs : m.b[7] === 0);
   if (hs > L.heardHs) L.heardHs = hs;
   if (hs < L.myHs) return;
   S.hitSeq = hs;
@@ -2550,10 +2576,13 @@ function guestSnap(m) {
   if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
   b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { sfx.bounce(0.6); addDust(b.x, b.z, 0.6); }
   if (was && act) easeBall(vis); else b.ox = b.oy = b.oz = 0;
+  if (heard && S.cfg.coop && b.lh === 1) o = nearAI(b);
   if (heard) hitFeedback(o, 'drive', 'good', false, 0);
 }
+function nearAI(b) { const [a, c] = [S.players[1], S.mates[1]]; return Math.hypot(a.x - b.x, a.z - b.z) <= Math.hypot(c.x - b.x, c.z - b.z) ? a : c; }
 function guestReset(m) {
-  (m.p || []).forEach((q, i) => { const p = S.players[i]; if (!p) return; p.x = num(q[0]); p.z = num(q[1], p.z); p.tx = p.x; p.tz = p.z; p.toss = 0; p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; });
+  L.myHs = 0; const who = S.cfg.coop ? [S.mates[0], S.players[1], S.players[0], S.mates[1]] : S.players;
+  (m.p || []).forEach((q, i) => { const p = who[i]; if (!p) return; p.x = num(q[0]); p.z = num(q[1], p.z); p.tx = p.x; p.tz = p.z; p.toss = 0; p.sw = null; p.chg = null; p.lg = null; p.dv = null; p.down = false; });
   S.server = m.srv === 1 ? 1 : 0; S.serveNum = m.sn === 2 ? 2 : 1;
   Object.assign(S.ball, mkBall()); S.phase = 'serveReady'; S.lastCall = null; L.meterOn = false; L.meterRes = null; L.trail = []; L.celebrate = null; S.lastW = null; if (L.bc) { L.bc = null; CAM.snap = true; } L.why = null;
   renderScoreboard();
@@ -3774,7 +3803,7 @@ const LG = (() => {
     curS = S; cur = blank();
     cur.mode = S.cfg.drill ? 'drill' : S.cfg.mode; if (S.cfg.rival) { cur.rv = S.cfg.rival.id; cur.lv = +(S.cfg.lv ?? 0).toFixed(2); } cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
     cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
-    cur.opp = S.cfg.mode === 'ai' ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = 0;
+    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = 0;
   }
   function finish(how) {
     if (!cur) return;
@@ -3886,7 +3915,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v81';
+const VERSION_TAG = 'v82';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5085,7 +5114,7 @@ function ballPos() {
   const b = S.ball;
   if (b.act) return S.cfg.mode === 'ai' ? b : Object.assign({}, b, ballVis());
   if (S.phase === 'serveReady' || (S.phase === 'fault' && S.timer < 0.3)) {
-    const sp = S.players[S.server], t = sp.toss;
+    const sp = srvP(), t = sp.toss;
     if (sp.rkG) return null;      // the server is off fetching the racket: the ball is in the pocket
     if (!(t > 0) && sp.vs && sp.vs.bnc >= 0) return { x: sp.x + rightSign(sp) * 0.02, y: bounceY(sp.vs.bnc), z: sp.z + fwdSign(sp) * 0.38, virt: true, w: 0 };
     if (t > 0) {
@@ -5203,7 +5232,7 @@ function updateCamera(dt) {
     const farT = b.act && !b.dead ? clamp((b.z * -side) / HL, 0, 1) : 0;
     CAM.far = lerp(CAM.far || 0, farT, Math.min(1, dt * 2.2));
     let hgt = 3.3 + 1.0 * CAM.far, back = 5.6 + 1.3 * CAM.far, look = 5.5 + 2.2 * CAM.far;
-    if (S.phase === 'serveReady') { if (S.server === S.local) { hgt = 2.9; back = 5.0; } else { hgt = 3.9; back = 6.6; look = 8; } }
+    if (S.phase === 'serveReady') { if (iServe()) { hgt = 2.9; back = 5.0; } else { hgt = 3.9; back = 6.6; look = 8; } }
     want.pos.set(me.x * 0.8, hgt, mz + side * back);
     want.tgt.set(me.x * 0.45, 0.7, mz * 0.15 - side * look);
     want.fov = clamp(50 * (1.9 / Math.max(1.2, W / Math.max(1, H))) ** 0.35, 44, 58); rate = 5;
@@ -5363,7 +5392,7 @@ function update3D(dt) {
   const incoming = settings.guides === '1' && !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== me.i;
   landRing.visible = false;
   if (incoming && b.bounces === 0) { const land = predictLanding(); if (land && land.z * me.s > 0) { landRing.visible = true; landRing.position.set(land.x, 0.012, land.z); landRing.material.opacity = 0.45 + 0.25 * Math.sin(S.time * 14); } }
-  const srvAim = !L.replay && L.meterOn && S.phase === 'serveReady' && S.server === me.i;
+  const srvAim = !L.replay && L.meterOn && S.phase === 'serveReady' && iServe();
   aimRing.visible = aimDot.visible = incoming || srvAim;
   if (srvAim) {
     const a = serveAimPoint(me.i, S.serveNum === 2 ? 0.72 : 0.93, input.mx, input.my);
@@ -5374,12 +5403,12 @@ function update3D(dt) {
   if (L.celebrate) L.celebrate.t += dt;
 }
 function drawNameTags(c) {
-  for (const p of S.players) {
-    if (p.i === S.local) continue;
-    const P = playerMeshes[p.i]; if (!P || !P.headTop) continue;
+  for (const p of S.cfg.coop ? [S.mates[0]] : S.players) {
+    if (p.i === S.local && !p.mate) continue;
+    const P = playerMeshes[p.mi ?? p.i]; if (!P || !P.headTop) continue;
     const q = proj(P.headTop.x, P.headTop.y + 0.25, P.headTop.z);
     c.font = '700 12px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const nm = pname(p.i), tw = c.measureText(nm).width + 12;
+    const nm = S.cfg.coop ? S.cfg.who[2] : pname(p.i), tw = c.measureText(nm).width + 12;
     c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, q.x - tw / 2, q.y - 13, tw, 17, 8); c.fill(); c.fillStyle = '#fff'; c.fillText(nm, q.x, q.y);
   }
 }
@@ -5533,7 +5562,7 @@ function statsTable() {
 const TYPELABEL = { lob: '高吊↑', drop: '小球↓↓', slice: '切球↓', flat: '平擊↔' };
 function drawOverlay(c, dt) {
   const me = S.players[S.local];
-  const myServe = S.phase === 'serveReady' && S.server === S.local;
+  const myServe = S.phase === 'serveReady' && iServe();
   c.textBaseline = 'alphabetic';
   // the last serve's result is shown for 0.8 s after the serve, then cleared: before, it stayed in the bar and
   // showed up again at the next serve until the button was pressed
@@ -5592,7 +5621,7 @@ function drawOverlay(c, dt) {
   setBtn(bFH, st.fh); setBtn(bBH, st.bh);
   // the match is held: the other player's phone is upright, or a short beat after turning back
   if (L.holdT > 0 && !PORTRAIT.matches) {
-    const txt = L.remoteHold ? '等待對手把手機轉成橫向…' : '準備…';
+    const txt = L.remoteHold ? `等待${oppW()}把手機轉成橫向…` : '準備…';
     c.font = '800 16px system-ui,sans-serif'; c.textAlign = 'center'; const tw = c.measureText(txt).width + 36;
     c.fillStyle = 'rgba(9,21,31,.82)'; roundRect(c, W / 2 - tw / 2, H * 0.5 - 22, tw, 40, 20); c.fill();
     c.fillStyle = '#fff'; c.fillText(txt, W / 2, H * 0.5 + 4);
@@ -5953,7 +5982,7 @@ function hostRoom() {
   Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null; L.series = null;
   const code = newCode(); Net.code = code;
   $('#lobbyTitle').textContent = '房間已建立'; $('#lobbyCode').textContent = code;
-  $('#lobbyInfo').textContent = `把代碼給同學 · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
+  $('#lobbyInfo').textContent = `把代碼給同學 · ${settings.coop === '1' ? '合作雙打' : '一對一'} · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
   $('#goStart').style.display = 'none';
   show('scLobby');
   if (settings.net === 'ws') return wsConnect('host', code);
@@ -5964,7 +5993,7 @@ function hostPeer(code) {
   Net.kind = 'p2p'; lobbyStatus('正在連到配對服務…');
   const peer = new Peer(PEER_PREFIX + code, { config: { iceServers: ICE }, debug: 0 });
   Net.peer = peer;
-  peer.on('open', () => lobbyStatus('等待對手加入…'));
+  peer.on('open', () => lobbyStatus('等待同學加入…'));
   peer.on('connection', conn => {
     // the player of the match in progress coming back replaces its own old (dead) connection; nobody else gets in
     const mid = conn.metadata && conn.metadata.mid, back = !!S && !!S.cfg.mid && mid === S.cfg.mid;
@@ -6023,7 +6052,7 @@ function wsConnect(role, code) {
   ws.onopen = () => ws.send(JSON.stringify({ t: role === 'host' ? '_create' : '_join', room: code }));
   ws.onmessage = e => {
     let m; try { m = JSON.parse(e.data); } catch (er) { return; }
-    if (m.t === '_created') lobbyStatus('等待對手加入…');
+    if (m.t === '_created') lobbyStatus('等待同學加入…');
     else if (m.t === '_joined' || m.t === '_peer') { Net.connected = true; if (L.rz) { if (Net.role === 'guest') rzHello(); else startHeartbeat(); } else peerConnected(); }
     else if (m.t === '_left') netLost();
     else if (m.t === '_err' && L.rz) L.rz.at = 0;
@@ -6046,13 +6075,13 @@ function startHeartbeat() {
     if (document.hidden) return;
     const gap = performance.now() - Net.lastRecv;
     if (gap > NET_DROP && canResume()) netLost();
-    else if (gap > NET_DROP) peerLeft(S ? '對手連線中斷超過 15 秒，比賽中止。' : '對手連線中斷，請重新建立或加入房間。', true);
-    else if (gap > NET_WARN && S && !L.ended) showMsg('等待對手連線…', `已 ${Math.floor(gap / 1000)} 秒沒收到對手的資料`, true);
+    else if (gap > NET_DROP) peerLeft(S ? oppW() + '連線中斷超過 15 秒，比賽中止。' : '對手連線中斷，請重新建立或加入房間。', true);
+    else if (gap > NET_WARN && S && !L.ended) showMsg(`等待${oppW()}連線…`, `已 ${Math.floor(gap / 1000)} 秒沒收到資料`, true);
   }, 1000);
 }
 function peerConnected() {
   startHeartbeat();
-  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 1 });
+  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 2 });
   if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
   else lobbyStatus('已連線，等待房主開始比賽…');
   $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
@@ -6064,7 +6093,7 @@ const RZ_MAX = 120000;
 let rzTimer = null;
 function canResume() { return !!S && !L.ended && !!S.cfg.mid && (S.cfg.mode === 'host' || S.cfg.mode === 'guest'); }
 function rzSave() {
-  if (!canResume()) return; const c = S.cfg, o = { t: Date.now(), role: c.mode, kind: Net.kind || (L.rz && L.rz.kind), code: Net.code, mid: c.mid, opp: pname(1 - S.local), sc: S.score.sets.map(x => `${x[S.local]}-${x[1 - S.local]}`).concat(S.fmt.quick ? [] : [`${S.score.games[S.local]}-${S.score.games[1 - S.local]}`]).join(' ') };
+  if (!canResume()) return; const c = S.cfg, o = { t: Date.now(), role: c.mode, kind: Net.kind || (L.rz && L.rz.kind), code: Net.code, mid: c.mid, co: c.coop ? 1 : 0, opp: c.coop ? c.who[2] : pname(1 - S.local), sc: S.score.sets.map(x => `${x[S.local]}-${x[1 - S.local]}`).concat(S.fmt.quick ? [] : [`${S.score.games[S.local]}-${S.score.games[1 - S.local]}`]).join(' ') };
   if (c.mode === 'host') o.m = resumeMsg(); store.set('resume', o);
 }
 function rzClear() { L.rz = null; clearInterval(rzTimer); rzTimer = null; store.set('resume', null); $('#netHold').classList.remove('on'); $('#resumeBar').classList.remove('on'); }
@@ -6081,7 +6110,7 @@ function rzStart(o) {
 function rzTick() {
   const z = L.rz; if (!z || document.hidden) return; const now = Date.now(), left = Math.ceil((RZ_MAX - (now - z.t0)) / 1000), h = $('#netHold');
   if (left <= 0) return rzGiveUp('等了兩分鐘還是連不上，比賽中止。');
-  h.classList.add('on'); h.querySelector('b').textContent = z.role === 'host' ? '等對手回來…' : '正在接回比賽…';
+  h.classList.add('on'); h.querySelector('b').textContent = z.role === 'host' ? `等${oppW()}回來…` : '正在接回比賽…';
   h.querySelector('span').textContent = `比分保留，連上後這一分重打 · 還剩 ${left} 秒`;
   if (Net.connected) return;
   if (z.role === 'guest') {
@@ -6102,7 +6131,7 @@ function rzGiveUp(why) { quitNet(); if (S) exitGame(); show('scOnline'); onlineS
 function quitNet() { rzClear(); if (Net.connected) Net.send({ t: 'bye', q: 1 }); const o = { peer: Net.peer, conn: Net.conn, ws: Net.ws }; clearTimeout(Net.timer); clearInterval(Net.hb); if (o.ws) o.ws.onclose = null; Net.peer = Net.conn = Net.ws = null; Net.connected = false; Net.kind = Net.role = null;
   setTimeout(() => { try { if (o.conn) o.conn.close(); } catch (e) {} try { if (o.peer) o.peer.destroy(); } catch (e) {} try { if (o.ws) o.ws.close(); } catch (e) {} }, 250); }
 function resumeMsg() {
-  const c = S.cfg; return { t: 'resume', cfg: { format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, series: L.series, mid: c.mid },
+  const c = S.cfg; return { t: 'resume', cfg: c.coop ? coopWire(c) : { format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, series: L.series, mid: c.mid },
     server: S.server, sn: S.serveNum, score: S.score, chal: S.chal, st: S.st, lg: S.longest, cv: S.cv, hs: S.hitSeq };
 }
 function hostResume() {     // the guest is back
@@ -6122,13 +6151,13 @@ function guestResume(m) {
 // after a reload (iOS drops pages in the background): offer the match that was going on
 function rzOffer() {
   const o = store.get('resume', null), b = $('#resumeBar'); if (!o || !o.mid || Date.now() - o.t > RZ_MAX + 30000) { if (o) store.set('resume', null); return; }
-  b.textContent = `回到剛才的比賽（對 ${o.opp || '對手'} ${o.sc || ''}）`; b.classList.add('on');
+  b.textContent = `回到剛才的比賽（${o.m && o.m.cfg && o.m.cfg.coop || o.co ? '和' : '對'} ${o.opp || '對手'} ${o.sc || ''}）`; b.classList.add('on');
   setTimeout(() => { if (!L.rz) b.classList.remove('on'); }, Math.max(1000, RZ_MAX + 30000 - (Date.now() - o.t)));
   b.onclick = () => {
-    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 1;
+    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 2;
     if (o.role === 'host') {
       const m = o.m, c = m.cfg; L.series = c.series || null;
-      newMatch({ mode: 'host', format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
+      newMatch({ mode: 'host', coop: c.coop, doubles: !!c.coop, diff: c.diff, style: 'all', looks4: c.looks4, who: c.who, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
       enterGame(); S.time = 2; S.score = m.score; S.server = m.server; S.chal = m.chal; S.st = m.st; S.longest = m.lg; S.cv = m.cv; S.hitSeq = m.hs + 50; setupPoint();
     }
     rzStart({ mid: o.mid, role: o.role, kind: o.kind, code: o.code });
@@ -6162,11 +6191,11 @@ function onNetMsg(m) {
     case 'hb': break;
     case 'pi': Net.send({ t: 'po', s: m.s }); break;
     case 'po': { const q = performance.now() - num(m.s, NaN); LG.rtt(q); if (q >= 0) { const a = Net.rtts || (Net.rtts = []); a.push(q); if (a.length > 8) a.shift(); Net.rtt = Math.min(...a); } } break;
-    case 'away': if (S && !L.ended) { L.oppAway = canResume(); showMsg('對手切到背景了', canResume() ? '比賽先停住，等他回來' : '15 秒內沒回來，比賽會中止', true); } break;
+    case 'away': if (S && !L.ended) { L.oppAway = canResume(); showMsg(oppW() + '切到背景了', canResume() ? '比賽先停住，等他回來' : '15 秒內沒回來，比賽會中止', true); } break;
     case 'back': L.oppAway = false; if (S && !L.ended) showMsg('對手回來了', '', true); break;
     case 'rejoin': if (role === 'host') { if (canResume() && m.mid === S.cfg.mid) hostResume(); else Net.send({ t: 'bye', q: 1 }); } break;
     case 'resume': if (role === 'guest') guestResume(m); break;
-    case 'bye': if (!m.q && canResume()) { netLost(); break; } peerLeft(S ? '對手已離開，比賽中止。' : '對手已離開房間。'); break;
+    case 'bye': if (!m.q && canResume()) { netLost(); break; } peerLeft(S ? oppW() + '已離開，比賽中止。' : '對手已離開房間。'); break;
     case 'hello':
       L.oppName = String(m.name || '對手').slice(0, 12) || '對手';
       L.oppLook = sanitizeLook(m.look, contrastLook(myLook)); L.oppRv = m.rv | 0;
@@ -6178,14 +6207,15 @@ function onNetMsg(m) {
     case 'ori': L.remoteHold = !!m.p; break;          // the other phone is upright: hold the match
     case 'i':
       if (role === 'host' && S) {
-        const p = S.players[1]; netAge(m.tm);
-        p.x = clamp(num(m.x, p.x), -9, 9); p.z = clamp(num(m.z, p.z), 0.5, HL + 6.2); p.toss = clamp(num(m.tos), 0, 1);
+        const p = netGuest(); netAge(m.tm);
+        p.x = clamp(num(m.x, p.x), -9, 9); p.z = p.s * clamp(num(m.z, p.z) * p.s, 0.5, HL + 6.2); p.toss = clamp(num(m.tos), 0, 1);
         p.rp = Object.assign(kdec(m.k), { u: clamp(num(m.u), 0, 2.6), a: clamp(num(m.a, 1), 0, 1) }); p.rbd = Array.isArray(m.bd) ? m.bd.slice(0, 5) : null;
       }
       break;
     case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
+    case 'nohit': if (role === 'guest' && S) { S.hitSeq = L.myHs = L.heardHs = m.hs | 0; } break;
     case 'emo': if (S) remoteEmote(m); break;
-    case 'chal': if (role === 'host' && S) startChallenge(1); break;
+    case 'chal': if (role === 'host' && S) startChallenge(netGuest().i); break;
     case 's': if (role === 'guest' && S) guestSnap(m); break;
     case 'sc': if (role === 'guest' && S && m.score) { applySc(m); rzSave(); } break;
     case 'reset': if (role === 'guest' && S) guestReset(m); break;
@@ -6328,17 +6358,28 @@ function startHost() {
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
   const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(), names: [settings.name, L.oppName], looks, mid: L.oppRv ? newCode() + newCode() : '' };
+  if (settings.coop === '1') {
+    if ((L.oppRv | 0) < 2) { lobbyStatus('同學的版本太舊，請他重開 App 更新後再試合作雙打。', true); return; }
+    const ai = contrastLook(looks[0]), l4 = [looks[0], ai, L.oppLook || contrastLook(myLook), mateLook(ai)];
+    startCoop(Object.assign(cfg, { doubles: true, coop: 1, diff: settings.diff === 'auto' ? 'normal' : settings.diff, style: 'all', looks: [l4[0], ai], looks4: l4, who: [settings.name, '', L.oppName, ''], names: [`${settings.name}＆${L.oppName}`.slice(0, 14), '電腦隊'] }), server); return;
+  }
   const need = +settings.series || 1;
   if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
   Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid }, server });
   newMatch(cfg, server); enterGame();
 }
+const coopWire = c => ({ format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, looks4: c.looks4, who: c.who, coop: 1, diff: c.diff, series: null, mid: c.mid });
+function startCoop(cfg, server) { L.series = null; Net.send({ t: 'start', cfg: coopWire(cfg), server }); newMatch(cfg, server); enterGame(); }
 function startGuest(m) {
   const c = m.cfg || {};
   const lk = Array.isArray(c.looks) ? c.looks : [];
   const cfg = { mode: 'guest', mid: typeof c.mid === 'string' ? c.mid.slice(0, 12) : '', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none', wind: (c.wind >>> 0) || 0,
     names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
     looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
+  if (c.coop) {
+    const l = (Array.isArray(c.looks4) ? c.looks4 : []).slice(0, 4), w = Array.isArray(c.who) ? c.who.map(x => String(x || '').slice(0, 12)) : [], sl = i => sanitizeLook(l[i], i === 2 ? myLook : contrastLook(myLook));
+    Object.assign(cfg, { coop: 1, doubles: true, diff: DIFF[c.diff] ? c.diff : 'normal', style: 'all', who: [w[2] || settings.name, '', w[0] || '房主', ''], looks4: [sl(2), sl(1), sl(0), sl(3)], names: [String((c.names || [])[0] || '我們').slice(0, 14), '電腦隊'] }); cfg.looks = [cfg.looks4[0], cfg.looks4[1]];
+  }
   const sr = c.series; L.series = sr && [1, 2, 3].includes(sr.need) && Array.isArray(sr.s) ? { need: sr.need, s: [sr.s[0] | 0, sr.s[1] | 0], done: false } : null;
   newMatch(cfg, m.server === 1 ? 1 : 0); enterGame();
 }
@@ -6348,7 +6389,7 @@ function endMatch() {
   LG.end(S.score.winner); rzClear();
   const sc = S.score, w = sc.winner;
   if (S.cfg.mode === 'host') Net.send({ t: 'end', w });
-  $('#endTitle').textContent = w === S.local ? '你贏了！🎾' : `${pname(w)} 獲勝`;
+  $('#endTitle').textContent = w === S.local ? (S.cfg.coop ? '你們贏了！🎾' : '你贏了！🎾') : `${pname(w)} 獲勝`;
   $('#endScore').textContent = sc.sets.map(s => `${s[0]}-${s[1]}${s[2] != null ? `(${s[2]})` : ''}`).join('　');
   const st = L.stats;
   $('#endStats').textContent = st ? `你的擊球：完美 ${st.perfect}・好球 ${st.good}・勉強 ${st.poor}・揮空 ${st.miss}（選錯邊 ${st.wrong}）　ACE ${st.aces}　最快發球 ${st.fastest} km/h` : '';
@@ -6357,9 +6398,9 @@ function endMatch() {
   L.rmMe = false; L.rmOpp = false;
   let againTxt = '再來一場', ser = '';
   if (online) {
-    const opp = pname(1 - S.local);
-    const r = h2hAdd(opp, w === S.local);
-    $('#endH2H').textContent = `你和 ${opp} 的對戰紀錄：${r.w} 勝 ${r.l} 負`;
+    const cp = S.cfg.coop, opp = cp ? S.cfg.who[2] : pname(1 - S.local), all = cp ? store.get('coopRec', {}) : null, r = cp ? all[opp] || { w: 0, l: 0 } : h2hAdd(opp, w === S.local);
+    if (cp) { if (w === S.local) r.w++; else r.l++; all[opp] = r; store.set('coopRec', all); }
+    $('#endH2H').textContent = cp ? `你和 ${opp} 搭檔的雙打紀錄：${r.w} 勝 ${r.l} 負` : `你和 ${opp} 的對戰紀錄：${r.w} 勝 ${r.l} 負`;
     const sr = L.series;
     if (sr && sr.need > 1) {
       sr.s[w]++; ser = seriesText();
@@ -6495,8 +6536,8 @@ function rematchCheck() {
   if (!S || !L.ended || S.cfg.mode === 'ai') return;
   const base = seriesText();
   if (L.rmMe && L.rmOpp) { if (S.cfg.mode === 'host' && Net.connected) startHost(); else $('#endStatus').textContent = (base ? base + ' · ' : '') + '開始中…'; }
-  else if (L.rmMe) $('#endStatus').textContent = (base ? base + ' · ' : '') + '等待對手按「再來一場」…';
-  else if (L.rmOpp) $('#endStatus').textContent = (base ? base + ' · ' : '') + '對手想再來一場！';
+  else if (L.rmMe) $('#endStatus').textContent = (base ? base + ' · ' : '') + `等待${S.cfg.coop ? '隊友' : '對手'}按「再來一場」…`;
+  else if (L.rmOpp) $('#endStatus').textContent = (base ? base + ' · ' : '') + (S.cfg.coop ? '隊友想再來一場！' : '對手想再來一場！');
 }
 $('#again').addEventListener('click', () => {
   if (!S) return;
@@ -6780,7 +6821,7 @@ function keyPointWatch(dt) {
   const mb = document.getElementById('momBar'); if (mb) { const m = S.mom ? S.mom[S.local] : 0; mb.querySelector('i').style.setProperty('--m', Math.round(m * 100) + '%'); mb.classList.toggle('ok', m >= 0.5); mb.querySelector('b').textContent = m >= 0.5 ? '可重擊' : ''; }
   { const me = S.players[S.local], can = momOK(me) && !L.ended && !L.replay && ['inPlay', 'serveReady', 'pointOver', 'fault'].includes(S.phase);
     if (!can) L.supArm = false;
-    document.getElementById('bUnder').classList.toggle('on', S.phase === 'serveReady' && S.server === S.local && !L.meterOn && !L.ended && !L.replay && !S.cfg.drill && !me.rkG && !(me.sw && me.sw.serve) && !(L.rz || L.oppAway));
+    document.getElementById('bUnder').classList.toggle('on', S.phase === 'serveReady' && iServe() && !L.meterOn && !L.ended && !L.replay && !S.cfg.drill && !me.rkG && !(me.sw && me.sw.serve) && !(L.rz || L.oppAway));
     const bs = document.getElementById('bSuper'); bs.classList.toggle('on', can); bs.classList.toggle('armed', !!L.supArm);
     document.getElementById('bFH').classList.toggle('supArm', !!L.supArm); }
 }
@@ -6846,7 +6887,7 @@ function holdState(dt) {
   }
   if (L.holdT > 0) {
     L.holdT -= dt;
-    if (L.holdT <= 0 && L.wasHeld) { L.wasHeld = false; if (S.cfg.mode === 'ai' && S.phase === 'serveReady' && S.server !== S.local) S.aiServeDelay = Math.max(S.aiServeDelay || 0, 1.2); }
+    if (L.holdT <= 0 && L.wasHeld) { L.wasHeld = false; if ((S.cfg.mode === 'ai' || S.cfg.coop) && S.phase === 'serveReady' && S.server !== S.local) S.aiServeDelay = Math.max(S.aiServeDelay || 0, 1.2); }
     return L.holdT > 0;
   }
   return false;
@@ -6900,7 +6941,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
