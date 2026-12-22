@@ -353,6 +353,14 @@ if (CAT_ED) {
   #endCareer{display:none;text-align:left} .ql{text-align:center;font-weight:700;font-style:italic;margin:2px 0 8px;font-size:14px} .ec{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center;margin-bottom:8px} .goals{list-style:none;margin:0;padding:0} .goals li{font-size:12.5px;padding:3px 0;color:var(--txt2)} .goals li::before{content:'○ ';} .goals li.ok{color:#fff;font-weight:700} .goals li.ok::before{content:'✓ ';color:var(--acc)} .goals i{float:right;font-style:normal;opacity:.7}
   .er{display:flex;flex-wrap:wrap;gap:6px} .er p{flex:1 0 40%;margin:0;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06)} .er small{display:block;font-size:10.5px;color:var(--txt2)} .er b{font-size:19px;font-style:italic;font-weight:900} .er em{font-size:12px;color:#7be38a;margin-left:6px} .er em.dn{color:#ff8a6b} .lvu{background:linear-gradient(120deg,#e6fa58,#c6df24)!important;color:#111c06} .lvu small{color:rgba(17,28,6,.7)}
   @media (max-width:640px){#scCareer .card,#scGear .card{width:100%;height:74%;margin-top:auto}.brk{overflow-x:auto}.vbot{grid-template-columns:1fr}.vr{text-align:left}.vp b{font-size:20px}.ec{grid-template-columns:1fr}}
+  /* doubles gauntlet */
+  .gtr{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin:10px 0 8px;position:relative} .gtr::before{content:'';position:absolute;left:6%;right:6%;top:50%;height:3px;margin-top:-1.5px;background:rgba(255,255,255,.14);border-radius:2px}
+  .gtr b{position:relative;justify-self:center;width:32px;height:32px;border-radius:50%;line-height:30px;text-align:center;font-size:14px;font-style:italic;font-weight:900;background:#17233f;border:1.5px solid rgba(255,255,255,.22);color:rgba(255,255,255,.6);box-sizing:border-box}
+  .gtr b.cup{border-width:3px;line-height:27px} .gtr b.bronze{border-color:#c98046} .gtr b.silver{border-color:#cdd6e2} .gtr b.gold{border-color:#ffd257} .gtr b.ok{background:var(--acc);color:#111c06} .gtr b.ok.bronze{background:#c98046} .gtr b.ok.silver{background:#cdd6e2} .gtr b.ok.gold{background:#ffd257} .gtr b.cur{color:#fff;background:#24407c;box-shadow:0 0 0 4px rgba(215,242,60,.35),0 0 18px rgba(215,242,60,.4)}
+  .gtp{display:flex;justify-content:space-between;align-items:center;text-align:left;margin:6px 0} .gtp small{display:block;font-size:12px;color:var(--txt2)} .gtp strong{font-size:22px;font-style:italic;font-weight:900}
+  .gth{display:flex;gap:5px} .gth i{width:22px;height:20px;background:rgba(255,255,255,.16);clip-path:path('M11 20C4 14 0 10 0 5.6A5.6 5.6 0 0 1 11 3.6 5.6 5.6 0 0 1 22 5.6C22 10 18 14 11 20Z')} .gth i.on{background:#ff4d5e}
+  .gtw{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left} .gtw p{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12.5px;color:#d5dee8} .gtw b{font-size:15px;font-weight:900;color:#fff;margin-right:8px} .gtw small{display:block;font-size:11.5px;color:#7fffb0;margin-top:2px}
+  #scLobby.gt .card{width:min(560px,100%);padding-top:12px} #scLobby.gt .code{font-size:26px;margin:0} #scLobby.gt #lobbyInfo{margin:0 0 4px} #scLobby.gt h2{margin:0} #gtBox:empty{display:none}
   #ask{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);box-sizing:border-box;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.6);padding:20px} #ask.on{display:flex} #ask .card{width:min(380px,100%);text-align:center;margin:0} #ask p{font-size:16px;font-weight:700;line-height:1.5;margin:4px 0 12px}
   /* sheets: a header with the way back, a scrolling middle, and the main button always in reach */
   .screen.side{background:linear-gradient(90deg,transparent 26%,rgba(5,9,22,.55) 100%);align-items:stretch;overflow:hidden}
@@ -369,7 +377,7 @@ if (CAT_ED) {
   #scLook .tabs button.on{color:#111c06}
   #scPause .row{gap:8px} #scPause .row .btn{margin:3px 0} #pauseTitle{justify-content:center;font-size:26px;margin-bottom:10px} #pauseTitle::before{display:none} .eR .stbl{margin:0 0 6px} .eR .stbl td,.eR .stbl th{padding:3px 6px}
   .hb.nn>div{padding:9px 14px} .hb.nn b{color:#fff}
-  body:has(#scEnd.on) #toast{right:auto;left:max(28px,env(safe-area-inset-left))}
+  body:has(#scEnd.on) #toast{right:auto;top:auto;left:max(28px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));transform:translate(0,140%)} body:has(#scEnd.on) #toast.on{transform:none}
   @media (max-width:640px){.screen.side .sheet{width:100%;max-height:78%;margin-top:auto}.cols2{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}.pane .sbd{overflow:visible}.hb.on{grid-template-columns:1fr}.sheet .opt{grid-template-columns:72px 1fr;gap:8px}.sft{grid-template-columns:1fr 150px}}
   /* end screen */
   #endTitle{justify-content:center;font-size:30px}
@@ -550,14 +558,15 @@ if (CAT_ED) {
   <div class="pane host">
     <h3>建立房間</h3>
     <div class="sbd">
-  <div class="opt"><span>玩法</span><div class="seg" data-key="coop"><button data-v="0">一對一</button><button data-v="1">合作雙打</button></div></div>
+  <div class="opt"><span>玩法</span><div class="seg" data-key="coop"><button data-v="0">一對一</button><button data-v="1">合作雙打</button><button data-v="2">雙打闖關</button></div></div>
+    <div class="gtOnly" id="gtInfo"></div>
   <div class="opt coopOnly"><span>電腦強度</span><div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
-  <div class="opt"><span>賽制</span><div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div></div>
-  <div class="opt"><span>場地</span><div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div></div>
-    <details class="more"><summary>更多選項<small id="onMore"></small></summary>
+  <div class="opt notGt"><span>賽制</span><div class="seg" data-key="format"><button data-v="fast4">短盤</button><button data-v="one">一盤</button><button data-v="bo3">三盤兩勝</button><button data-v="tb7">搶七</button><button data-v="tb10">搶十</button></div></div>
+  <div class="opt notGt"><span>場地</span><div class="seg" data-key="surface"><button data-v="hard">硬地</button><button data-v="clay">紅土</button><button data-v="grass">草地</button></div></div>
+    <details class="more notGt"><summary>更多選項<small id="onMore"></small></summary>
   <div class="opt vsOnly"><span>系列賽</span><div class="seg" data-key="series"><button data-v="1">單場</button><button data-v="2">三戰兩勝</button><button data-v="3">五戰三勝</button></div></div>
-  <div class="opt"><span>風</span><div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風</button></div></div>
-  <div class="opt"><span>派對</span><div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限重擊</button></div></div>
+  <div class="opt notGt"><span>風</span><div class="seg" data-key="wind"><button data-v="0">無風</button><button data-v="1">有風</button></div></div>
+  <div class="opt notGt"><span>派對</span><div class="seg" data-key="party"><button data-v="none">正式</button><button data-v="fast">超快球</button><button data-v="big">大球</button><button data-v="super">無限重擊</button></div></div>
     </details>
     </div>
     <button class="btn pri" id="goHost">建立房間，拿代碼</button>
@@ -570,8 +579,8 @@ if (CAT_ED) {
   <div class="code" id="lobbyCode">-----</div>
   <p class="sub" id="lobbyInfo" style="text-align:center"></p>
   <div class="status" id="lobbyStatus"></div>
-  <button class="btn pri" id="goStart" style="display:none">開始比賽</button>
-  <button class="btn" id="lobbyLeave">離開房間</button>
+  <div id="gtBox"></div>
+  <div class="row"><button class="btn" id="lobbyLeave">離開房間</button><button class="btn" id="gtReset" style="display:none">重新開始</button><button class="btn pri" id="goStart" style="display:none">開始比賽</button></div>
 </div></div>
 
 <div class="screen" id="scLook"><div class="card">
@@ -745,17 +754,18 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=84';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=84';
-import { Post } from './js/post.js?v=84';
-import { swingFoot } from './js/gait.js?v=84';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=84';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=84';
-import { createCareer } from './js/career.js?v=84';
-import { createDrills, COACH } from './js/drills.js?v=84';
-import { Sound } from './js/audio.js?v=84';
-import { createShow } from './js/show.js?v=84';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=84';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=85';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=85';
+import { Post } from './js/post.js?v=85';
+import { swingFoot } from './js/gait.js?v=85';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=85';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=85';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=85';
+import { createCareer } from './js/career.js?v=85';
+import { createDrills, COACH } from './js/drills.js?v=85';
+import { Sound } from './js/audio.js?v=85';
+import { createShow } from './js/show.js?v=85';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=85';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -928,13 +938,13 @@ function placeMates() {
 }
 const MATE_D = { reach: 1.5, speed: 5.4 };
 function mateUpdate(m, dt) {
-  const b = S.ball, main = S.players[m.i];
+  const b = S.ball, main = S.players[m.i], gt = S.cfg.gt && m.i === 1 ? STAGES[S.cfg.gt.st].lv : null, MV = gt == null ? MATE_D.speed : 4.7 + 1.1 * gt; S.aiM = m.i ? 1 : 2;      // 2: a computer partner of your own
   if (S.phase !== 'inPlay') { stepMove(m, 0, 0, dt); return; }
   // home: in the net zone of the half the main player is not covering, shading toward the ball
   let hx = clamp(-Math.sign(main.x || 1) * 2.2 + (b.x - main.x) * 0.15, -4.5, 4.5), hz = m.s * 3.4;
   const incoming = b.act && !b.dead && b.lh >= 0 && b.lh !== m.i && !b.serve;
   if (incoming && !(m.sw && !m.sw.hit) && !m.down && !m.dv) {
-    if (m.seenSeq !== S.hitSeq) { m.seenSeq = S.hitSeq; m.poach = Math.random() < 0.3; }   // goes for some air balls, not all
+    if (m.seenSeq !== S.hitSeq) { m.seenSeq = S.hitSeq; m.poach = Math.random() < (gt == null ? 0.3 : 0.12 + 0.36 * gt); }   // goes for some air balls, not all
     const pc = predictContact(m, 1.6, 2.9);
     if (pc) {
       const half = Math.sign(m.x || 1), mainPc = predictContact(main, 1.6, 2.9);
@@ -942,18 +952,18 @@ function mateUpdate(m, dt) {
       // other player of the team - before, balls bouncing right beside it were left to the player at the back
       const air = pc.bounces === 0 && Math.abs(pc.z) < 6.2 && pc.x * half > -0.4 && (m.poach || pc.d < 0.6);
       const mine = !mainPc || pc.d < mainPc.d * 0.75 || mainPc.d > 3.2;
-      if ((air || mine) && pc.d < MATE_D.reach + MATE_D.speed * pc.t * 0.75) {
+      if ((air || mine) && pc.d < MATE_D.reach + MV * pc.t * 0.75) {
         hx = pc.x - rightSign(m) * 0.5; hz = pc.z;
         const d = Math.hypot(b.x - m.x, b.z - m.z);
         const okH = b.bounces === 0 ? b.y > 0.12 && b.y < 2.9 : b.y > 0.2 && b.y < 1.9;   // low ones as half-volleys
         if (d < MATE_D.reach && okH && canHit(m)) {
           const D = Object.assign({}, aiD(), { whiff: 0.04, shank: 0.04, float: 0.1 }), ST = STYLES.net;
-          aiHit(m, D, ST, 0, d); return;
+          aiHit(m, D, gt == null ? ST : Object.assign({}, gtRival(1).s, { mix: ST.mix, rush: ST.rush }), 0, d); return;
         }
       }
     }
   }
-  const dx = hx - m.x, dz = hz - m.z, dd = Math.hypot(dx, dz), v = Math.min(MATE_D.speed, dd * 5);
+  const dx = hx - m.x, dz = hz - m.z, dd = Math.hypot(dx, dz), v = Math.min(MV, dd * 5);
   stepMove(m, dd > 0.05 ? dx / dd * v : 0, dd > 0.05 ? dz / dd * v : 0, dt);
 }
 function mkPlayer(i, s) {
@@ -998,7 +1008,11 @@ function serverDeuce() { const sc = S.score; return (sc.pts[0] + sc.pts[1]) % 2 
 function rightSign(p) { return -p.s; }
 function fwdSign(p) { return -p.s; }
 // a named opponent: strength from the level, then mood (a hot head loses its touch) and tired legs
+// doubles gauntlet: which of the two named opponents is acting (S.aiM: 0 the one at the back, 1 the partner at the net)
+function gtRival(k) { return S.gtP ? S.gtP[k] : (S.gtP = pairOf(S.cfg.gt.st))[k]; }
+function rivOf(p) { return S.cfg.rival || (S.cfg.gt ? gtRival(p.mate ? 1 : 0) : null); }
 function aiD() {
+  if (S.cfg.gt && !S.cfg.rival) { if (S.aiM === 2) return DIFF.normal; const k = S.aiM ? 1 : 0, c = S.gtD || (S.gtD = []); return c[k] || (c[k] = levelD(DIFF, STAGES[S.cfg.gt.st].lv, gtRival(k).d)); }
   if (S.cfg.rival) {
     const o = S.rd || (S.rd = levelD(DIFF, S.cfg.lv ?? S.cfg.rival.lv, S.cfg.rival.d)), t = S.rdt || (S.rdt = {}), tilt = Math.max(0, -S.mood);
     Object.assign(t, o); t.speed = o.speed * (0.84 + 0.16 * S.en); t.err = o.err * (1 + 0.45 * tilt); t.q = o.q - 0.05 * tilt - 0.05 * (1 - S.en) + 0.03 * Math.max(0, S.mood); return t;
@@ -1008,7 +1022,7 @@ function aiD() {
   for (const k in A) if (typeof A[k] === 'number') o[k] = lerp(A[k], B[k], t);
   return o;
 }
-function aiStyle() { if (S.cfg.rival) return S.cfg.rival.s; return S.cfg.style === 'mimic' && S.cfg.mimic ? S.cfg.mimic : STYLES[S.cfg.style] || STYLES.all; }
+function aiStyle() { if (S.cfg.rival) return S.cfg.rival.s; if (S.cfg.gt) return gtRival(S.aiM ? 1 : 0).s; return S.cfg.style === 'mimic' && S.cfg.mimic ? S.cfg.mimic : STYLES[S.cfg.style] || STYLES.all; }
 /* ---- "mimic" AI: a style built from what an online opponent actually did (shot rows kept on this phone) ---- */
 function mimicProfile() {
   const ms = LG.all().filter(m => (m.mode === 'host' || m.mode === 'guest') && m.shots && m.shots.length && !m.dbl);
@@ -1391,6 +1405,7 @@ function pointNotes(w, reason, wkHit) {
     if (reason === 'winner' && b.lh === S.local) { o.win++; if (b.typ === 'drop') o.drop++; if (b.typ === 'lob') o.lob++; if (b.typ === 'smash') o.smash++; if (b.typ === 'slice') o.slice++; if (b.heavy > 0.3) o.sup++; }
     if (wkHit) { o.weak++; addPop(p, '抓到弱點！', WEAK[S.cfg.rival.weak].name, '#7fffb0', true); sfx.chime(3); addMom(S.local, 0.05); }
   } else o.run = 0;
+  if (S.cfg.gt && Math.random() < 0.22) { const q = gtRival(0), s0 = S; setTimeout(() => { if (S === s0 && S.phase === 'pointOver') say(1, me ? q.lines.down : q.lines.up, 1.8); }, 500); }
   const R = S.cfg.rival; if (!R) return;
   S.en = clamp(S.en + 0.035, 0, 1);
   const own = me && (reason === 'out' || reason === 'net' || reason === 'double');
@@ -2244,6 +2259,7 @@ function updateLocal(dt) {
 
 /* ---------------- AI ---------------- */
 function aiUpdate(p, dt) {
+  S.aiM = p.mate ? 1 : 0;
   const D = aiD(), ST = aiStyle(), b = S.ball;
   if (p.rkG) {
     if (p.rkG.rest && !p.emo) { const R = p.rkG, tx = R.x + V3(0, 0.3, 0).applyQuaternion(R.q).x, tz = R.z + V3(0, 0.3, 0).applyQuaternion(R.q).z, dx = tx - p.x, dz = tz - p.z, dd = Math.hypot(dx, dz);
@@ -2434,8 +2450,8 @@ function aiHit(p, D, ST, tier, d) {
   const mx = -p.s * aimW * (1 - 0.6 * (lowV || 0)), my = myP != null ? myP : Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
   let wkErr = 1;
-  if (S.cfg.rival && type !== 'dive' && !twk) {
-    const wk = weakOf(S.cfg.rival.weak, { side: side0, vol, type, y: b.y, net: Math.abs(p.z) < 7, ran: Math.hypot(p.x - (p.rx0 ?? p.x), p.z - (p.rz0 ?? p.z)), rally: S.rally, kmh: kmhIn * ballClock(), key: !!(L.kp && L.kp.w === S.local) });
+  const wkR = rivOf(p); if (wkR && p.i === 1 && type !== 'dive' && !twk) {
+    const wk = weakOf(wkR.weak, { side: side0, vol, type, y: b.y, net: Math.abs(p.z) < 7, ran: Math.hypot(p.x - (p.rx0 ?? p.x), p.z - (p.rz0 ?? p.z)), rally: S.rally, kmh: kmhIn * ballClock(), key: !!(L.kp && L.kp.w === S.local) });
     if (wk > 0) { q -= wk; wkErr = 1 + 2.4 * wk; L.wkSeq = S.hitSeq + 1; }
   }
   if (tier === 1) { q -= 0.18; startLunge(p, b, d, 1.45); }
@@ -2498,7 +2514,9 @@ function recFrame(dt) {
 }
 function tick(dt) {
   S.time += dt;
-  { const b = S.ball; if (b.ox || b.oy || b.oz) { const k = Math.exp(-dt * 13); b.ox *= k; b.oy *= k; b.oz *= k; if (Math.abs(b.ox) + Math.abs(b.oy) + Math.abs(b.oz) < 0.004) b.ox = b.oy = b.oz = 0; } }
+  { const b = S.ball; if (b.ox || b.oy || b.oz) { const m = Math.hypot(b.ox, b.oy, b.oz), k = Math.max(Math.exp(-dt * 13), 1 - 55 * dt / m); b.ox *= k;      // (a big gap is flown, not jumped)
+      b.oy *= k; b.oz *= k; if (Math.abs(b.ox) + Math.abs(b.oy) + Math.abs(b.oz) < 0.004) b.ox = b.oy = b.oz = 0; }
+    if (S.cfg.mode !== 'ai') { const h = ballHold(), q = L.bk || 0; L.bk = h > q ? Math.min(h, q + 34 * dt) : Math.max(h, q - 16 * dt); } }
   if (S.cfg.mode !== 'ai') recFrame(dt);
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
@@ -2584,22 +2602,27 @@ function netAge(tm) {
 }
 // where the ball is drawn online. Your shot reaches the other player and their answer needs a moment to arrive: just
 // behind them the ball is drawn slower, so that it does not first fly past and then jump back
-function ballVis() {
-  const b = S.ball, v = { x: b.x + (b.ox || 0), y: Math.max(BR, b.y + (b.oy || 0)), z: b.z + (b.oz || 0) };
-  if (S.phase !== 'inPlay' || b.dead) return v;
+// (how far it is held back, in metres; L.bk follows this smoothly, so that letting go of it is never a jump)
+function ballHold() {
+  const b = S.ball; if (S.phase !== 'inPlay' || b.dead || !b.act) return 0;
   let o;
   if (S.cfg.coop && b.lh === 1) {      // the partner is about to hit it (racket already back) and this player is not: wait for that hit as well
-    o = S.mates[0]; const k = o.rp && o.rp.k; if (!k || k === 'ready' || S.players[0].chg || S.players[0].sw) return v;
-  } else if (b.lh !== S.local || (S.cfg.coop && S.cfg.mode === 'host')) return v;      // (in co-op the opponents live on the host's phone)
+    o = S.mates[0]; const k = o.rp && o.rp.k; if (!k || k === 'ready' || S.players[0].chg || S.players[0].sw) return 0;
+  } else if (b.lh !== S.local || (S.cfg.coop && S.cfg.mode === 'host')) return 0;      // (in co-op the opponents live on the host's phone)
   else o = S.cfg.coop ? nearAI(b) : S.players[1 - S.local];
-  const e = (v.z - o.z) * o.s - 0.2;
-  if (e > 0 && Math.abs(b.vz) > 4 && b.vz * o.s > 0 && Math.abs(v.x - o.x) < 2.6) { const bk = e < 4 ? 0.7 * e : 2.8, q = bk / Math.abs(b.vz); v.z -= bk * o.s; v.x -= b.vx * q; v.y = Math.max(BR, v.y - (b.bnc || b.y > 0.4 ? b.vy * q * 0.5 : 0)); }
+  const e = (b.z + (b.oz || 0) - o.z) * o.s - 0.2;
+  if (!(e > 0 && Math.abs(b.vz) > 4 && b.vz * o.s > 0 && Math.abs(b.x + (b.ox || 0) - o.x) < 2.6)) return 0;
+  L.bkS = o.s; return e < 4 ? 0.7 * e : 2.8;      // (the side is remembered: the ball may come back off the fence meanwhile)
+}
+function ballVis() {
+  const b = S.ball, v = { x: b.x + (b.ox || 0), y: Math.max(BR, b.y + (b.oy || 0)), z: b.z + (b.oz || 0) }, bk = L.bk || 0;
+  if (bk > 0.001) { const q = b.vz * L.bkS > 0 ? bk / Math.max(4, Math.abs(b.vz)) : 0; v.z -= bk * L.bkS; v.x -= b.vx * q; v.y = Math.max(BR, v.y - (b.bnc || b.y > 0.4 ? b.vy * q * 0.5 : 0)); }
   return v;
 }
 // the ball is put where it belongs at once; what is drawn slides over in about a tenth of a second
 function easeBall(vis) {
-  const b = S.ball; b.ox = b.oy = b.oz = 0; const q = ballVis(), dx = vis.x - q.x, dy = vis.y - q.y, dz = vis.z - q.z;
-  if (Math.hypot(dx, dy, dz) > (S.cfg.coop ? 14 : 9)) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
+  const b = S.ball; b.ox = b.oy = b.oz = 0; L.bk = ballHold(); const q = ballVis(), dx = vis.x - q.x, dy = vis.y - q.y, dz = vis.z - q.z;
+  if (Math.hypot(dx, dy, dz) > (S.cfg.coop ? 20 : 12)) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
 }
 function ageBall(o, age) {
   let sv = !!o.serve;
@@ -2803,7 +2826,7 @@ const bump = (u, a, b, c, d) => u <= a || u >= d ? 0 : u < b ? ease((u - a) / (b
 // each shot gets its own racket path: topspin brushes low-to-high, flat drives through,
 // slice and drop cut high-to-low with an open face, lob lifts. Offsets are in body space.
 // how this player moves (named opponents only): ready stance, take-back, finish, serve stance (js/rivals.js MOVES)
-function moveOf(p) { return S && S.cfg.rival && p.i === 1 && !p.mate && !CAT_ED ? MOVES[S.cfg.rival.id] || null : L.demoMove && p.demo ? MOVES[L.demoMove] : null; }
+function moveOf(p) { return S && S.cfg.gt && p.i === 1 && !CAT_ED ? MOVES[gtRival(p.mate ? 1 : 0).id] || null : S && S.cfg.rival && p.i === 1 && !p.mate && !CAT_ED ? MOVES[S.cfg.rival.id] || null : L.demoMove && p.demo ? MOVES[L.demoMove] : null; }
 function readyOf(M) { const R = M && M.rdy; return R ? M._r || (M._r = K(READY.tw, READY.rh.map((v, i) => v + R[i]), READY.lh, 1, [READY.dir[0] + (R[4] || 0), READY.dir[1] + (R[5] || 0), READY.dir[2]], READY.cr + (R[3] || 0), READY.lean + (R[3] || 0) * 0.5)) : READY; }
 function moveSwing(o, k, u, t, M) {
   const { rh, dir } = o, top = t === 'drive' || t === 'flat', bk = bump(u, 0.2, 0.55, 0.62, 0.9), fin = bump(u, 1.08, 1.5, 2.05, 2.55);
@@ -3971,7 +3994,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v84';
+const VERSION_TAG = 'v85';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5780,9 +5803,9 @@ function showMsg(a, b, fromNet) {
 function renderScoreboard() {
   updateScoreboardTex();
   if (!S) return;
-  const st = S.cfg.rival ? ` · ${S.mood < -0.45 ? '對手煩躁' : S.mood > 0.45 ? '對手火燙' : S.en < 0.35 ? '對手累了' : S.cfg.rival.s.name}` : S.cfg.mode === 'ai' ? ` · ${aiStyle().name}${S.cfg.diff === 'auto' ? ` · 自動 ${S.adapt >= 0 ? '+' : ''}${Math.round(S.adapt * 100)}` : ''}` : '';
+  const st = S.cfg.gt ? ` · 第 ${S.cfg.gt.st + 1} 關 ${'♥'.repeat(S.cfg.gt.lives)}` : S.cfg.rival ? ` · ${S.mood < -0.45 ? '對手煩躁' : S.mood > 0.45 ? '對手火燙' : S.en < 0.35 ? '對手累了' : S.cfg.rival.s.name}` : S.cfg.mode === 'ai' ? ` · ${aiStyle().name}${S.cfg.diff === 'auto' ? ` · 自動 ${S.adapt >= 0 ? '+' : ''}${Math.round(S.adapt * 100)}` : ''}` : '';
   updateWind();
-  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · ' + PARTY[S.cfg.party].name : ''}${S.score.tb ? ' · 搶七' : ''}${st}${S.cfg.wind ? ' · ' + windText() : ''}`;
+  $('#fmtTag').textContent = `${S.fmt.name} · ${S.surf.name}${S.cfg.party && S.cfg.party !== 'none' ? ' · ' + PARTY[S.cfg.party].name : ''}${S.score.tb && !S.fmt.quick ? ' · 搶七' : ''}${st}${S.cfg.wind ? ' · ' + windText() : ''}`;
   for (let i = 0; i < 2; i++) {
     const row = $('#r' + i);
     row.querySelector('.srv i').classList.toggle('on', S.server === i && !S.score.done);
@@ -6041,12 +6064,18 @@ function h2hText(name) { const r = h2hGet(name); return r.w + r.l ? `你和 ${na
 const SERIES_NAME = { 1: '單場', 2: '三戰兩勝', 3: '五戰三勝' };
 function seriesText() { const sr = L.series; if (!sr || sr.need <= 1) return ''; return `${SERIES_NAME[sr.need]} · 系列賽 ${pname(0)} ${sr.s[0]} - ${sr.s[1]} ${pname(1)}`; }
 function onlineStatus(t, err) { const e = $('#onStatus'); e.textContent = t; e.classList.toggle('err', !!err); }
+const gtText = () => { const n = gaunt.rec().by[L.oppName]; return n ? `你們最遠到第 ${n} 關` : '你們第一次一起闖關'; };
+// the room page shows where the two of you are in the gauntlet
+function gtLobby(on) {
+  const b = $('#gtBox'), h = Net.role === 'host'; b.textContent = ''; $('#gtReset').style.display = 'none'; $('#goStart').textContent = '開始比賽'; $('#scLobby').classList.toggle('gt', !!on); if (!on) return;
+  const g = gaunt.run(L.oppName); gaunt.map(b, g); if (h) { $('#goStart').textContent = `開始第 ${g.st + 1} 關`; $('#gtReset').style.display = g.st || g.lives < 3 ? 'block' : 'none'; }
+}
 function hostRoom() {
   Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null; L.series = null;
   const code = newCode(); Net.code = code;
   $('#lobbyTitle').textContent = '房間已建立'; $('#lobbyCode').textContent = code;
-  $('#lobbyInfo').textContent = `把代碼給同學 · ${settings.coop === '1' ? '合作雙打' : '一對一'} · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
-  $('#goStart').style.display = 'none';
+  $('#lobbyInfo').textContent = `把代碼給同學 · ${settings.coop === '2' ? '雙打闖關' : `${settings.coop === '1' ? '合作雙打' : '一對一'} · ${FORMATS[settings.format].name} · ${SURF[settings.surface].name}`} · ${settings.net === 'p2p' ? 'P2P' : '伺服器'}`;
+  $('#goStart').style.display = 'none'; gtLobby(false);
   show('scLobby');
   if (settings.net === 'ws') return wsConnect('host', code);
   if (typeof Peer === 'undefined') return lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true);
@@ -6144,7 +6173,7 @@ function startHeartbeat() {
 }
 function peerConnected() {
   startHeartbeat();
-  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 2 });
+  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 3, gt: Net.role === 'host' && settings.coop === '2' ? 1 : 0 });
   if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
   else lobbyStatus('已連線，等待房主開始比賽…');
   $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
@@ -6217,10 +6246,10 @@ function rzOffer() {
   b.textContent = `回到剛才的比賽（${o.m && o.m.cfg && o.m.cfg.coop || o.co ? '和' : '對'} ${o.opp || '對手'} ${o.sc || ''}）`; b.classList.add('on');
   setTimeout(() => { if (!L.rz) b.classList.remove('on'); }, Math.max(1000, RZ_MAX + 30000 - (Date.now() - o.t)));
   b.onclick = () => {
-    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 2;
+    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 3;
     if (o.role === 'host') {
       const m = o.m, c = m.cfg; L.series = c.series || null;
-      newMatch({ mode: 'host', coop: c.coop, doubles: !!c.coop, diff: c.diff, style: 'all', looks4: c.looks4, who: c.who, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
+      newMatch({ mode: 'host', gt: c.gt, coop: c.coop, doubles: !!c.coop, diff: c.diff, style: 'all', looks4: c.looks4, who: c.who, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
       enterGame(); S.time = 2; S.score = m.score; S.server = m.server; S.chal = m.chal; S.st = m.st; S.longest = m.lg; S.cv = m.cv; S.hitSeq = m.hs + 50; setupPoint();
     }
     rzStart({ mid: o.mid, role: o.role, kind: o.kind, code: o.code });
@@ -6262,8 +6291,9 @@ function onNetMsg(m) {
     case 'hello':
       L.oppName = String(m.name || '對手').slice(0, 12) || '對手';
       L.oppLook = sanitizeLook(m.look, contrastLook(myLook)); L.oppRv = m.rv | 0;
-      if (role === 'host' && !S) lobbyStatus(`${L.oppName} 已加入！ · ${h2hText(L.oppName)}`);
-      if (role === 'guest' && !S) lobbyStatus(`已連到 ${L.oppName} 的房間，等待開始… · ${h2hText(L.oppName)}`);
+      if (!S) gtLobby(role === 'host' ? settings.coop === '2' : !!m.gt);
+      if (role === 'host' && !S) lobbyStatus(`${L.oppName} 已加入！ · ${settings.coop === '2' ? gtText() : h2hText(L.oppName)}`);
+      if (role === 'guest' && !S) lobbyStatus(`已連到 ${L.oppName} 的房間，等待開始… · ${m.gt ? gtText() : h2hText(L.oppName)}`);
       break;
     case 'start': if (role === 'guest') startGuest(m); break;
     case 'rm': L.rmOpp = true; rematchCheck(); break;    // the other player wants another match
@@ -6289,7 +6319,7 @@ function onNetMsg(m) {
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
     case 'crowd': if (role === 'guest' && S) { const v = clamp(num(m.v, 0.5), 0, 1.7); sfx.crowd(v); if (v > 0.7) spawnCrowdFlash(24); } break;
-    case 'end': if (role === 'guest' && S) { S.score.done = true; S.score.winner = m.w; endMatch(); } break;
+    case 'end': if (role === 'guest' && S && !L.ended) { S.score.done = true; S.score.winner = m.w; endMatch(); } break;
   }
 }
 
@@ -6302,7 +6332,8 @@ function enterGame() {
   renderScoreboard(); joyHome(); _act = '';
   $('#netTag').textContent = S.cfg.mode === 'ai' ? '' : (Net.kind === 'p2p' ? 'P2P' : 'Server');
   WIND.n = -1; updateWind();
-  showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
+  if (S.cfg.gt) { const g = S.cfg.gt, s0 = S; showMsg(`第 ${g.st + 1} 關　${STAGES[g.st].name}`, `${pname(S.server)} 先發球 · ${S.fmt.name} · ${S.surf.name}`, true); setTimeout(() => { if (S === s0 && !L.ended) say(1, gtRival(0).lines.hi); }, 2300); }
+  else showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
   tryFullscreen(); setTimeout(() => S && !L.ended && !show3.on && S.time < 1 && playIntro(), 0);
 }
 function exitGame() { show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
@@ -6386,6 +6417,7 @@ function aimed(bx, by, bz, tx, tz, t, w, clear) {
 const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L, aimed, serveBox: () => serveBox(), show: id => { if (S) exitGame(); show(id); }, click: () => sfx.init(), crowd: v => sfx.crowd(v), chime: n => sfx.chime(n), pop: (p, a, b, c) => addPop(p, a, b, c, true),
   begin: (cfg, srv) => { newMatch(Object.assign(cfg, { looks: [myLook, sanitizeLook(COACH.look, LOOK_DEF)] }), srv); enterGame(); L.msg = null; document.body.classList.add('drill'); },
   feed: v => { S.phase = 'inPlay'; applyHitBall(1, v, false); S.hitSeq++; S.rally = 0; sfx.hit('drive', 'good', 0, 70); }, reward: (c, x) => { if (c) career.addCoins(c); if (x) career.train(x); setTimeout(() => gear.check(), 50); }, hasCareer: () => !!career.data });
+const gaunt = createGauntlet({ store });
 const gear = createGear({ $, store, busy: () => !!show3.on, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => sfx.chime(n), look: () => myLook,
   wear: (k, id) => { if (id === 'std' || id === 'none') delete myLook[k]; else myLook[k] = id; store.set('look', myLook); syncSegs(); }, preview: (t, tab) => { stage.wear = t; stage.focus = tab; } });
 const show3 = createShow({ scene, $, S: () => S, moves: CAT_ED ? [0, 1] : [1, 2, 0] });
@@ -6400,7 +6432,7 @@ function playIntro() {
 function TOP_NAME(l) { return l.bh === '1' ? '單手反拍' : '雙手反拍'; }
 function playOutro(w, champ, name, then) {
   if (settings.cine === '0') return then(); const mine = w === S.local; L.cflash.length = 0;
-  show3.outro({ w, champ, happy: mine, done: then, tag: champ ? name : mine ? '勝利' : '獲勝', title: champ ? '冠軍！' : pname(w), sub: (champ ? pname(w) + '　' : '') + S.score.sets.map(x => `${x[w]}-${x[1 - w]}`).join('　') });
+  show3.outro({ w, champ, happy: mine, done: then, metal: L.gtCup, tag: champ ? name : mine ? '勝利' : '獲勝', title: L.gtCup && L.gtCup !== 'gold' ? `${CUPS[L.gtCup]}到手！` : champ ? '冠軍！' : pname(w), sub: (champ ? pname(w) + '　' : '') + S.score.sets.map(x => `${x[w]}-${x[1 - w]}`).join('　') });
   sfx.crowd(champ ? 1.6 : mine ? 1.2 : 0.8); spawnCrowdFlash(champ ? 60 : 30);
 }
 function startAI() {
@@ -6421,6 +6453,10 @@ function startHost() {
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
   const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(), names: [settings.name, L.oppName], looks, mid: L.oppRv ? newCode() + newCode() : '' };
+  if (S && S.cfg.gt || !S && settings.coop === '2') {
+    if ((L.oppRv | 0) < 3) { lobbyStatus('同學的版本太舊，請他重開 App 更新後再試雙打闖關。', true); return; }
+    const g = gaunt.run(L.oppName); startCoop(gtCfg({ mode: 'host', mid: cfg.mid }, g, settings.name, L.oppName, looks[0], L.oppLook || contrastLook(myLook)), server); return;
+  }
   if (settings.coop === '1') {
     if ((L.oppRv | 0) < 2) { lobbyStatus('同學的版本太舊，請他重開 App 更新後再試合作雙打。', true); return; }
     const ai = contrastLook(looks[0]), l4 = [looks[0], ai, L.oppLook || contrastLook(myLook), mateLook(ai)];
@@ -6431,7 +6467,12 @@ function startHost() {
   Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid }, server });
   newMatch(cfg, server); enterGame();
 }
-const coopWire = c => ({ format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, looks4: c.looks4, who: c.who, coop: 1, diff: c.diff, series: null, mid: c.mid });
+// both phones build the pair from the stage number: only that and the hearts travel
+function gtCfg(cfg, g, me, mate, lk, mlk) {
+  const st = clamp(g.st | 0, 0, STAGES.length - 1), q = STAGES[st], P = pairOf(st), pl = P.map(r => sanitizeLook(r.look, LOOK_DEF));
+  return Object.assign(cfg, { gt: { st, lives: clamp(g.lives | 0, 1, 3) }, doubles: true, coop: 1, diff: 'normal', style: 'all', format: q.format, surface: q.surface, party: 'none', wind: 0, looks: [lk, pl[0]], looks4: [lk, pl[0], mlk, pl[1]], who: [me, P[0].name, mate, P[1].name], names: [`${me}＆${mate}`.slice(0, 14), pairName(st)] });
+}
+const coopWire = c => ({ gt: c.gt, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, looks4: c.looks4, who: c.who, coop: 1, diff: c.diff, series: null, mid: c.mid });
 function startCoop(cfg, server) { L.series = null; Net.send({ t: 'start', cfg: coopWire(cfg), server }); newMatch(cfg, server); enterGame(); }
 function startGuest(m) {
   const c = m.cfg || {};
@@ -6442,6 +6483,7 @@ function startGuest(m) {
   if (c.coop) {
     const l = (Array.isArray(c.looks4) ? c.looks4 : []).slice(0, 4), w = Array.isArray(c.who) ? c.who.map(x => String(x || '').slice(0, 12)) : [], sl = i => sanitizeLook(l[i], i === 2 ? myLook : contrastLook(myLook));
     Object.assign(cfg, { coop: 1, doubles: true, diff: DIFF[c.diff] ? c.diff : 'normal', style: 'all', who: [w[2] || settings.name, '', w[0] || '房主', ''], looks4: [sl(2), sl(1), sl(0), sl(3)], names: [String((c.names || [])[0] || '我們').slice(0, 14), '電腦隊'] }); cfg.looks = [cfg.looks4[0], cfg.looks4[1]];
+    if (c.gt) gtCfg(cfg, c.gt, cfg.who[0], cfg.who[2], cfg.looks4[0], cfg.looks4[2]);
   }
   const sr = c.series; L.series = sr && [1, 2, 3].includes(sr.need) && Array.isArray(sr.s) ? { need: sr.need, s: [sr.s[0] | 0, sr.s[1] | 0], done: false } : null;
   newMatch(cfg, m.server === 1 ? 1 : 0); enterGame();
@@ -6458,12 +6500,16 @@ function endMatch() {
   $('#endStats').textContent = st ? `你的擊球：完美 ${st.perfect}・好球 ${st.good}・勉強 ${st.poor}・揮空 ${st.miss}（選錯邊 ${st.wrong}）　ACE ${st.aces}　最快發球 ${st.fastest} km/h` : '';
   const et = $('#endTable'); et.textContent = ''; et.appendChild(statsTable());
   const online = S.cfg.mode !== 'ai';
-  L.rmMe = false; L.rmOpp = false;
-  let againTxt = '再來一場', ser = '';
+  L.rmMe = false; L.rmOpp = false; L.gtTxt = ''; L.gtCup = null;
+  let againTxt = '再來一場', ser = '', gtEnd = null;
   if (online) {
-    const cp = S.cfg.coop, opp = cp ? S.cfg.who[2] : pname(1 - S.local), all = cp ? store.get('coopRec', {}) : null, r = cp ? all[opp] || { w: 0, l: 0 } : h2hAdd(opp, w === S.local);
-    if (cp) { if (w === S.local) r.w++; else r.l++; all[opp] = r; store.set('coopRec', all); }
+    const cp = S.cfg.coop, opp = cp ? S.cfg.who[2] : pname(1 - S.local), all = cp ? store.get('coopRec', {}) : null, r = cp ? all[opp] || { w: 0, l: 0 } : h2hAdd(opp, w === S.local), gt = S.cfg.gt ? gaunt.after(opp, w === S.local, S.cfg.gt) : null;
+    if (cp && !gt) { if (w === S.local) r.w++; else r.l++; all[opp] = r; store.set('coopRec', all); }
     $('#endH2H').textContent = cp ? `你和 ${opp} 搭檔的雙打紀錄：${r.w} 勝 ${r.l} 負` : `你和 ${opp} 的對戰紀錄：${r.w} 勝 ${r.l} 負`;
+    if (gt) {
+      $('#endTitle').textContent = gt.title; againTxt = gt.again; ser = L.gtTxt = gt.line; L.gtCup = gt.cup; $('#endH2H').textContent = `${gt.quote}`;
+      gtEnd = () => { gaunt.map($('#endCareer'), gt.next, gt.all ? { brief: true, done: STAGES.length } : {}); $('#endCareer').style.display = 'block'; };
+    }
     const sr = L.series;
     if (sr && sr.need > 1) {
       sr.s[w]++; ser = seriesText();
@@ -6472,12 +6518,12 @@ function endMatch() {
     }
   } else $('#endH2H').textContent = '';
   if (S.cfg.tour) { const tr = tourAfter(w === S.local); if (tr) { ser = tr.msg; againTxt = tr.again; } }
-  $('#endCareer').style.display = 'none'; $('#scEnd').classList.toggle('car', !!S.cfg.career);
+  $('#endCareer').style.display = 'none'; $('#scEnd').classList.toggle('car', !!S.cfg.career); if (gtEnd) gtEnd();
   if (S.cfg.career) { const o = career.after(w === S.local, S, L); L.champ = !!o.champ; careerEnd(o); ser = o.lines.join(' · '); againTxt = o.again; }
   { const c = gear.match(S, L, w === S.local); if (c) ser = (ser ? ser + ' · ' : '') + `+${c} 金幣`; }
   $('#again').style.display = 'block'; $('#again').textContent = againTxt;
   $('#endStatus').textContent = ser;
-  const champ = w === S.local && ((S.cfg.tour && /冠軍/.test(ser)) || (S.cfg.career && L.champ)), g0 = S; playOutro(w, champ, S.cfg.career && S.cfg.career.ev ? S.cfg.career.ev.name : '錦標賽', () => { if (S === g0) show('scEnd'); });
+  const champ = w === S.local && ((S.cfg.tour && /冠軍/.test(ser)) || (S.cfg.career && L.champ) || !!L.gtCup), g0 = S; playOutro(w, champ, L.gtCup ? `雙打闖關 ${CUPS[L.gtCup]}` : S.cfg.career && S.cfg.career.ev ? S.cfg.career.ev.name : '錦標賽', () => { if (S === g0) show('scEnd'); });
 }
 function tryFullscreen() {
   const el = document.documentElement;
@@ -6505,7 +6551,8 @@ function optSync(key) {
   const h = $('#aiHint'); if (h && key === 'style' && settings.style === 'mimic' && !mimicProfile()) h.textContent = '還沒有同學的紀錄：先連線打一場（對手滿 40 拍）。現在會用全能型。';
   else if (h) h.textContent = key && OPT_HINT[key] && OPT_HINT[key][settings[key]] ? OPT_HINT[key][settings[key]] : OPT_HINT.diff[settings.diff] || '';
   const extra = ks => ks.filter(([k, d]) => String(settings[k]) !== d).map(([k]) => optName(k)).join('・'); $('#aiMore').textContent = extra([['style', 'rand'], ['wind', '0'], ['party', 'none']]); $('#onMore').textContent = extra([['series', '1'], ['wind', '0'], ['party', 'none']]); $('#netNow').textContent = settings.net === 'p2p' ? 'P2P 直連' : '伺服器';
-  const co = String(settings.coop) === '1'; document.querySelectorAll('.coopOnly').forEach(e => e.style.display = co ? '' : 'none'); document.querySelectorAll('.vsOnly').forEach(e => e.style.display = co ? 'none' : '');
+  const co = String(settings.coop), vis = (c, on) => document.querySelectorAll(c).forEach(e => { e.style.display = on ? '' : 'none'; }); vis('.coopOnly', co === '1'); vis('.vsOnly', co === '0'); vis('.gtOnly', co === '2'); vis('.notGt', co !== '2');
+  if (co === '2') { const R = gaunt.rec(), g = $('#gtInfo'); gaunt.map(g, { st: 0, lives: 3 }, { brief: true, done: R.best }); const t = document.createElement('p'); t.className = 'hint'; t.textContent = `你和同學一隊，連闖 8 關，對手一關比一關強。3 顆心，過第 3、6、8 關拿獎盃。${R.best ? `最遠：第 ${R.best} 關` : '還沒過關'}${R.clears ? ` · 破關 ${R.clears} 次` : ''}`; g.appendChild(t); }
 }
 function applyLayout() {
   document.documentElement.style.setProperty('--bs', { s: 0.85, m: 1, l: 1.2 }[settings.bsize] || 1);
@@ -6601,6 +6648,7 @@ $('#inCode').addEventListener('focus', () => { $('#inCode').blur(); openKeypad()
 $('#kpDel').addEventListener('click', () => { const i = $('#inCode'); i.value = i.value.slice(0, -1); kpRender(); });
 $('#kpClose').addEventListener('click', closeKeypad);
 $('#kpGo').addEventListener('click', () => { const v = $('#inCode').value; if (v.length < 4) { $('#kpCode').animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 200 }); return; } closeKeypad(); sfx.init(); joinRoom(v); });
+$('#gtReset').addEventListener('click', () => ask('從第 1 關重新開始？獎盃和紀錄會保留。', '重新開始', () => { gaunt.save(L.oppName, { st: 0, lives: 3 }); gtLobby(true); }));
 $('#goStart').addEventListener('click', () => { if (Net.connected) startHost(); });
 $('#lobbyLeave').addEventListener('click', () => { Net.close(); show('scOnline'); });
 $('#pauseBtn').addEventListener('click', () => {
@@ -6614,10 +6662,10 @@ function quitMatch() { const online = S && S.cfg.mode !== 'ai', car = S && S.cfg
 $('#quit').addEventListener('click', () => { if (S && !L.ended && !S.cfg.drill && S.st && S.st[0].pts + S.st[1].pts > 0) ask('離開後，這場比賽不會保留。', '離開', quitMatch); else quitMatch(); });
 function rematchCheck() {
   if (!S || !L.ended || S.cfg.mode === 'ai') return;
-  const base = seriesText();
+  const base = S.cfg.gt ? L.gtTxt : seriesText();
   if (L.rmMe && L.rmOpp) { if (S.cfg.mode === 'host' && Net.connected) startHost(); else $('#endStatus').textContent = (base ? base + ' · ' : '') + '開始中…'; }
-  else if (L.rmMe) $('#endStatus').textContent = (base ? base + ' · ' : '') + `等待${S.cfg.coop ? '隊友' : '對手'}按「再來一場」…`;
-  else if (L.rmOpp) $('#endStatus').textContent = (base ? base + ' · ' : '') + (S.cfg.coop ? '隊友想再來一場！' : '對手想再來一場！');
+  else if (L.rmMe) $('#endStatus').textContent = (base ? base + ' · ' : '') + S.cfg.gt ? '等隊友準備好…' : `等待${S.cfg.coop ? '隊友' : '對手'}按「再來一場」…`;
+  else if (L.rmOpp) $('#endStatus').textContent = (base ? base + ' · ' : '') + (S.cfg.gt ? '隊友準備好了！' : S.cfg.coop ? '隊友想再來一場！' : '對手想再來一場！');
 }
 $('#again').addEventListener('click', () => {
   if (!S) return;
@@ -7027,7 +7075,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

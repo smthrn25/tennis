@@ -43,6 +43,7 @@ export const ACHS = [
   ['rally20', '馬拉松', '贏下 20 拍以上的一分', 'rally', 20, 120, '馬拉松'], ['trick', '花式玩家', '用胯下球或跳殺得 5 分', 'trick', 5, 100, '花式玩家'],
   ['net30', '網前獵人', '網前得 30 分', 'net', 30, 120, '網前獵人'], ['fool10', '心理戰', '騙到對手並得 10 分', 'fool', 10, 120, '心理戰'], ['sup20', '重砲', '超級重擊致勝 20 次', 'sup', 20, 120, '重砲手'],
   ['online1', '真人對決', '完成一場連線對戰', 'onl', 1, 80], ['online10', '老對手', '連線贏 10 場', 'onlW', 10, 250, '老對手'],
+  ['gt3', '雙打銅盃', '雙打闖關過第 3 關', 'gt', 3, 100], ['gt6', '雙打銀盃', '雙打闖關過第 6 關', 'gt', 6, 250, '最佳拍檔'], ['gt8', '雙打金盃', '雙打闖關全部過關', 'gt', 8, 600, '雙打之王'],
   ['star12', '勤練', '練習拿到 12 顆星', 'stars', 12, 150], ['star24', '滿分學員', '練習拿到 24 顆星', 'stars', 24, 400, '滿分學員'],
   ['scout8', '情報員', '看穿 8 位對手的弱點', 'scout', 8, 200, '情報員'], ['title1', '第一座冠軍', '生涯拿下任一冠軍', 'titles', 1, 100], ['title5', '獎盃收藏家', '生涯 5 座冠軍', 'titles', 5, 250, '收藏家'],
   ['slam', '大滿貫', '贏得一座大滿貫', 'slams', 1, 500, '大滿貫得主'], ['slam4', '全滿貫', '三種場地的大滿貫都贏過', 'slamS', 3, 1000, '全滿貫'],
@@ -60,6 +61,7 @@ export function createGear(G) {
   // values that come from other places are looked up, the rest are counted here
   function value(v) {
     const C = G.career().data, dr = store.get('drills', {});
+    if (v === 'gt') return store.get('gtRec', {}).best || 0;
     if (v === 'stars') return Object.entries(dr).reduce((a, [k, x]) => a + (k === 'lesson' ? 0 : x.s), 0);
     if (!C && ['scout', 'titles', 'slams', 'slamS', 'top'].includes(v)) return v === 'top' ? 999 : 0;
     if (v === 'scout') return Object.values(C.scout).filter(x => x >= 3).length;
