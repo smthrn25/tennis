@@ -756,19 +756,19 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=86';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=86';
-import { Post } from './js/post.js?v=86';
-import { swingFoot } from './js/gait.js?v=86';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=86';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=86';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=86';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=86';
-import { createCareer } from './js/career.js?v=86';
-import { createDrills, COACH } from './js/drills.js?v=86';
-import { Sound } from './js/audio.js?v=86';
-import { createShow } from './js/show.js?v=86';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=86';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=87';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=87';
+import { Post } from './js/post.js?v=87';
+import { swingFoot } from './js/gait.js?v=87';
+import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=87';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=87';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=87';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=87';
+import { createCareer } from './js/career.js?v=87';
+import { createDrills, COACH } from './js/drills.js?v=87';
+import { Sound } from './js/audio.js?v=87';
+import { createShow } from './js/show.js?v=87';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=87';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -906,7 +906,7 @@ const GREEN = [[0.80, 0.90], [0.75, 0.92]];
 let S = null;
 const L = {
   flip: false, meterOn: false, meterT: 0, meterRes: null, paused: false, msg: null, trail: [], netT: 0, recT: 0,
-  myHs: 0, heardHs: -1, oppName: '對手', oppLook: null, ended: false,
+  bh: [], lag: 0, wait: 0, bo: null, fxq: [], pathT: 0, myHs: 0, heardHs: -1, oppName: '對手', oppLook: null, ended: false,
   parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rtrail: [[], []], stats: null,
   rec: [], replay: null, hawk: null, aiChalT: 0, rz: null, oppAway: false, oppRv: 0, slow: null,
   impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, say: null, sayT: 0, readT: 0, wkSeq: -9, foolSeq: -9, ob: null, lastTiming: null, passSeq: -1, offX: 0, offY: 0, netWave: null, celebrate: null
@@ -975,7 +975,7 @@ function mkPlayer(i, s) {
     lg: null, dv: null, down: false, vibT: 0, rbd: null, diveSeq: -1, _sk: null, emo: null };
 }
 const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, max: 0 });
-function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false, ox: 0, oy: 0, oz: 0, un: 0 }; }
+function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false, un: 0 }; }
 
 function newMatch(cfg, firstServer) {
   const looks = catLooks(cfg.looks || [myLook, contrastLook(myLook)]);
@@ -999,7 +999,7 @@ function newMatch(cfg, firstServer) {
   else if (cfg.mode === 'host') S.players[1].remote = true;
   else if (cfg.mode === 'guest') S.players[0].remote = true;
   if (S.fmt.quick) { S.score.tb = true; S.score.tbTo = S.fmt.quick; S.score.tbFirst = firstServer; }
-  Object.assign(L, { flip: S.local === 1, meterOn: false, meterRes: null, msg: null, trail: [], myHs: 0, heardHs: -1, ended: false, paused: false,
+  Object.assign(L, { flip: S.local === 1, meterOn: false, meterRes: null, msg: null, trail: [], bh: [], lag: 0, wait: 0, bo: null, fxq: [], pathT: 0, myHs: 0, heardHs: -1, ended: false, paused: false,
     parts: [], pops: [], flashes: [], shake: 0, hitStop: 0, rec: [], replay: null, hawk: null,
     impacts: [], squash: null, kick: null, marks: [], cflash: [], statCard: null, say: null, sayT: 0, readT: 0, wkSeq: -9, foolSeq: -9, ob: null, pStreak: 0, pBest: 0, rBest: 0, lastTrick: null, lastTiming: null, passSeq: -1, aiEmo: null,
     stats: { perfect: 0, good: 0, poor: 0, miss: 0, aces: 0, fastest: 0, wrong: 0 } });
@@ -1570,25 +1570,23 @@ function stepBall(dt, auth) {
     const f = pz / (pz - b.z), xc = px + (b.x - px) * f;
     const top = netH(xc) + BR;
     if (b.y < top) {
-      b.netHit = true; L.netWave = { t: 0, x: xc, a: clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir: pz < 0 ? 1 : -1 };
+      b.netHit = true; { const a = clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir = pz < 0 ? 1 : -1; ballFx(() => { L.netWave = { t: 0, x: xc, a, dir }; sfx.net(); L.shake = Math.max(L.shake, 0.06); }); }
       // a ball that only clips the tape keeps going, slowed and popped up (deterministic, so both phones agree)
       const clip = (top - b.y) / (BR + 0.07);
       if (clip < 0.55 && Math.abs(b.vz) > 6) {
         const dz = Math.sign(b.vz);
         b.z = dz * 0.06; b.y = top + 0.01; b.vz *= 0.32 - 0.25 * clip; b.vx *= 0.55; b.vy = Math.abs(b.vy) * 0.25 + 1.1 - clip; b.w *= 0.3;
-        sfx.net(); L.shake = Math.max(L.shake, 0.05);
         if (auth && !b.serve) showMsg('擦網！', 'Net cord');
         LG.c('netcord'); LG.c('nc_' + (b.wasServe ? 'serve' : b.typ || 'other') + (b.lh === S.local ? '' : '_opp'));
       } else {
         b.z = pz < 0 ? -0.06 : 0.06;
         b.vz = -b.vz * 0.12; b.vx *= 0.35; b.vy = Math.min(b.vy, 0) * 0.4;
-        sfx.net(); L.shake = Math.max(L.shake, 0.08);
       }
     }
   }
   if (sp) {
-    if (sp > 1.4) { sfx.bounce(Math.min(1, sp / 9)); if (sp > 3) addDust(b.x, b.z, Math.min(1, sp / 12)); if (S.cfg.surface === 'clay') addBallMark(b.x, b.z, b.vx, b.vz); }
-    if (sp > 3) { L.squash = { t: 0.05, ang: Math.PI / 2 }; if (S.cfg.surface === 'clay') { L.marks.push({ x: b.x, z: b.z }); if (L.marks.length > 16) L.marks.shift(); } }
+    if (sp > 1.4) { const { x, z, vx, vz } = b; ballFx(() => { sfx.bounce(Math.min(1, sp / 9)); if (sp > 3) { addDust(x, z, Math.min(1, sp / 12)); L.squash = { t: 0.05, ang: Math.PI / 2 }; } if (S.cfg.surface === 'clay') addBallMark(x, z, vx, vz); }); }
+    if (sp > 3) { if (S.cfg.surface === 'clay') { L.marks.push({ x: b.x, z: b.z }); if (L.marks.length > 16) L.marks.shift(); } }
     if (auth) onBounce(b.x, b.z); else localBounce(b);
   }
   if (Math.abs(b.z) > HL + 6.8 || Math.abs(b.x) > 14.6) {
@@ -2559,9 +2557,7 @@ function recFrame(dt) {
 }
 function tick(dt) {
   S.time += dt;
-  { const b = S.ball; if (b.ox || b.oy || b.oz) { const m = Math.hypot(b.ox, b.oy, b.oz), k = Math.max(Math.exp(-dt * 13), 1 - 55 * dt / m); b.ox *= k;      // (a big gap is flown, not jumped)
-      b.oy *= k; b.oz *= k; if (Math.abs(b.ox) + Math.abs(b.oy) + Math.abs(b.oz) < 0.004) b.ox = b.oy = b.oz = 0; }
-    if (S.cfg.mode !== 'ai') { const h = ballHold(), q = L.bk || 0; L.bk = h > q ? Math.min(h, q + 34 * dt) : Math.max(h, q - 16 * dt); } }
+  if (S.cfg.mode !== 'ai') lagTick(dt);
   if (S.cfg.mode !== 'ai') recFrame(dt);
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
@@ -2572,7 +2568,7 @@ function tick(dt) {
   if (S.mates) for (const m of S.mates) if (!m.remote) { mateUpdate(m, dt); updateSwing(m, dt); updateBody(m, dt); }
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
   if (L.aiEmo) { L.aiEmo.t -= dt; if (L.aiEmo.t <= 0) { const k = L.aiEmo.k; L.aiEmo = null; if (S.phase === 'pointOver') aiEmote(k); } }
-  stepBall(dt, true);
+  stepBall(dt, true); pathAdd(S.time);
   if (S.pending) { S.pending.t -= dt; if (S.pending.t <= 0) { const pp = S.pending; S.pending = null; awardPoint(pp.w, pp.reason); } }
   // AI may challenge a close call on its own shot
   if (S.cfg.mode === 'ai' && S.lastCall && S.lastCall.hitter === 1 && !S.lastCall.used && !S.lastCall.aiDecided && (S.phase === 'pointOver' || S.phase === 'fault')) {
@@ -2600,7 +2596,7 @@ function tickGuest(dt) {
   updateLocal(dt);
   const me = S.players[S.local]; updateSwing(me, dt); updateBody(me, dt);
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
-  if (S.phase !== 'hawk') stepBall(dt, false);
+  if (S.phase !== 'hawk') { stepBall(dt, false); pathAdd(S.time); }
   for (const o of allP()) if (o !== me && o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
   L.netT += dt;
   if (L.netT >= 1 / 30) {
@@ -2611,8 +2607,8 @@ function tickGuest(dt) {
 const KCODE = { ready: 0, fh: 1, bh: 2, sv: 3, oh: 4, vfh: 5, vbh: 6, tnt: 7, brk: 8, thr: 9, pick: 10, tw: 11, js: 12, tn2: 13, tn3: 14, us: 15 }, KNAME = ['ready', 'fh', 'bh', 'sv', 'oh', 'vfh', 'vbh', 'tnt', 'brk', 'thr', 'pick', 'tw', 'js', 'tn2', 'tn3', 'us'];
 const TCODE = { drive: 0, flat: 1, slice: 2, lob: 3, drop: 4 }, TNAME = ['drive', 'flat', 'slice', 'lob', 'drop'];
 // pose kind and shot type packed in one small number for the network and replays
-function kenc(ps) { return (KCODE[ps.k] || 0) + 16 * (TCODE[ps.t] || 0); }
-function kdec(n) { n = Math.max(0, n | 0); return { k: KNAME[n % 16] || 'ready', t: TNAME[Math.floor(n / 16)] || 'drive' }; }
+function kenc(ps) { return ps.k === 'tn4' ? 71 : (KCODE[ps.k] || 0) + 16 * (TCODE[ps.t] || 0); }
+function kdec(n) { n = Math.max(0, n | 0); if (n === 71) return { k: 'tn4', t: 'drive' }; return { k: KNAME[n % 16] || 'ready', t: TNAME[Math.floor(n / 16)] || 'drive' }; }
 
 /* ---------------- network game handlers ---------------- */
 function hostRecvHit(m) {
@@ -2621,7 +2617,7 @@ function hostRecvHit(m) {
   if (Math.abs(v.vx) > 110 || Math.abs(v.vy) > 60 || Math.abs(v.vz) > 110) return;   // (a super smash passes 60 m/s and was thrown away here)
   v.g = clamp(num(v.g, GRAV), 4, 26); v.w = clamp(num(v.w, 0), -1.2, 3.6); v.heavy = clamp(num(v.hv, 0), 0, 1); v.lob = v.lb ? 1 : 0; v.un = v.un ? 1 : 0;   // (16 used to be the limit: a super shot falls at ~21, so the guest's sailed out)
   v.sd = clamp(num(v.sd, 0), -8, 8);
-  const vis = Object.assign(ballVis(), { on: b.act }), age = netAge(m.tm);
+  const vis = b.act ? ballVis() : null, steps = Math.round(Math.max(0, netAge(m.tm) - netLead()) * 120), tc = S.time - steps / 120;
   if (m.serve) {
     if (S.phase !== 'serveReady' || srvP() !== gp) return no();
     applyHitBall(gi, v, true); S.phase = 'inPlay'; if (S.serveNum === 1) S.st[gi].fs++;
@@ -2634,47 +2630,86 @@ function hostRecvHit(m) {
   S.hitSeq = Math.max(S.hitSeq + 1, m.hs | 0);
   hitFeedback(gp, m.serve ? 'serve' : (m.ty || 'drive'), m.gq === 'perfect' ? 'perfect' : 'good', false, 0);
   // the ball left the racket a moment ago: catch up with it, so that both phones show it in the same place
-  for (let t = 0; t < age && S.phase === 'inPlay' && b.lh === gi; t += 1 / 120) stepBall(1 / 120, true);
-  if (vis.on) easeBall(vis);
+  pathCut(tc, b.x, b.y, b.z); if (L.lag < S.time - tc) L.lag = Math.min(0.4, S.time - tc);
+  for (let k = 1; k <= steps && S.phase === 'inPlay' && b.lh === gi; k++) { L.pathT = tc + k / 120; stepBall(1 / 120, true); pathAdd(L.pathT); }
+  L.pathT = 0; pathJoin(vis, tc);
 }
-/* ---- both phones share one "now": every message carries the sender's clock. The quickest of the last seconds gives
-   the clock difference, half the round trip the travel time; whatever arrives is moved forward by its age. ---- */
+/* ---- both phones share one "now": every message carries the sender's clock. The quickest message of the last seconds
+   gives the clock difference plus the shortest travel time; both phones tell each other that number (with the ping),
+   and half their sum is the travel time alone. Whatever arrives is moved forward by its age. ---- */
 function netAge(tm) {
   if (typeof tm !== 'number' || !isFinite(tm)) return 0;
-  const now = performance.now(), d = now - tm, w = Net.clk || (Net.clk = { a: Infinity, b: Infinity, t: now });
+  const now = performance.now(), d = now - tm, w = Net.clk || (Net.clk = { a: Infinity, b: Infinity, t: now, far: 0 });
   if (now - w.t > 6000) { w.b = w.a; w.a = Infinity; w.t = now; }
-  w.a = Math.min(w.a, d); return clamp(d - Math.min(w.a, w.b) + (Net.rtt || 0) / 2, 0, 260) / 1000;
+  w.a = Math.min(w.a, d); const lo = w.lo = Math.min(w.a, w.b), half = (Net.rtt || 0) / 2, ow = Net.pm != null ? (lo + Net.pm) / 2 : -1;
+  if (d - lo > 500) { if (++w.far > 12) Net.clk = null; } else w.far = 0;      // one of the phones slept, its clock stood still: measure again
+  return clamp(d - lo + (ow >= 0 && ow <= half + 10 ? ow : half), 0, 260) / 1000;
 }
-// where the ball is drawn online. Your shot reaches the other player and their answer needs a moment to arrive: just
-// behind them the ball is drawn slower, so that it does not first fly past and then jump back
-// (how far it is held back, in metres; L.bk follows this smoothly, so that letting go of it is never a jump)
-function ballHold() {
-  const b = S.ball; if (S.phase !== 'inPlay' || b.dead || !b.act) return 0;
-  let o;
-  if (S.cfg.coop && b.lh === 1) {      // the partner is about to hit it (racket already back) and this player is not: wait for that hit as well
-    o = S.mates[0]; const k = o.rp && o.rp.k; if (!k || k === 'ready' || S.players[0].chg || S.players[0].sw) return 0;
-  } else if (b.lh !== S.local || (S.cfg.coop && S.cfg.mode === 'host')) return 0;      // (in co-op the opponents live on the host's phone)
-  else o = S.cfg.coop ? nearAI(b) : S.players[1 - S.local];
-  const e = (b.z + (b.oz || 0) - o.z) * o.s - 0.2;
-  if (!(e > 0 && Math.abs(b.vz) > 4 && b.vz * o.s > 0 && Math.abs(b.x + (b.ox || 0) - o.x) < 2.6)) return 0;
-  L.bkS = o.s; return e < 4 ? 0.7 * e : 2.8;      // (the side is remembered: the ball may come back off the fence meanwhile)
+// Where the ball is drawn online. Both phones keep the ball at the same "now", but the other player's hit needs a moment
+// to arrive. So a ball on its way to them is drawn a little late, later and later (a few per cent slower, nobody
+// notices), and gets to their racket when the news of their hit does; coming back it catches up, and is exact again well
+// before it is this player's turn. It is drawn from its own recorded path, so every bounce and every contact stays where
+// it was. L.bh = the path of the last moments [time, x, y, z], L.lag = how late it is drawn (s), L.wait = how long an
+// answer takes at the moment, L.bo = what is left of a correction (m), L.fxq = sounds and dust waiting for the drawn ball
+function pathAdd(t) { if (S.cfg.mode === 'ai') return; const b = S.ball, h = L.bh; if (!b.act) return; h.push([t, b.x, b.y, b.z]); if (h.length > 110) h.splice(0, 30); }
+function pathAt(t) {
+  const h = L.bh, n = h.length; if (n < 2 || t >= h[n - 1][0]) return null;
+  let i = n - 2; while (i > 0 && h[i][0] > t) i--;
+  const a = h[i], c = h[i + 1], u = clamp((t - a[0]) / Math.max(1e-4, c[0] - a[0]), 0, 1); return [lerp(a[1], c[1], u), lerp(a[2], c[2], u), lerp(a[3], c[3], u)];
 }
 function ballVis() {
-  const b = S.ball, v = { x: b.x + (b.ox || 0), y: Math.max(BR, b.y + (b.oy || 0)), z: b.z + (b.oz || 0) }, bk = L.bk || 0;
-  if (bk > 0.001) { const q = b.vz * L.bkS > 0 ? bk / Math.max(4, Math.abs(b.vz)) : 0; v.z -= bk * L.bkS; v.x -= b.vx * q; v.y = Math.max(BR, v.y - (b.bnc || b.y > 0.4 ? b.vy * q * 0.5 : 0)); }
-  return v;
+  const b = S.ball, q = L.lag > 0.001 ? pathAt(S.time - L.lag - (IP.cur ? IP.back : 0)) : null, o = L.bo || [0, 0, 0];
+  return { x: (q ? q[0] : b.x) + o[0], y: Math.max(BR, (q ? q[1] : b.y) + o[1]), z: (q ? q[2] : b.z) + o[2] };
 }
-// the ball is put where it belongs at once; what is drawn slides over in about a tenth of a second
-function easeBall(vis) {
-  const b = S.ball; b.ox = b.oy = b.oz = 0; L.bk = ballHold(); const q = ballVis(), dx = vis.x - q.x, dy = vis.y - q.y, dz = vis.z - q.z;
-  if (Math.hypot(dx, dy, dz) > (S.cfg.coop ? 20 : 12)) { b.ox = b.oy = b.oz = 0; } else { b.ox = dx; b.oy = dy; b.oz = dz; }
+// the drawn ball goes on from where it was; the difference is flown off in about a tenth of a second
+function easeFrom(vis) {
+  L.bo = null; if (!vis) return; const q = ballVis(), d = [vis.x - q.x, vis.y - q.y, vis.z - q.z], m = Math.hypot(...d);
+  if (m > 0.004 && m <= (S.cfg.coop ? 20 : 12)) L.bo = d;
 }
-function ageBall(o, age) {
+// the other player hit it at tc: the path up to there stays, from there on it is the new one
+function pathCut(tc, x, y, z) { const h = L.bh; while (h.length && h[h.length - 1][0] > tc - 0.004) h.pop(); h.push([tc, x, y, z]); L.fxq = L.fxq.filter(f => f[0] < tc); }
+function pathJoin(vis, tc) {
+  const late = S.time - tc; if (L.lag < late) L.lag = Math.min(0.4, late);      // already drawn past the racket (or a serve): it starts at the contact
+  easeFrom(vis); L.wait = clamp(waitNow() + (late + 0.02 - waitNow()) * 0.35, 0.03, 0.35);
+}
+function waitNow() { return L.wait || clamp((Net.rtt || 60) / 2000 + 0.045, 0.04, 0.25); }
+// whose hit, not played on this phone, is the ball on its way to?
+function waitFor() {
+  const b = S.ball; if (S.phase !== 'inPlay' || b.dead || b.lh < 0) return null;
+  if (!S.cfg.coop) return b.lh === S.local ? S.players[1 - S.local] : null;
+  if (b.lh === 1) { const o = S.mates[0], k = o.rp && o.rp.k; return !k || k === 'ready' || S.players[0].chg || S.players[0].sw ? null : o; }      // the partner has the racket back and this player has not
+  if (S.cfg.mode === 'host') return null;      // (in co-op the opponents live on the host's phone)
+  if (L.wfH !== S.hitSeq || S.time - L.wfT > 0.15) { const d = q => { const c = predictContact(q, 1.6); return c ? c.d : 99; }; L.wfH = S.hitSeq; L.wfT = S.time; L.wfO = d(S.players[1]) <= d(S.mates[1]) ? S.players[1] : S.mates[1]; }
+  return L.wfO;
+}
+function lagTick(dt) {
+  const b = S.ball; let q = L.lag;
+  if (!b.act) { if (L.bh.length || q) { L.bh = []; L.lag = 0; L.bo = null; } while (L.fxq.length) L.fxq.shift()[1](); return; }
+  if (L.bo) { const o = L.bo, m = Math.hypot(o[0], o[1], o[2]), k = Math.max(Math.exp(-dt * 13), 1 - 55 * dt / m); if (m * k < 0.004) L.bo = null; else { o[0] *= k; o[1] *= k; o[2] *= k; } }      // (a big gap is flown, not jumped)
+  const o = waitFor();
+  if (o) {
+    const e = (o.z - b.z) * o.s - 0.35, w = waitNow(); if (L.lgH !== S.hitSeq || L.lgO !== o) { L.lgH = S.hitSeq; L.lgO = o; L.lg0 = Math.max(3, e); }      // e: still to go
+    if (e > 0) { const u = 1 - clamp(e / L.lg0, 0, 1); q += clamp(w * u * u - q, -0.3 * dt, 0.6 * dt); }
+    else if (b.vz * o.s > 2 && b.y < 2.8 && Math.abs(b.x - o.x) < 2.6 && (ballVis().z - o.z) * o.s > -0.35) q = Math.min(Math.max(q, w + 0.3), q + 0.65 * dt);      // drawn at their racket and still no answer: it goes past them slowly
+    else q += clamp(w - q, -0.3 * dt, 0.3 * dt);
+  } else if (q > 0) {
+    const me = S.players[S.local], ta = b.vz * me.s > 0 ? Math.max(0, (me.z - b.z) * me.s) / Math.max(4, Math.abs(b.vz)) : 0.6;
+    q = Math.max(0, q - (S.phase !== 'inPlay' || b.dead ? 0.15 : Math.max(0.2, q / Math.max(0.06, ta * 0.6))) * dt);
+  }
+  L.lag = q; while (L.fxq.length && S.time - q >= L.fxq[0][0]) L.fxq.shift()[1]();
+}
+// sound and dust of the ball wait until the drawn ball is there
+function ballFx(f) { if (S.cfg.mode !== 'ai' && L.lag > 0.012) L.fxq.push([L.pathT || S.time, f]); else f(); }
+// a message is read between two frames: the ball stands at the time of the last step, so its age counts to there
+function netLead() { return clamp((performance.now() - last) / 1000 + acc, 0, 0.06); }
+function ageBall(o, age, path) {
   let sv = !!o.serve;
-  for (let t = 0; t < age; t += 1 / 120) {
+  if (age < 0) { const d = Math.min(0.03, -age); if (o.y - o.vy * d > BR + 0.05) { o.x -= o.vx * d; o.y -= o.vy * d; o.z -= o.vz * d; o.vy += o.g * d; } return o; }
+  for (let k = Math.round(age * 120); k > 0; k--) {
     const pz = o.z, px = o.x, py = o.y, hit = simStep(o, 1 / 120);
     if ((pz < 0) !== (o.z < 0) && Math.abs(o.x) < POST + 0.1 && o.y < netH(o.x) + BR) { o.x = px; o.y = py; o.z = pz; break; }   // the net is left to the real step
     if (hit && o.lh >= 0 && (o.z > 0 ? 1 : -1) !== S.players[o.lh].s) { if (sv) { sv = false; o.bounces = 1; } else o.bounces++; }
+    if (path) path.push([S.time - (k - 1) / 120, o.x, o.y, o.z]);
   }
   o.serve = sv; return o;
 }
@@ -2693,15 +2728,24 @@ function guestSnap(m) {
   if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
   const b = S.ball, sb = m.b; if (!sb) return;
   const act = !!sb[6], o2 = { x: sb[0], y: sb[1], z: sb[2], vx: sb[3], vy: sb[4], vz: sb[5], lh: sb[7], bounces: sb[8], serve: !!sb[9], bnc: !!sb[11], g: num(sb[12], GRAV), w: num(sb[13], 0), sd: num(sb[14], 0), heavy: num(sb[15], 0), pk: num(sb[16], sb[1]) };
-  const was = b.act, same = was && act && b.lh === o2.lh, vis = ballVis(), bn0 = b.bnc;
-  if (act && !sb[10] && S.phase === 'inPlay') ageBall(o2, netAge(m.tm)); else netAge(m.tm);
+  const was = b.act, same = was && act && b.lh === o2.lh, vis = was ? ballVis() : ballPos(), bn0 = b.bnc, x0 = b.x, y0 = b.y, z0 = b.z, age = netAge(m.tm) - netLead(), live = act && !sb[10] && S.phase === 'inPlay';
+  let hit = null; const path = [];
+  if (live && !same) {      // somebody hit it, at most one message ago: where the old path and the new one meet
+    const tm = S.time - Math.max(0, age); let bd = 1e9;
+    for (let k = 0; k <= 5; k++) { const d = k / 120, p = was ? pathAt(tm - d) || [x0, y0, z0] : vis ? [vis.x, vis.y, vis.z] : [o2.x, o2.y, o2.z], c = [tm - d, o2.x - o2.vx * d, Math.max(BR, o2.y - o2.vy * d - 0.5 * o2.g * d * d), o2.z - o2.vz * d], m1 = Math.hypot(c[1] - p[0], c[2] - p[1], c[3] - p[2]); if (m1 < bd) { bd = m1; hit = c; } }
+    if (age >= 0) path.push([tm, o2.x, o2.y, o2.z]);
+  }
+  if (live) { ageBall(o2, age, path); if (age < 0) path.push([S.time, o2.x, o2.y, o2.z]); }
   if (was && act && Math.hypot(o2.x - b.x, o2.y - b.y, o2.z - b.z) > 0.7) LG.c('snap');
   // near the bounce the two copies may be a hair apart in time: wait for the next message instead of bouncing twice
   if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
-  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { sfx.bounce(0.6); addDust(b.x, b.z, 0.6); }
-  if (was && act) easeBall(vis); else b.ox = b.oy = b.oz = 0;
+  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z; ballFx(() => { sfx.bounce(0.6); addDust(bx, bz, 0.6); }); }
+  if (hit) { pathCut(...hit); for (const q of path) if (q[0] > hit[0] + 1e-4) L.bh.push(q); pathJoin(was ? vis : null, hit[0]); }
+  else if (same) {      // the same flight, put right: the path moves along, what is drawn slides over
+    const dx = b.x - x0, dy = b.y - y0, dz = b.z - z0; for (const q of L.bh) { q[1] += dx; q[2] += dy; q[3] += dz; } easeFrom(vis);
+  } else { L.bh = []; L.lag = 0; easeFrom(was && act ? vis : null); }
   if (heard && S.cfg.coop && b.lh === 1) o = nearAI(b);
-  if (heard) hitFeedback(o, 'drive', 'good', false, 0);
+  if (heard) { const at = [b.x, b.y, b.z]; if (hit) [, b.x, b.y, b.z] = hit; hitFeedback(o, 'drive', 'good', false, 0); [b.x, b.y, b.z] = at; }
 }
 function nearAI(b) { const [a, c] = [S.players[1], S.mates[1]]; return Math.hypot(a.x - b.x, a.z - b.z) <= Math.hypot(c.x - b.x, c.z - b.z) ? a : c; }
 function guestReset(m) {
@@ -4014,7 +4058,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v86';
+const VERSION_TAG = 'v87';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6205,12 +6249,12 @@ function wsConnect(role, code) {
 // backgrounded iPhone just goes silent), so both sides ping every second and watch for silence
 const NET_WARN = 3000, NET_DROP = 15000;
 function startHeartbeat() {
-  clearInterval(Net.hb); Net.lastRecv = performance.now(); Net.clk = null; Net.rtts = []; Net.rtt = 0;
+  clearInterval(Net.hb); Net.lastRecv = performance.now(); Net.clk = null; Net.pm = null; Net.rtts = []; Net.rtt = 0;
   for (const ms of [50, 250, 500]) setTimeout(() => Net.connected && Net.send({ t: 'pi', s: Math.round(performance.now()) }), ms);
   Net.hb = setInterval(() => {
     if (!Net.connected) return;
     Net.send({ t: 'hb' });
-    if (S && !document.hidden) Net.send({ t: 'pi', s: Math.round(performance.now()) });   // round-trip time for the data report
+    if (S && !document.hidden) Net.send({ t: 'pi', s: Math.round(performance.now()), m: Net.clk && Net.clk.lo != null ? Math.round(Net.clk.lo) : undefined });   // round-trip time (data report), and the quickest message (netAge)
     if (document.hidden) return;
     const gap = performance.now() - Net.lastRecv;
     if (gap > NET_DROP && canResume()) netLost();
@@ -6328,7 +6372,7 @@ function onNetMsg(m) {
   const role = Net.role;
   switch (m.t) {
     case 'hb': break;
-    case 'pi': Net.send({ t: 'po', s: m.s }); break;
+    case 'pi': Net.send({ t: 'po', s: m.s }); if (typeof m.m === 'number' && isFinite(m.m)) Net.pm = m.m; break;
     case 'po': { const q = performance.now() - num(m.s, NaN); LG.rtt(q); if (q >= 0) { const a = Net.rtts || (Net.rtts = []); a.push(q); if (a.length > 8) a.shift(); Net.rtt = Math.min(...a); } } break;
     case 'away': if (S && !L.ended) { L.oppAway = canResume(); showMsg(oppW() + '切到背景了', canResume() ? '比賽先停住，等他回來' : '15 秒內沒回來，比賽會中止', true); } break;
     case 'back': L.oppAway = false; if (S && !L.ended) showMsg('對手回來了', '', true); break;
@@ -6941,11 +6985,11 @@ let acc = 0, last = performance.now();
 // physics runs in fixed 1/120 s steps, but screen frames don't line up with them (and vary in length), so a
 // fast ball would jump by up to one step. Draw everything at the exact frame time instead: blend between
 // the state before and after the last step.
-const IP = { ok: false, b: [0, 0, 0], p: [[0, 0], [0, 0]], cur: null };
+const IP = { ok: false, back: 0, b: [0, 0, 0], p: [[0, 0], [0, 0]], cur: null };
 function ipSave() { const b = S.ball; IP.b[0] = b.x; IP.b[1] = b.y; IP.b[2] = b.z; S.players.forEach((p, i) => { IP.p[i][0] = p.x; IP.p[i][1] = p.z; }); IP.ok = true; }
 function ipApply(a) {
   if (!IP.ok || a >= 0.999) return false;
-  const b = S.ball, c = IP.cur = { b: [b.x, b.y, b.z], p: S.players.map(p => [p.x, p.z]) };
+  IP.back = (1 - a) / 120; const b = S.ball, c = IP.cur = { b: [b.x, b.y, b.z], p: S.players.map(p => [p.x, p.z]) };
   if (Math.hypot(b.x - IP.b[0], b.y - IP.b[1], b.z - IP.b[2]) < 1) { b.x = lerp(IP.b[0], c.b[0], a); b.y = lerp(IP.b[1], c.b[1], a); b.z = lerp(IP.b[2], c.b[2], a); }
   S.players.forEach((p, i) => { const q = IP.p[i]; if (Math.hypot(p.x - q[0], p.z - q[1]) < 1) { p.x = lerp(q[0], c.p[i][0], a); p.z = lerp(q[1], c.p[i][1], a); } });
   return true;
