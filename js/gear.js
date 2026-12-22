@@ -74,7 +74,7 @@ export function createGear(G) {
     return out;
   }
   let tT = 0;
-  function toast(a, b) { const el = $('#toast'); el.innerHTML = '<b></b><small></small>'; el.firstChild.textContent = a; el.lastChild.textContent = b; el.classList.add('on'); G.chime(5); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 2400); }
+  function toast(a, b) { if (G.busy()) { setTimeout(() => toast(a, b), 900); return; } const el = $('#toast'); el.innerHTML = '<b></b><small></small>'; el.firstChild.textContent = a; el.lastChild.textContent = b; el.classList.add('on'); G.chime(5); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 2400); }
   // after any finished match (doubles and party modes count too)
   function match(S, L, won) {
     const st = S.st[S.local], o = L.ob || {}, sets = S.score.sets, me = S.local, online = S.cfg.mode !== 'ai';
