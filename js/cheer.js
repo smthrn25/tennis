@@ -5,11 +5,12 @@
 //   dy how far the hips drop, px pd hip shift, hy ty hip and chest turn (+ = to the right), ln lean, sb side bend,
 //   hp hw head up / to the right, la lb upper arm and forearm of the free arm, lr its roll (0 thumb up, + palm to the
 //   face), lk 1 = fist, 0 = loose, -1 = open hand, lw wrist (+ = bent to the palm), ra rb the racket arm, rd the
-//   racket's shaft (40-95 deg from the forearm), fl fr feet, hl hr heels up
-const F = { dy: 1, px: 1, pd: 1, hy: 1, ty: 1, ln: 1, sb: 1, hp: 1, hw: 1, la: 3, lb: 3, lr: 1, lk: 1, lw: 1, ra: 3, rb: 3, rd: 3, fl: 3, fr: 3, hl: 1, hr: 1 };
+//   racket's shaft (40-95 deg from the forearm), fl fr feet, hl hr heels up, ht head tilted to the side, yw a turn of
+//   the whole figure. hops: [from, to, height] - off the ground on a real parabola, the knees giving before and after
+const F = { dy: 1, px: 1, pd: 1, hy: 1, ty: 1, ln: 1, sb: 1, hp: 1, hw: 1, la: 3, lb: 3, lr: 1, lk: 1, lw: 1, ra: 3, rb: 3, rd: 3, fl: 3, fr: 3, hl: 1, hr: 1, ht: 1, yw: 1 };
 const AT = {}; let NF = 0; for (const k in F) { AT[k] = NF; NF += F[k]; }
 const STAND = { dy: 0.02, px: 0, pd: 0, hy: 0, ty: 0, ln: 0.03, sb: 0, hp: 0, hw: 0, la: [0.16, -0.98, 0.06], lb: [0.06, -0.9, 0.42], lr: 0, lk: 0, lw: 0,
-  ra: [0.2, -0.97, -0.04], rb: [0.04, -0.72, 0.69], rd: [-0.12, 0.2, 0.97], fl: [-0.18, 0.08, 0.05], fr: [0.18, 0.08, -0.02], hl: 0, hr: 0 };
+  ra: [0.2, -0.97, -0.04], rb: [0.04, -0.72, 0.69], rd: [-0.12, 0.2, 0.97], fl: [-0.18, 0.08, 0.05], fr: [0.18, 0.08, -0.02], hl: 0, hr: 0, ht: 0, yw: 0 };
 
 // a clip: length, seconds to blend in and out, the pose it starts from, keys [time, what changes]. Each key keeps
 // what the one before it said. Between keys: a monotone cubic (it passes through every key and never swings past one)
@@ -25,7 +26,57 @@ function clip(T, a, r, base, keys, o = {}) {
 }
 // the racket arm while the other one celebrates: elbow bent, racket up and out of the way
 const CARRY = { ra: [0.3, -0.93, -0.2], rb: [0.2, -0.3, 0.93], rd: [0.1, 0.72, 0.68] };
+// both fists up by the cheeks, the racket held upright (how the bouncy ones begin)
+const FISTS = { la: [0.24, -0.86, 0.44], lb: [-0.14, 0.86, 0.5], lr: 0.75, lk: 1, ra: [0.3, -0.86, 0.4], rb: [0.1, 0.66, 0.74], rd: [-0.04, 0.88, -0.46], fl: [-0.13, 0.08, 0.02], fr: [0.13, 0.08, 0] };
+const DOWN = { la: [0.24, -0.93, 0.26], lb: [-0.08, 0.5, 0.86], ra: [0.3, -0.93, 0.2], rb: [0.1, 0.3, 0.95], rd: [0, 0.95, -0.2] };
+// arms thrown wide and high
+const WIDE = { la: [0.74, 0.58, 0.34], lb: [0.5, 0.85, 0.16], lr: -0.5, lk: -0.8, ra: [0.74, 0.54, 0.4], rb: [0.5, 0.82, 0.27], rd: [0.3, 0.94, -0.16] };
 export const CLIPS = {
+  // yay, yay, yay: three little hops with both fists by the cheeks, the head tipping from side to side
+  h0: clip(1.55, 0.1, 0.32, FISTS, [
+    [0, { ...DOWN, dy: 0.05 }], [0.14, { ...DOWN, dy: 0.06, ln: 0.09, hp: -0.06 }], [0.3, { ...FISTS, la: [0.28, -0.66, 0.7], lb: [-0.12, 0.93, 0.34], ra: [0.34, -0.68, 0.65], ln: 0, dy: 0.02, ht: 0.2, hp: 0.12 }],
+    [0.47, { ...DOWN, dy: 0.05, ln: 0.08, ht: 0.05, hp: -0.05 }], [0.62, { ...FISTS, la: [0.28, -0.66, 0.7], lb: [-0.12, 0.93, 0.34], ra: [0.34, -0.68, 0.65], ln: 0, dy: 0.02, ht: -0.2, hp: 0.12 }],
+    [0.79, { ...DOWN, dy: 0.05, ln: 0.08, ht: -0.05, hp: -0.05 }], [0.95, { ...FISTS, la: [0.3, -0.6, 0.74], lb: [-0.1, 0.95, 0.3], ra: [0.36, -0.62, 0.7], ln: -0.02, dy: 0.01, ht: 0.2, hp: 0.16 }],
+    [1.14, { ...DOWN, dy: 0.06, ln: 0.08, ht: 0.06, hp: 0 }], [1.32, { ...FISTS, dy: 0.02, ln: 0.03, ht: 0.08, hp: 0.06 }], [1.55, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0.2, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd, ht: 0 }]],
+    { shout: 0.95, hops: [[0.18, 0.44, 0.13], [0.5, 0.76, 0.13], [0.82, 1.1, 0.17]] }),
+  // a happy wiggle: hips one way, fists the other, twice each way
+  h1: clip(1.7, 0.12, 0.34, FISTS, (() => {
+    const A = { px: 0.095, hy: -0.26, ty: 0.26, sb: -0.15, ht: 0.22, la: [0.3, -0.66, 0.68], lb: [-0.1, 0.94, 0.32], ra: [0.3, -0.94, 0.14], rb: [0.1, 0.34, 0.93], rd: [0, 0.94, -0.28] }, B = { px: -0.095, hy: 0.26, ty: -0.26, sb: 0.15, ht: -0.22, la: [0.26, -0.95, 0.16], lb: [-0.06, 0.42, 0.9], ra: [0.36, -0.66, 0.66], rb: [0.08, 0.88, 0.46], rd: [-0.04, 0.72, -0.69] }, M = { dy: 0.085, px: 0, hy: 0, ty: 0, sb: 0, ht: 0 };
+    const k = [[0, { ...DOWN, dy: 0.04, fl: [-0.2, 0.08, 0.04], fr: [0.2, 0.08, 0] }]]; let t = 0.18; for (const q of [A, B, A, B, A]) { k.push([t, { ...q, dy: 0.02, hl: q === A ? 0.5 : 0, hr: q === A ? 0 : 0.5 }]); if (t < 1.2) k.push([t + 0.12, { ...M, hl: 0.1, hr: 0.1 }]); t += 0.25; }
+    k.push([1.42, { ...M, dy: 0.03, hl: 0, hr: 0 }], [1.7, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0.2, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd }]); return k; })()),
+  // a big wave to everybody, up on the toes of one foot and then the other
+  h2: clip(1.85, 0.16, 0.36, {}, (() => {
+    const O = { la: [0.46, 0.7, 0.36], lb: [0.55, 0.83, 0.1], sb: 0.07, px: -0.03, ht: -0.16, hl: 0, hr: 0.45 }, I = { la: [0.4, 0.76, 0.36], lb: [-0.2, 0.96, 0.16], sb: 0.02, px: 0.01, ht: 0.12, hl: 0.45, hr: 0 };
+    const k = [[0, { la: [0.3, -0.7, 0.62], lb: [0, 0.7, 0.7], lr: 0, lk: -0.2, dy: 0.05 }]]; let t = 0.24; for (const q of [O, I, O, I, O, I]) { k.push([t, { ...q, lr: -0.7, lk: -0.9, dy: q === O ? 0 : 0.03, hp: 0.12, ty: q === O ? -0.1 : 0.06 }]); t += 0.2; }
+    k.push([1.5, { la: [0.38, -0.3, 0.86], lb: [0, 0.9, 0.42], lk: -0.4, lr: -0.2, sb: 0, px: 0, ht: 0, hl: 0, hr: 0, hp: 0, ty: 0, dy: 0.03 }], [1.85, { la: STAND.la, lb: STAND.lb, lr: 0, lk: 0 }]); return k; })(), { shout: 0.95 }),
+  // round in the air once and - ta-da! - landed with the arms wide open
+  h3: clip(1.6, 0.1, 0.3, FISTS, [
+    [0, { ...DOWN, dy: 0.05 }], [0.17, { la: [0.1, -0.9, 0.42], lb: [-0.45, 0.2, 0.87], ra: [0.34, -0.9, -0.1], rb: [0.2, 0.1, 0.97], rd: [0.1, 0.9, -0.3], ty: 0.4, hy: 0.16, dy: 0.11, ln: 0.1, yw: 0 }], [0.36, { ...FISTS, ty: 0, hy: 0, dy: 0, ln: 0, hp: 0.06, yw: 2.6 }],
+    [0.62, { ...DOWN, dy: 0.05, ln: 0.06, yw: 6.2832 }], [0.8, { ...WIDE, dy: 0.03, ln: -0.08, hp: 0.2, ht: 0.14, fl: [-0.24, 0.08, 0.1], fr: [0.24, 0.08, -0.06] }], [0.95, { dy: 0.05, hp: 0.16 }], [1.08, { dy: 0.02, ht: -0.1, hp: 0.2 }], [1.22, { dy: 0.04, ht: -0.1 }],
+    [1.6, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd, ht: 0, hp: 0, ln: 0.03, dy: 0.02, fl: STAND.fl, fr: STAND.fr }]], { shout: 0.95, hops: [[0.2, 0.6, 0.26]] }),
+  // two star jumps: arms and legs flung out in the air, everything in again on the ground
+  h4: clip(1.6, 0.1, 0.3, FISTS, [
+    [0, { ...DOWN, dy: 0.05 }], [0.17, { ...DOWN, dy: 0.12, ln: 0.14, hp: -0.1 }], [0.36, { ...WIDE, la: [0.88, 0.36, 0.3], lb: [0.72, 0.66, 0.2], ra: [0.88, 0.34, 0.34], rb: [0.7, 0.64, 0.3], rd: [0.62, 0.78, 0.05], dy: -0.01, ln: -0.06, hp: 0.16, fl: [-0.36, 0.08, 0.02], fr: [0.36, 0.08, 0] }],
+    [0.58, { ...DOWN, dy: 0.12, ln: 0.13, hp: -0.06, fl: [-0.17, 0.08, 0.03], fr: [0.17, 0.08, 0] }], [0.68, { ...DOWN, dy: 0.13, ln: 0.14 }], [0.9, { ...WIDE, la: [0.88, 0.36, 0.3], lb: [0.72, 0.66, 0.2], ra: [0.88, 0.34, 0.34], rb: [0.7, 0.64, 0.3], rd: [0.62, 0.78, 0.05], dy: -0.01, ln: -0.06, hp: 0.2, fl: [-0.38, 0.08, 0.02], fr: [0.38, 0.08, 0] }],
+    [1.15, { ...DOWN, dy: 0.1, ln: 0.1, hp: 0.04, fl: [-0.18, 0.08, 0.04], fr: [0.18, 0.08, -0.01] }], [1.32, { dy: 0.03, ln: 0.03 }], [1.6, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0.1, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd }]], { shout: 0.95, hops: [[0.21, 0.54, 0.24], [0.73, 1.09, 0.27]] }),
+  // look at these arms! both flexed, a dip, and once more to the other side
+  h5: clip(1.6, 0.14, 0.32, {}, (() => {
+    const X = { la: [0.95, 0.16, 0.26], lb: [-0.3, 0.92, 0.26], lr: 1.2, lk: 1, lw: 0.3, ra: [0.95, 0.12, 0.28], rb: [-0.18, 0.94, 0.3], rd: [0.42, 0.52, 0.74], ln: -0.07, hp: 0.1 };
+    return [[0, { la: [0.4, -0.8, 0.45], lb: [0, 0.4, 0.92], lr: 0.6, lk: 0.8, ra: [0.4, -0.82, 0.4], rb: [0.1, 0.3, 0.95], rd: [0, 0.9, 0.2], dy: 0.06 }], [0.26, { ...X, dy: -0.01, ty: 0.26, hy: 0.1, hw: 0.3, ht: 0.1, hl: 0.4, hr: 0.4, fl: [-0.22, 0.08, 0.06], fr: [0.22, 0.08, -0.04] }], [0.42, { dy: 0.09, hl: 0, hr: 0 }], [0.56, { dy: 0.02 }], [0.7, { la: [0.92, -0.1, 0.36], ra: [0.92, -0.12, 0.36], dy: 0.1, ty: 0, hy: 0, hw: 0 }],
+      [0.88, { ...X, dy: -0.01, ty: -0.26, hy: -0.1, hw: -0.3, ht: -0.1, hl: 0.4, hr: 0.4 }], [1.04, { dy: 0.09, hl: 0, hr: 0 }], [1.18, { dy: 0.03, hp: 0.14 }], [1.6, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0.2, lw: 0, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd, ty: 0, hy: 0, hw: 0, ht: 0, hp: 0, ln: 0.03, dy: 0.02 }]]; })()),
+  // the match is won: hopping round on the spot with both arms in the air, on and on
+  yay: clip(3.3, 0.12, 0.4, { ...FISTS }, (() => {
+    const U = { la: [0.5, 0.78, 0.36], lb: [0.22, 0.95, 0.2], lr: 0.3, lk: 0.8, ra: [0.52, 0.76, 0.38], rb: [0.26, 0.94, 0.22], rd: [-0.2, 0.84, -0.5], fl: [-0.14, 0.08, 0.02], fr: [0.14, 0.08, 0] }, L = { la: [0.56, 0.44, 0.7], lb: [0.1, 0.96, 0.24], ra: [0.58, 0.42, 0.7], rb: [0.14, 0.94, 0.3] };
+    const k = [[0, { ...DOWN, dy: 0.05 }], [0.17, { ...DOWN, dy: 0.13, ln: 0.12, hp: -0.05 }]]; let t = 0.38; for (let i = 0; i < 6; i++) { k.push([t, { ...U, dy: 0, ln: -0.04, hp: 0.26, ht: i % 2 ? -0.18 : 0.18 }], [t + 0.21, { ...L, dy: 0.08, ln: 0.03, hp: 0.12, ht: 0 }]); t += 0.42; }
+    k.push([2.95, { ...L, dy: 0.03, hp: 0.1 }], [3.3, { la: STAND.la, lb: [0.02, -0.3, 0.95], lr: 0.2, lk: 0.1, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd, hp: 0 }]); return k; })(), { shout: 0.95, hops: [0, 1, 2, 3, 4, 5].map(i => [0.21 + i * 0.42, 0.56 + i * 0.42, i ? 0.18 : 0.24]) }),
+  // all the air goes out: bent over, the arms dangling, a sigh, and it sinks a little further
+  d0: clip(2.2, 0.32, 0.5, { fl: [-0.16, 0.08, 0.05], fr: [0.16, 0.08, -0.01] }, [
+    [0, { la: [0.12, -0.97, 0.16], lb: [0.04, -0.88, 0.48] }], [0.18, { ln: -0.05, hp: 0.12, dy: 0 }], [0.55, { ln: 0.42, hp: -0.5, dy: 0.08, la: [0.16, -0.95, 0.22], lb: [0.02, -0.8, 0.6], ra: [0.18, -0.95, 0.2], rb: [0.02, -0.82, 0.57], rd: [0.02, -0.72, 0.68], ht: 0.05 }], [0.8, { la: [0.16, -0.97, 0.12], lb: [0.02, -0.86, 0.5], ra: [0.18, -0.97, 0.12], rb: [0.02, -0.87, 0.49], ln: 0.39 }], [1.02, { la: [0.16, -0.95, 0.2], lb: [0.02, -0.82, 0.57], ra: [0.18, -0.95, 0.2], ln: 0.34, dy: 0.05, hp: -0.42, ht: -0.05 }], [1.34, { ln: 0.48, dy: 0.1, hp: -0.55, la: [0.16, -0.93, 0.3], lb: [0.02, -0.76, 0.65], ra: [0.18, -0.93, 0.28], rb: [0.02, -0.78, 0.62] }], [1.6, { ln: 0.45, ht: 0 }],
+    [2.2, { ln: 0.06, dy: 0.02, hp: -0.12, la: STAND.la, lb: STAND.lb, ra: STAND.ra, rb: STAND.rb, rd: [0.02, -0.2, 0.98] }]], { smile: 0 }),
+  // not fair! fists down at the sides, a foot stamped twice, the head shaken
+  d1: clip(1.75, 0.16, 0.42, { ra: [0.3, -0.95, -0.08], rb: [0.1, -0.86, 0.5], rd: [0.05, 0.1, 0.99] }, [
+    [0, { la: [0.2, -0.97, 0.05], lb: [0.04, -0.7, 0.71] }], [0.2, { la: [0.4, -0.9, -0.18], lb: [0.12, -0.9, 0.42], lr: 0.1, lk: 1, ra: [0.4, -0.9, -0.16], rb: [0.14, -0.88, 0.46], rd: [0.1, 0.06, 0.99], ln: 0.08, hp: -0.14, dy: 0.02, sb: 0.05, fr: [0.18, 0.27, 0.16], hr: 0.3 }], [0.34, { fr: [0.19, 0.08, 0.05], hr: 0, dy: 0.09, ln: 0.17, hp: -0.26, hw: 0.2, sb: 0 }], [0.5, { dy: 0.03, ln: 0.1, sb: 0.05, fr: [0.18, 0.29, 0.16], hr: 0.3, hw: -0.22 }], [0.64, { fr: [0.19, 0.08, 0.05], hr: 0, dy: 0.1, ln: 0.18, hp: -0.28, hw: 0.2, sb: 0 }],
+    [0.84, { dy: 0.05, hw: -0.26, ln: 0.12 }], [1.04, { hw: 0.2 }], [1.22, { hw: -0.1, dy: 0.04 }], [1.75, { la: STAND.la, lb: STAND.lb, lr: 0, lk: 0, ra: STAND.ra, rb: STAND.rb, rd: STAND.rd, hw: 0, hp: -0.06, ln: 0.04, dy: 0.02, fr: STAND.fr }]], { smile: 0 }),
   // after most points: two short, tight pumps in front of the shoulder
   s0: clip(1.45, 0.12, 0.4, {}, [
     [0, { la: [0.14, -0.97, 0.18], lb: [-0.02, 0.05, 1], lr: 0.3, lk: 0.5 }],
@@ -123,7 +174,12 @@ export function cheerAt(k, t) {
   const c = CLIPS[k], x = c.x, n = x.length; let i = 0; t = cl(t, x[0], x[n - 1]); while (i < n - 2 && t > x[i + 1]) i++;
   const h = x[i + 1] - x[i], s = (t - x[i]) / h, s2 = s * s, s3 = s2 * s, a = 2 * s3 - 3 * s2 + 1, b = s3 - 2 * s2 + s, d = -2 * s3 + 3 * s2, e = s3 - s2;
   for (let j = 0; j < NF; j++) Q[j] = a * c.y[i][j] + b * h * c.m[i][j] + d * c.y[i + 1][j] + e * h * c.m[i + 1][j];
-  const o = {}; for (const f in F) o[f] = F[f] === 1 ? Q[AT[f]] : [Q[AT[f]], Q[AT[f] + 1], Q[AT[f] + 2]]; return o;
+  const o = {}; for (const f in F) o[f] = F[f] === 1 ? Q[AT[f]] : [Q[AT[f]], Q[AT[f] + 1], Q[AT[f] + 2]];
+  o.jy = 0; if (c.hops) for (const [t0, t1, h] of c.hops) {
+    const u = (t - t0) / (t1 - t0); if (u > 0 && u < 1) { o.jy = 4 * h * u * (1 - u); const w = Math.sin(Math.PI * u), up = 0.35 * h * w; o.fl[1] += up; o.fr[1] += up; o.hl = Math.max(o.hl, 0.95 * w); o.hr = Math.max(o.hr, 0.95 * w); }
+    for (const [q, w] of [[t - t0, 0.06], [t - t1 - 0.03, 0.075]]) o.dy += 0.055 * Math.exp(-(q * q) / (w * w));
+  }
+  return o;
 }
 const P = (x, y, d) => ({ x, y, d }), add = (a, b, k) => P(a.x + b.x * k, a.y + b.y * k, a.d + b.d * k), sub = (a, b) => P(a.x - b.x, a.y - b.y, a.d - b.d);
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.d * b.d, unit = a => { const m = Math.sqrt(dot(a, a)) || 1; return P(a.x / m, a.y / m, a.d / m); };

@@ -23,7 +23,7 @@ export function createShow(G) {
       { T: 2.5, go() { big.className = ''; card(1 - me); }, cam: face(1 - me, 1) },
       { T: 2.5, go() { card(me); }, cam: face(me, -1) }
     ] });
-    function card(i) { const c = o.cards[i]; text(low, c.name, c.line, c.tag); low.className = 'on ' + (i === me ? 'me' : 'op'); void low.offsetWidth; const p = G.S().players[i]; p.emo = { k: 'tnt', t: -0.55, hit: false, v: i === me ? 1 : c.v || 0 }; }
+    function card(i) { const c = o.cards[i]; text(low, c.name, c.line, c.tag); low.className = 'on ' + (i === me ? 'me' : 'op'); void low.offsetWidth; const p = G.S().players[i]; p.emo = { k: 'tnt', t: -0.55, hit: false, v: i === me ? 2 : c.v || 0 }; }
   }
   // a slow dolly in front of one player, who stands on the side of the picture the name card leaves free
   function face(i, dir) {
