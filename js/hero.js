@@ -67,7 +67,7 @@ export function heroTick(P, sweat, dt, kb = 1) {
 }
 
 const V_HEAD = `attribute vec3 aR; varying vec3 vR, vRn; uniform vec3 uSh, uEl, uHp, uKn, uHem, uLag; uniform float uSpin, uT, uSweat;\n`;
-const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
+const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gInn = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
 vec2 ruv(float k) { return vec2(vR.x + vR.z * 0.83, vR.y + vR.z * 0.31) * k; }
 float bl(vec2 d, float s) { return exp(-dot(d, d) / (s * s)); }\n`;
 const F_FN = `float RDG(float x) { return pow(0.5 + 0.5 * sin(x), 2.2); }
@@ -85,6 +85,7 @@ const LIGHTS = c => `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0${c}\
 
 const SKIN_COL = `
   gLip = pow(1.0 - vColor.b, 3.0); gOpen = vColor.g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.26, 0.08, 0.07), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // where the lips meet; hollows are darker and warmer
+  gInn = (1.0 - smoothstep(-0.10, 0.30, vRn.z)) * step(uMth.z - 0.045, vR.z) * smoothstep(1.0, 0.75, length(vec2(vR.x / 0.032, (vR.y - uMth.y) / 0.016)));      // the inside of the lips
   { float ax = abs(vR.x), fr = smoothstep(0.1, 0.6, vRn.z), n = texture2D(tN, ruv(5.0)).r - 0.5, n2 = texture2D(tN, ruv(17.0)).g - 0.5; float hd = smoothstep(uMth.y - 0.09, uMth.y - 0.05, vR.y);
     float red = 0.40 * bl(vec2(ax - uEye.x * 1.42, vR.y - uEye.y + 0.036), 0.021) * fr + 0.42 * bl(vec2(vR.x, vR.y - uEye.y + 0.040), 0.013) * fr + 0.7 * smoothstep(uEye.x + 0.036, uEye.x + 0.046, ax) * hd * step(vR.y, uEye.y + 0.03) + 0.35 * bl(vec2(vR.x, vR.y - uMth.y + 0.030), 0.016) * fr;
     vec3 q = vec3(ax, vR.yz); red += 0.55 * smoothstep(0.055, 0.12, distance(q, uHd)) * step(uHd.x - 0.02, ax) * step(vR.y, uSh.y) + 0.45 * bl(vec2(distance(q, uEl + vec3(0.0, 0.0, -0.035)), 0.0), 0.045) + 0.45 * bl(vec2(distance(q, uKn + vec3(0.0, 0.0, 0.05)), 0.0), 0.055) + 0.3 * bl(vec2(distance(q, uSh + vec3(0.0, 0.03, 0.0)), 0.0), 0.08);
@@ -97,7 +98,8 @@ const SKIN_ROU = `#include <roughnessmap_fragment>
   { float fr = smoothstep(0.1, 0.6, vRn.z), oil = bl(vec2(vR.x, (vR.y - uEye.y - 0.035) * 0.8), 0.036) * fr + bl(vec2(vR.x * 1.6, (vR.y - uEye.y + 0.02) * 0.6), 0.02) * fr + 0.5 * bl(vec2(abs(vR.x) - uEye.x * 1.5, vR.y - uEye.y + 0.022), 0.014) * fr;
     roughnessFactor = mix(0.60, 0.44, saturate(oil)) + (texture2D(tN, ruv(23.0)).g - 0.5) * 0.10; roughnessFactor = mix(mix(roughnessFactor, 0.27, gSweat * 0.85), 1.0, max(gLip, (1.0 - gOpen) * 0.8)); }`;
 const SKIN_NRM = `#include <normal_fragment_maps>
-  if (gFade > 0.01) { vec2 m = texture2D(tM, ruv(19.0)).rg * 2.0 - 1.0; normal = microN(normal, m, 0.20 * gFade); float bead = texture2D(tN, ruv(9.0)).a; if (gSweat > 0.02) normal = bumpH(normal, bead * 0.0011 * gFade * smoothstep(0.35, 0.8, gSweat)); }`;
+  if (gFade > 0.01) { vec2 m = texture2D(tM, ruv(19.0)).rg * 2.0 - 1.0; normal = microN(normal, m, 0.20 * gFade); float bead = texture2D(tN, ruv(9.0)).a; if (gSweat > 0.02) normal = bumpH(normal, bead * 0.0011 * gFade * smoothstep(0.35, 0.8, gSweat)); }
+  normal = normalize(mix(normal, normalize(vViewPosition), gInn));      // (no light from behind gets into the mouth)`;
 
 // creases that come and go with the pose, in metres (the folds the cloth has at rest are baked, see tools/hero/drape.py):
 // spirals when the trunk turns, creases when it bends, lines pulled from a raised arm or a lifted thigh

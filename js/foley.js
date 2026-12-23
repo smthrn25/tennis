@@ -1,0 +1,75 @@
+// Designed sounds: the menus, the show around a match, the super shot - and the room in which everything is heard.
+// No files: noise and oscillators. The speaker of a phone gives next to nothing below 200 Hz, so whatever is meant to be
+// deep also gets its overtones (a soft clipper); the ear completes them to the deep note.
+const R = Math.random, CURVE = (() => { const c = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1; c[i] = Math.tanh(6 * x + 0.9 * x * x); } return c; })();
+const BELL = [1, 2.01, 3.02, 5.43], STEEL = [1, 1.504, 2.247, 3.779, 5.43];
+
+export class Foley {
+  constructor() { this.ac = null; this.nx = null; this.dr = null; }
+  start(ac, nb) {
+    this.ac = ac; this.nb = nb; const bus = this.bus = ac.createGain(), cp = ac.createDynamicsCompressor(), out = ac.createGain();
+    // a big moment is loud, but it never clips
+    cp.threshold.value = -8; cp.knee.value = 6; cp.ratio.value = 4; cp.attack.value = 0.002; cp.release.value = 0.13; out.gain.value = 0.8; bus.connect(cp); cp.connect(out); out.connect(ac.destination);
+    // the echo of a stadium: first the stands, one after the other, then a tail that gets darker
+    const sr = ac.sampleRate, n = Math.floor(sr * 1.4), ir = ac.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / sr; y += (0.75 * Math.exp(-3.2 * t) + 0.03) * (R() * 2 - 1 - y); d[i] = t < 0.028 ? 0 : y * Math.exp(-4.6 * t) * Math.min(1, (t - 0.028) / 0.05); }
+      for (const [t, g] of [[0.043, 0.5], [0.067, 0.38], [0.094, 0.34], [0.131, 0.25], [0.178, 0.2]]) { const i = Math.floor(sr * (t + c * 0.006)); for (let j = 0; j < 60; j++) d[i + j] += g * (R() * 2 - 1) * (1 - j / 60); }
+    }
+    const cv = ac.createConvolver(), wet = ac.createGain(), hall = this.hall = ac.createGain(); cv.buffer = ir; wet.gain.value = 0.5; hall.connect(cv); cv.connect(wet); wet.connect(bus);
+  }
+  // where the next sound comes from: pan -1 .. 1, far 0 .. 1, how much of the room is heard 0 .. 1
+  at(pan, far = 0, echo = 0.2) { this.nx = [pan, far, echo]; return this; }
+  out(echo = 0.1) {
+    const [pan, far, e] = this.nx || [0, 0, echo], ac = this.ac, g = ac.createGain(); this.nx = null; let o = g;
+    if (far > 0.02) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 17000 * Math.pow(0.24, far); g.gain.value = 1 - 0.4 * far; o.connect(f); o = f; }
+    if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; o.connect(p); o = p; }
+    o.connect(this.bus); if (e > 0) { const s = ac.createGain(); s.gain.value = e * (1 + 0.8 * far); o.connect(s); s.connect(this.hall); } return g;
+  }
+  sweep(a, b, T, echo = 0.2) { const ac = this.ac, to = this.out(echo); if (!ac.createStereoPanner) return to; const p = ac.createStereoPanner(), t = ac.currentTime; p.pan.setValueAtTime(a, t); p.pan.linearRampToValueAtTime(b, t + T); p.connect(to); return p; }
+  env(g, t, a, dur, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+  // noise through a filter that moves from f0 to f1
+  ns(to, f0, f1, q, dur, v, { type = 'bandpass', t = 0, a = 0.002 } = {}) {
+    const ac = this.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), T = ac.currentTime + t; s.buffer = this.nb; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, T); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, T + dur);
+    this.env(g, T, a, dur, v); s.connect(f); f.connect(g); g.connect(to); s.start(T, R() * 1.5); s.stop(T + dur + 0.03);
+  }
+  os(to, type, f0, f1, dur, v, { t = 0, a = 0.002, gl = dur } = {}) {
+    const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), T = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f0, T); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, T + gl);
+    this.env(g, T, a, dur, v); o.connect(g); g.connect(to); o.start(T); o.stop(T + dur + 0.03);
+  }
+  metal(to, f, dur, v, { t = 0, p = STEEL } = {}) { p.forEach((k, i) => this.os(to, 'sine', f * k * (1 + (R() - 0.5) * 0.006), f * k, dur / (1 + i * 0.5), v / (1 + i * 0.45), { t, a: 0.0015 })); }
+  // the deep one: falls from f0 to f1 at once, then dies away. v: the note itself, ov: how much of its overtones
+  sub(to, f0, f1, dur, v, { t = 0, gl = 0.07, ov = 0.6 } = {}) {
+    const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), k = ac.createGain(), s = ac.createWaveShaper(), h = ac.createBiquadFilter(), w = ac.createGain(), T = ac.currentTime + t; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + gl); o.frequency.exponentialRampToValueAtTime(f1 * 0.62, T + dur);
+    this.env(g, T, 0.002, dur, 1); o.connect(g); k.gain.value = v * 0.8; g.connect(k); k.connect(to); s.curve = CURVE; h.type = 'highpass'; h.frequency.value = 230; w.gain.value = v * ov; g.connect(s); s.connect(h); h.connect(w); w.connect(to); o.start(T); o.stop(T + dur + 0.03);
+  }
+  /* ---- menus: a light tick for choosing, a lock that shuts for going on, a falling one for going back ---- */
+  tap(p = 1) { const o = this.out(0.05); this.ns(o, 6200, 4800, 0.8, 0.02, 0.16, { type: 'highpass' }); this.os(o, 'triangle', 1780 * p, 1500 * p, 0.045, 0.07); }
+  tab(i = 0) { const p = Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12), o = this.out(0.18); this.ns(o, 5200, 3600, 0.8, 0.022, 0.16, { type: 'highpass' }); this.metal(o, 740 * p, 0.16, 0.036, { p: BELL }); }
+  ok() { const o = this.out(0.35); this.sub(o, 230, 96, 0.17, 0.13, { gl: 0.05 }); this.ns(o, 2600, 1200, 0.9, 0.05, 0.3); this.metal(o, 740, 0.32, 0.04); this.metal(o, 1109, 0.42, 0.036, { t: 0.055 }); this.ns(o, 6500, 9500, 0.7, 0.2, 0.03, { t: 0.05, a: 0.04 }); }
+  back() { const o = this.out(0.12); this.ns(o, 2600, 620, 1, 0.11, 0.2); this.os(o, 'triangle', 720, 340, 0.1, 0.085); }
+  no() { const o = this.out(0.05); for (const t of [0, 0.105]) { this.os(o, 'triangle', 196, 150, 0.08, 0.34, { t }); this.ns(o, 640, 400, 1, 0.05, 0.3, { t }); } }
+  shut() { const o = this.sweep(-0.85, 0.5, 0.3, 0.3), q = this.out(0.5); this.ns(o, 300, 6800, 1.2, 0.31, 0.34, { a: 0.24 }); this.sub(q, 150, 62, 0.26, 0.2, { t: 0.285 }); this.ns(q, 2400, 700, 0.8, 0.07, 0.34, { t: 0.285 }); this.metal(q, 415, 0.55, 0.035, { t: 0.285 }); }
+  open() { this.ns(this.sweep(-0.3, 0.9, 0.36, 0.3), 5600, 420, 1.1, 0.4, 0.27, { a: 0.05 }); }
+  coin() { const o = this.out(0.4); [1568, 2093, 2637, 3136].forEach((f, i) => this.metal(o, f, 0.4, 0.05, { t: i * 0.068, p: [1, 2.76, 5.4] })); this.ns(o, 7000, 10000, 0.6, 0.35, 0.05, { t: 0.05, a: 0.05 }); }
+  count(u = 0) { const o = this.out(0.03); this.os(o, 'triangle', 1500 + 900 * u, 1450 + 900 * u, 0.022, 0.05); }
+  /* ---- the show ---- */
+  // a plate that slams into the picture
+  card(k = 1) { const o = this.out(0.7), t = 0.1; this.ns(o, 420, 5200, 1, t + 0.02, 0.28 * k, { a: t }); this.sub(o, 175, 56, 0.55, 0.4 * k, { t }); this.ns(o, 2300, 340, 0.7, 0.2, 0.7 * k, { t }); this.metal(o, 233, 0.9, 0.06 * k, { t }); this.metal(o, 587, 0.6, 0.04 * k, { t: t + 0.01 }); }
+  plate() { const o = this.out(0.3); this.ns(o, 3600, 800, 0.8, 0.1, 0.2); this.sub(o, 150, 82, 0.13, 0.1, { gl: 0.05 }); this.metal(o, 622, 0.24, 0.03); }
+  hiss(T = 0.7) { this.ns(this.out(0.4), 5200, 3000, 0.5, T, 0.06, { type: 'highpass', a: 0.06 }); }
+  // the super shot: the breath before it (T seconds), then the blow
+  rise(T = 0.45) { const o = this.out(0.35); this.ns(o, 320, 5600, 1.3, T, 0.42, { a: T * 0.94 }); for (const d of [1, 1.013]) this.os(o, 'sawtooth', 98 * d, 392 * d, T, 0.075, { a: T * 0.9 }); this.metal(o, 1480, 0.6, 0.07, { t: T * 0.98 }); this.ns(o, 7200, 9800, 0.7, 0.3, 0.1, { t: T * 0.96, a: 0.02 }); }
+  boom(k = 1) { const o = this.out(0.8); this.ns(o, 1600, 1600, 0.7, 0.024, 1.1 * k, { type: 'highpass', a: 0.001 }); this.sub(o, 230, 66, 0.8, 0.6 * k, { gl: 0.08, ov: 0.7 }); this.ns(o, 1500, 230, 0.7, 0.34, 1.0 * k); this.metal(o, 392, 0.6, 0.06 * k); this.ns(o, 4200, 7000, 0.6, 0.8, 0.07 * k, { t: 0.02, a: 0.02 }); }
+  // clean contact: a trace of glass on top of the pop
+  glass(n = 0) { const p = Math.pow(2, Math.min(n, 9) / 12), o = this.out(0.3); this.metal(o, 1976 * p, 0.3, 0.035, { p: BELL }); this.ns(o, 8200, 9800, 0.7, 0.12, 0.05, { a: 0.004 }); }
+  win(big) { const o = this.out(0.9); this.boom(0.8); this.metal(o, 196, 1.6, 0.09); this.metal(o, 294, 1.4, 0.07, { t: 0.02 }); [0, 0.09, 0.18, 0.3].forEach((t, i) => this.metal(o, [587, 740, 880, 1175][i], big ? 1.1 : 0.6, 0.06, { t: 0.12 + t, p: BELL })); }
+  lose() { const o = this.out(0.7); this.sub(o, 130, 52, 0.7, 0.32); this.ns(o, 900, 200, 0.7, 0.4, 0.35); [0, 0.14].forEach((t, i) => this.metal(o, [294, 233][i], 0.9, 0.06, { t: 0.05 + t, p: BELL })); }
+  heart() { const o = this.out(0.35); this.sub(o, 92, 58, 0.24, 0.24, { gl: 0.05, ov: 0.9 }); this.sub(o, 84, 52, 0.2, 0.17, { t: 0.2, gl: 0.05, ov: 0.9 }); }
+  // a low bed under a key point (0 .. 1)
+  drone(v) {
+    const ac = this.ac; if (!ac) return; const t = ac.currentTime;
+    if (v > 0 && !this.dr) { const g = ac.createGain(), f = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(), os = [110, 110.7, 164.8, 55].map((q, i) => { const o = ac.createOscillator(); o.type = i === 3 ? 'square' : 'sawtooth'; o.frequency.value = q; o.connect(f); o.start(); return o; }); f.type = 'lowpass'; f.frequency.value = 330; f.Q.value = 2; l.frequency.value = 0.42; lg.gain.value = 130; l.connect(lg); lg.connect(f.frequency); l.start(); g.gain.value = 0; f.connect(g); g.connect(this.bus); this.dr = { g, os: os.concat(l) }; }
+    if (!this.dr) return; if (v > 0) this.dr.g.gain.setTargetAtTime(0.034 * v, t, 0.7); else { const d = this.dr; this.dr = null; d.g.gain.setTargetAtTime(0, t, 0.25); d.os.forEach(o => o.stop(t + 1.6)); }
+  }
+}
