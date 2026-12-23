@@ -19,7 +19,7 @@ export function createShow(G) {
   function intro(o) {      // o: title, sub, cards: [{ name, line, tag }] for player 0 (you) and 1, done
     const S = G.S(), me = S.local;
     begin({ kind: 'intro', done: o.done, shots: [
-      { T: 2.3, go() { text(big, o.title, o.sub); big.className = 'on'; }, cam: (w, u) => { const a = -0.9 + u * 0.5; w.pos.set(Math.sin(a) * 25, 11.5 - u * 3.5, -Math.cos(a) * 25); w.tgt.set(0, 1.5 + u * 1.2, 0); w.fov = 48; } },
+      { T: 2.3, go() { text(big, o.title, o.sub); big.className = 'on'; }, cam: (w, u) => { const k = 1 - (1 - u) ** 3, a = -0.98 + k * 0.52, r = 25 - k * 2.5; w.pos.set(Math.sin(a) * r, 9.7 - k * 2.6, -Math.cos(a) * r); w.tgt.set(0, 1.2 + k * 1.3, 0); w.fov = 58 - k * 12; } },      // (in under the roofs, fast at first)
       { T: 2.5, go() { big.className = ''; card(1 - me); }, cam: face(1 - me, 1) },
       { T: 2.5, go() { card(me); }, cam: face(me, -1) }
     ] });

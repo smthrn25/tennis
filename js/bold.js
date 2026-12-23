@@ -3,13 +3,13 @@
 // knows the rules of the game.
 const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, es = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); };
 export const outE = t => 1 - Math.pow(1 - cl(t, 0, 1), 4);
-export const FACE = '"Avenir Next Condensed","HelveticaNeue-CondensedBlack","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
-const SK = 0.24;      // how far every upright edge leans: this much sideways per unit of height
+export const FACE = 'Duel,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
+const SK = 0.2126;      // how far every upright edge leans: this much sideways per unit of height
 export function slant(c, x, y, w, h, k = SK) { const d = h * k; c.beginPath(); c.moveTo(x + d, y); c.lineTo(x + w + d, y); c.lineTo(x + w - d, y + h); c.lineTo(x - d, y + h); c.closePath(); }
 
 // the call after a point: m = { a: line, b: small line, t: seconds left of 2 }, tone = the colour of whoever won it
 export function slab(c, m, W, H, tone) {
-  const t = Math.max(0, 2 - m.t), end = es((0.2 - m.t) / 0.2), cy = H * 0.265;
+  const t = Math.max(0, 2 - m.t), end = es((0.2 - m.t) / 0.2), cy = Math.max(H * 0.265, Math.min(126, H * 0.34));      // (clear of the score in the corner)
   if (m._k !== m.a + W) {
     m._k = m.a + W; m._f = Math.round(Math.min(48, W * 0.056)); for (;;) { c.font = `italic 900 ${m._f}px ${FACE}`; m._w = c.measureText(m.a).width; if (m._w < W * 0.62 || m._f < 18) break; m._f -= 2; }
   }
@@ -51,3 +51,12 @@ export function punch(c, q, x, y, fs, a) {
   c.font = `italic 900 ${fs}px ${FACE}`; c.lineWidth = fs * 0.24; c.strokeStyle = 'rgba(5,8,22,.88)'; c.strokeText(q.a, 0, fs * 0.35); c.fillStyle = q.col; c.fillText(q.a, 0, fs * 0.35);
   if (q.w == null) q.w = c.measureText(q.a).width; const l = q.w * outE((q.t - 0.06) / 0.18); c.fillStyle = q.col; c.beginPath(); c.moveTo(-l / 2, fs * 0.52); c.lineTo(l / 2 + fs * 0.1, fs * 0.52); c.lineTo(l / 2, fs * 0.6); c.lineTo(-l / 2 - fs * 0.1, fs * 0.6); c.fill(); c.restore();
 }
+
+// a small plate behind words or a gauge: dark metal, lit from above, a stripe of colour on its left edge
+export function plate(c, x, y, w, h, tone, a = 0.94) {
+  const k = SK / 2, g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(42,52,86,${a})`); g.addColorStop(0.48, `rgba(20,27,54,${a})`); g.addColorStop(0.52, `rgba(12,17,38,${a})`); g.addColorStop(1, `rgba(20,27,54,${a})`);
+  c.fillStyle = g; slant(c, x, y, w, h, k); c.fill(); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x + h * k, y, w, 1);
+  if (tone) { c.fillStyle = tone; slant(c, x - 1, y, Math.max(3, h * 0.12), h, k); c.fill(); }
+}
+// everything drawn after this leans by the angle of the type, around the height yc (between c.save() and c.restore())
+export function lean(c, yc) { c.transform(1, 0, -SK, 1, SK * yc, 0); }

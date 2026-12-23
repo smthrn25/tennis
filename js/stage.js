@@ -92,7 +92,7 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
   }
   // what the boards say
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; own.push(tx); let said = null;
-  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = '900 italic 46px "Arial Black","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); tx.needsUpdate = true; }
+  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = '900 italic 46px Duel,"Arial Black","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); tx.needsUpdate = true; }
   U.uEvT.value = tx; U.uEv.value.set(0, 0, 0, 0); U.uPool.value = night ? K.pool : surf === 'hard' ? 0.16 : 0.10; U.uHouse.value = S.house = night ? K.house : 0.80; for (const c of U.uSC.value) c.set(0, 0, 0); U.uMirK.value.set(K.mir[0] * (night ? 1 : 0.45), K.mir[1] * (night ? 1 : 0.42), 0);
   const O = {
     K, S, mirror: K.mir[1] > 0,

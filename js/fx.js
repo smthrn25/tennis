@@ -1,7 +1,7 @@
 // What the particles are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
 // trail, bounces on each surface, slides, broken rackets, fountains of sparks, fireworks, confetti and what drifts in the air.
 // Only pictures: nothing here is ever asked by the game itself.
-import { createSparks } from './spark.js?v=95';
+import { createSparks } from './spark.js?v=96';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), TAU = Math.PI * 2, UP = { x: 0, y: 1, z: 0 };
 // from the hottest colour to the edge: whose energy it is. A ball trail from the collection colours everything its owner does.
@@ -96,7 +96,12 @@ export function createFx(G) {
     toxic: [[38, sty({ k: K.BUBBLE, c: ['#b8ff6a', '#7dff3a'], hot: 1.7, l: [0.5, 1.1], s: [0.09, 0.27], sr: 0.5, g: 0.9, d: 2.4, m: 0.25, h: 0.6 }), 0.7], [46, sty({ k: K.SMOKE, c: ['#7dff3a'], e: ['#0f7a3a'], hot: 1.1, l: [0.5, 0.9], s: [0.26, 0.7], g: 0.5, d: 2, sp: 1 }), 0.3]],
     rainbow: [[140, sty({ k: K.GLOW, c: ['#ffffff'], hot: 2.6, l: [0.5, 0.85], s: [0.28, 0.07], d: 2, m: 0.25 }), 0.3], [30, sty({ k: K.TWINKLE, c: ['#ffffff'], hot: 5, l: [0.3, 0.7], s: [0.36, 0.08], g: -1, d: 2, sp: 2 }), 0.7]],
     star: [[60, sty({ k: K.STAR, c: ['#ffd257', '#fff0b8', '#c79bff'], l: [0.6, 1.1], s: [0.28, 0.12], g: -1.4, d: 1.8, sp: 4, m: 1, h: 0.6 }), 0.8], [54, sty({ k: K.TWINKLE, c: ['#fff6d0', '#ffd257', '#c79bff'], hot: 5, l: [0.4, 0.9], s: [0.36, 0.07], g: -0.6, d: 1.8, sp: 2 }), 0.6]]
-  }, acT = [0, 0, 0], HEAT = [sty({ k: K.STREAK, c: ['#fff6b0'], e: ['#ffb02e'], hot: 4, l: [0.22, 0.45], s: [0.05, 0.01], g: -3, d: 3, st: 0.025 }), sty({ k: K.STREAK, c: ['#ffd23a', '#ff9a2e'], e: ['#ff3a1a'], hot: 5, l: [0.25, 0.55], s: [0.06, 0.01], g: -2, d: 3, st: 0.028 })];
+  };
+  if (!G.cat) {      // for people: a real blaze instead of little flames, gold dust instead of paper stars
+    TRAIL.fire[0] = [120, sty({ k: K.SMOKE, c: ['#ffd060', '#ff8a1f'], e: ['#ff2206'], hot: 2.1, l: [0.24, 0.52], s: [0.36, 0.1], sr: 0.5, g: 2.8, d: 1.6, sp: 5 }), 0.55];
+    TRAIL.star[0] = [96, sty({ k: K.GLOW, c: ['#ffd257', '#ffe9a8', '#c79bff'], e: ['#8a3cff'], hot: 3.2, l: [0.6, 1.3], s: [0.12, 0.02], g: -0.5, d: 1.8 }), 1];
+  }
+  const acT = [0, 0, 0], HEAT = [sty({ k: K.STREAK, c: ['#fff6b0'], e: ['#ffb02e'], hot: 4, l: [0.22, 0.45], s: [0.05, 0.01], g: -3, d: 3, st: 0.025 }), sty({ k: K.STREAK, c: ['#ffd23a', '#ff9a2e'], e: ['#ff3a1a'], hot: 5, l: [0.25, 0.55], s: [0.06, 0.01], g: -2, d: 3, st: 0.028 })];
   const hue = [0, 0, 0]; let acH = 0, acC = 0, acX = 0, phi = 0, acG = 0;
   function rainbow() { const h = (P.t * 2.4 + rnd() * 0.1) % 1, f = q => { const x = Math.abs(((h + q) % 1) * 6 - 3) - 1; return clamp(x, 0, 1) ** 2 * 2.8 + 0.08; }; hue[0] = f(0); hue[1] = f(2 / 3); hue[2] = f(1 / 3); return hue; }
   // o: x y z, vx vy vz, sup (the comet of a super shot), id (its owner's colours), tr (a trail from the collection or null), rally

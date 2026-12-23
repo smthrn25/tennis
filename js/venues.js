@@ -1,7 +1,7 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=95';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=96';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -158,7 +158,7 @@ function people(type, list, cheer = true) {
 
 /* ---------------- textures with writing ---------------- */
 function canvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-const FONT = '"Arial Black", "Helvetica Neue", "PingFang TC", sans-serif';
+const FONT = 'Duel,"Arial Black", "Helvetica Neue", "PingFang TC", sans-serif';
 function boardTex(v, cat) {
   const [a, b, c, d] = v.board, words = cat ? ['CAT TENNIS', 'MEOW OPEN', 'NYA', v.en, 'PURRFECT'] : ['TENNIS DUEL', v.en, 'ACE', 'GAME · SET · MATCH', 'RALLY ON'];
   return canvas(4096, 128, (g, w, h) => { let x = 0; const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, b); q.addColorStop(1, a); g.fillStyle = q; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = `900 italic 66px ${FONT}`; let i = 0;
