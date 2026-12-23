@@ -1,7 +1,7 @@
 // Doubles gauntlet: two people on two phones against eight ever stronger pairs of named players.
 // Three hearts; a lost match costs one and the stage is played again. A cup after stages 3, 6 and 8 fills the hearts up
 // and is a checkpoint. Both phones keep the run, so either of them can open the next room.
-import { rivalById, WEAK } from './rivals.js?v=89';
+import { rivalById, WEAK } from './rivals.js?v=90';
 
 export const STAGES = [
   { who: ['pip', 'bo'], name: '點心特攻隊', lv: 0.0, surface: 'hard', format: 'tb7' },
