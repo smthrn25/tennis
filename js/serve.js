@@ -13,6 +13,10 @@ export function tossU(t) {                          // the wind-up is a little q
   const s = t < 0.4 ? -1.267 * (2 * k3 - 3 * k2 + 1) + e * (3 * k2 - 2 * k3) + 0.4 * (1.3 * (k3 - 2 * k2 + k) + (k3 - k2)) : t < TOSS_HIT ? -0.04 - (TOSS_HIT - t) : -0.04 + 0.12 * (t - TOSS_HIT);
   return lin(TU, s, 1, 0);
 }
+// an overhead in real time: where the swing is, tt seconds before the ball is struck
+export const smashU = tt => tt >= 0.75 ? 0 : lin(OH, -Math.max(0, tt), 1, 0);
+// where an overhead is struck (right, toward the net) for a ball at height y: the lower it is, the further out to the side and in front
+export function smashSpot(y) { const dy = Math.min(0.985, Math.max(0.35, y - 1.6)), h = Math.sqrt(1 - dy * dy); return [0.11 + 0.75 * h, 0.42 + 0.6 * h]; }
 const after = u => u <= 2 ? 0.26 * (1 - Math.pow(Math.max(0, 2 - u), 1 / 1.6)) : 0.26;
 // joints of the server in body space (x right, y up, d to the net) for a figure with the measures B
 export function serveJoints(u, B, smash) {
