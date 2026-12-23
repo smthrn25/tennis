@@ -80,8 +80,8 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
   if (night) {
     const g = new THREE.CylinderGeometry(1, 0.03, 1, 20, 1, true); g.translate(0, 0.5, 0);
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide, uniforms: {},
-      vertexShader: 'varying float vL, vE; varying vec3 vK; void main() { vL = position.y; vec4 w = instanceMatrix * vec4(position, 1.0), mv = modelViewMatrix * w; vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(position.x, 0.0, position.z) / 1.0); vE = abs(dot(n, normalize(mv.xyz))); vK = instanceColor; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying float vL, vE; varying vec3 vK; void main() { float a = pow(vE, 2.2) * pow(1.0 - vL, 1.7) * smoothstep(0.0, 0.02, vL); gl_FragColor = vec4(vK * a, 1.0);\n#include <colorspace_fragment>\n}' });
+      vertexShader: 'varying float vL, vE, vN; varying vec3 vK; void main() { vL = position.y; vec4 w = instanceMatrix * vec4(position, 1.0), mv = modelViewMatrix * w; vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(position.x, 0.0, position.z) / 1.0); vE = abs(dot(n, normalize(mv.xyz))); vK = instanceColor; vN = -mv.z; gl_Position = projectionMatrix * mv; }',      // (vN: a beam the camera stands in would only be fog over the picture)
+      fragmentShader: 'varying float vL, vE, vN; varying vec3 vK; void main() { float a = pow(vE, 2.2) * pow(1.0 - vL, 1.7) * smoothstep(0.0, 0.02, vL) * smoothstep(7.0, 24.0, vN); gl_FragColor = vec4(vK * a, 1.0);\n#include <colorspace_fragment>\n}' });
     beams = new THREE.InstancedMesh(g, m, heads.length); beams.setColorAt(0, col.set(0)); beams.frustumCulled = false; beams.renderOrder = 6; group.add(beams); own.push(g, m);
     // phones held up in the crowd
     const pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, uniforms: { uT: U.uT, uOn: { value: 0 }, uHt: { value: 800 } },
@@ -91,7 +91,7 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
     phones.mat = pm;
     // the pool under the beams when they meet on somebody
     const dg = new THREE.PlaneGeometry(9, 9); dg.rotateX(-Math.PI / 2); const dm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, uniforms: { k: { value: 0 }, c: { value: C('#dfe9ff') } },
-      vertexShader: 'varying vec2 vU; void main() { vU = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float k; uniform vec3 c; varying vec2 vU; void main() { float r = length(vU) * 2.0; gl_FragColor = vec4(c * k * (0.34 * smoothstep(0.62, 0.40, r) + 0.20 * pow(max(0.0, 1.0 - r), 2.0)), 1.0);\n#include <colorspace_fragment>\n}' });
+      vertexShader: 'varying vec2 vU; void main() { vU = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float k; uniform vec3 c; varying vec2 vU; void main() { float r = length(vU) * 2.0; gl_FragColor = vec4(c * k * (0.19 * smoothstep(0.62, 0.40, r) + 0.15 * pow(max(0.0, 1.0 - r), 2.0)), 1.0);\n#include <colorspace_fragment>\n}' });
     pool = new THREE.Mesh(dg, dm); pool.position.y = 0.03; pool.renderOrder = 2; pool.visible = false; group.add(pool); own.push(dg, dm);
   }
   // what the boards say
