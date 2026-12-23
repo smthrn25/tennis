@@ -4,7 +4,7 @@
 // runs along the white lines: a little with every bounce, a lot when a ball has landed on one. The shaders are in js/stage.js (onFloor, inStand, led); this is the clock,
 // the words (sheets like cut-outs: how close a point is to a letter) and the drops.
 import * as THREE from 'three';
-import { U } from './stage.js?v=104';
+import { U } from './stage.js?v=105';
 
 export const WORDS = { pt: '得分', ace: 'ACE', brk: '破發', game: '拿下這局', set: '拿下這盤', match: '勝利', line: '壓線', gt: '過關', cup: '冠軍' };
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, out = t => 1 - Math.pow(1 - cl(t), 3), es = t => { t = cl(t); return t * t * (3 - 2 * t); }, FAR = 36, SW = 768, SH = 384, MX = 0.84, MY = 0.78;

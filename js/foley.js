@@ -43,21 +43,23 @@ export class Foley {
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), k = ac.createGain(), s = ac.createWaveShaper(), h = ac.createBiquadFilter(), w = ac.createGain(), T = ac.currentTime + t; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + gl); o.frequency.exponentialRampToValueAtTime(f1 * 0.62, T + dur);
     this.env(g, T, 0.002, dur, 1); o.connect(g); k.gain.value = v * 0.8; g.connect(k); k.connect(to); s.curve = CURVE; h.type = 'highpass'; h.frequency.value = 230; w.gain.value = v * ov; g.connect(s); s.connect(h); h.connect(w); w.connect(to); o.start(T); o.stop(T + dur + 0.03);
   }
-  /* ---- menus: a light tick for choosing, a lock that shuts for going on, a falling one for going back ---- */
-  tap(p = 1) { const o = this.out(0.05); this.ns(o, 6200, 4800, 0.8, 0.02, 0.16, { type: 'highpass' }); this.os(o, 'triangle', 1780 * p, 1500 * p, 0.045, 0.07); }
-  tab(i = 0) { const p = Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12), o = this.out(0.18); this.ns(o, 5200, 3600, 0.8, 0.022, 0.16, { type: 'highpass' }); this.metal(o, 740 * p, 0.16, 0.036, { p: BELL }); }
-  ok() { const o = this.out(0.35); this.sub(o, 230, 96, 0.17, 0.13, { gl: 0.05 }); this.ns(o, 2600, 1200, 0.9, 0.05, 0.3); this.metal(o, 740, 0.32, 0.04); this.metal(o, 1109, 0.42, 0.036, { t: 0.055 }); this.ns(o, 6500, 9500, 0.7, 0.2, 0.03, { t: 0.05, a: 0.04 }); }
-  back() { const o = this.out(0.12); this.ns(o, 2600, 620, 1, 0.11, 0.2); this.os(o, 'triangle', 720, 340, 0.1, 0.085); }
-  no() { const o = this.out(0.05); for (const t of [0, 0.105]) { this.os(o, 'triangle', 196, 150, 0.08, 0.34, { t }); this.ns(o, 640, 400, 1, 0.05, 0.3, { t }); } }
-  // the ball that rolls the next picture in: felt on the ground, nothing that hisses
-  shut() { const o = this.sweep(-0.7, 0.3, 0.32, 0.12), q = this.out(0.3); this.ns(o, 260, 900, 0.6, 0.34, 0.3, { type: 'lowpass', a: 0.2 }); this.sub(q, 240, 96, 0.15, 0.17, { t: 0.29, gl: 0.05 }); this.ns(q, 900, 500, 0.7, 0.045, 0.2, { t: 0.29 }); }
-  open() { this.ns(this.sweep(0, 0.8, 0.36, 0.12), 900, 240, 0.6, 0.4, 0.24, { type: 'lowpass', a: 0.06 }); }
+  /* ---- menus: the ball and the strings. Never a noise longer than a tick: the small loudspeaker of a phone turns that into a buzz ---- */
+  // a ball that is set down: the touch of the felt, then its note, which falls a little, and the wood under it
+  pock(o, f, v, t = 0) { this.ns(o, 1700, 1200, 1.2, 0.012, v * 0.7, { t, a: 0.001 }); this.os(o, 'sine', f * 1.22, f, 0.11, v, { t, gl: 0.03, a: 0.003 }); this.os(o, 'triangle', f * 2.02, f * 1.98, 0.055, v * 0.34, { t, a: 0.002 }); }
+  tap(p = 1) { this.pock(this.out(0.05), 620 * p, 0.075); }
+  tab(i = 0) { const p = Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12), o = this.out(0.18); this.pock(o, 494 * p, 0.09); this.metal(o, 740 * p, 0.16, 0.03, { p: BELL }); }
+  ok() { const o = this.out(0.3); this.pock(o, 330, 0.17); this.pock(o, 494, 0.2, 0.065); this.metal(o, 988, 0.34, 0.03, { t: 0.065, p: BELL }); }
+  back() { const o = this.out(0.15); this.pock(o, 440, 0.15); this.pock(o, 294, 0.16, 0.07); }
+  no() { const o = this.out(0.05); for (const t of [0, 0.105]) this.pock(o, 175, 0.34, t); }
+  // the ball that rolls the next picture in: it lands, and lets go again
+  shut() { const o = this.out(0.35); this.sub(o, 200, 92, 0.16, 0.2, { t: 0.29, gl: 0.05 }); this.pock(o, 220, 0.22, 0.29); }
+  open() { this.pock(this.sweep(-0.2, 0.7, 0.3, 0.25), 330, 0.07); }
   coin() { const o = this.out(0.4); [1568, 2093, 2637, 3136].forEach((f, i) => this.metal(o, f, 0.4, 0.05, { t: i * 0.068, p: [1, 2.76, 5.4] })); this.ns(o, 7000, 10000, 0.6, 0.35, 0.05, { t: 0.05, a: 0.05 }); }
   count(u = 0) { const o = this.out(0.03); this.os(o, 'triangle', 1500 + 900 * u, 1450 + 900 * u, 0.022, 0.05); }
   /* ---- the show ---- */
   // a plate that slams into the picture
   card(k = 1) { const o = this.out(0.7), t = 0.1; this.ns(o, 420, 5200, 1, t + 0.02, 0.28 * k, { a: t }); this.sub(o, 175, 56, 0.55, 0.4 * k, { t }); this.ns(o, 2300, 340, 0.7, 0.2, 0.7 * k, { t }); this.metal(o, 233, 0.9, 0.06 * k, { t }); this.metal(o, 587, 0.6, 0.04 * k, { t: t + 0.01 }); }
-  plate() { const o = this.out(0.3); this.ns(o, 3600, 800, 0.8, 0.1, 0.2); this.sub(o, 150, 82, 0.13, 0.1, { gl: 0.05 }); this.metal(o, 622, 0.24, 0.03); }
+  plate() { const o = this.out(0.3); this.sub(o, 150, 82, 0.13, 0.12, { gl: 0.05 }); this.pock(o, 262, 0.2); this.metal(o, 622, 0.24, 0.03); }
   // a can of paint: the ball in it rattles, then one hiss for every stroke. n: how many letters, T: how long it takes
   spray(n = 2, T = 0.36) {
     const o = this.out(0.3), m = n * 4, d = T / m; for (const t of [0, 0.055]) { this.metal(o, 2300 + R() * 400, 0.05, 0.05, { t, p: [1, 1.51, 2.3] }); this.ns(o, 3800, 3000, 3, 0.02, 0.22, { t }); }

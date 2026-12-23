@@ -11,7 +11,7 @@ export const U = {
   uMir: { value: null }, uMirD: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirK: { value: V(0, 0, 0) }, uT: { value: 0 },
   uEv: { value: new THREE.Vector4(0, 0, 0, 0) }, uEA: { value: C('#d8ef3a') }, uEB: { value: C('#ffffff') }, uEvT: { value: null }, uEvN: { value: 3 },
   // what happens on the court (js/paint.js), in the game's own x and z. uWv: where the wave of colour starts, how far its front and its tail have come (m); uWvK: how strong on the floor, in the stands, at its edge, and the time of the boxes (-1: none)
-  uWv: { value: new THREE.Vector4(0, 0, 0, -2) }, uWvK: { value: new THREE.Vector4(0, 0, 0, -1) }, uWvC: { value: C('#e3f73c') }, uWvD: { value: C('#0e1f66') },
+  uWv: { value: new THREE.Vector4(0, 0, 0, -2) }, uShot: { value: 0 }, uWvK: { value: new THREE.Vector4(0, 0, 0, -1) }, uWvC: { value: C('#e3f73c') }, uWvD: { value: C('#0e1f66') },
   // light along the lines: from where, how far it is, how bright. The word on the ground: its sheet; its middle and half its size; the side it is read from, how far the can has come, if there is one, how many letters. uNz: what makes paint look like paint
   uLp: { value: new THREE.Vector4(0, 0, 0, 0) }, uWdT: { value: null }, uWdP: { value: new THREE.Vector4(0, 0, 1, 1) }, uWdK: { value: new THREE.Vector4(-1, 0, 0, 0) }, uWdC: { value: C('#0e1f66') }, uNz: { value: null }
 };
@@ -30,10 +30,10 @@ function patch(m, key, f) {
 // anything standing round the court: lit by what spills over from it, less and less with the distance, and by the spots
 export function inStand(m) {
   return patch(m, '|stand', sh => { sh.vertexShader = VW(sh.vertexShader);
-    sh.fragmentShader = WAVE + `varying vec3 vWp; uniform float uHouse; uniform vec3 uSP[${NS}], uSD[${NS}], uSC[${NS}];
+    sh.fragmentShader = WAVE + `varying vec3 vWp; uniform float uHouse, uShot; uniform vec3 uSP[${NS}], uSD[${NS}], uSC[${NS}];
       float house(vec3 p) { vec2 d = max(abs(p.xz) - vec2(12.6, 17.8), 0.0); return mix(uHouse, 1.0, exp(-dot(d, d) * 0.035 - max(p.y - 1.4, 0.0) * 0.16)); }
       vec3 spots(vec3 p) { vec3 c = vec3(0.0); for (int i = 0; i < ${NS}; i++) { vec3 v = p - uSP[i]; float z = dot(v, uSD[i]), r = length(v - uSD[i] * z), R = 0.7 + z * 0.15; c += uSC[i] * (1.0 - smoothstep(R * 0.25, R, r)) * step(0.0, z); } return c; }
-      ` + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * house(vWp) + diffuseColor.rgb * spots(vWp);\nif (uWvK.y > 0.0) { vec2 wp = vec2(-vWp.x, vWp.z); outgoingLight += (0.10 + diffuseColor.rgb) * uWvC * uWvK.y * (0.45 * wave(wp) + 1.1 * waveRim(wp)); }\n#include <opaque_fragment>'); });
+      ` + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * mix(house(vWp), 1.0, uShot) + diffuseColor.rgb * spots(vWp) * (1.0 - 0.7 * uShot);\nif (uWvK.y > 0.0) { vec2 wp = vec2(-vWp.x, vWp.z); outgoingLight += (0.10 + diffuseColor.rgb) * uWvC * uWvK.y * (1.0 - 0.75 * uShot) * (0.45 * wave(wp) + 1.1 * waveRim(wp)); }\n#include <opaque_fragment>'); });
 }
 // the floor: brightest where the match is, and polished if there is a mirror picture for it. grain: glsl, 0..1
 export function onFloor(m, grain = '0.5') {
@@ -134,6 +134,8 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back, cat })
     tension(v, me, word) { if (v && !(S.ten > 0)) { S.tc = C(me ? EV_ME : EV_OP); S.tw = word; S.tt = 0; } S.ten = v; },
     // the walk-on and the winner's moment: the full show
     party(v) { S.show = v; },
+    // a picture of the audience: white light on their faces instead of the colours
+    shot(v) { U.uShot.value = v * (night ? 1.35 : 1); },
     // all beams on one spot (nobody: the show goes on as before)
     aim(p) { if (p) { S.am = p; S.aw = 1; } else S.aw = 0; },
     update(dt, live) {
