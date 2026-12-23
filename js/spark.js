@@ -106,7 +106,7 @@ export function createSparks(scene) {
   buf.onUpload(() => { all = false; for (const r of RINGS) { r.first = -1; r.count = 0; } });      // (a picture that was not drawn leaves it for the next one)
   const U = { uT: { value: 0 }, uH: { value: 800 }, uB: { value: 1 }, map: { value: picture() }, uA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, -5, 0)) } };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
-  mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.name = 'sparks'; mesh.visible = false; scene.add(mesh);
+  mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.name = 'sparks'; mesh.visible = false; mesh.layers.enable(1); scene.add(mesh);
   mesh.onBeforeRender = (r, s, cam) => { const t = r.getRenderTarget(); U.uH.value = cam.projectionMatrix.elements[5] * (t ? t.height : r.domElement.height) * 0.5; };
   let T = 0, last = -1, Q = 1, Z = 1; const jobs = [], C = new THREE.Color();
   const lin = (hex, k = 1) => { C.set(hex); return [C.r * k, C.g * k, C.b * k]; };
