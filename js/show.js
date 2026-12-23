@@ -20,8 +20,8 @@ export function createShow(G) {
     const S = G.S(), me = S.local;
     begin({ kind: 'intro', done: o.done, shots: [
       { T: 2.3, go() { text(big, o.title, o.sub); big.className = 'on'; if (G.open) G.open(); }, cam: (w, u) => { const k = 1 - (1 - u) ** 3, a = -0.98 + k * 0.52, r = 25 - k * 2.5; w.pos.set(Math.sin(a) * r, 9.7 - k * 2.6, -Math.cos(a) * r); w.tgt.set(0, 1.2 + k * 1.3, 0); w.fov = 58 - k * 12; } },      // (in under the roofs, fast at first)
-      { T: 2.5, go() { big.className = ''; card(1 - me); }, cam: face(1 - me, 1) },
-      { T: 2.5, go() { card(me); }, cam: face(me, -1) }
+      { T: 2.5, who: 1 - me, go() { big.className = ''; card(1 - me); }, cam: face(1 - me, 1) },
+      { T: 2.5, who: me, go() { card(me); }, cam: face(me, -1) }
     ] });
     function card(i) { const c = o.cards[i]; if (G.enter) G.enter(i); text(low, c.name, c.line, c.tag); low.className = 'on ' + (i === me ? 'me' : 'op'); void low.offsetWidth; const p = G.S().players[i]; p.emo = { k: 'tnt', t: -0.55, hit: false, v: i === me ? 2 : c.v || 0 }; }
   }
@@ -41,8 +41,8 @@ export function createShow(G) {
     let n = 0, m = 0; const cheer = () => { p.emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; };
     begin({ kind: 'outro', done: o.done, p, tick: dt => { p.x = 0; p.z = p.s * 4.6; if (!p.emo) cheer(); if (mate) { mate.x = (o.champ ? -1.6 : -1.05) * f; mate.z = p.s * (o.champ ? 4.6 : 5);      // the cup stands between the two
       if (mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null; if (!mate.emo) mate.emo = { k: 'tnt', t: m ? 0 : -0.12, hit: false, v: G.moves[(m++ ? m : 0) % G.moves.length] }; } }, shots: [
-      { T: o.champ ? 3.4 : 2.6, go() { cheer(); text(low, o.title, o.sub, o.tag); low.className = 'on win'; if (G.won) G.won(o, p); }, cam: (w, u) => { const a = (-0.42 + u * 0.5) * f; w.pos.set(p.x + Math.sin(a) * 4.7, 1.05 + u * 0.25, p.z + f * Math.cos(a) * 4.7); w.tgt.set(p.x + (o.champ ? 0.3 : 0.55) * f, 1.14, p.z); w.fov = 34; } },
-      { T: o.champ ? 3.6 : 1.9, go() {}, cam: (w, u) => { const a = (0.5 - u * 0.35) * f; w.pos.set(p.x + Math.sin(a) * (7 + u * 3), 1.7 + u * 2.6, p.z + f * Math.cos(a) * (7 + u * 3)); w.tgt.set(p.x + 0.8 * f, 1.7, p.z); w.fov = 40; } }
+      { T: o.champ ? 3.4 : 2.6, who: o.w, go() { cheer(); text(low, o.title, o.sub, o.tag); low.className = 'on win'; if (G.won) G.won(o, p); }, cam: (w, u) => { const a = (-0.42 + u * 0.5) * f; w.pos.set(p.x + Math.sin(a) * 4.7, 1.05 + u * 0.25, p.z + f * Math.cos(a) * 4.7); w.tgt.set(p.x + (o.champ ? 0.3 : 0.55) * f, 1.14, p.z); w.fov = 34; } },
+      { T: o.champ ? 3.6 : 1.9, who: o.w, go() {}, cam: (w, u) => { const a = (0.5 - u * 0.35) * f; w.pos.set(p.x + Math.sin(a) * (7 + u * 3), 1.7 + u * 2.6, p.z + f * Math.cos(a) * (7 + u * 3)); w.tgt.set(p.x + 0.8 * f, 1.7, p.z); w.fov = 40; } }
     ] });
     if (o.champ) { trophy(); const [mc, me] = METAL[o.metal] || METAL.gold; cup.metal.color.set(mc); cup.metal.emissive.set(me); cup.position.set(p.x - 0.8 * f, 0, p.z + f * 0.35); cup.visible = true; }
     if (o.champ || o.happy) G.party(p.x, p.z, p.s, o);
@@ -57,7 +57,8 @@ export function createShow(G) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 14), new THREE.MeshStandardMaterial({ color: '#d7f23c', roughness: 0.8, emissive: '#5a6a10', emissiveIntensity: 0.5 })); b.position.y = 1.47; cup.add(b); cup.metal = gold; scene.add(cup);
   }
   return {
-    get on() { return on; }, get cupAt() { return on && cup && cup.visible ? cup.position : null; }, intro, outro, stop,
+    get on() { return on; }, get star() { return on && on.n >= 0 ? on.shots[on.n].who : null; },      // (star: whom the camera is on)
+    get cupAt() { return on && cup && cup.visible ? cup.position : null; }, intro, outro, stop,
     tick(dt) {
       if (!on) return; if (!G.S()) { stop(true); return; } on.t += dt; if (on.tick) on.tick(dt);
       let t = on.t, i = 0; while (i < on.shots.length && t >= on.shots[i].T) t -= on.shots[i++].T;

@@ -2,7 +2,7 @@
 // special ones something that lives in the paint: ice, wood grain, running neon, cracks of lava, stars, gold flakes, lightning.
 // One program for all of them (the style is a number), so nothing has to be compiled when a racket is changed.
 import * as THREE from 'three';
-import { U } from './stage.js?v=98';
+import { U } from './stage.js?v=99';
 
 const HEAD = `uniform vec3 uB; uniform float uSty, uHoop, uT; varying vec3 vRk;
   float h3(vec3 p) { p = fract(p * 0.3183 + vec3(0.11, 0.17, 0.13)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
