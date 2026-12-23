@@ -5,19 +5,17 @@ const FILES = { cheer: 'cheer', roar: 'roar', clap: 'clap', claps: 'clap_s', gas
 const LOOP = { menu: [0.1, 30.1], show: [0.1, 30.82] };
 export class Sound {
   constructor(settings) { this.s = settings; this.buf = {}; this.last = {}; this.want = null; this.cur = null; this.ac = null; }
-  start(ac) {
+  start(ac, hall) {
     if (this.ac) return; this.ac = ac;
     this.mus = ac.createGain(); this.mus.gain.value = 1; this.mus.connect(ac.destination);
-    // the crowd goes through a small stand-shaped echo, so a room recording sits in a stadium
-    this.crowd = ac.createGain(); this.crowd.connect(ac.destination);
-    try {
-      const n = Math.floor(ac.sampleRate * 1.3), ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < ac.sampleRate * 0.03 ? 0 : 1); }
-      const cv = ac.createConvolver(), wet = ac.createGain(); cv.buffer = ir; wet.gain.value = 0.3; this.crowd.connect(cv); cv.connect(wet); wet.connect(ac.destination);
-    } catch (e) {}
+    // the crowd also goes through the echo of the stadium (js/foley.js), so a recording made in a room sits in the open
+    this.crowd = ac.createGain(); this.crowd.connect(ac.destination); if (hall) { const s = ac.createGain(); s.gain.value = 0.7; this.crowd.connect(s); s.connect(hall); }
     const get = k => fetch(`./audio/${FILES[k]}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => { this.buf[k] = b; if (k === 'murmur') this.bed(); if (LOOP[k]) this.play(); }).catch(() => {});
     // music for the screen we are on first, then the crowd, then the rest
     get(this.want || 'menu').then(() => Promise.all(['cheer', 'clap', 'claps', 'gasp', 'murmur', 'roar'].map(get))).then(() => Promise.all(['menu', 'show'].filter(k => !this.buf[k]).map(get)));
   }
+  // everything behind it steps back for a moment, so that a big blow has the room to itself
+  duck(to = 0.25, hold = 0.25) { if (!this.ac) return; const t = this.ac.currentTime; for (const n of [this.crowd, this.mus]) { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(to, t, 0.012); n.gain.setTargetAtTime(1, t + hold, 0.28); } }
   bed() { const g = this.amb = this.ac.createGain(), s = this.ac.createBufferSource(); g.gain.value = 0; s.buffer = this.buf.murmur; s.loop = true; s.loopStart = 0.05; s.loopEnd = Math.max(1, s.buffer.duration - 0.08); s.connect(g); g.connect(this.crowd); s.start(0, Math.random() * 10); }
   ambient(v) { if (!this.amb) return false; this.amb.gain.setTargetAtTime(this.s.sfx === '1' ? v : 0, this.ac.currentTime, 0.45); return true; }
   // one crowd reaction; false when the recording is not there yet

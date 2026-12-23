@@ -4,7 +4,7 @@
 // While the ball is in play everything calms down, so that nothing competes with the ball.
 import * as THREE from 'three';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2, NS = 3;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2, NS = 3, es = t => t * t * (3 - 2 * t);
 const arr = f => Array.from({ length: NS }, f);
 export const U = {
   uHouse: { value: 1 }, uPool: { value: 0 }, uSP: { value: arr(() => V(0, 30, 0)) }, uSD: { value: arr(() => V(0, -1, 0)) }, uSC: { value: arr(() => V(0, 0, 0)) },
@@ -73,10 +73,10 @@ const LOOK = {      // colours of the moving lights, how dark the stands are, ho
 };
 const EV_ME = '#d8ef3a', EV_OP = '#ff3b5c';
 export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
-  const K = LOOK[surf] || LOOK.hard, sp = K.c.map(C), S = { t: 0, live: 0, hot: 0, hotC: null, ev: null, ten: 0, house: 1, beam: 0, ph: 0, show: 0 }, tmp = V(0, 0, 0), up = V(0, 1, 0), at = V(0, 0, 0), big = V(2.3, 44, 2.3), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), col = new THREE.Color(), own = [];
+  const K = LOOK[surf] || LOOK.hard, sp = K.c.map(C), S = { t: 0, live: 0, hot: 0, hotC: null, ev: null, ten: 0, house: 1, beam: 0, ph: 0, show: 0 }, tmp = V(0, 0, 0), up = V(0, 1, 0), at = V(0, 0, 0), aw = V(0, 0, 0), white = C('#ffffff'), big = V(2.3, 44, 2.3), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), col = new THREE.Color(), own = [];
   // heads on the roofs: [x, y, z, way it looks (turn), phase, colour]
   const heads = []; for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) heads.push([s * (XS + back - 0.6), H + 3.3, (i - 1.5) * 8.4, s * Math.PI / 2, i * 1.7 + s, i % 3]); for (const x of [-12.2, -8, 8, 12.2]) heads.push([x, H + 1.5, s * (ZB + back), s > 0 ? 0 : Math.PI, x * 0.37 + s, (Math.abs(x) > 10 ? 0 : 1)]); }
-  let beams = null, phones = [];
+  let beams = null, phones = [], pool = null;
   if (night) {
     const g = new THREE.CylinderGeometry(1, 0.03, 1, 20, 1, true); g.translate(0, 0.5, 0);
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide, uniforms: {},
@@ -89,6 +89,10 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
       fragmentShader: 'varying vec3 vK; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vK * pow(max(0.0, 1.0 - d), 1.6), 1.0);\n#include <colorspace_fragment>\n}' }); own.push(pm);
     for (const q of crowd) { const P = [], A = []; let i = 0; for (const s of q.seats) { if ((i++ * 7) % 5 > 1) continue; P.push(s[0] + Math.sin(s[3]) * 0.2, s[1] + 0.72, s[2] + Math.cos(s[3]) * 0.2); A.push(Math.random() * TAU, 0.05 + 0.85 * Math.random(), Math.random() < 0.3 ? 1 : 0, 0.6 + Math.random() * 2.2); } const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pg.setAttribute('aP', new THREE.Float32BufferAttribute(A, 4)); const o = new THREE.Points(pg, pm); o.frustumCulled = false; o.renderOrder = 6; q.parent.add(o); own.push(pg); phones.push(o); }
     phones.mat = pm;
+    // the pool under the beams when they meet on somebody
+    const dg = new THREE.PlaneGeometry(9, 9); dg.rotateX(-Math.PI / 2); const dm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, uniforms: { k: { value: 0 }, c: { value: C('#dfe9ff') } },
+      vertexShader: 'varying vec2 vU; void main() { vU = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float k; uniform vec3 c; varying vec2 vU; void main() { float r = length(vU) * 2.0; gl_FragColor = vec4(c * k * (0.34 * smoothstep(0.62, 0.40, r) + 0.20 * pow(max(0.0, 1.0 - r), 2.0)), 1.0);\n#include <colorspace_fragment>\n}' });
+    pool = new THREE.Mesh(dg, dm); pool.position.y = 0.03; pool.renderOrder = 2; pool.visible = false; group.add(pool); own.push(dg, dm);
   }
   // what the boards say
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; own.push(tx); let said = null;
@@ -102,20 +106,23 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
     tension(v, me, word) { if (v && !(S.ten > 0)) { S.tc = C(me ? EV_ME : EV_OP); S.tw = word; S.tt = 0; } S.ten = v; },
     // the walk-on and the winner's moment: the full show
     party(v) { S.show = v; },
+    // all beams on one spot (nobody: the show goes on as before)
+    aim(p) { if (p) { S.am = p; S.aw = 1; } else S.aw = 0; },
     update(dt, live) {
       if (!(dt > 0)) return; const d = Math.min(dt, 0.05); S.t += d; U.uT.value = (U.uT.value + d) % 1000; const L = (a, b, k) => a + (b - a) * (1 - Math.exp(-k * d));
       if (S.hotT > 0) S.hotT -= d; else S.hot = L(S.hot, 0, 2.2); S.live = L(S.live, live ? 1 : 0, live ? 5 : 2); const hot = Math.max(S.hot, S.show), calm = S.live * (1 - 0.6 * Math.min(1, S.hot));
       // boards
       const e = S.ev, E = U.uEv.value; if (e) { e.t += d; if (e.t > e.T) S.ev = null; E.set(cl((e.T - e.t) / 0.35), e.sp, e.t, e.pu); U.uEA.value.copy(e.c); } else if (S.ten > 0) { if (said !== S.tw) say(S.tw); S.tt += d; E.set(L(E.x, 0.9, 6), 0.35, S.tt + 1.2, 5.2); U.uEA.value.copy(S.tc); } else E.x = L(E.x, 0, 8) < 0.01 ? 0 : L(E.x, 0, 8);
       if (!night) return;
-      S.house = L(S.house, K.house * (1 - 0.45 * S.ten) * (1 - 0.25 * Math.min(1, hot)), 2.5); U.uHouse.value = S.house;
+      S.house = L(S.house, K.house * (1 - 0.45 * S.ten) * (1 - 0.25 * Math.min(1, hot)) * (1 - 0.5 * (S.ak || 0)), 2.5); U.uHouse.value = S.house;
       // spots over the stands
       for (let i = 0; i < NS; i++) { const w = 0.20 + 0.32 * Math.min(1, hot), a = S.sa ? S.sa[i] : 0, q = (S.sa || (S.sa = [0, 2.1, 4.2])); q[i] = a + d * w * (i % 2 ? -1 : 1); const A = q[i], y = 3.2 + 2.6 * Math.sin(A * 1.7 + i), x = Math.sin(A) * (XS + 5), z = Math.cos(A) * (ZB + 5); U.uSP.value[i].set(-Math.sin(A) * 9, 17, -Math.cos(A) * 11); U.uSD.value[i].set(x, y, z).sub(U.uSP.value[i]).normalize();
         col.copy(sp[i]); if (S.hotC && S.hot > 0.02) col.lerp(S.hotC, Math.min(1, S.hot) * (i ? 0.85 : 0.5)); const k = (0.55 + 1.5 * hot) * (1 - 0.72 * calm) * (1 - 0.5 * S.ten); U.uSC.value[i].set(col.r * k, col.g * k, col.b * k); }
       // beams
+      S.ak = L(S.ak || 0, S.aw || 0, S.aw ? 5 : 3); if (S.am) { pool.visible = S.ak > 0.01; pool.position.x = S.am.x; pool.position.z = S.am.z; pool.material.uniforms.k.value = S.ak; }
       S.beam = L(S.beam, (0.30 + 0.85 * hot) * (1 - 0.62 * calm) * (1 - 0.35 * S.ten), 4); const M = beams.instanceMatrix; S.bt = (S.bt || 0) + d * (0.35 + 1.5 * hot);
-      heads.forEach((h, i) => { const u = S.bt + h[4], in_ = S.ten * 0.9, el = 0.95 + 0.30 * Math.sin(u * 0.9) - in_ * 0.2, az = h[3] + 0.85 * Math.sin(u * 0.61 + h[4]) * (1 - in_ * 0.6); tmp.set(-Math.sin(az) * Math.cos(el) * 0.55, Math.sin(el), -Math.cos(az) * Math.cos(el) * 0.55).normalize(); qt.setFromUnitVectors(up, tmp); m4.compose(at.set(h[0], h[1], h[2]), qt, big); M.array.set(m4.elements, i * 16);
-        col.copy(sp[h[5]]); if (S.hotC && S.hot > 0.02) col.lerp(S.hotC, Math.min(1, S.hot) * 0.8); const k = S.beam * (0.7 + 0.3 * Math.sin(u * 2.3)); beams.instanceColor.setXYZ(i, col.r * k, col.g * k, col.b * k); }); M.needsUpdate = beams.instanceColor.needsUpdate = true;
+      heads.forEach((h, i) => { const u = S.bt + h[4], in_ = S.ten * 0.9, el = 0.95 + 0.30 * Math.sin(u * 0.9) - in_ * 0.2, az = h[3] + 0.85 * Math.sin(u * 0.61 + h[4]) * (1 - in_ * 0.6); tmp.set(-Math.sin(az) * Math.cos(el) * 0.55, Math.sin(el), -Math.cos(az) * Math.cos(el) * 0.55).normalize(); if (S.ak > 0.002) { const w = es(cl(S.ak * 1.5 - (i % 8) * 0.06)); aw.set(S.am.x - h[0], 0.4 - h[1], S.am.z - h[2]).normalize(); tmp.lerp(aw, w).normalize(); } qt.setFromUnitVectors(up, tmp); m4.compose(at.set(h[0], h[1], h[2]), qt, big); M.array.set(m4.elements, i * 16);
+        col.copy(sp[h[5]]); if (S.hotC && S.hot > 0.02) col.lerp(S.hotC, Math.min(1, S.hot) * 0.8); const k = S.beam * (0.7 + 0.3 * Math.sin(u * 2.3)) * (1 + 0.9 * S.ak); if (S.ak > 0.01) col.lerp(white, 0.55 * S.ak); beams.instanceColor.setXYZ(i, col.r * k, col.g * k, col.b * k); }); M.needsUpdate = beams.instanceColor.needsUpdate = true;
       S.ph = L(S.ph, live ? 0.06 : cl(0.22 + 0.7 * hot + 0.45 * S.ten), live ? 3 : 1.4); phones.mat.uniforms.uOn.value = S.ph;
     },
     resize(h) { if (phones.mat) phones.mat.uniforms.uHt.value = h; },
