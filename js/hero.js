@@ -72,11 +72,20 @@ vec2 ruv(float k) { return vec2(vR.x + vR.z * 0.83, vR.y + vR.z * 0.31) * k; }
 float bl(vec2 d, float s) { return exp(-dot(d, d) / (s * s)); }\n`;
 const F_FN = `float RDG(float x) { return pow(0.5 + 0.5 * sin(x), 2.2); }
 float fan(float y, float x) { float t = y / (abs(x) + abs(y) + 1e-5) * 1.571; return x > 0.0 ? t : (y > 0.0 ? 3.1416 : -3.1416) - t; }      // an angle, without the glitches of atan on the axes
-vec3 bumpH(vec3 N, float h) { vec3 P = -vViewPosition, dx = dFdx(P), dy = dFdy(P), a = cross(dy, N), b = cross(N, dx); float d = dot(dx, a); vec3 g = sign(d) * (dFdx(h) * a + dFdy(h) * b); return normalize(abs(d) * N - g); }
+vec3 bumpH(vec3 N, float h) { vec3 P = -vViewPosition, dx = dFdx(P), dy = dFdy(P), a = cross(dy, N), b = cross(N, dx); float d = dot(dx, a); vec3 g = sign(d) * (dFdx(h) * a + dFdy(h) * b); g = abs(d) * N - g; return dot(g, g) > 1e-24 ? normalize(g) : N; }
 vec3 microN(vec3 N, vec2 m, float k) { vec3 t = normalize(cross(N, vec3(0.13, 0.97, 0.2))), b = cross(N, t); return normalize(N + (t * m.x + b * m.y) * k); }\n`;
 const RIM = k => `#include <emissivemap_fragment>
 { float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); float up = 0.35 + 0.65 * saturate(normal.y * 0.8 + 0.45);
   totalEmissiveRadiance += uRimC * (uRimK * ${k} * (1.0 - gLip) * gOpen * gOpen * fr * fr * fr * up) * (0.35 + diffuseColor.rgb); }`;
+// on skin: light from behind and above does not get under the chin, behind the jaw (the neck is in the way) or along the cords of the neck - there it drew bright lines like scars
+const RIM_SKIN = `#include <emissivemap_fragment>
+{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))), up = smoothstep(-0.45, 0.25, normal.y) * (0.66 + 0.34 * saturate(normal.y * 1.4));
+  float jaw = smoothstep(uEye.y - 0.040, uEye.y - 0.062, vR.y) * smoothstep(uSh.y + 0.01, uSh.y + 0.05, vR.y) * step(abs(vR.x), 0.12), nape = smoothstep(uCr.z - 0.005, uCr.z - 0.045, vR.z) * smoothstep(0.0, -0.5, vRn.z); up *= 1.0 - 0.92 * jaw * (1.0 - nape) * max(smoothstep(0.45, -0.05, vRn.z), smoothstep(uMth.y - 0.030, uMth.y - 0.055, vR.y));
+  totalEmissiveRadiance += uRimC * (uRimK * 0.8 * (1.0 - gLip) * gOpen * gOpen * fr * fr * fr * up) * (0.35 + diffuseColor.rgb); }`;
+// on cloth the edge takes the cloth's own colour: white light on a red shirt made its sides look see-through
+const RIM_CLOTH = `#include <emissivemap_fragment>
+{ float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); fr *= fr; float up = 0.30 + 0.70 * saturate(normal.y * 0.9 + 0.35);
+  totalEmissiveRadiance += uRimC * (uRimK * fr * fr * up) * (0.14 + 1.3 * diffuseColor.rgb); }`;
 // light wraps round the form: through skin mostly the red part gets round, cloth just softens
 const WRAP = (w, k) => `
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) { float nl = dot(normal, directionalLights[i].direction); vec3 w = vec3(${w});
@@ -84,7 +93,7 @@ const WRAP = (w, k) => `
 const LIGHTS = c => `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0${c}\n#endif`;
 
 const SKIN_COL = `
-  gLip = pow(1.0 - vColor.b, 3.0); gOpen = vColor.g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.26, 0.08, 0.07), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // where the lips meet; hollows are darker and warmer
+  gLip = pow(saturate(1.0 - vColor.b), 3.0); gOpen = saturate(vColor.g); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.26, 0.08, 0.07), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // where the lips meet; hollows are darker and warmer
   gInn = (1.0 - smoothstep(-0.10, 0.30, vRn.z)) * step(uMth.z - 0.045, vR.z) * smoothstep(1.0, 0.75, length(vec2(vR.x / 0.032, (vR.y - uMth.y) / 0.016)));      // the inside of the lips
   { float ax = abs(vR.x), fr = smoothstep(0.1, 0.6, vRn.z), n = texture2D(tN, ruv(5.0)).r - 0.5, n2 = texture2D(tN, ruv(17.0)).g - 0.5; float hd = smoothstep(uMth.y - 0.09, uMth.y - 0.05, vR.y);
     float red = 0.40 * bl(vec2(ax - uEye.x * 1.42, vR.y - uEye.y + 0.036), 0.021) * fr + 0.42 * bl(vec2(vR.x, vR.y - uEye.y + 0.040), 0.013) * fr + 0.7 * smoothstep(uEye.x + 0.036, uEye.x + 0.046, ax) * hd * step(vR.y, uEye.y + 0.03) + 0.35 * bl(vec2(vR.x, vR.y - uMth.y + 0.030), 0.016) * fr;
@@ -144,7 +153,7 @@ const HAIR_COL = `
     #endif
   }`;
 const HAIR_NRM = `#include <normal_fragment_maps>
-  { vec3 b = normalize(cross(normal, gT)); normal = normalize(normal + b * (gStr - 0.5) * 1.15); }`;
+  { vec3 b = cross(normal, gT); float l = length(b); if (l > 1e-4) normal = normalize(normal + b / l * (gStr - 0.5) * 1.15); }`;
 const HAIR_LIT = `
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 L = directionalLights[i].direction, V = normalize(vViewPosition), H = normalize(L + V), N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0); float wr = saturate((dot(N, L) + 0.35) / 1.35);
     vec3 T1 = normalize(gT + N * (0.10 + (gStr - 0.5) * 0.7)), T2 = normalize(gT - N * (0.16 - (gStr - 0.5) * 0.7)); float a = dot(T1, H), b = dot(T2, H), s1 = pow(max(0.0, 1.0 - a * a), 70.0), s2 = pow(max(0.0, 1.0 - b * b), 16.0);
@@ -177,11 +186,11 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, fx, { tN: { value: noiseTex() }, tM: { value: microTex() }, uRimC: heroLight.rim, uRimK: heroLight.rimK }); if (uH) sh.uniforms.uHair = uH; if (shell) sh.uniforms.uShell = { value: new THREE.Vector2(...shell) };
     let f = sh.fragmentShader, v = sh.vertexShader; const F = (a, b) => { if (!f.includes(a)) console.warn('hero shader: no ' + a); f = f.replace(a, b); }, col = c => F('#include <color_fragment>', (uH ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vColor.r);' : kind === 'hair' || kind === 'brow' ? '' : '#include <color_fragment>') + c);
-    if (kind === 'skin') { col(SKIN_COL); F('#include <roughnessmap_fragment>', SKIN_ROU); F('#include <normal_fragment_maps>', SKIN_NRM); F('#include <emissivemap_fragment>', RIM('0.8')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.55, 0.20, 0.12', '0.9'))); }
+    if (kind === 'skin') { col(SKIN_COL); F('#include <roughnessmap_fragment>', SKIN_ROU); F('#include <normal_fragment_maps>', SKIN_NRM); F('#include <emissivemap_fragment>', RIM_SKIN); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.55, 0.20, 0.12', '0.9'))); }
     else if (kind === 'hair') { col('#include <color_fragment>\n' + HAIR_COL); F('#include <normal_fragment_maps>', HAIR_NRM); F('#include <emissivemap_fragment>', RIM('0.25')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.35', '0.6') + HAIR_LIT)); }
     else if (kind === 'eyes') { sh.uniforms.uIris = { value: m.userData.iris }; F('#include <color_fragment>', EYE_COL); F('#include <emissivemap_fragment>', EYE_LIT); }
     else if (kind === 'cloth') { col(CLOTH_COL(reg) + '\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.34;');      // looking into a sleeve or under a hem: in its own shade
-      F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM('1.0')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
+      F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM_CLOTH); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
     else if (kind === 'brow') { col('#include <color_fragment>\n' + BROW_COL); }
     else { F('#include <emissivemap_fragment>', RIM('1.0')); }
     sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec3 aB_;\n' : '') + (kind === 'eyes' ? 'uniform vec3 uIris;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
@@ -192,7 +201,7 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
     if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${reg === 'skirt' ? `0.008 + ${front.toFixed(3)} * (1.0 - smoothstep(uHem.x - 0.06, uHem.x + 0.01, aR.y))` : front.toFixed(3)}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
     sh.vertexShader = v;
   };
-  m.customProgramCacheKey = () => ['h83', kind, reg, uH ? 'h' : '', front, shell ? 's' : ''].join('-');
+  m.customProgramCacheKey = () => ['h100', kind, reg, uH ? 'h' : '', front, shell ? 's' : ''].join('-');
   return m;
 }
 // a few thin outer layers of loose strands: the outline of the hair is soft instead of cut from plastic

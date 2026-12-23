@@ -553,6 +553,18 @@ if (CAT_ED) {
   .vmid{top:15%} .vmid i{font:italic 900 92px/1 var(--face);background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding:0 .12em;filter:drop-shadow(0 4px 0 rgba(3,5,16,.8)) drop-shadow(0 0 26px rgba(216,239,58,.35))} #scVs.on .vmid i{display:inline-block;animation:vsIn .42s .16s cubic-bezier(.2,1.1,.3,1) backwards} @keyframes vsIn{from{opacity:0;transform:scale(3.4)}55%{opacity:1}} #scVs.on .vp.l{animation:heroIn .42s var(--out) backwards} #scVs.on .vp.r{animation:tileIn .42s var(--out) backwards}
   #scVs.on .btn.pri{animation:tileIn .4s .24s var(--out) backwards} .vbot li::before{border-radius:0;transform:skewX(-12deg);background:var(--acc)} #vsBack{height:36px}
   /* result */
+  /* the end of a match: the winner on the left, the duel in numbers on the blade */
+  @media (min-width:641px){ #scEnd{--pw:67%;--sl:50px;padding:0;overflow:hidden;align-items:stretch;background:linear-gradient(0deg,rgba(4,7,20,.9) 0,rgba(4,7,20,.42) 40%,transparent 66%)}
+    #scEnd::before,#scEnd::after{content:'';position:absolute;right:0;top:0;bottom:0;width:var(--pw);z-index:-1;background:var(--panel);clip-path:polygon(var(--sl) 0,100% 0,100% 100%,0 100%);animation:bladeIn .34s var(--out)} #scEnd::after{background:linear-gradient(180deg,#ffb3a4,#ff5b45 34%,#a92413);clip-path:polygon(var(--sl) 0,calc(var(--sl) + 5px) 0,5px 100%,0 100%);animation-duration:.46s} #scEnd.won::after{background:linear-gradient(180deg,#f7ffa8,#d8ef3a 34%,#8fae0c)}
+    #scEnd .card{width:100%;height:100%;padding:0;grid-template-columns:calc(100% - var(--pw)) minmax(0,1fr);column-gap:0;grid-template-rows:100%} #scEnd .card::before,#scEnd .card::after{display:none} #scEnd.on .card{animation:none}
+    #scEnd .eL{align-self:end;text-align:left;padding:0 0 max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));position:relative;z-index:2} #scEnd #endTitle{justify-content:flex-start;font-size:min(42px,calc((var(--app-w,100vw)*.33 - max(20px,env(safe-area-inset-left)) - 4px)/var(--n,5)));white-space:nowrap} #scEnd #endScore{display:none} #scEnd .eL .btn{margin:7px 0 0;width:calc(100% + 6px);padding-top:10px;padding-bottom:10px} #endStatus,#endH2H{text-align:left;padding:0;margin:0 0 3px}
+    #scEnd .eR{max-height:none;height:100%;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top)) calc(env(safe-area-inset-right) + 18px) 14px calc(var(--sl) + 12px)} #scEnd.on .eR{animation:rowsIn .36s var(--out)} }
+  .dh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:7px} .dp{display:flex;align-items:center;gap:9px;min-width:0} .dp.b{flex-direction:row-reverse;text-align:right} .dp canvas{width:clamp(60px,10vw,86px);height:auto;flex:none;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);filter:saturate(.5) brightness(.68)} .dp.w canvas{filter:none} .dp b{font:italic 900 17px/1.2 var(--face);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:pre-line;word-break:break-word;color:var(--txt2)} .dp.w b{color:#fff}
+  .dh strong{font:italic 900 40px/1 var(--face);color:#fff;display:flex;gap:12px;letter-spacing:.02em} .dh strong.n2{font-size:27px} .dh strong.n3,.dh strong.n4,.dh strong.n5{font-size:21px;gap:9px} .dh sup{font-size:.5em;vertical-align:top;color:var(--txt2)}
+  .du{display:grid;grid-template-columns:66px 1fr 78px 1fr 66px;align-items:center;gap:8px;height:27px} .du b{font:italic 900 17px/1 var(--face);color:var(--txt2);white-space:nowrap} .du b small{font-size:9.5px;font-style:normal;opacity:.75} .du b.a{text-align:right} .du b.w{color:#fff} .du em{font-style:normal;font-size:12.5px;text-align:center;color:#c6d2ec;white-space:nowrap}
+  .du span{display:flex;height:9px;background:rgba(150,175,235,.10);transform:skewX(-18deg)} .du span.a{justify-content:flex-end} .du i{display:block;height:100%;animation:push .55s calc(.16s + var(--n)*.05s) var(--out) backwards} .du span.a i{background:linear-gradient(90deg,#f1ff8a,#b7d419);transform-origin:right} .du span.b i{background:linear-gradient(90deg,#d63a26,#ff8a70);transform-origin:left} @keyframes push{from{transform:scaleX(0)}}
+  #scEnd #endStats{text-align:left;margin-top:8px} #scEnd.car #endStats{display:block} #endStats small{display:block;margin-bottom:4px;color:var(--txt2);font-size:11.5px} .qb{display:flex;gap:3px;height:24px} .qb span{flex:1 1 0;min-width:46px;display:flex;align-items:center;justify-content:center;gap:5px;transform:skewX(-14deg);color:#0b1020;overflow:hidden} .qb i,.qb b{transform:skewX(14deg);font-style:normal;font-size:11.5px;white-space:nowrap} .qb b{font:italic 900 14px/1 var(--face)} .qb .q0{background:linear-gradient(180deg,#fff3a8,#e8b93a)} .qb .q1{background:linear-gradient(180deg,#eaff7a,#a9c617)} .qb .q2{background:linear-gradient(180deg,#a9c3f5,#6f8fd0)} .qb .q3{background:linear-gradient(180deg,#ff9a86,#d2452f)}
+  body:has(#scEnd.on) #hud,body:has(#scEnd.on) #ctl,body:has(#scEnd.on.won) #say{display:none} body:has(#scEnd.on) #toast{left:auto;right:max(24px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
   #endTitle{font-size:44px;line-height:1.05;margin:0 0 4px;background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(3,5,16,.7))} #scEnd.won #endTitle{background-image:linear-gradient(180deg,#fffef0 0,#fff3a8 42%,#d8a21c 51%,#ffe98a 76%,#c88d14 100%)} #scEnd.on #endTitle{animation:vsIn .4s .12s var(--out) backwards} #endScore{font-size:38px!important} .eL{padding-top:4px} .stbl td,.stbl th{border-color:rgba(150,172,230,.12)} .stbl tr td:not(:first-child),.stbl th{font-family:var(--face);font-style:italic;font-weight:900;font-size:14px} .lvu{background:var(--lime)!important} #pauseTitle{font-size:38px}
   /* walk-on and winner's moment */
   #cineBig b{font-family:var(--face);font-size:clamp(48px,10.4vw,104px);background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 rgba(3,5,16,.7)) drop-shadow(0 14px 40px rgba(0,0,0,.6));padding:0 .1em} #cineBig i{font-family:var(--face);letter-spacing:.24em} #cineBig.on{animation:cbig2 2.3s both} @keyframes cbig2{0%{opacity:0;transform:translateY(-50%) scale(1.9)}11%{opacity:1;transform:translateY(-50%) scale(1.02)}90%{opacity:1;transform:translateY(-50%) scale(.98)}100%{opacity:0;transform:translateY(-50%) translateX(90px) scale(.98)}}
@@ -1082,30 +1094,30 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=99';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=99';
-import { Post } from './js/post.js?v=99';
-import { Mirror, onFloor, MIRROR } from './js/stage.js?v=99';
-import { lacquer } from './js/gloss.js?v=99';
-import { swingFoot } from './js/gait.js?v=99';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=99';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=99';
-import { solveArm } from './js/arms.js?v=99';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=99';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=99';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=99';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=99';
-import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=99';
-import { CutIn } from './js/cutin.js?v=99';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=99';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=99';
-import { createCareer } from './js/career.js?v=99';
-import { createDrills, COACH } from './js/drills.js?v=99';
-import { Sound } from './js/audio.js?v=99';
-import { Foley } from './js/foley.js?v=99';
-import { createShow } from './js/show.js?v=99';
-import { createFx } from './js/fx.js?v=99';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=99';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=100';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=100';
+import { Post } from './js/post.js?v=100';
+import { Mirror, onFloor, MIRROR } from './js/stage.js?v=100';
+import { lacquer } from './js/gloss.js?v=100';
+import { swingFoot } from './js/gait.js?v=100';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=100';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=100';
+import { solveArm } from './js/arms.js?v=100';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=100';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=100';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=100';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=100';
+import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=100';
+import { CutIn } from './js/cutin.js?v=100';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=100';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=100';
+import { createCareer } from './js/career.js?v=100';
+import { createDrills, COACH } from './js/drills.js?v=100';
+import { Sound } from './js/audio.js?v=100';
+import { Foley } from './js/foley.js?v=100';
+import { createShow } from './js/show.js?v=100';
+import { createFx } from './js/fx.js?v=100';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=100';
 const CAT_ED = !!window.CAT_ED;
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1319,6 +1331,7 @@ const mkStat = () => ({ pts: 0, win: 0, err: 0, ace: 0, df: 0, fs: 0, fsIn: 0, m
 function mkBall() { return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, g: GRAV, w: 0, sd: 0, act: false, dead: false, lh: -1, bounces: 0, serve: false, wasServe: false, netHit: false, bnc: false, un: 0 }; }
 
 function newMatch(cfg, firstServer) {
+  show3.stop(true);      // (a rematch, or the other side starting one, while the last winner is still in the picture)
   const looks = catLooks(cfg.looks || [myLook, contrastLook(myLook)]);
   S = {
     cfg, surf: SURF[cfg.surface] || SURF.hard, fmt: FORMATS[cfg.format] || FORMATS.fast4,
@@ -2633,7 +2646,7 @@ function visState(p, dt, inst) {
   if (!(p.sw && p.sw.hit)) v.open = lerp(v.open || 0, opn, Math.min(1, dt * 5));
   p.prep = v.prep; p.prepK = v.pk; p.open = v.open;
   const over = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault' || S.phase === 'hawk');
-  const tgt = over && v.phT > 0.12 ? 1 : 0;
+  const tgt = (over && v.phT > 0.12) || show3.on ? 1 : 0;      // (in front of the camera they stand easy: a racket held ready would hide the face)
   v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9)));
   // celebrate / frustration right after the point
   const moodOn = !L.replay && S.phase === 'pointOver' && S.lastW != null && S.lastW !== undefined;
@@ -4533,7 +4546,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v99';
+const VERSION_TAG = 'v100';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6191,7 +6204,7 @@ function keyLight(p, id) {
 function lens(dt) {
   let p = null, k = 0, m = 0.5, id = '';
   if (CAT_ED) return;
-  if (S && show3.on) { const i = show3.star; if (i != null) { p = S.players[i]; k = 1; m = S.mates ? 0.9 : 0.55; id = 'sh' + show3.on.n; } }
+  if (S && show3.on) { const i = show3.star; if (i != null) { p = S.players[i]; k = 1; m = S.mates ? 0.9 : 0.55; id = (show3.on.kind === 'after' ? 'af' : 'sh') + show3.on.n; } }
   else if (!S) { if (stage.p && stage.P && W / Math.max(1, H) > 1.2) { p = stage.p; k = 0.85; id = 'st'; const g = stage.scr === 'scGear' && (stage.focus === 'rk' || stage.focus === 'sho'); if (g) m = 0.3; } }
   else if (L.bc && L.bc.t > 0 && L.bc.q[L.bc.n] && L.bc.q[L.bc.n].i != null && !L.replay) { p = S.players[L.bc.q[L.bc.n].i]; k = 1; id = 'bc' + L.bc.n; }
   keyLight(p, id); if (!post.lens) { post.focus(0, 0); return; }
@@ -6335,6 +6348,22 @@ function drawStatsCard(c, a) {
     for (let k = 0; k < 2; k++) c.fillText(String(typeof r[1] === 'function' ? r[1](st[k]) : st[k][r[1]]), x + w * (k ? 0.84 : 0.58), yy);
   });
   c.restore();
+}
+// The numbers of the match as a duel (end screen, people only): both faces, the score between them, and bars that push outwards from the middle.
+// The faces are the ones taken for the super-shot strip at the start of the match (or now, if there was none).
+function facePlate(i, col) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), pic = cut.pic[i]; c.width = 208; c.height = 156; const g = x.createLinearGradient(0, 0, 0, 156); g.addColorStop(0, col); g.addColorStop(1, '#0a1024'); x.fillStyle = g; x.fillRect(0, 0, 208, 156);
+  if (pic) { const h = pic.height, w = h * 208 / 156; x.drawImage(pic, (pic.fx || 0.5) * pic.width - w / 2, 0, w, h, 0, 0, 208, 156); } return c;
+}
+function duel(w) {
+  if (!cut.pic[w]) try { takeFaces(true); } catch (e) { console.warn('faces', e); }
+  const me = S.local, op = 1 - me, a = S.st[me], b = S.st[op], box = $('#endTable'), tl = $('#endTitle'); tl.style.setProperty('--n', [...tl.textContent].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1.04 : 0.62), 0.3).toFixed(2));      // (how wide the headline is, in letters: long names get a smaller one)
+  const mk = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; }, sc = S.score.sets; box.textContent = '';
+  const hd = mk('div', 'dh'), side = (i, k) => { const s = mk('div', 'dp ' + k + (i === w ? ' w' : '')); if (cut.pic[i]) s.append(facePlate(i, k === 'a' ? '#5f7d10' : '#8c2417')); s.append(mk('b', '', pname(i).replace('＆', '＆\n'))); return s; }, mid = mk('strong', sc.length > 1 ? 'n' + sc.length : ''); for (const q of sc) { const e = mk('span', '', `${q[me]}-${q[op]}`); if (q[2] != null) e.append(mk('sup', '', q[2])); mid.append(e); } hd.append(side(me, 'a'), mid, side(op, 'b')); box.append(hd);
+  const pc = o => o.fs ? Math.round(o.fsIn / o.fs * 100) : null, rows = [['得分', a.pts, b.pts], ['致勝球', a.win, b.win], ['失誤', a.err, b.err, '', 1], ['ACE', a.ace, b.ace], ['雙發失誤', a.df, b.df, '', 1], ['一發進球率', pc(a), pc(b), '%'], ['最快球速', a.max || null, b.max || null, '<small> km/h</small>']]; let n = 0;
+  for (const [t, x, y, u = '', low] of rows) { const r = mk('div', 'du'), top = u === '%' ? 100 : Math.max(x || 0, y || 0, 1), v = (q, k, o) => { const e = mk('b', k + (q != null && q !== o && (low ? q < (o ?? 1e9) : q > (o ?? -1)) ? ' w' : '')); e.innerHTML = q == null ? '–' : q + u; return e; }, bar = (q, k) => { const e = mk('span', k), i = mk('i'); i.style.width = Math.round(100 * (q || 0) / top) + '%'; e.append(i); return e; }; r.style.setProperty('--n', n++); r.append(v(x, 'a', y), bar(x, 'a'), mk('em', '', t), bar(y, 'b'), v(y, 'b', x)); box.append(r); }
+  const st = L.stats, q = st ? [['完美', st.perfect], ['好球', st.good], ['勉強', st.poor], ['揮空', st.miss]] : [], sum = q.reduce((s, e) => s + e[1], 0); $('#endStats').textContent = '';
+  if (sum) { const e = mk('div', 'qb'); q.forEach(([t, v], i) => { if (!v) return; const s = mk('span', 'q' + i); s.style.flexGrow = v; s.append(mk('i', '', t), mk('b', '', v)); e.append(s); }); $('#endStats').append(mk('small', '', `你的擊球　最長回合 ${S.longest} 拍`), e); }
 }
 function statsTable() {
   const t = document.createElement('table'); t.className = 'stbl';
@@ -7048,8 +7077,8 @@ function enterGame() {
 }
 /* ---- the cut-in of a super shot (js/cutin.js) ---- */
 const cut = new CutIn();
-function takeFaces() {
-  cut.clear(); if (CAT_ED || settings.cine === '0' || SKIP_DRAW > 1 || !S) return; update3D(0); scene.updateMatrixWorld(true);
+function takeFaces(all) {
+  cut.clear(); if (CAT_ED || (settings.cine === '0' && !all) || SKIP_DRAW > 1 || !S) return; update3D(0); scene.updateMatrixWorld(true);
   for (const p of S.players) { const P = playerMeshes[p.mi ?? p.i]; if (P && P.real) cut.take(p.i, P, fwdSign(p), p.i === S.local ? '#d8ef3a' : '#ff5b45', { scene, post, hero: heroLight, sun, fill: fillLight, back: rimLight, hemi }); }
 }
 // mine against the computer goes right across the picture and holds the match for a moment; online nothing can wait, so there - and for the opponent's - it is a strip above the court
@@ -7143,13 +7172,13 @@ const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L,
   begin: (cfg, srv) => { newMatch(Object.assign(cfg, { looks: [myLook, sanitizeLook(COACH.look, LOOK_DEF)] }), srv); enterGame(); L.msg = null; document.body.classList.add('drill'); },
   feed: v => { S.phase = 'inPlay'; applyHitBall(1, v, false); S.hitSeq++; S.rally = 0; sfx.hit('drive', 'good', 0, 70); }, reward: (c, x) => { if (c) career.addCoins(c); if (x) career.train(x); setTimeout(() => gear.check(), 50); }, hasCareer: () => !!career.data });
 const gaunt = createGauntlet({ store });
-const gear = createGear({ $, store, cat: CAT_ED, busy: () => !!show3.on, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => CAT_ED ? sfx.chime(n) : sfx.ui('coin'), look: () => myLook,
+const gear = createGear({ $, store, cat: CAT_ED, busy: () => !!show3.on && show3.on.kind !== 'after', printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => CAT_ED ? sfx.chime(n) : sfx.ui('coin'), look: () => myLook,
   wear: (k, id) => { if (id === 'std' || id === 'none') delete myLook[k]; else myLook[k] = id; store.set('look', myLook); syncSegs(); }, preview: (t, tab) => { stage.wear = t; stage.focus = tab; } });
 const show3 = createShow({ scene, $, S: () => S,
   // (people) sparks run down both sides of the court; then the beams meet on whoever is named, between two fountains
   open: () => { if (CAT_ED) return; sfx.ui('card', 0.8); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) fxPost(s * (DW + 1.7), (i - 1.5) * 6.4, 0.6, ['me', 'op'][(i + (s > 0)) % 2], 1.05, 0.35 + i * 0.17, 0.9); setTimeout(() => { if (show3.on) sfx.ui('hiss', 1.1); }, 350); },
   enter: i => { if (CAT_ED) return; const p = S.players[i]; sfx.ui('card'); venue.stage.aim({ x: p.x, z: p.z }); lightCue(1.1, i === S.local, i === S.local ? 'READY' : 'CHALLENGER', 2.3); for (const s of [-1, 1]) fxPost(p.x + s * 2.0, p.z + p.s * 1.1, 1.5, tintOf(i), 0.9, 0.08, 1.3); sfx.ui('hiss', 1.3); },
-  won: (o, p) => { if (CAT_ED) return; sfx.ui(o.happy || o.champ ? 'win' : 'lose', o.champ); venue.stage.aim({ x: p.x, z: p.z }); }, over: () => { if (venue) venue.stage.aim(null); }, moves: [3, 0, 2, 1], party: (x, z, s, o) => { pfx.rain(x, z, 10, 150); if (o.champ) pfx.rain(x, z, 11, 120, 3); fireworks(s * (HL + 24), o.champ ? 9 : 6, tintOf(o.w), o.champ ? 0.6 : 0.5); if (o.champ) for (const k of [-1, 1]) { fxPost(x + k * 3.4, z + s * 1.2, 6, tintOf(o.w), 0.75, 0.2, 1.7); pfx.cannon(x + k * 6, z - s * 2, -k * 0.9, s * 0.3, 40, 0.3); } } });
+  won: (o, p) => { if (CAT_ED) return; sfx.ui(o.happy || o.champ ? 'win' : 'lose', o.champ); venue.stage.aim({ x: p.x, z: p.z }); }, over: () => { if (venue) venue.stage.aim(null); }, hold: p => { if (venue) venue.stage.aim({ x: 0, z: p.s * 4.6 }); }, flakes: z => pfx.rain(0, z, 4, 22), moves: [3, 0, 2, 1], party: (x, z, s, o) => { pfx.rain(x, z, 10, 150); if (o.champ) pfx.rain(x, z, 11, 120, 3); fireworks(s * (HL + 24), o.champ ? 9 : 6, tintOf(o.w), o.champ ? 0.6 : 0.5); if (o.champ) for (const k of [-1, 1]) { fxPost(x + k * 3.4, z + s * 1.2, 6, tintOf(o.w), 0.75, 0.2, 1.7); pfx.cannon(x + k * 6, z - s * 2, -k * 0.9, s * 0.3, 40, 0.3); } } });
 // the walk-on: names, ranking or style, and the event. Not in practice; online games start at once with a camera sweep.
 function playIntro() {
   if (settings.cine === '0' || S.cfg.mode !== 'ai' || S.cfg.drill) { if (!S.cfg.drill && settings.cine !== '0') { CAM.cur.pos.set(0, 17, CAM.base.pos.z * 1.35); CAM.cur.fov = 46; if (!CAT_ED && !S.cfg.coop) { const s0 = S; setTimeout(() => { const o = 1 - (S ? S.local : 0); if (S !== s0 || S.phase !== 'serveReady' || cut.on || !cut.pic[o]) return; document.body.classList.add('cutB'); sfx.ui('card', 0.7); cut.play(o, { done: () => document.body.classList.remove('cutA', 'cutB'), me: false, tone: '#ff5b45', dark: '#5a1420', word: pname(o), sub: '對手', T: 1.5 }); }, 2150); } } return; }
@@ -7252,7 +7281,7 @@ function endMatch() {
   { const c = gear.match(S, L, w === S.local); if (c) ser = (ser ? ser + ' · ' : '') + `+${c} 金幣`; }
   $('#again').style.display = 'block'; $('#again').textContent = againTxt;
   $('#endStatus').textContent = ser;
-  const champ = w === S.local && ((S.cfg.tour && /冠軍/.test(ser)) || (S.cfg.career && L.champ) || !!L.gtCup), g0 = S; playOutro(w, champ, L.gtCup ? `雙打闖關 ${CUPS[L.gtCup]}` : S.cfg.career && S.cfg.career.ev ? S.cfg.career.ev.name : '錦標賽', () => { if (S === g0) { show('scEnd'); countUp(); } }); if (settings.cine === '0' && !CAT_ED) sfx.ui(w === S.local ? 'win' : 'lose');
+  const champ = w === S.local && ((S.cfg.tour && /冠軍/.test(ser)) || (S.cfg.career && L.champ) || !!L.gtCup), g0 = S; playOutro(w, champ, L.gtCup ? `雙打闖關 ${CUPS[L.gtCup]}` : S.cfg.career && S.cfg.career.ev ? S.cfg.career.ev.name : '錦標賽', () => { if (S === g0) { if (!CAT_ED) { duel(w); show3.after({ w, happy: w === S.local, asp: () => W / Math.max(1, H) }); } show('scEnd'); countUp(); } }); if (settings.cine === '0' && !CAT_ED) sfx.ui(w === S.local ? 'win' : 'lose');
 }
 function tryFullscreen() {
   const el = document.documentElement;
@@ -7805,7 +7834,7 @@ function frame(now) {
   winnerCam(dt0); if (!L.paused) cut.tick(dt0);
   const dt = dt0 * timeScale();
   if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + (momOK(me) ? 0.8 * overOf(me.chg) : 0) : 0); } else sfx.hum(false);
-  show3.tick(dt0); farOff = !!show3.on; SND.music(!S || (L.ended && !show3.on) ? 'menu' : show3.on ? 'show' : null, L.ended ? 0.6 : 1); if (show3.on && S) S.aiServeDelay = Math.max(S.aiServeDelay, 1.5);
+  show3.tick(dt0); farOff = !!show3.on; { const sh = show3.on && show3.on.kind !== 'after'; SND.music(!S || (L.ended && !sh) ? 'menu' : sh ? 'show' : null, L.ended ? 0.6 : 1); } if (show3.on && S) S.aiServeDelay = Math.max(S.aiServeDelay, 1.5);
   impactFx(dt0); updateRallyTag(); updateSay(dt0); keyPointWatch(dt0); LG.tick(dt0);
   const h = 1 / 120; let alpha = 1;
   const held = !!S && !L.paused && !L.replay && holdState(dt0);
@@ -7863,7 +7892,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { LENS, watch: (lv, style) => { S.bot = { st: botMind(style), lv }; }, sfx, cut, cutIn, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { LENS, camera, duel, watch: (lv, style) => { S.bot = { st: botMind(style), lv }; }, sfx, cut, cutIn, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

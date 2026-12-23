@@ -1,12 +1,12 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v99';
+const VERSION = 'tennis-duel-v100';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=99', './js/venues.js?v=99', './js/post.js?v=99', './js/stage.js?v=99', './js/gloss.js?v=99', './js/serve.js?v=99', './js/arms.js?v=99', './js/reach.js?v=99', './js/kid.js?v=99', './js/strokes.js?v=99', './js/cheer.js?v=99', './js/bold.js?v=99', './js/cutin.js?v=99', './js/foley.js?v=99', './js/toon.js?v=99', './js/spark.js?v=99', './js/fx.js?v=99', './js/gait.js?v=99', './js/rivals.js?v=99', './js/gauntlet.js?v=99', './js/career.js?v=99', './js/drills.js?v=99', './js/gear.js?v=99', './js/audio.js?v=99', './js/show.js?v=99',
+  './js/hero.js?v=100', './js/venues.js?v=100', './js/post.js?v=100', './js/stage.js?v=100', './js/gloss.js?v=100', './js/serve.js?v=100', './js/arms.js?v=100', './js/reach.js?v=100', './js/kid.js?v=100', './js/strokes.js?v=100', './js/cheer.js?v=100', './js/bold.js?v=100', './js/cutin.js?v=100', './js/foley.js?v=100', './js/toon.js?v=100', './js/spark.js?v=100', './js/fx.js?v=100', './js/gait.js?v=100', './js/rivals.js?v=100', './js/gauntlet.js?v=100', './js/career.js?v=100', './js/drills.js?v=100', './js/gear.js?v=100', './js/audio.js?v=100', './js/show.js?v=100',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
   './fonts/duel.woff2', './fonts/duel-tc.woff2', './img/gear.webp', './img/rivals.webp',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
