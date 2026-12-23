@@ -1082,30 +1082,30 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=97';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=97';
-import { Post } from './js/post.js?v=97';
-import { Mirror, onFloor, MIRROR } from './js/stage.js?v=97';
-import { lacquer } from './js/gloss.js?v=97';
-import { swingFoot } from './js/gait.js?v=97';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=97';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=97';
-import { solveArm } from './js/arms.js?v=97';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=97';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=97';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=97';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=97';
-import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=97';
-import { CutIn } from './js/cutin.js?v=97';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=97';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=97';
-import { createCareer } from './js/career.js?v=97';
-import { createDrills, COACH } from './js/drills.js?v=97';
-import { Sound } from './js/audio.js?v=97';
-import { Foley } from './js/foley.js?v=97';
-import { createShow } from './js/show.js?v=97';
-import { createFx } from './js/fx.js?v=97';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=97';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=98';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=98';
+import { Post } from './js/post.js?v=98';
+import { Mirror, onFloor, MIRROR } from './js/stage.js?v=98';
+import { lacquer } from './js/gloss.js?v=98';
+import { swingFoot } from './js/gait.js?v=98';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=98';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=98';
+import { solveArm } from './js/arms.js?v=98';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=98';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=98';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=98';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=98';
+import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=98';
+import { CutIn } from './js/cutin.js?v=98';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=98';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=98';
+import { createCareer } from './js/career.js?v=98';
+import { createDrills, COACH } from './js/drills.js?v=98';
+import { Sound } from './js/audio.js?v=98';
+import { Foley } from './js/foley.js?v=98';
+import { createShow } from './js/show.js?v=98';
+import { createFx } from './js/fx.js?v=98';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=98';
 const CAT_ED = !!window.CAT_ED;
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -3046,7 +3046,7 @@ function tick(dt) {
   if (S.cfg.mode !== 'ai') recFrame(dt);
   if (S.cfg.mode === 'guest') return tickGuest(dt);
   if (S.phase === 'hawk') { S.timer -= dt; if (S.timer <= 0) resolveChallenge(); return; }
-  updateLocal(dt);
+  updateLocal(dt); if (S.bot && S.bot.st) botStep(S.bot.st, S.bot.lv, dt);
   if (S.cfg.drill) { drills.tick(dt); if (!S) return; }
   if ((S.cfg.mode === 'ai' || S.cfg.coop) && S.players[1].take == null && !autoWalk(S.players[1], dt) && !(S.cfg.drill && !drills.rally)) aiUpdate(S.players[1], dt);
   for (const p of S.players) if (!p.remote) { updateSwing(p, dt); updateBody(p, dt); }
@@ -4533,7 +4533,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v97';
+const VERSION_TAG = 'v98';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4986,7 +4986,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   };
   // Arms. The racket is where the stroke wants it; js/arms.js finds the hand, wrist and elbow that can hold it there the way a
   // person's would. The racket hand first (it decides where the handle is), then the other one, which may join it on the handle.
-  let gripC = null; const noR = !!p.rkG && !L.replay, two = noR ? 0 : sk.two || 0, D = R.dims, AR = RP.arm || (RP.arm = { r: {}, l: {} }), va = v => [v.x, v.y, v.z], V3a = a => new THREE.Vector3(a[0], a[1], a[2]);
+  let gripC = null, dirG = dirL; const noR = !!p.rkG && !L.replay, two = noR ? 0 : sk.two || 0, D = R.dims, AR = RP.arm || (RP.arm = { r: {}, l: {} }), va = v => [v.x, v.y, v.z], V3a = a => new THREE.Vector3(a[0], a[1], a[2]);
   const chX = new THREE.Vector3(1, 0, 0).applyQuaternion(qChest), chC = J.shL.clone().add(J.shR).multiplyScalar(0.5).addScaledVector(up, -0.14), aX = va(chX), aU = va(up), aF = va(chestF), aC = va(chC), dA = va(dirL), grL = L(sk.grip), we = sk.we || 0;
   const nfL = sk.nf && sk.wf > 0 ? va(L(sk.nf).normalize()) : null, rateA = lerp(sk.fast ? 34 : 15, 70, sk.near || 0), limH = [0.6 * we, lerp(-1.3, -1.5, we), lerp(1.45, 2.9, we)];
   for (const [s, S2] of [['r', 'R'], ['l', 'L']]) {
@@ -5009,11 +5009,11 @@ function updateRealPlayer(P, p, sk, kb, dt) {
       const pn = s === 'r' ? t.clone().cross(c.f) : c.f.clone().cross(t); sd = t; Qf = basisQ(c.f.clone().multiplyScalar(Math.cos(ex)).addScaledVector(pn, -Math.sin(ex)), t, new THREE.Quaternion()).multiply(H.base);
     }
     if (on > 0) {
-      const e0 = J['el' + S2], h0 = on < 1 ? hd.clone() : null, p0 = on < 1 ? el.clone().sub(sh) : null, G0 = s === 'r' ? grL : gripC.clone().addScaledVector(dirL, sk.lo || 0.19);
-      solveArm({ s, sh: va(sh), a: D.upper, b: D.fore, G: va(G0), d: dA, A: H.A, B: H.B, X: aX, U: aU, F: aF, C: aC, nf: s === 'r' ? nfL : null, wf: s === 'r' && nfL ? sk.wf : 0, phi: sk.phi || 0, two: false, e0: va(e0), we: s === 'r' ? 14 * we : 0, hum: s === 'r' ? limH : undefined }, st, clamp(dt, 0, 0.1), on > 0.05 && st.on ? rateA : 1e3);
-      th = st.th; Qg = basisQ(V3a(st.h), V3a(st.sd), new THREE.Quaternion()).multiply(H.base);
+      const e0 = J['el' + S2], h0 = on < 1 ? hd.clone() : null, p0 = on < 1 ? el.clone().sub(sh) : null, G0 = s === 'r' ? grL : gripC.clone().addScaledVector(dirG, sk.lo || 0.19);
+      solveArm({ s, sh: va(sh), a: D.upper, b: D.fore, G: va(G0), d: va(dirG), A: H.A, B: H.B, X: aX, U: aU, F: aF, C: aC, nf: s === 'r' ? nfL : null, wf: s === 'r' && nfL ? sk.wf : 0, phi: sk.phi || 0, two: false, e0: va(e0), we: s === 'r' ? 14 * we : 0, hum: s === 'r' ? limH : undefined, give: s === 'r' ? sk.give || 0 : 0 }, st, clamp(dt, 0, 0.1), on > 0.05 && st.on ? rateA : 1e3);
+      const hg = st.g || st; if (s === 'r' && st.g) dirG = V3a(st.g.d); th = st.th; Qg = basisQ(V3a(hg.h), V3a(hg.sd), new THREE.Quaternion()).multiply(H.base);
       if (on < 1) { hd.copy(h0).lerp(V3a(st.w), on); bend(hd, p0.lerp(V3a(st.e).sub(sh), on)); Qg = Qf.clone().slerp(Qg, on); sd = sd.clone().lerp(V3a(st.sd), on); }
-      else { el.fromArray(st.e); hd.fromArray(st.w); sd = V3a(st.sd); }
+      else { el.fromArray(st.e); hd.fromArray(st.w); sd = V3a(hg.sd); }
     } else { Qg = Qf; st.ok = false; st.p = st.po = null; }
     st.on = on > 0;
     // bones: the upper arm bends toward the crease; the forearm takes half of the hand's turn, so the skin twists evenly
@@ -5061,8 +5061,8 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   }
   // racket in the palm
   const gp = G(gripC);
-  const dirW = V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize();
-  P.gripW = gp.clone(); P.nW = AR.r.n && !noR ? V3(-AR.r.n[0], AR.r.n[1], AR.r.n[2]) : null;      // the strings face where the hand turns them
+  const dirW = dirG !== dirL ? V3(-dirG.x, dirG.y, dirG.z) : V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize(), nR = AR.r.g ? AR.r.g.n : AR.r.n;
+  P.gripW = gp.clone(); P.nW = nR && !noR ? V3(-nR[0], nR[1], nR[2]) : null;      // the strings face where the hand turns them
   placeRacket(P, p, sk, kb, gp, dirW, dt);
   P.headTop = G(wp.head).add(V3(0, 0.25 * kb, 0));
   updateFace(P, p, sk, dt);
@@ -5956,6 +5956,7 @@ function smoothSk(p, raw, dt) {
   if (!rq || !sm.ok) sm.root = { x: raw.pel.x, y: raw.pel.y, d: raw.pel.d }; else { rq.x += (raw.pel.x - rq.x) * aRoot; rq.y += (raw.pel.y - rq.y) * aRoot; rq.d += (raw.pel.d - rq.d) * aRoot; }
   out.pel = { x: sm.root.x, y: sm.root.y, d: sm.root.d };
   // the racket (grip and direction) must be on time: hardly any lag through the hit
+  out.give = !isStroke(ps.k) ? 1 : ps.u < 1 ? 1 - bump(ps.u, 0.5, 0.82, 2, 3) : ease(clamp((ps.u - 1.03) / 0.14, 0, 1));      // (only at the ball itself does the racket have to be where the stroke wants it)
   const near = isStroke(ps.k) ? bump(ps.u, 0.62, 0.85, 1.25, 1.7) : 0, aGr = Math.max(aArm, 1 - Math.exp(-(blend ? 12 : isStroke(ps.k) ? 40 + 100 * near : 13) * h));
   for (const [k, par, a] of SK_TREE(aTor, aArm, aLeg, aGr)) {
     const r = raw[k], rp = raw[par], tx = r.x - rp.x, ty = r.y - rp.y, td = r.d - rp.d, q = sm.rel[k];
@@ -7243,7 +7244,7 @@ if (!CAT_ED) window.wipeSnd = k => sfx.ui(k);
 function countUp() {
   if (CAT_ED) return; document.querySelectorAll('#endCareer .er b').forEach((b, i) => {
     const n = b.firstChild, m = n && n.nodeType === 3 && /^(\+|Lv\.)?(\d+)$/.exec(n.data); if (!m) return; const pre = m[1] || '', to = +m[2], from = b.dataset.from ? +b.dataset.from : pre === 'Lv.' ? to - 1 : 0, t0 = performance.now() + 420 + i * 300; let last = from; n.data = pre + from;
-    const id = setInterval(() => { const u = clamp((performance.now() - t0) / 560, 0, 1), v = Math.round(from + (to - from) * (1 - (1 - u) ** 3)); if (v !== last) { last = v; n.data = pre + v; sfx.ui('count', u); } if (u >= 1) { clearInterval(id); n.data = pre + to; b.classList.add('hit'); sfx.ui(pre === 'Lv.' ? 'coin' : 'tap', 1); } }, 45);
+    const id = setInterval(() => { if (!$('#scEnd').classList.contains('on')) return clearInterval(id); const u = clamp((performance.now() - t0) / 560, 0, 1), v = Math.round(from + (to - from) * (1 - (1 - u) ** 3)); if (v !== last) { last = v; n.data = pre + v; sfx.ui('count', u); } if (u >= 1) { clearInterval(id); n.data = pre + to; b.classList.add('hit'); sfx.ui(pre === 'Lv.' ? 'coin' : 'tap', 1); } }, 45);
   });
 }
 // layout: in the two-column pages every label travels with its control; the help text flows in columns
@@ -7818,18 +7819,22 @@ async function openUp() {
   at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); BOOT.done();
 }
 openUp();
-// test only: play a match fast with an AI of the given level standing in for the player (no drawing)
+// test only: an AI of the given level stands in for the player; botPlay plays a match fast (no drawing), S.bot = { st, lv } lets one run on the screen
+const botMind = style => ({ rd: null, r: { s: STYLES[style] || STYLES.all, weak: '', temper: 0, stam: 1, show: 0, lines: {} } });
+function botStep(st, lv, dt) {
+  const c = S.cfg, k = [c.rival, c.lv, S.rd, S.brain, S.en, S.mood]; c.rival = st.r; c.lv = lv; S.rd = st.rd; S.brain = null; S.en = 1; S.mood = 0;
+  if (!autoWalk(S.players[0], 0)) aiUpdate(S.players[0], dt); st.rd = S.rd; c.rival = k[0]; c.lv = k[1]; S.rd = k[2]; S.brain = k[3]; S.en = k[4]; S.mood = k[5];
+}
 function botPlay(sec, lv, style) {
-  const st = { rd: null, r: { s: STYLES[style] || STYLES.all, weak: '', temper: 0, stam: 1, show: 0, lines: {} } };
+  const st = botMind(style);
   S.bot = true;
   for (let t = 0; t < sec && S && !L.ended; t += 1 / 120) {
     L.hitStop = 0; tick(1 / 120); if (!S || L.ended) break;
-    const c = S.cfg, k = [c.rival, c.lv, S.rd, S.brain, S.en, S.mood]; c.rival = st.r; c.lv = lv; S.rd = st.rd; S.brain = null; S.en = 1; S.mood = 0;
-    if (!autoWalk(S.players[0], 0)) aiUpdate(S.players[0], 1 / 120); st.rd = S.rd; c.rival = k[0]; c.lv = k[1]; S.rd = k[2]; S.brain = k[3]; S.en = k[4]; S.mood = k[5];
+    botStep(st, lv, 1 / 120);
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { sfx, cut, cutIn, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { watch: (lv, style) => { S.bot = { st: botMind(style), lv }; }, sfx, cut, cutIn, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>
