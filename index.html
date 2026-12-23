@@ -1094,30 +1094,30 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=100';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=100';
-import { Post } from './js/post.js?v=100';
-import { Mirror, onFloor, MIRROR } from './js/stage.js?v=100';
-import { lacquer } from './js/gloss.js?v=100';
-import { swingFoot } from './js/gait.js?v=100';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=100';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=100';
-import { solveArm } from './js/arms.js?v=100';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=100';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=100';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=100';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=100';
-import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=100';
-import { CutIn } from './js/cutin.js?v=100';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=100';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=100';
-import { createCareer } from './js/career.js?v=100';
-import { createDrills, COACH } from './js/drills.js?v=100';
-import { Sound } from './js/audio.js?v=100';
-import { Foley } from './js/foley.js?v=100';
-import { createShow } from './js/show.js?v=100';
-import { createFx } from './js/fx.js?v=100';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=100';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=101';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=101';
+import { Post } from './js/post.js?v=101';
+import { Mirror, onFloor, MIRROR } from './js/stage.js?v=101';
+import { lacquer } from './js/gloss.js?v=101';
+import { swingFoot } from './js/gait.js?v=101';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=101';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=101';
+import { solveArm } from './js/arms.js?v=101';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=101';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=101';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=101';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=101';
+import { slab, flare, punch, outE, plate, lean, FACE } from './js/bold.js?v=101';
+import { CutIn } from './js/cutin.js?v=101';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=101';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=101';
+import { createCareer } from './js/career.js?v=101';
+import { createDrills, COACH } from './js/drills.js?v=101';
+import { Sound } from './js/audio.js?v=101';
+import { Foley } from './js/foley.js?v=101';
+import { createShow } from './js/show.js?v=101';
+import { createFx } from './js/fx.js?v=101';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=101';
 const CAT_ED = !!window.CAT_ED;
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -4546,7 +4546,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v100';
+const VERSION_TAG = 'v101';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5002,12 +5002,15 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   let gripC = null, dirG = dirL; const noR = !!p.rkG && !L.replay, two = noR ? 0 : sk.two || 0, D = R.dims, AR = RP.arm || (RP.arm = { r: {}, l: {} }), va = v => [v.x, v.y, v.z], V3a = a => new THREE.Vector3(a[0], a[1], a[2]);
   const chX = new THREE.Vector3(1, 0, 0).applyQuaternion(qChest), chC = J.shL.clone().add(J.shR).multiplyScalar(0.5).addScaledVector(up, -0.14), aX = va(chX), aU = va(up), aF = va(chestF), aC = va(chC), dA = va(dirL), grL = L(sk.grip), we = sk.we || 0;
   const nfL = sk.nf && sk.wf > 0 ? va(L(sk.nf).normalize()) : null, rateA = lerp(sk.fast ? 34 : 15, 70, sk.near || 0), limH = [0.6 * we, lerp(-1.3, -1.5, we), lerp(1.45, 2.9, we)];
+  { const q = sk.ps || {}, w = isStroke(q.k) && !q.prep && q.u > 0.3 && q.u < 2.1 ? 0 : 1; RP.shD = RP.shD == null ? w : RP.shD + (w - RP.shD) * (1 - Math.exp(-(w ? 6 : 16) * clamp(dt, 0, 0.1))); }      // (how far the shoulders may hang: the strokes were worked out with them up)
   for (const [s, S2] of [['r', 'R'], ['l', 'L']]) {
     const sh = J['sh' + S2], H = R.hand[s], on = s === 'r' ? (noR ? 0 : 1) : ease(clamp((two - 0.35) / 0.6, 0, 1)), st = AR[s];       // on: how much this hand holds the racket (nothing while it lies on the court)
     const tgt = s === 'r' ? (on ? grL : J.hR) : on > 0.5 ? gripC : J.hL;
     { // the shoulder blade goes along with a reach: forward, across, up
       const v = tgt.clone().sub(sh), m = v.length() || 1, e = clamp((m / (D.upper + D.fore) - 0.7) / 0.35, 0, 1); v.divideScalar(m);
-      sh.addScaledVector(v, 0.03 * e).addScaledVector(up, 0.024 * clamp(v.dot(up) + 0.15, 0, 1)); }
+      sh.addScaledVector(v, 0.03 * e).addScaledVector(up, 0.024 * clamp(v.dot(up) + 0.15, 0, 1));
+      // ...and comes down with the arm: the body was modelled with the arms held out level, where the shoulders are up; an arm that hangs from shoulders left there looks like a shrug, or padding
+      const dn = clamp(-J['el' + S2].clone().sub(J['sh' + S2]).normalize().dot(up) / 0.85, 0, 1); sh.addScaledVector(up, -0.24 * D.shW * dn * dn * (3 - 2 * dn) * lerp(1, RP.shD, on)); }
     aimB('clavicle_' + s, sh, chestF); sh.copy(wp['clavicle_' + s]).add(rest['upperarm_' + s].lp.clone().applyQuaternion(wq['clavicle_' + s]));
     const el = new THREE.Vector3(), hd = new THREE.Vector3(), bend = (T, pole) => {
       const v = T.clone().sub(sh), dd = clamp(v.length(), Math.abs(D.upper - D.fore) + 0.06, (D.upper + D.fore) * 0.997), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd), q = pole.clone().addScaledVector(n, -pole.dot(n));
@@ -5569,7 +5572,7 @@ trailMeshes.forEach(m => m.material.opacity = 0);   // replaced by the ribbon st
 const addMat = o => new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }, o));
 const _tc = new THREE.Color();
 function trailCol(c, k = 0) { return c === 'rainbow' ? _tc.setHSL((performance.now() / 900 + k) % 1, 1, 0.6) : _tc.set(c); }
-// ribbons: a strip of quads whose vertices are rewritten every frame (racket swoosh x2, ball streak)
+// ribbons: a strip of quads whose vertices are rewritten every frame (the ball's streak)
 function makeRibbon(n, col) {
   const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 2 * 3), colr = new Float32Array(n * 2 * 3), idx = [];
   for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -5577,7 +5580,7 @@ function makeRibbon(n, col) {
   const m = new THREE.Mesh(g, addMat({ vertexColors: true })); m.frustumCulled = false; m.visible = false; scene.add(m);
   return { m, n, pos, colr, col: new THREE.Color(col), pts: [] };
 }
-const swoosh = [makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff')], streak = makeRibbon(12, '#d8ef3a');
+const streak = makeRibbon(12, '#d8ef3a');
 /* ---- particles (js/fx.js): what happens in the match, told to them ---- */
 const pfx = createFx({ scene, cat: CAT_ED }), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const trOf = i => { const t = S && S.pals[i] && S.pals[i].fx; return t && t.col ? t.id : null; }, tintOf = i => trOf(i) || (S && i === S.local ? 'me' : 'op');
@@ -5629,22 +5632,24 @@ function fxFrame(dt) {
   pfx.P.tick(d); pfx.P.send();
 }
 const _zA = V3(0, 0, 1), _camL = V3(0, 0, 0);
-// racket swoosh: the swept band between the throat and the tip of the frame over the last frames
+// racket swoosh: the band swept by the frame in the last moments. The racket is seen only 60 times a second, half a metre apart in a fast swing:
+// a curve through those places (Catmull-Rom) makes it a clean arc instead of a row of flat pieces; it is bright along the tip and soft on all sides
+const SW_N = 9, SW_K = 5, SW_R = [[-0.05, 0], [0.45, 0.10], [0.86, 0.55], [1.0, 1], [1.07, 0]];      // rows across: where (0 throat, 1 tip) and how bright
+function makeSweep() {
+  const n = (SW_N - 1) * SW_K + 1, r = SW_R.length, g = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < r - 1; j++) { const a = i * r + j; idx.push(a, a + 1, a + r, a + 1, a + r + 1, a + r); }
+  g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * r * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * r * 3), 3)); const m = new THREE.Mesh(g, addMat({ vertexColors: true })); m.frustumCulled = false; m.visible = false; scene.add(m);
+  return { m, pos: g.attributes.position.array, colr: g.attributes.color.array, col: new THREE.Color('#ffffff'), pts: [] };
+}
+const swoosh = [0, 1, 2, 3].map(makeSweep), cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 function updateSwoosh(i, P, fast, dt) {
-  const R = swoosh[i];
-  if (fast && P.rkA) {
-    const last = R.pts[R.pts.length - 1];
-    const v = last && dt > 0 ? P.rkB.distanceTo(last.b) / dt : 0;
-    const now = performance.now();
-    R.pts.push({ a: P.rkA.clone(), b: P.rkB.clone(), v, t: now });
-    while (R.pts.length > R.n || (R.pts.length > 2 && now - R.pts[0].t > 90)) R.pts.shift();   // last ~0.09 s of the swing
-  } else if (R.pts.length) R.pts.splice(0, 2);
-  const n = R.pts.length; R.m.visible = n >= 3; if (!R.m.visible) return;
-  for (let j = 0; j < R.n; j++) {
-    const q = R.pts[Math.max(0, n - R.n + j)] || R.pts[0], age = (R.n - 1 - j) / (R.n - 1);
-    const vis = j >= R.n - n ? clamp((q.v - 6) / 14, 0, 1) * (1 - age) ** 1.6 * 0.42 : 0;
-    R.pos.set([q.a.x, q.a.y, q.a.z, q.b.x, q.b.y, q.b.z], j * 6);
-    R.colr.set([R.col.r * vis * 0.25, R.col.g * vis * 0.25, R.col.b * vis * 0.25, R.col.r * vis, R.col.g * vis, R.col.b * vis], j * 6);
+  const R = swoosh[i], Q = R.pts, now = performance.now();
+  if (fast && P.rkA) { const last = Q[Q.length - 1]; Q.push({ a: P.rkA.clone(), b: P.rkB.clone(), v: last && dt > 0 ? P.rkB.distanceTo(last.b) / dt : 0, t: now }); while (Q.length > SW_N || (Q.length > 2 && now - Q[0].t > 105)) Q.shift(); }
+  else if (Q.length) Q.splice(0, 2);
+  const n = Q.length; R.m.visible = n >= 3; if (!R.m.visible) return; const T = now - Q[0].t || 1, r = SW_R.length, N = (SW_N - 1) * SW_K; let o = 0;
+  for (let k = 0; k <= N; k++) {
+    const x = Math.min(n - 1, k / N * (n - 1)), j = Math.min(n - 2, Math.floor(x)), t = x - j, p0 = Q[Math.max(0, j - 1)], p1 = Q[j], p2 = Q[j + 1], p3 = Q[Math.min(n - 1, j + 2)], f = q => cr(p0.a[q], p1.a[q], p2.a[q], p3.a[q], t), h = q => cr(p0.b[q], p1.b[q], p2.b[q], p3.b[q], t);
+    const ax = f('x'), ay = f('y'), az = f('z'), bx = h('x') - ax, by = h('y') - ay, bz = h('z') - az, u = k / N, vis = clamp((lerp(p1.v, p2.v, t) - 6) / 14, 0, 1) * u ** 1.7 * (1 - 0.6 * clamp((u - 0.94) / 0.06, 0, 1)) * 0.46;
+    for (const [w, c] of SW_R) { R.pos[o] = ax + bx * w; R.colr[o++] = R.col.r * vis * c; R.pos[o] = ay + by * w; R.colr[o++] = R.col.g * vis * c; R.pos[o] = az + bz * w; R.colr[o++] = R.col.b * vis * c; }
   }
   R.m.geometry.attributes.position.needsUpdate = true; R.m.geometry.attributes.color.needsUpdate = true;
 }
