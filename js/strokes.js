@@ -3,8 +3,8 @@
 // d toward the net, metres on a figure whose shoulders are 1.47 high. `rh` is the middle of the handle in the right
 // palm, `lh` the left wrist when that hand is free, `two` how much the left hand is on the racket (and `lo` how far up
 // the handle it sits: 0.10 two-handed, 0.19 at the throat). The arms themselves are worked out in arms.js.
-// Shapes follow coaching descriptions and measured angles: shoulders ~95 deg turned at the top of the backswing,
-// elbow ~140 deg and wrist laid back ~22 deg at contact (see README, v89).
+// Shapes follow coaching descriptions and rough published values (from search summaries): shoulders ~95 deg turned at the
+// top of the backswing, elbow ~140 deg and wrist laid back 20-30 deg at contact (see README, v89).
 const K = (tw, rh, lh, two, dir, cr, lean, lo = 0.19) => ({ tw, rh, lh, two, dir, cr, lean, lo });
 export const READY = K(0, [0.13, 1.02, 0.38], [-0.14, 1.06, 0.36], 1, [-0.12, 0.62, 0.77], 0.045, 0.09);
 const T = {
