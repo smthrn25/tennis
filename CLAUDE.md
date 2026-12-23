@@ -8,7 +8,7 @@
 - 需要即時或事實資料時先上網查，並附來源；區分事實、推論、建議。
 
 ## 專案
-- 手機橫向 3D 網球遊戲：`index.html`（主程式，three.js 0.187，CDN）、`js/`（模組：hero 人物、gait 步態、serve 真人發球動作、strokes 揮拍動作、arms 手臂解算、reach 撲球與跨步、kid 球童、cheer 慶祝動作、toon 卡通彈性與頭上符號與橫幅、venues 球場、post 後製、rivals 對手、gauntlet 雙打闖關、career 生涯、drills 練習、gear 收藏、audio 錄音與音樂、show 開場與頒獎）、`audio/`（CC0 錄音）、`models/`（GLB）、`launch/`（iPhone 啟動圖）、`sw.js`（離線快取）、`server.js`（連線備援伺服器）。
+- 手機橫向 3D 網球遊戲：`index.html`（主程式，three.js 0.187，CDN）、`js/`（模組：hero 人物、gait 步態、serve 真人發球動作、strokes 揮拍動作、arms 手臂解算、reach 撲球與跨步、kid 球童、cheer 慶祝動作、toon 卡通彈性與頭上符號與橫幅、spark 粒子引擎、fx 粒子特效、venues 球場、post 後製、rivals 對手、gauntlet 雙打闖關、career 生涯、drills 練習、gear 收藏、audio 錄音與音樂、show 開場與頒獎）、`audio/`（CC0 錄音）、`models/`（GLB）、`launch/`（iPhone 啟動圖）、`sw.js`（離線快取）、`server.js`（連線備援伺服器）。
 - 改版號用 `tools/bump.sh <n>`（一次改完 `sw.js`、`VERSION_TAG` 和所有 `js/*.js?v=`）；新增檔案要加進 `sw.js` 的 `CORE`。
 - 測試：用 Playwright 開 `index.html`；`window.__tennis` 有測試用的介面（`S`、`L`、`localPress`、`dbg.computeShot` 等）。
 - README.md 有每一版的修改紀錄。

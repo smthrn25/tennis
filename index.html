@@ -794,6 +794,7 @@ window.BOOT = (function () {
   </div>
   <div class="tab" data-t="pic">
   <div class="opt"><span>畫質</span><div class="seg" data-key="gfx"><button data-v="auto">自動</button><button data-v="high">最高</button><button data-v="low">省電</button></div></div>
+  <div class="opt"><span>粒子特效<small>火花、球軌、煙火</small></span><div class="seg" data-key="fx"><button data-v="full">華麗</button><button data-v="std">精簡</button><button data-v="off">關</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-key="cam"><button data-v="behind">身後</button><button data-v="tv">轉播</button></div></div>
   <div class="opt"><span>遠端球員<small>看清楚對手動作</small></span><div class="seg" data-key="far"><button data-v="real">真實</button><button data-v="std">標準</button><button data-v="big">放大</button></div></div>
   <div class="opt"><span>場次燈光</span><div class="seg" data-key="light"><button data-v="day">日場</button><button data-v="night">夜場</button></div></div>
@@ -919,24 +920,25 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=91';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=91';
-import { Post } from './js/post.js?v=91';
-import { swingFoot } from './js/gait.js?v=91';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=91';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=91';
-import { solveArm } from './js/arms.js?v=91';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=91';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=91';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=91';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=91';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=91';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=91';
-import { createCareer } from './js/career.js?v=91';
-import { createDrills, COACH } from './js/drills.js?v=91';
-import { Sound } from './js/audio.js?v=91';
-import { createShow } from './js/show.js?v=91';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=91';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=92';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=92';
+import { Post } from './js/post.js?v=92';
+import { swingFoot } from './js/gait.js?v=92';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=92';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=92';
+import { solveArm } from './js/arms.js?v=92';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=92';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=92';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=92';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=92';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=92';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=92';
+import { createCareer } from './js/career.js?v=92';
+import { createDrills, COACH } from './js/drills.js?v=92';
+import { Sound } from './js/audio.js?v=92';
+import { createShow } from './js/show.js?v=92';
+import { createFx } from './js/fx.js?v=92';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=92';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -960,7 +962,7 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), music: store.get('music', '1'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), gfx: store.get('gfx', 'auto')
+  coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), fx: store.get('fx', 'full'), gfx: store.get('gfx', 'auto')
 };
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -1558,7 +1560,7 @@ function awardPoint(w, reason, prefix) {
     if (reason !== 'penalty') planShots(w, reason, x, ev.game ? 1.9 : 0.75); if (L.bc) S.timer = Math.max(S.timer, 0.25 - L.bc.t + L.bc.q.reduce((a, c) => a + c.d, 0));
     if (S.cfg.mode === 'host') Net.send({ t: 'pw', w, r: reason || '', x: r3(reason === 'penalty' ? 0 : x) }); }
   if (ev.game) L.statCard = { t: L.bc ? 1.9 : 3.2 };
-  if (reason === 'ace' || reason === 'winner') { spawnCrowdFlash(S.rally > 8 ? 40 : 22); L.celebrate = { w, t: 0 }; if (S.cfg.mode === 'host') Net.send({ t: 'cel', w }); }
+  if (reason === 'ace' || reason === 'winner') { spawnCrowdFlash(S.rally > 8 ? 40 : 22); L.celebrate = { w, t: 0 }; fxPoint(w); if (S.cfg.mode === 'host') Net.send({ t: 'cel', w }); }
   let a = (prefix || '') + (REASON[reason] || '');
   if (S.rally >= 7 && reason !== 'ace' && reason !== 'double') a += ` · ${S.rally} 拍`;
   if (reason === 'ace' && S.lastServeSpeed) a += ` ${S.lastServeSpeed} km/h`;
@@ -1755,7 +1757,7 @@ function stepBall(dt, auth) {
     const f = pz / (pz - b.z), xc = px + (b.x - px) * f;
     const top = netH(xc) + BR;
     if (b.y < top) {
-      b.netHit = true; { const a = clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir = pz < 0 ? 1 : -1; ballFx(() => { L.netWave = { t: 0, x: xc, a, dir }; sfx.net(); L.shake = Math.max(L.shake, 0.06); }); }
+      b.netHit = true; { const a = clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir = pz < 0 ? 1 : -1; ballFx(() => { L.netWave = { t: 0, x: xc, a, dir }; sfx.net(); fxEv(() => pfx.net(xc, Math.min(top, b.y + 0.05), 0)); L.shake = Math.max(L.shake, 0.06); }); }
       // a ball that only clips the tape keeps going, slowed and popped up (deterministic, so both phones agree)
       const clip = (top - b.y) / (BR + 0.07);
       if (clip < 0.55 && Math.abs(b.vz) > 6) {
@@ -1770,7 +1772,7 @@ function stepBall(dt, auth) {
     }
   }
   if (sp) {
-    if (sp > 1.4) { const { x, z, vx, vz } = b; ballFx(() => { sfx.bounce(Math.min(1, sp / 9)); if (sp > 3) { addDust(x, z, Math.min(1, sp / 12)); L.squash = { t: 0, k: 0.6, up: 1 }; } if (S.cfg.surface === 'clay') addBallMark(x, z, vx, vz); }); }
+    if (sp > 1.4) { const { x, z, vx, vz } = b, sup = b.heavy > 0.3 && b.bounces === 0; ballFx(() => { sfx.bounce(Math.min(1, sp / 9)); if (sp > 3) { addDust(x, z, Math.min(1, sp / 12)); fxBounce(x, z, vx, vz, sup); L.squash = { t: 0, k: 0.6, up: 1 }; } if (S.cfg.surface === 'clay') addBallMark(x, z, vx, vz); }); }
     if (sp > 3) { if (S.cfg.surface === 'clay') { L.marks.push({ x: b.x, z: b.z }); if (L.marks.length > 16) L.marks.shift(); } }
     if (auth) onBounce(b.x, b.z); else localBounce(b);
   }
@@ -1890,7 +1892,7 @@ function updateJump(p, dt) {
   const j = p.jp; if (!j) return;
   j.t += dt;
   if (j.t >= JUMP_T) {
-    p.jp = null; addDust(p.x, p.z, 1.0); sfx.thud();
+    p.jp = null; addDust(p.x, p.z, 1.0); { const x = p.x, z = p.z, k = poseK(p), sf = S.cfg.surface; fxEv(() => pfx.land(sf, x, z, k)); } sfx.thud();
     if (p.i === S.local) { L.shake = Math.max(L.shake, 0.08); vibrate(12); }
   }
 }
@@ -2179,7 +2181,7 @@ function hitFeedback(p, type, cls, mine, c) {
   const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
   sfx.hit(type, cls, c, kmh); if (p.rkD === 1) sfx.rattle(p.i === S.local ? 1 : 0.6);
   const col = cls === 'perfect' ? '#e8ff6a' : cls === 'poor' ? '#ffb070' : '#ffffff';
-  void col; fxHit(b, cls, type, big, mine);
+  void col; fxHit(b, cls, type, big, mine, p);
   if (mine && big) L.fovKick = { t: 0.2, T: 0.2, k: type === 'smash' ? 3.2 : 2.2 };
   const sa = screenAngle(b);
   L.squash = { t: 0, k: 0.6 };
@@ -2226,7 +2228,7 @@ function updateEmote(p, dt) {
   if (e.k === 'brk' && !e.hit && emoU(e) >= 0.85) {
     e.hit = true;
     const x = p.x + rightSign(p) * 0.2, z = p.z + fwdSign(p) * 0.55;
-    sfx.smash(); addDust(x, z, 1.2); fxBurst(x, 0.08, z, V3(0, 1, 0), 14, 3.5, 1.4, '#d8d8d8', 0.45);
+    sfx.smash(); addDust(x, z, 1.2); { const all = p.rkD === 1, col = (S.pals[p.mi ?? p.i] || {}).frame || '#1d1d1d'; fxEv(() => pfx.wreck(x, 0.1, z, col, all)); }
     L.shake = Math.max(L.shake, p.i === S.local ? 0.12 : 0.05);
     if (p.i === S.local) vibrate([30, 20, 40]);
     hurtRacket(p);
@@ -2392,7 +2394,7 @@ function updateBody(p, dt) {
   if (p.dv) {
     const g = p.dv, l = g.l; g.t += dt;
     if (g.t < DOWN_T) { const q = diveS(g.t, l.K) * g.kb, k = ease(clamp(g.t / 0.32, 0, 1)); p.x = lerp(g.x0, l.x + l.ax * q, k); p.z = lerp(g.z0, l.z + l.az * q, k); clampPlayer(p); }      // you get up where the slide ends
-    const at = (s, k) => addDust(l.x + l.ax * s * g.kb, l.z + l.az * s * g.kb, k), soft = S.cfg.surface !== 'hard';
+    const at = (s, k) => { addDust(l.x + l.ax * s * g.kb, l.z + l.az * s * g.kb, k); pfx.skid(S.cfg.surface, l.x + l.ax * s * g.kb, l.z + l.az * s * g.kb, l.ax, l.az, k * 12 + 2, 3); }, soft = S.cfg.surface !== 'hard';
     if (!g.landed && g.t > 0.14) { g.landed = true; sfx.thud(); at(diveS(g.t, l.K) + 0.45, soft ? 1.3 : 0.7); L.shake = Math.max(L.shake, p.i === S.local ? 0.14 : 0.05); if (soft) sfx.skid(); }
     else if (g.landed && g.t < 0.5 && (g.dust += dt) > 0.05) { g.dust = 0; at(diveS(g.t, l.K) + 0.2, S.cfg.surface === 'clay' ? 0.5 : soft ? 0.2 : 0.12); }
     p.down = g.t < DOWN_T;
@@ -2486,8 +2488,8 @@ function visState(p, dt, inst) {
   const brakeA = -((p.aX || 0) * (p.vbx || 0) + (p.aD || 0) * (p.vbd || 0));
   const slideHit = p.sw && !p.sw.hit && !p.sw.serve && p.mv > 2.2;
   if (S.cfg.surface !== 'hard' && !L.replay && v.slCd <= 0 && ((p.mv > 2.6 && (p.sliding || brakeA > 5.5)) || slideHit)) {
-    v.slide = 0.55; v.slCd = 0.75; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, S.cfg.surface === 'clay' ? 1.1 : 0.5); sfx.skid();
-  } else if (v.slide > 0.15 && Math.random() < 0.5) addDust(p.x, p.z, S.cfg.surface === 'clay' ? 0.25 : 0.1);
+    v.slide = 0.55; v.slCd = 0.75; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, S.cfg.surface === 'clay' ? 1.1 : 0.5); fxSkid(p, 16, 3.4); sfx.skid();
+  } else if (v.slide > 0.15 && Math.random() < 0.5) { addDust(p.x, p.z, S.cfg.surface === 'clay' ? 0.25 : 0.1); fxSkid(p, 3, 2.6); }
   reachState(p, v, dt);
 }
 function bodyState(p) {
@@ -2634,7 +2636,7 @@ function aiUpdate(p, dt) {
       // serve type: first serves mostly flat or slice (the big server flat), second serves mostly kick
       const rk = Math.random(), skind = jsv ? 'flat' : S.serveNum === 2 ? (rk < 0.75 ? 'kick' : 'slice') : ST.big ? (rk < 0.7 ? 'flat' : rk < 0.9 ? 'slice' : 'kick') : (rk < 0.5 ? 'flat' : rk < 0.85 ? 'slice' : 'kick');
       const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv, skind);
-      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()); fxHit(Object.assign({}, v), 'good', 'serve', false, false);
+      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()); fxHit(Object.assign({}, v), 'good', 'serve', false, false, p);
       p.rush = Math.random() < ST.svv; if (S.brain) { const l = predictLanding(); p.guess = l ? S.brain.guess(l.x * 1.3) : null; }
     }
     return;
@@ -2866,6 +2868,7 @@ function recFrame(dt) {
   for (const p of S.players) { const ps = poseOf(p); fr.push(p.x, p.z, kenc(ps), ps.u, ps.a, p.toss, ...bodyArr(p).slice(0, 5)); }
   for (const p of S.players) { const o = p.vo, c = p._cr; fr.push(o ? o.x : 0, o ? o.z : 0, c ? c.x : 99, c ? c.y : 0, c ? c.d : 0); }      // where the body is drawn, and where the ball is met
   for (const p of S.players) fr.push(...bodyArr(p).slice(5));
+  if (L.recEv) { fr.ev = L.recEv; L.recEv = null; }
   L.rec.push(fr); if (L.rec.length > 330) L.rec.shift();
 }
 function tick(dt) {
@@ -3054,7 +3057,7 @@ function guestSnap(m) {
   if (was && act && Math.hypot(o2.x - b.x, o2.y - b.y, o2.z - b.z) > 0.7) LG.c('snap');
   // near the bounce the two copies may be a hair apart in time: wait for the next message instead of bouncing twice
   if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
-  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z; ballFx(() => { sfx.bounce(0.6); addDust(bx, bz, 0.6); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
+  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z, bu = b.vx, bv = b.vz, sup = b.heavy > 0.3; ballFx(() => { sfx.bounce(0.6); addDust(bx, bz, 0.6); fxBounce(bx, bz, bu, bv, sup); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
   if (hit) { pathCut(...hit); for (const q of path) if (q[0] > hit[0] + 1e-4) L.bh.push(q); pathJoin(was ? vis : null, hit[0]); }
   else if (same) {      // the same flight, put right: the path moves along, what is drawn slides over
     const dx = b.x - x0, dy = b.y - y0, dz = b.z - z0; for (const q of L.bh) { q[1] += dx; q[2] += dy; q[3] += dz; } easeFrom(vis);
@@ -4361,7 +4364,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v91';
+const VERSION_TAG = 'v92';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5380,52 +5383,10 @@ const trailMeshes = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(n
 const ballSpin = new THREE.Quaternion();
 trailMeshes.forEach(m => m.material.opacity = 0);   // replaced by the ribbon streak below
 
-/* ---- 3D hit effects ----
-   Everything additive (black = invisible), so fading is just darkening the colour. Pools are fixed-size. */
-const glowTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+/* ---- light effects in the scene: ribbons here, everything small in js/spark.js and js/fx.js ---- */
 const addMat = o => new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }, o));
-const FX = { glows: [], rings: [], live: [] };
-for (let i = 0; i < 6; i++) {
-  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); g.visible = false; scene.add(g); FX.glows.push(g);
-  const r = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48), addMat({})); r.visible = false; scene.add(r); FX.rings.push(r);
-}
-// felt fuzz / chips: one Points cloud, colours fade to black
-const FUZZ_N = 120, fuzzPos = new Float32Array(FUZZ_N * 3), fuzzCol = new Float32Array(FUZZ_N * 3), fuzz = [];
-const fuzzGeo = new THREE.BufferGeometry(); fuzzGeo.setAttribute('position', new THREE.BufferAttribute(fuzzPos, 3)); fuzzGeo.setAttribute('color', new THREE.BufferAttribute(fuzzCol, 3));
-const fuzzPts = new THREE.Points(fuzzGeo, new THREE.PointsMaterial({ size: 0.045, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-fuzzPts.frustumCulled = false; scene.add(fuzzPts);
-for (let i = 0; i < FUZZ_N; i++) fuzz.push({ t: 1, life: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, c: new THREE.Color() });
-let fuzzNext = 0;
-function fxBurst(x, y, z, dir, n, spd, spread, col, life = 0.4) {
-  const c = new THREE.Color(col);
-  for (let i = 0; i < n; i++) {
-    const q = fuzz[fuzzNext]; fuzzNext = (fuzzNext + 1) % FUZZ_N;
-    const v = spd * (0.45 + Math.random() * 0.75);
-    q.x = x; q.y = y; q.z = z; q.vx = dir.x * v + randn() * spread; q.vy = dir.y * v + randn() * spread + 0.8; q.vz = dir.z * v + randn() * spread;
-    q.t = 0; q.g = -9.8; q.life = life * (0.6 + Math.random() * 0.7); q.c.copy(c).multiplyScalar(0.7 + Math.random() * 0.5);
-  }
-}
-// bought ball trails: particles shed along the ball's path
-const TR_N = 170, trPos = new Float32Array(TR_N * 3), trCol = new Float32Array(TR_N * 4), trs = [], trGeo = new THREE.BufferGeometry();
-trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3)); trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 4));
-const trPts = new THREE.Points(trGeo, new THREE.PointsMaterial({ size: 0.27, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false })); trPts.frustumCulled = false; trPts.visible = false; scene.add(trPts);
-for (let i = 0; i < TR_N; i++) trs.push({ t: 1, life: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, g: 0, c: new THREE.Color() });
-let trNext = 0, trailAcc = 0, trLive = 0; const _tc = new THREE.Color();
+const _tc = new THREE.Color();
 function trailCol(c, k = 0) { return c === 'rainbow' ? _tc.setHSL((performance.now() / 900 + k) % 1, 1, 0.6) : _tc.set(c); }
-function fxTrail(f, x, y, z, vx, vy, vz, dt) {
-  trailAcc += f.n * 1.5 * dt; trLive = 1.4; while (trailAcc >= 1) { trailAcc--; const q = trs[trNext]; trNext = (trNext + 1) % TR_N; const k = Math.random() * dt, s = f.sp;
-    q.x = x - vx * k + randn() * 0.035; q.y = y - vy * k + randn() * 0.035; q.z = z - vz * k + randn() * 0.035; q.vx = vx * 0.05 + randn() * s; q.vy = vy * 0.05 + randn() * s; q.vz = vz * 0.05 + randn() * s;
-    q.t = 0; q.g = f.g; q.life = (f.life || 0.45) * (0.6 + Math.random() * 0.8); q.c.copy(trailCol(f.p[Math.floor(Math.random() * f.p.length)], Math.random() * 0.3)); }
-}
-function updateTrail(dt) {
-  trPts.visible = trLive > 0; if (trLive <= 0) return; trLive -= dt;
-  for (let i = 0; i < TR_N; i++) {
-    const q = trs[i], j = i * 3; let a = 0;
-    if (q.t < q.life) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y = Math.max(0.02, q.y + q.vy * dt); q.z += q.vz * dt; a = Math.max(0, 1 - q.t / q.life); }
-    trPos[j] = q.x; trPos[j + 1] = a > 0 ? q.y : -9; trPos[j + 2] = q.z; trCol[i * 4] = q.c.r * 1.3; trCol[i * 4 + 1] = q.c.g * 1.3; trCol[i * 4 + 2] = q.c.b * 1.3; trCol[i * 4 + 3] = Math.min(1, a * 1.6);
-  }
-  trGeo.attributes.position.needsUpdate = true; trGeo.attributes.color.needsUpdate = true;
-}
 // ribbons: a strip of quads whose vertices are rewritten every frame (racket swoosh x2, ball streak)
 function makeRibbon(n, col) {
   const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 2 * 3), colr = new Float32Array(n * 2 * 3), idx = [];
@@ -5435,41 +5396,53 @@ function makeRibbon(n, col) {
   return { m, n, pos, colr, col: new THREE.Color(col), pts: [] };
 }
 const swoosh = [makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff'), makeRibbon(10, '#ffffff')], streak = makeRibbon(12, '#d8ef3a');
-// the hit itself: a short glow where strings meet ball, a pressure ring along the ball's new path, felt fuzz
-function fxHit(b, cls, type, big, mine) {
+/* ---- particles (js/fx.js): what happens in the match, told to them ---- */
+const pfx = createFx({ scene }), CALM = matchMedia('(prefers-reduced-motion: reduce)');
+const trOf = i => { const t = S && S.pals[i] && S.pals[i].fx; return t && t.col ? t.id : null; }, tintOf = i => trOf(i) || (S && i === S.local ? 'me' : 'op');
+// shown now, and once more if this point is replayed
+function fxEv(f) { f(); if (S && S.cfg.mode === 'ai' && !L.replay) (L.recEv || (L.recEv = [])).push(f); }
+function fxHit(b, cls, type, big, mine, p) {
   const v = V3(b.vx, b.vy, b.vz), sp = v.length(); if (sp > 1e-3) v.multiplyScalar(1 / sp); else v.set(0, 0, 1);
-  const col = cls === 'perfect' ? '#e8ff6a' : type === 'smash' ? '#ffb45a' : cls === 'poor' ? '#ffcf9a' : '#ffffff';
-  const k = (big ? 1.4 : 1) * (mine ? 1 : 0.75), pw = clamp(sp / 40, 0.4, 1.3);
-  FX.live.push({ kind: 'glow', o: FX.glows.find(g => !g.visible) || FX.glows[0], x: b.x, y: b.y, z: b.z, t: 0, T: 0.13, s: 0.55 * k, col: new THREE.Color(col) });
-  FX.live.push({ kind: 'ring', o: FX.rings.find(r => !r.visible) || FX.rings[0], x: b.x, y: b.y, z: b.z, dir: v.clone(), t: 0, T: 0.15, s: (0.26 + 0.2 * pw) * k, col: new THREE.Color(col) });
-  if (big) FX.live.push({ kind: 'ring', o: FX.rings.find(r => !r.visible && r !== FX.live[FX.live.length - 1].o) || FX.rings[1], x: b.x, y: b.y, z: b.z, dir: v.clone(), t: -0.03, T: 0.19, s: 0.5 * k, col: new THREE.Color(col) });
-  fxBurst(b.x, b.y, b.z, v, Math.round((big ? 20 : 10) * (mine ? 1 : 0.7)), 5 + 5 * pw, 1.3, '#e6ff7a', 0.38);
-  fxBurst(b.x, b.y, b.z, v.clone().multiplyScalar(-0.3), big ? 6 : 3, 2, 1.0, '#ffffff', 0.25);
+  const o = { x: b.x, y: b.y, z: b.z, d: v, sp, cls, type, sup: b.heavy > 0.3, mine, k: poseK(p), id: tintOf(p.i), tr: trOf(p.i), surf: S.cfg.surface };
+  fxEv(() => { L.fxB = o; pfx.hit(o); });
+  if (pfx.P.q > 0) return;      // the drawn ones are for when the particles are turned off
   L.impacts.push({ x: b.x, y: b.y, z: b.z, t: 0, k: (big ? 1.7 : cls === 'perfect' ? 1.3 : 0.9) * (mine ? 1 : 0.85), col: big ? '#ff7a3a' : cls === 'perfect' ? '#ffd23a' : '#dfeaff' });
   if (big || cls === 'perfect') addStars(b.x, b.y, b.z, big ? 9 : 5, big ? 1.35 : 1);
 }
-function updateFX(dt) {
-  updateTrail(dt);
-  for (const g of FX.glows) g.visible = false; for (const r of FX.rings) r.visible = false;
-  for (let i = FX.live.length - 1; i >= 0; i--) {
-    const f = FX.live[i]; f.t += dt;
-    if (f.t >= f.T) { FX.live.splice(i, 1); continue; }
-    if (f.t < 0) continue;
-    const k = f.t / f.T, o = f.o; o.visible = true; o.position.set(f.x, f.y, f.z);
-    if (f.kind === 'glow') { const s = f.s * (0.7 + 0.6 * k); o.scale.set(s, s, 1); o.material.color.copy(f.col).multiplyScalar((1 - k) * (1 - k) * 1.6); }
-    else { o.quaternion.setFromUnitVectors(_zA, f.dir); const s = f.s * (0.15 + 0.85 * (1 - (1 - k) * (1 - k))); o.scale.set(s, s, s); o.material.color.copy(f.col).multiplyScalar((1 - k) * (1 - k) * 0.55); }
-  }
-  for (let i = 0; i < FUZZ_N; i++) {
-    const q = fuzz[i];
-    if (q.t < q.life) {
-      q.t += dt; const dr = Math.exp(-2.2 * dt); q.vx *= dr; q.vy = q.vy * dr + (q.g ?? -9.8) * dt; q.vz *= dr;
-      q.x += q.vx * dt; q.y = Math.max(0.01, q.y + q.vy * dt); q.z += q.vz * dt;
-      const a = Math.max(0, 1 - q.t / q.life);
-      fuzzPos[i * 3] = q.x; fuzzPos[i * 3 + 1] = q.y; fuzzPos[i * 3 + 2] = q.z;
-      fuzzCol[i * 3] = q.c.r * a; fuzzCol[i * 3 + 1] = q.c.g * a; fuzzCol[i * 3 + 2] = q.c.b * a;
-    } else { fuzzPos[i * 3 + 1] = -9; fuzzCol[i * 3] = fuzzCol[i * 3 + 1] = fuzzCol[i * 3 + 2] = 0; }
-  }
-  fuzzGeo.attributes.position.needsUpdate = true; fuzzGeo.attributes.color.needsUpdate = true;
+function fxBounce(x, z, vx, vz, sup) { const surf = S.cfg.surface, sp = Math.hypot(vx, vz), id = sup ? tintOf(S.ball.lh) : ''; fxEv(() => pfx.bounce(surf, x, z, vx, vz, sp, sup, id)); }
+// the direction a player is moving in, and the ground it throws up
+function fxSkid(p, n, sp, back) { const dx = (p.vbx || 0) * rightSign(p), dz = (p.vbd || 0) * fwdSign(p), m = Math.hypot(dx, dz) || 1, q = back ? -1 : 1; pfx.skid(S.cfg.surface, p.x + dx / m * 0.15 * q, p.z + dz / m * 0.15 * q, dx / m * q, dz / m * q, n, sp); }
+// around a player: energy into the racket while charging, light rising when a super shot is ready, gold dust off a run of perfect hits
+function playerFx(p, P, k, fast, dt) {
+  const i = p.mi ?? p.i; if (i > 1 || !P.headW || !(dt > 0)) return; const quiet = L.paused || L.replay || show3.on || (L.bc && L.bc.t > 0), on = !quiet && p.chg && !noRk(p) && S.phase === 'inPlay', id = tintOf(p.i);
+  pfx.charge(i, P.headW, on ? chargeOf(p.chg) : -1, on && !!p.chg.sup, dt, k, id);
+  if (!quiet && !L.ended && !S.score.done && S.mom && S.mom[p.i] >= 0.5) pfx.aura(i, p.x, p.z, p.wvx || 0, p.wvz || 0, S.mom[p.i], dt, k, id);
+  if (fast && !quiet && p.i === S.local && (L.pStreak || 0) >= 2) { const a = P.rkA, b = P.rkB, o = P.fxR; if (o) { const vx = (b.x - o.x) / dt, vy = (b.y - o.y) / dt, vz = (b.z - o.z) / dt; if (Math.hypot(vx, vy, vz) > 8) pfx.glitter(a, b, vx, vy, vz, dt, k, Math.min(4, L.pStreak - 2)); } P.fxR = b.clone(); } else P.fxR = null;
+}
+function fxBall(bp, b, dt) {
+  const R = L.replay, o = R ? L.fxB || {} : null, l = L.fxP, q = dt * (R ? R.speed : 1); let vx = b.vx, vy = b.vy, vz = b.vz; if (!(q > 0)) return;
+  if (R) { vx = vy = vz = 0; if (l) { vx = (bp.x - l[0]) / q; vy = (bp.y - l[1]) / q; vz = (bp.z - l[2]) / q; if (Math.hypot(vx, vy, vz) > 90) vx = vy = vz = 0; } }
+  L.fxP = [bp.x, bp.y, bp.z]; pfx.fly({ x: bp.x, y: bp.y, z: bp.z, vx, vy, vz, sup: o ? !!o.sup : b.heavy > 0.3 && b.bounces < 2, id: o ? o.id || 'me' : tintOf(b.lh), tr: o ? o.tr : trOf(b.lh), rally: o ? 0 : S.rally }, q);
+}
+// games, sets and matches: watched here, so it is the same against the computer and on both phones online
+const fxPost = (x, z, T, id, k, w, m) => pfx.fountain(x, z, T, id, k, w, m);
+function fxPoint(w) { if (w !== S.local) return; const id = tintOf(w); for (const s of [-1, 1]) fxPost(s * (DW + 2.3), S.players[w].s * -1.5, 0.55, id, 0.85, 0); }
+function fireworks(z0, n, id, gap = 0.4) { const ids = [id, 'rainbow', 'me', 'op', 'star', 'volt', 'frost']; for (let i = 0; i < n; i++) pfx.rocket((i % 2 ? 1 : -1) * (2 + Math.random() * 14), 14 + Math.random() * 6, z0 + Math.sign(z0) * Math.random() * 6, i ? pick1(ids) : id, i * gap + Math.random() * 0.2, 1.3 + Math.random() * 0.6, () => sfx.firework()); }
+function fxWatch() {
+  const c = S.score, o = L.fxSc, n = c.games[0] + c.games[1] * 100 + c.setsWon[0] * 1e4 + c.setsWon[1] * 1e5 + (c.done ? 1e6 : 0); if (o && o.S === S && o.n === n) return;
+  const q = { S, n, g: c.games.slice(), w: c.setsWon.slice(), d: c.done }; L.fxSc = q; if (!o || o.S !== S || S.cfg.drill || L.replay) return;
+  const me = S.local, f = -S.players[me].s, id = tintOf(me), end = c.done && !o.d, set = q.w[me] > o.w[me], game = q.g[me] > o.g[me] && q.g[1 - me] === o.g[1 - me];
+  if (end ? c.winner !== me : !set && !game) return;
+  const T = end ? 2.6 : set ? 2 : 1.2; for (const s of [-1, 1]) { fxPost(s * (DW + 1.5), -f * 4.5, T, id, 1.05, 0); fxPost(s * (DW + 2.3), f * 2.5, T, id, 1.15, 0.18); fxPost(s * (DW + 1.4), f * (HL + 2.6), T, id, 1.45, 0.36); if (set || end) { pfx.cannon(s * (DW + 2.5), -f * 5, -s * 0.8, f * 0.3, 60, 0.15); pfx.cannon(s * (DW + 2.5), f * 3, -s * 0.9, -f * 0.3, 60, 0.45); } }
+  if (end) fireworks(f * (HL + 22), 7, id, 0.36);
+}
+const _fd = V3();
+function fxFrame(dt) {
+  const q = settings.fx === 'off' ? 0 : settings.fx === 'std' ? 0.5 : 1; pfx.P.q = q * [1, 1, 0.8, 0.6, 0.45][post.level || 0]; pfx.big = q === 1 && !CALM.matches; pfx.P.U.uB.value = isNight() ? 1 : 1.6;
+  const d = L.paused ? 0 : dt * (L.replay ? L.replay.speed || 1 : 1);
+  if (S && !L.paused) fxWatch();
+  if (d > 0) { camera.getWorldDirection(_fd); pfx.air(venueSurf(), isNight(), { x: -(camera.position.x + _fd.x * 9), z: camera.position.z + _fd.z * 9 }, S && S.cfg.wind ? WIND : { x: 0.3, z: 0.1 }, d); const c = show3.cupAt; if (c) pfx.shine(c.x, 1.35, c.z, 0.42, d); }
+  pfx.P.tick(d); pfx.P.send();
 }
 const _zA = V3(0, 0, 1), _camL = V3(0, 0, 0);
 // racket swoosh: the swept band between the throat and the tip of the frame over the last frames
@@ -5654,13 +5627,14 @@ function startReplay(auto) {
     ball: Object.assign({}, S.ball) };
   L.replay = auto ? { t: 0, frames: L.rec.slice(-54), saved, speed: 0.75, auto: true } : { t: 0, frames: L.rec.slice(-120), saved, speed: 0.6 };
   if (auto) S.timer = Math.max(S.timer, 3.4);
-  L.trail = [];
+  L.trail = []; L.fxB = L.fxP = null; pfx.P.clear();
 }
 function applyReplayFrame() {
   const R = L.replay, n = R.frames.length;
   const fi = Math.min(n - 1, Math.floor(R.t * 30 * R.speed));
   const f = mixFrames(R.frames[fi], R.frames[Math.min(n - 1, fi + 1)], R.t * 30 * R.speed - fi);
   const b = S.ball; b.x = f[0]; b.y = f[1]; b.z = f[2]; b.act = !!f[3]; b.dead = false;
+  for (let k = (R.k0 ?? -1) + 1; k <= fi; k++) for (const e of R.frames[k].ev || []) e(); R.k0 = fi;
   for (let i = 0; i < 2; i++) {
     const o = 4 + i * 11, p = S.players[i];
     p.x = f[o]; p.z = f[o + 1]; p.remote = true; p.rp = Object.assign(kdec(f[o + 2]), { u: f[o + 3], a: f[o + 4] }); p.toss = f[o + 5]; p.rbd = f.slice(o + 6, o + 11).concat(f.length >= 44 ? f.slice(36 + i * 4, 40 + i * 4) : []);
@@ -5683,7 +5657,7 @@ function endReplay() {
   const R = L.replay; if (!R) return;
   R.saved.players.forEach((s, i) => Object.assign(S.players[i], s, { vo: null, _cr: null }));
   Object.assign(S.ball, R.saved.ball);
-  L.replay = null; L.trail = [];
+  L.replay = null; L.trail = []; L.fxP = null; pfx.P.clear();
   S.timer = Math.max(S.timer, 1.0);
 }
 
@@ -5897,10 +5871,10 @@ function update3D(dt) {
       p.mv = p.wmv; p.vbx = p.wbx || 0; p.vbd = p.wbd || 0; p.run += dt * Math.PI * runCadence(p.mv) * clamp(p.mv / 0.6, 0, 1); }
     try {
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
-    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); p.stN = n; } }
+    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) { addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); if (S.cfg.surface !== 'hard') fxSkid(p, 2.6, 1.7, true); } p.stN = n; } }
     p.sqT = Math.max(0, (p.sqT || 0) - dt);
     const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && !p.lg.soft && p.lg.t < 0.05);
-    if (hardStop && !p.sqT && !L.paused) { p.jk = (p.jk || 0) - 0.9; addDust(p.x, p.z, 0.4); p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.skid(); else sfx.squeak(vol); }
+    if (hardStop && !p.sqT && !L.paused) { p.jk = (p.jk || 0) - 0.9; addDust(p.x, p.z, 0.4); fxSkid(p, 7, 2.4); p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.skid(); else sfx.squeak(vol); }
     const P = playerMeshes[p.mi ?? p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
@@ -5912,6 +5886,7 @@ function update3D(dt) {
     // racket trail (overlay)
     const tr = L.rtrail[p.mi ?? p.i] || (L.rtrail[p.mi] = []), ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
     if (!L.paused) updateSwoosh(p.mi ?? p.i, P, fast, dt);
+    playerFx(p, P, farK(vz), fast, dt);
     if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
     } finally { [p.x, p.z, p.mv, p.vbx, p.vbd] = g0; }
   }
@@ -5949,10 +5924,9 @@ function update3D(dt) {
     ballBlob.visible = true; const hgt = Math.max(0, bp.y); ballBlob.position.set(bp.x, 0.008, bp.z); const bs = (0.19 + hgt * 0.045) * bk; ballBlob.scale.set(bs, bs, 1); ballBlob.material.opacity = clamp(0.9 - hgt * 0.18, 0.15, 0.9);
     if (real && !b.dead) { L.trail.push([bp.x, bp.y, bp.z]); if (L.trail.length > 9) L.trail.shift(); } else if (L.trail.length) L.trail.shift();
     const col = b.w > 0.5 ? '#ffbe3c' : b.w < -0.2 ? '#96d2ff' : '#d8ef3a';
-    const tf = b.lh >= 0 && S.pals[b.lh] && S.pals[b.lh].fx; if (tf && tf.col && real && !b.dead && sp > 5) fxTrail(tf, bp.x, bp.y, bp.z, b.vx, b.vy, b.vz, dt);
+    const tf = b.lh >= 0 && S.pals[b.lh] && S.pals[b.lh].fx; if (real && !b.dead && !L.paused) fxBall(bp, b, dt); else L.fxP = null;
     updateStreak(real && !b.dead ? L.trail.concat([[bp.x, bp.y, bp.z]]) : L.trail, tf && tf.col ? '#' + trailCol(tf.col).getHexString() : col, L.replay ? 0.45 : clamp((sp - 9) / 22, 0, 1) * 0.85 * (tf ? 1.25 : 1), clamp(sp * 0.05, 0.6, 2.2) * (tf ? 1.5 : 1), tf ? 1.5 : 0);
   } else { ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; L.trail = []; }
-  updateFX(L.paused ? 0 : dt);
   // guides
   const me = S.players[S.local], b = S.ball;
   const incoming = settings.guides === '1' && !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== me.i;
@@ -6024,7 +5998,7 @@ function render(dt) {
   if (S && L.replay) { L.replay.t += dt; applyReplayFrame(); }
   update3D(dt); updateStage(dt); updateCrowd(dt);
   if (show3.on) { ballMesh.visible = ballBlob.visible = streak.m.visible = false; }
-  updateCamera(dt);
+  updateCamera(dt); fxFrame(dt);
   // test hook only (set from the console / automated checks): fixed camera in game coordinates
   if (L.devCam) { const d = L.devCam; camera.position.set(-d.pos[0], d.pos[1], d.pos[2]); camera.lookAt(-d.tgt[0], d.tgt[1], d.tgt[2]); camera.fov = d.fov || 30; camera.updateProjectionMatrix(); }
   if (!SKIP_DRAW || (L.nd = (L.nd || 0) + 1) % SKIP_DRAW === 0) post.render(scene, camera);
@@ -6057,7 +6031,7 @@ function drawFX(c, dt) {
   for (let i = L.impacts.length - 1; i >= 0; i--) {
     const f = L.impacts[i]; f.t += dt;
     if (f.t > 0.17) { L.impacts.splice(i, 1); continue; }
-    const p = proj(f.x, f.y, f.z); burst(c, p.x, p.y, Math.max(9, p.s * 0.17) * f.k, f.t / 0.17, f.x, f.col); c.globalAlpha = 1;
+    const p = proj(f.x, f.y, f.z); if (p.Z > 1.2) burst(c, p.x, p.y, Math.max(9, p.s * 0.17) * f.k, f.t / 0.17, f.x, f.col); c.globalAlpha = 1;
   }
   for (let i = L.flashes.length - 1; i >= 0; i--) {
     const f = L.flashes[i]; f.t += dt; const k = f.t / 0.28;
@@ -6077,7 +6051,7 @@ function drawFX(c, dt) {
     if (q.t >= q.life) { L.parts.splice(i, 1); continue; }
     if (L.bc && L.bc.t > 0) continue;      // a close camera would make a speck of dust fill the screen
     q.vy -= (q.dust ? 1.5 : 7) * dt; q.x += q.vx * dt; q.y = Math.max(0.01, q.y + q.vy * dt); q.z += q.vz * dt;
-    const p = proj(q.x, q.y, q.z), a = 1 - q.t / q.life;
+    const p = proj(q.x, q.y, q.z), a = 1 - q.t / q.life; if (p.Z < 1.6) continue;      // (right in front of the lens)
     if (q.dust) { const w = Math.exp(-4 * dt); q.vx *= w; q.vz *= w; puff(c, p.x, p.y, p.s * q.r * 2, q.t / q.life, q.col); continue; }
     if (q.star) { q.rot += q.vr * dt; star(c, p.x, p.y, Math.max(4.5, p.s * q.r), q.t / q.life, q.rot, q.col); continue; }
     c.globalAlpha = a * 0.9; c.fillStyle = q.col;
@@ -6500,6 +6474,7 @@ const sfx = (() => {
       o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05);
     },
     over() { if (!ok()) return; tone(220, 880, 0.25, 0.08, 'sawtooth'); tone(1760, 1760, 0.12, 0.05, 'sine', 0.22); },
+    firework() { if (!ok()) return; tone(84, 34, 0.45, 0.2); noise(0.35, 420, 0.7, 0.16); noise(0.8, 3200, 0.6, 0.035, 0.18); },
     boom() { if (!ok()) return; tone(70, 32, 0.4, 0.55); noise(0.25, 300, 0.7, 0.35); noise(0.06, 6000, 0.7, 0.3); },
     // rising hum while the shot is charged (pitch follows the charge), faded out on release
     hum(on, c = 0) {
@@ -6825,7 +6800,7 @@ function onNetMsg(m) {
     case 'lc': if (role === 'guest' && S) S.lastCall = { hitter: m.h === 1 ? 1 : 0, used: false }; break;
     case 'hawk': if (role === 'guest' && S && m.c) { L.hawk = { t: 0, c: { x: num(m.c.x), z: num(m.c.z), m: num(m.c.m) } }; if (S.lastCall) S.lastCall.used = true; } break;
     case 'pw': if (role === 'guest' && S) { S.lastW = m.w === 1 ? 1 : 0; const r = typeof m.r === 'string' ? m.r.slice(0, 10) : ''; LG.point(S.lastW, r); momOnPoint(S.lastW, r); S.phase = 'pointOver'; showWhy(S.lastW, r); planShots(S.lastW, r, num(m.x, 0)); } break;
-    case 'cel': if (role === 'guest' && S) L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; break;
+    case 'cel': if (role === 'guest' && S) { L.celebrate = { w: m.w === 1 ? 1 : 0, t: 0 }; fxPoint(L.celebrate.w); } break;
     case 'msg': if (role === 'guest' && S) showMsg(String(m.a || ''), String(m.b || ''), true); break;
     case 'say': if (role === 'guest' && S) umpire(String(m.en || ''), String(m.zh || ''), true); break;
     case 'crowd': if (role === 'guest' && S) { const v = clamp(num(m.v, 0.5), 0, 1.7); sfx.crowd(v); if (v > 0.7) spawnCrowdFlash(24); } break;
@@ -6855,7 +6830,7 @@ function enterGame() {
   else showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
   tryFullscreen(); if (WIPE) { bootHold = true; ballWipe({ from: tapAt, mid: go }); } else go();
 }
-function exitGame() { toon.clear(); show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function exitGame() { toon.clear(); pfx.P.clear(); show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
 /* ---- tournament: four knock-out rounds against the AI, harder each round, one trophy per surface ---- */
 const TOUR_EV = { hard: '硬地大師賽', clay: '紅土公開賽', grass: '草地錦標賽' }, TOUR_RD = ['首輪', '八強', '四強', '決賽'];
 const TOUR_DIFF = ['easy', 'normal', 'normal', 'hard'];
@@ -6939,7 +6914,7 @@ const drills = createDrills({ $, store, settings, scene, S: () => S, L: () => L,
 const gaunt = createGauntlet({ store });
 const gear = createGear({ $, store, busy: () => !!show3.on, printIcon, career: () => career, coins: () => career.coins(), addCoins: (n, spend) => spend ? store.set('coins', career.coins() + n) : career.addCoins(n), chime: n => sfx.chime(n), look: () => myLook,
   wear: (k, id) => { if (id === 'std' || id === 'none') delete myLook[k]; else myLook[k] = id; store.set('look', myLook); syncSegs(); }, preview: (t, tab) => { stage.wear = t; stage.focus = tab; } });
-const show3 = createShow({ scene, $, S: () => S, moves: [3, 0, 2, 1] });
+const show3 = createShow({ scene, $, S: () => S, moves: [3, 0, 2, 1], party: (x, z, s, o) => { pfx.rain(x, z, 10, 150); if (o.champ) pfx.rain(x, z, 11, 120, 3); fireworks(s * (HL + 24), o.champ ? 9 : 6, tintOf(o.w), o.champ ? 0.6 : 0.5); if (o.champ) for (const k of [-1, 1]) { fxPost(x + k * 3.4, z + s * 1.2, 6, tintOf(o.w), 0.75, 0.2, 1.7); pfx.cannon(x + k * 6, z - s * 2, -k * 0.9, s * 0.3, 40, 0.3); } } });
 // the walk-on: names, ranking or style, and the event. Not in practice; online games start at once with a camera sweep.
 function playIntro() {
   if (settings.cine === '0' || S.cfg.mode !== 'ai' || S.cfg.drill) { if (!S.cfg.drill && settings.cine !== '0') { CAM.cur.pos.set(0, 17, CAM.base.pos.z * 1.35); CAM.cur.fov = 46; } return; }
@@ -7628,7 +7603,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, updateFX }, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

@@ -32,6 +32,7 @@ export const TRAILS = {
   rainbow:{ name: '彩虹', cost: 900, col: 'rainbow', p: ['rainbow'], n: 90, g: -0.5, sp: 0.5 },
   star:  { name: '星塵', ach: 'rank1', col: '#ffe38a', p: ['#fff6d0', '#ffd257', '#b56bff'], n: 100, g: -0.6, sp: 0.8, life: 0.9 }
 };
+for (const k in TRAILS) TRAILS[k].id = k;
 export const PRINTS = { wave: { name: '海浪', cost: 200 }, check: { name: '棋盤', cost: 200 }, tiger: { name: '虎紋', cost: 350 }, flame: { name: '烈火', cost: 350 }, circuit: { name: '電路', cost: 500 }, crown: { name: '王冠', ach: 'title1' } };
 export const TITLES = { none: { name: '無', how: 0 } };
 
