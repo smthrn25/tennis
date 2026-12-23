@@ -2,16 +2,16 @@
 // The match underneath keeps ticking but nobody serves; a tap anywhere skips.
 import * as THREE from 'three';
 
-const CONF = ['#ffd257', '#ff4f7b', '#35c8f0', '#d7f23c', '#ffffff', '#a56bff'], ease = t => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createShow(G) {
   const { scene, $ } = G, el = $('#cine'), low = $('#cineLow'), big = $('#cineBig');
-  let on = null, conf = null, cup = null;
+  let on = null, cup = null;
   const text = (e, a, b, c) => { e.innerHTML = '<small></small><b></b><i></i>'; e.children[0].textContent = c || ''; e.children[1].textContent = a; e.children[2].textContent = b || ''; };
   function begin(o) { stop(true); on = Object.assign({ t: 0, n: -1 }, o); document.body.classList.add('cine'); el.className = 'on'; low.className = big.className = ''; }
   function stop(quiet) {
     if (!on) return; const o = on; on = null; document.body.classList.remove('cine'); el.className = ''; low.className = big.className = '';
-    if (conf) conf.visible = false; if (cup) cup.visible = false; if (!quiet && o.done) o.done();
+    if (cup) cup.visible = false; if (!quiet && o.done) o.done();
   }
   el.addEventListener('pointerdown', e => { e.preventDefault(); if (on && on.t > 0.2) stop(); });
 
@@ -45,9 +45,9 @@ export function createShow(G) {
       { T: o.champ ? 3.6 : 1.9, go() {}, cam: (w, u) => { const a = (0.5 - u * 0.35) * f; w.pos.set(p.x + Math.sin(a) * (7 + u * 3), 1.7 + u * 2.6, p.z + f * Math.cos(a) * (7 + u * 3)); w.tgt.set(p.x + 0.8 * f, 1.7, p.z); w.fov = 40; } }
     ] });
     if (o.champ) { trophy(); const [mc, me] = METAL[o.metal] || METAL.gold; cup.metal.color.set(mc); cup.metal.emissive.set(me); cup.position.set(p.x - 0.8 * f, 0, p.z + f * 0.35); cup.visible = true; }
-    if (o.champ || o.happy) confetti(p.x, p.z);
+    if (o.champ || o.happy) G.party(p.x, p.z, p.s, o);
   }
-  const METAL = { gold: ['#f2c14a', '#7a4a00'], silver: ['#dfe6ee', '#3a4450'], bronze: ['#c9793a', '#4a1e00'] }, camP = new THREE.Vector3(), ZERO = new THREE.Vector3(0, 0, 0);
+  const METAL = { gold: ['#f2c14a', '#7a4a00'], silver: ['#dfe6ee', '#3a4450'], bronze: ['#c9793a', '#4a1e00'] };
   function trophy() {
     if (cup) return; cup = new THREE.Group(); const L = (pts, m) => { const q = new THREE.Mesh(new THREE.LatheGeometry(pts.map(a => new THREE.Vector2(...a)), 36), m); q.castShadow = true; cup.add(q); return q; };
     const gold = new THREE.MeshStandardMaterial({ color: '#f2c14a', metalness: 0.75, roughness: 0.22, emissive: '#7a4a00', emissiveIntensity: 0.35, side: THREE.DoubleSide }), base = new THREE.MeshStandardMaterial({ color: '#1c2440', roughness: 0.4 }), trim = new THREE.MeshStandardMaterial({ color: '#d7f23c', roughness: 0.4, emissive: '#6d7d10', emissiveIntensity: 0.5 });
@@ -56,20 +56,14 @@ export function createShow(G) {
     for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 24, Math.PI * 1.25), gold); h.position.set(s * 0.17, 1.31, 0); h.rotation.z = s > 0 ? -1.9 : 1.9 - Math.PI * 0.25; cup.add(h); }
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 14), new THREE.MeshStandardMaterial({ color: '#d7f23c', roughness: 0.8, emissive: '#5a6a10', emissiveIntensity: 0.5 })); b.position.y = 1.47; cup.add(b); cup.metal = gold; scene.add(cup);
   }
-  const N = 150, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), bits = [];
-  function confetti(x, z) {
-    if (!conf) { conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.055, 0.085), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N); conf.frustumCulled = false; const c = new THREE.Color(); for (let i = 0; i < N; i++) { conf.setColorAt(i, c.set(CONF[i % CONF.length])); bits.push({}); } scene.add(conf); }
-    for (const b of bits) Object.assign(b, { x: x + (Math.random() - 0.5) * 9, y: 3 + Math.random() * 7, z: z + (Math.random() - 0.5) * 9, v: 1 + Math.random() * 0.9, a: Math.random() * 6, s: 2 + Math.random() * 5 }); conf.visible = true;
-  }
   return {
-    get on() { return on; }, intro, outro, stop,
+    get on() { return on; }, get cupAt() { return on && cup && cup.visible ? cup.position : null; }, intro, outro, stop,
     tick(dt) {
       if (!on) return; if (!G.S()) { stop(true); return; } on.t += dt; if (on.tick) on.tick(dt);
-      if (conf && conf.visible) { for (let i = 0; i < N; i++) { const b = bits[i]; b.y -= b.v * dt; if (b.y < 0.02) b.y = 0.02; else { b.a += b.s * dt; b.x += Math.sin(b.a * 0.7) * dt * 0.5; } M.compose(P.set(b.x, b.y, b.z), Q.setFromEuler(E.set(b.y > 0.03 ? b.a : -1.57, b.a * 0.6, b.a * 0.3)), P.distanceToSquared(camP) < 4 ? ZERO : ONE); conf.setMatrixAt(i, M); } conf.instanceMatrix.needsUpdate = true; }
       let t = on.t, i = 0; while (i < on.shots.length && t >= on.shots[i].T) t -= on.shots[i++].T;
       if (i >= on.shots.length) { stop(); return; }
       if (i !== on.n) { on.n = i; on.shots[i].go(); } on.u = clamp(t / on.shots[i].T, 0, 1);
     },
-    cam(w) { if (on && on.n >= 0) { on.shots[on.n].cam(w, on.u || 0); camP.copy(w.pos); } }
+    cam(w) { if (on && on.n >= 0) on.shots[on.n].cam(w, on.u || 0); }
   };
 }
