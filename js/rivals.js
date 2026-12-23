@@ -105,6 +105,11 @@ export const MOVES = {
   vera:  { rdy: [0, 0.05, 0.03, 0.01, 0, 0.2], sway: [0.03, 2.4], tb: 'low', fh: 'over', bh: 'level', sv: 'pin', bnc: [0.7, 2], cel: 2 },
   zed:   { rdy: [0.01, 0.02, 0.02, 0.04], sway: [0.06, 5.2], tb: 'loop', fh: 'low', bh: 'high', sv: 'plat', svc: 0.06, bnc: [0.5, 3], cel: 2 }
 };
+// the look on their faces while nothing happens: smile 0..1.2, frown 0..1, effort (clenched teeth) 0..1, lid: how far the eyes are half shut
+export const FACES = {
+  pip: { smile: 1.05 }, bo: { frown: 0.45 }, mei: { smile: 0.5 }, rico: { frown: 1, effort: 0.45 }, ines: { smile: 0.4, frown: 0.2 }, otto: { frown: 0.1, lid: 0.16 }, suki: { smile: 1.2 }, dario: { smile: 0.62 },
+  greta: { frown: 0.3, lid: 0.12 }, kaz: { smile: 0.8, frown: 0.3 }, nadia: { frown: 0.6, lid: 0.08 }, silas: { smile: 0.45, lid: 0.1 }, juno: { frown: 0.4, lid: 0.2 }, leon: { frown: 0.95 }, vera: { smile: 0.36, lid: 0.22 }, zed: { smile: 0.3, frown: 0.42, lid: 0.14 }, coach: { smile: 0.75 }
+};
 export const rivalById = Object.fromEntries(RIVALS.map(r => [r.id, r]));
 
 /* ---- strength: a level 0..1.25 on the scale easy (0) - normal (0.5) - hard (1), and a little beyond ---- */
