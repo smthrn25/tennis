@@ -135,6 +135,18 @@ function peopleMat(geoD) {
   m.customProgramCacheKey = () => 'people'; return m;
 }
 const SKINS = ['#f1c9a5', '#e0a880', '#c58a62', '#8a5a3c', '#f0bf9a'], HAIRS = ['#1a1410', '#2b1d14', '#4a3020', '#7a4a26', '#c9a35b', '#8f8f94', '#a33b20'];
+// the same figure with a white cap on (it turns with the head)
+function capped(type) {
+  const src = PEOPLE[type], key = type + '+cap'; if (!src || PEOPLE[key]) return PEOPLE[key] ? key : type;
+  const P = src.attributes.position, A = src.attributes.aPart, u = src.userData; let top = -9, x0 = 9, x1 = -9, z0 = 9, z1 = -9;
+  for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+  for (let i = 0; i < P.count; i++) if (P.getY(i) > top - 0.13) { x0 = Math.min(x0, P.getX(i)); x1 = Math.max(x1, P.getX(i)); z0 = Math.min(z0, P.getZ(i)); z1 = Math.max(z1, P.getZ(i)); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rx = (x1 - x0) / 2 + 0.012, rz = (z1 - z0) / 2 + 0.012, crown = new THREE.SphereGeometry(1, 12, 5, 0, TAU, 0, Math.PI * 0.5).scale(rx, 0.125, rz).translate(cx, top - 0.108, cz), brim = new THREE.CylinderGeometry(1, 1, 0.012, 12, 1, false, -Math.PI / 2, Math.PI).scale(rx * 0.86, 1, 0.105).rotateX(0.16).translate(cx, top - 0.112, cz + rz * 0.86);
+  const g = new THREE.BufferGeometry(), D = { position: [], normal: [], aUp: [], aPart: [] }, ix = Array.from(src.index.array);
+  for (const k in D) for (const v of src.attributes[k].array) D[k].push(v);
+  for (const q of [crown, brim]) { const n0 = D.position.length / 3, a = q.attributes.position, b = q.attributes.normal; for (let i = 0; i < a.count; i++) { D.position.push(a.getX(i), a.getY(i), a.getZ(i)); D.aUp.push(a.getX(i), a.getY(i), a.getZ(i)); D.normal.push(b.getX(i), b.getY(i), b.getZ(i)); D.aPart.push(6, 1); } for (const i of q.index.array) ix.push(n0 + i); q.dispose(); }
+  for (const k in D) g.setAttribute(k, new THREE.Float32BufferAttribute(D[k], k === 'aPart' ? 2 : 3)); g.setIndex(ix); g.userData = u; PEOPLE[key] = g; return key;
+}
 // list: [x, y, z, rotY, {shirt, pants, k}]
 function people(type, list, cheer = true) {
   const src = PEOPLE[type]; if (!src || !list.length) return null; const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'aUp', 'aPart']) g.setAttribute(k, src.attributes[k]); g.setIndex(src.index);
@@ -245,7 +257,14 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
   const ppl = (t, l, par, ch) => { const m = people(t, l, ch); if (m) { m.castShadow = false; (par || group).add(m); } return m; };
   ppl('ump', [[ux - 0.02, 2.24, 0, Math.PI / 2, Object.assign({}, off, { s: 1, hair: '#5a5a60', k: 1 })]], group, false);
   ppl('coach', [[-(DW + 2.55), 0.62, 2.55, Math.PI / 2, { shirt: v.accent, s: 1 }], [-(DW + 2.55), 0.62, -2.55, Math.PI / 2, { shirt: '#ffffff', s: 1 }]], group, true);
-  ppl('kid', [[DW + 1.15, 0, 0.65, -Math.PI / 2, kidC], [-(DW + 1.15), 0, -0.95, Math.PI / 2, kidC]], group, false);
+  // the two at the net run for a racket that has been thrown (js/kid.js): while one is away its place is empty
+  const KH = [[1, DW + 1.15, 0.65, -Math.PI / 2, Object.assign({}, kidC, { skin: '#f1c9a5', hair: '#2b1d14' })], [-1, -(DW + 1.15), -0.95, Math.PI / 2, Object.assign({}, kidC, { skin: '#c58a62', hair: '#1a1410' })]], kidM = ppl(capped('kid'), KH.map(([, x, z, h, c]) => [x, 0, z, h, c]), group, false), kids = {};
+  KH.forEach(([s2, x, z, h, look], i) => {
+    const m0 = new THREE.Matrix4(), no = new THREE.Matrix4().makeScale(0, 0, 0), bx = x + s2 * 0.62, bz = z + s2 * 0.42; let on = true; if (kidM) kidM.getMatrixAt(i, m0);
+    kids[s2] = { x, z, h, look, bag: { x: bx, z: bz }, show(v) { if (v === on || !kidM) return; on = v; kidM.setMatrixAt(i, v ? m0 : no); kidM.instanceMatrix.needsUpdate = true; } };
+    // a bag with spare rackets beside it
+    deco.L.add(new THREE.CapsuleGeometry(0.16, 0.5, 3, 8), v.accent, { p: [bx, 0.15, bz], r: [Math.PI / 2, 0, 0.12], b: 0.6 }); deco.L.add(box(0.05, 0.03, 0.5), '#ffffff', { p: [bx, 0.31, bz], r: [0, 0.12, 0] });
+  });
   for (const s2 of [-1, 1]) { const par = ends[s2 > 0 ? 1 : 0], ry = s2 > 0 ? Math.PI : 0, z = s2 * (ZB - 0.95); ppl('kid2', [[DW + 2.6, 0, z, ry, kidC], [-(DW + 2.6), 0, z, ry, kidC]], par, false); ppl('judge', [[-SWL(DW), 0, z, ry, off], [SWL(DW), 0, z, ry, off], [0.9, 0, z, ry, off]], par, false); ppl('photo', [[DW + 5.4, 0, z, ry - 0.5 * s2, { shirt: '#3a3f55', s: 1 }], [DW + 6.6, 0, z, ry - 0.5 * s2, { shirt: '#6a5a48', s: 1 }], [-(DW + 6.0), 0, z, ry + 0.5 * s2, { shirt: '#3a3f55', s: 1 }]], par, false);
     for (const [x, d] of [[DW + 5.4, -0.5], [DW + 6.6, -0.5], [-(DW + 6.0), 0.5]]) { const B = eb[s2 > 0 ? 1 : 0], m = new THREE.Matrix4().makeRotationY(ry + d * s2).setPosition(x, 0, z); B.L.add(box(0.2, 0.16, 0.14), '#1a1c24', { p: [0, 1.24, 0.34], m }); B.L.add(cyl(0.06, 0.075, 0.34, 9), '#d9dce6', { p: [0, 1.24, 0.56], r: [Math.PI / 2, 0, 0], m }); } }
 
@@ -297,7 +316,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
   if (main.L.p.length) group.add(main.L.mesh(lit)); if (main.E.p.length) group.add(main.E.mesh(glowM)); const dm = deco.L.mesh(lit); dm.castShadow = true; dm.receiveShadow = true; group.add(dm);
   if (far.p.length) group.add(far.mesh(farM)); if (farE.p.length) group.add(farE.mesh(glowM));
   let T = 0;
-  return { group, ends, k, v, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); },
+  return { group, ends, k, v, kids, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); },
     dispose() { const tx = new Set(); group.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
 }
 let HALO = null;
