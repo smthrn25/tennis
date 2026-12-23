@@ -9,8 +9,16 @@ const arr = f => Array.from({ length: NS }, f);
 export const U = {
   uHouse: { value: 1 }, uPool: { value: 0 }, uSP: { value: arr(() => V(0, 30, 0)) }, uSD: { value: arr(() => V(0, -1, 0)) }, uSC: { value: arr(() => V(0, 0, 0)) },
   uMir: { value: null }, uMirD: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirK: { value: V(0, 0, 0) }, uT: { value: 0 },
-  uEv: { value: new THREE.Vector4(0, 0, 0, 0) }, uEA: { value: C('#d8ef3a') }, uEB: { value: C('#ffffff') }, uEvT: { value: null }
+  uEv: { value: new THREE.Vector4(0, 0, 0, 0) }, uEA: { value: C('#d8ef3a') }, uEB: { value: C('#ffffff') }, uEvT: { value: null }, uEvN: { value: 3 },
+  // what happens on the court (js/paint.js), in the game's own x and z. uWv: where the wave of colour starts, how far its front and its tail have come (m); uWvK: how strong on the floor, in the stands, at its edge, and the time of the boxes (-1: none)
+  uWv: { value: new THREE.Vector4(0, 0, 0, -2) }, uWvK: { value: new THREE.Vector4(0, 0, 0, -1) }, uWvC: { value: C('#e3f73c') }, uWvD: { value: C('#0e1f66') },
+  // light along the lines: from where, how far it is, how bright. The word on the ground: its sheet; its middle and half its size; the side it is read from, how far the can has come, if there is one, how many letters. uNz: what makes paint look like paint
+  uLp: { value: new THREE.Vector4(0, 0, 0, 0) }, uWdT: { value: null }, uWdP: { value: new THREE.Vector4(0, 0, 1, 1) }, uWdK: { value: new THREE.Vector4(-1, 0, 0, 0) }, uWdC: { value: C('#0e1f66') }, uNz: { value: null }
 };
+const WAVE = `uniform vec4 uWv, uWvK; uniform vec3 uWvC, uWvD;
+      float wave(vec2 p) { float d = distance(p, uWv.xy); return (1.0 - smoothstep(uWv.z - 0.5, uWv.z, d)) * smoothstep(uWv.w - 0.5, uWv.w, d); }
+      float waveRim(vec2 p) { float d = distance(p, uWv.xy), a = max(uWv.z - d, 0.0) * 0.55 + step(uWv.z, d) * 40.0, b = max(d - uWv.w, 0.0) * 0.8 + step(d, uWv.w) * 40.0; return exp(-a) + 0.7 * exp(-b) * step(0.0, uWv.w); }
+`;
 export const MIRROR = 1;      // the layer of everything that is seen in the floor
 
 /* ---------------- materials ---------------- */
@@ -22,17 +30,33 @@ function patch(m, key, f) {
 // anything standing round the court: lit by what spills over from it, less and less with the distance, and by the spots
 export function inStand(m) {
   return patch(m, '|stand', sh => { sh.vertexShader = VW(sh.vertexShader);
-    sh.fragmentShader = `varying vec3 vWp; uniform float uHouse; uniform vec3 uSP[${NS}], uSD[${NS}], uSC[${NS}];
+    sh.fragmentShader = WAVE + `varying vec3 vWp; uniform float uHouse; uniform vec3 uSP[${NS}], uSD[${NS}], uSC[${NS}];
       float house(vec3 p) { vec2 d = max(abs(p.xz) - vec2(12.6, 17.8), 0.0); return mix(uHouse, 1.0, exp(-dot(d, d) * 0.035 - max(p.y - 1.4, 0.0) * 0.16)); }
       vec3 spots(vec3 p) { vec3 c = vec3(0.0); for (int i = 0; i < ${NS}; i++) { vec3 v = p - uSP[i]; float z = dot(v, uSD[i]), r = length(v - uSD[i] * z), R = 0.7 + z * 0.15; c += uSC[i] * (1.0 - smoothstep(R * 0.25, R, r)) * step(0.0, z); } return c; }
-      ` + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * house(vWp) + diffuseColor.rgb * spots(vWp);\n#include <opaque_fragment>'); });
+      ` + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * house(vWp) + diffuseColor.rgb * spots(vWp);\nif (uWvK.y > 0.0) { vec2 wp = vec2(-vWp.x, vWp.z); outgoingLight += (0.10 + diffuseColor.rgb) * uWvC * uWvK.y * (0.45 * wave(wp) + 1.1 * waveRim(wp)); }\n#include <opaque_fragment>'); });
 }
 // the floor: brightest where the match is, and polished if there is a mirror picture for it. grain: glsl, 0..1
 export function onFloor(m, grain = '0.5') {
   return patch(m, '|floor', sh => { sh.vertexShader = VW(sh.vertexShader);
-    sh.fragmentShader = `varying vec3 vWp; uniform float uPool; uniform sampler2D uMir, uMirD; uniform mat4 uMirM; uniform vec3 uMirK;
+    sh.fragmentShader = WAVE + `varying vec3 vWp; uniform float uPool; uniform sampler2D uMir, uMirD, uWdT, uNz; uniform mat4 uMirM; uniform vec3 uMirK, uWdC; uniform vec4 uLp, uWdP, uWdK; float gLn = 0.0, gWet = 0.0;      // (gLn: how much of a white line is here, set by the court; gWet: fresh paint)
       ` + sh.fragmentShader.replace('#include <opaque_fragment>', `{ vec2 pd = max(abs(vWp.xz) - vec2(4.6, 10.4), 0.0); outgoingLight *= 1.0 - uPool * smoothstep(0.0, 10.5, length(pd));
-        if (uMirK.y > 0.0) { vec4 q = uMirM * vec4(vWp, 1.0); vec2 u = q.xy / q.w; float g = ${grain} - 0.5, c = normalize(cameraPosition - vWp).y, f = uMirK.x + uMirK.y * pow(1.0 - c, 3.0); u += g * vec2(0.008, 0.022);
+        vec2 gp = vec2(-vWp.x, vWp.z);
+        if (uLp.w > 0.0) { float a = (distance(gp, uLp.xy) - uLp.z) * 0.62; outgoingLight += gLn * vec3(1.0, 1.0, 0.72) * uLp.w * exp(-a * a) * 2.4; }
+        if (uWvK.x > 0.0) { float dl = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), lit = clamp(dot(outgoingLight, vec3(0.3, 0.6, 0.1)) / max(dl, 0.02) * 1.5, 0.0, 1.0), inC = step(abs(gp.x), 5.485) * step(abs(gp.y), 11.885), tz = uWvK.w; vec4 n1 = texture2D(uNz, gp * vec2(0.36, 0.16)), n2 = texture2D(uNz, gp * vec2(0.075, 0.045) + 0.37);      // (longer than wide: from where one looks, a drop is round)
+          // the colour comes as a splash and goes as one: lobes, a ragged edge, drops thrown ahead of it
+          float d = distance(gp, uWv.xy), j = (n2.b - 0.5) * min(3.2, 0.4 + uWv.z * 0.22) + (n1.g - 0.5) * 0.7, e1 = uWv.z - d + j, e2 = d - uWv.w + j; vec2 fl = clamp(1.0 + vec2(e1, e2) / 1.8, 0.0, 1.0), kk = max(smoothstep(-0.04, 0.08, vec2(e1, e2)), smoothstep(0.0, 0.05, n1.r - 1.0 + 0.42 * fl * fl));
+          float k = kk.x * kk.y * uWvK.x * (1.0 - 0.7 * smoothstep(0.965, 0.985, n1.r)); vec3 f = mix(uWvD, uWvC, inC);      // (a few grains stay bare)
+          if (tz >= 0.0 && tz < 1.2 && inC > 0.5) { vec2 b = vec2(step(-4.115, gp.x) + step(0.0, gp.x) + step(4.115, gp.x), step(-6.4, gp.y) + step(0.0, gp.y) + step(6.4, gp.y)); float r = uWdK.x < 0.0 ? b.y : 3.0 - b.y, on = tz - r * 0.11 - b.x * 0.05; k *= step(0.0, on); f = mix(mix(f, uWvD, mod(b.x + b.y, 2.0) * (1.0 - smoothstep(0.34, 0.46, tz - r * 0.05))), vec3(1.5), 1.0 - smoothstep(0.0, 0.12, on)); }      // (box by box)
+          f = mix(f * (0.90 + 0.12 * n2.a + 0.12 * (n1.g - 0.5) + 0.06 * n2.b), vec3(1.0), gLn);
+          if (uWdK.z > 0.0) { vec2 q = (gp - uWdP.xy) / uWdP.zw * -uWdK.x * 0.5 + 0.5; vec3 w = texture2D(uWdT, q).rgb * step(max(abs(q.x - 0.5), abs(q.y - 0.5)), 0.5);
+            // the can goes over every letter in four strokes, there and back; the first drops, then more and more until it covers
+            float N = uWdK.w, lx = q.x * N + (n2.g - 0.5) * 0.16, li = clamp(floor(lx), 0.0, N - 1.0), y = (1.0 - q.y) * 4.0 + (n1.g - 0.5) * 0.3 + (n2.g - 0.5) * 0.5, r = clamp(floor(y), 0.0, 3.0), x = clamp(lx - li, 0.0, 1.0), go = clamp((uWdK.y - (li + (r + mix(x, 1.0 - x, mod(r, 2.0))) * 0.25) / N) * N * 2.6, 0.0, 1.0);
+            // the letter covers, its edge is eaten by single drops; round it hangs what the wind took: drops, fewer and fewer, and a breath of colour. Where two strokes meet the paint is thinner
+            float near = smoothstep(15.0, 5.0, distance(vWp, cameraPosition)), gr = mix(n1.r, texture2D(uNz, gp * vec2(1.02, 0.60) + 0.13).r, near), core = smoothstep(0.34, 0.66, w.g + (gr - 0.5) * 0.36), hz = smoothstep(0.0, 0.5, w.b) * (1.0 - 0.6 * smoothstep(0.52, 0.86, w.b)), band = smoothstep(0.18, 0.5, abs(fract((1.0 - q.y) * 4.0 + (n2.g - 0.5) * 0.14) - 0.5));
+            float ink = max(core, max(0.9 * smoothstep(gr - 0.06, gr + 0.12, hz * 0.60), 0.44 * hz)) * smoothstep(gr * 0.72, gr * 0.72 + 0.28, go) * (1.0 - core * (0.085 * band + 0.05 * n2.a)); gWet = ink * (1.0 - smoothstep(1.0, 2.2, uWdK.z));
+            f = mix(f, uWdC * (0.86 + 0.30 * n2.b + 0.22 * (n1.g - 0.5)), ink * 0.97); }
+          outgoingLight = mix(outgoingLight, f * (0.35 + 0.60 * lit), k) + (0.25 + gLn) * uWvC * (exp(-max(e1, 0.0) * 0.6) * kk.x + 0.7 * exp(-max(e2, 0.0) * 0.9) * kk.y * step(0.0, uWv.w)) * uWvK.z; }
+        if (uMirK.y > 0.0) { vec4 q = uMirM * vec4(vWp, 1.0); vec2 u = q.xy / q.w; float g = ${grain} - 0.5, c = normalize(cameraPosition - vWp).y, f = (uMirK.x + uMirK.y * pow(1.0 - c, 3.0)) * (1.0 + 1.6 * gWet); u += g * vec2(0.008, 0.022);
           // the further a thing is from the floor, the softer its reflection: 0.3 and 700 are the camera's near and far
           vec3 rd = normalize(vWp - cameraPosition), ra = max(abs(rd), 1e-4); float wall = min((15.0 - vWp.x * sign(rd.x)) / ra.x, (${(18.885).toFixed(3)} - vWp.z * sign(rd.z)) / ra.z);      // (as far as the boards at most: that changes smoothly over the floor)
           float dz = texture2D(uMirD, u).r, far = min(210.0 / (700.0 - dz * 699.7) - q.w, wall), lod = clamp(log2(1.0 + max(far, 0.0) * 1.1) * 1.25, 0.3, 5.6), o = 0.0022 * exp2(lod * 0.72);
@@ -41,13 +65,17 @@ export function onFloor(m, grain = '0.5') {
       #include <opaque_fragment>`); });
 }
 // an LED board, len x h metres: its picture, and over it whatever is announced
-export function led(m, len, h, flip) {
-  return patch(m, '|led' + (flip ? 1 : 0), sh => { sh.uniforms.uLen = { value: len / h };
+export function led(m, len, h, flip, cat) {
+  return patch(m, '|led' + (flip ? 1 : 0) + (cat ? 'c' : ''), sh => { sh.uniforms.uLen = { value: len / h };
     sh.vertexShader = 'varying vec2 vB; uniform float uLen;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = vec2((1.0 - uv.x) * uLen, uv.y);');
-    sh.fragmentShader = 'varying vec2 vB; uniform float uLen, uT; uniform vec4 uEv; uniform vec3 uEA, uEB; uniform sampler2D uEvT;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = 'varying vec2 vB; uniform float uLen, uT; uniform vec4 uEv; uniform vec3 uEA, uEB, uWvD; uniform sampler2D uEvT; uniform float uEvN;\n' + sh.fragmentShader.replace('#include <map_fragment>', cat ? `#include <map_fragment>
       { vec3 b = diffuseColor.rgb;
         if (uEv.x > 0.0) { float t = uEv.z, m = abs(vB.x - uLen * 0.5), w = smoothstep(0.0, 1.2, t * 46.0 - m) * uEv.x, ch = fract(vB.x * 0.16 - t * uEv.y - abs(vB.y - 0.5) * 0.30), st = smoothstep(0.50, 0.53, ch) * (1.0 - smoothstep(0.80, 0.83, ch));
           float wd = texture2D(uEvT, vec2(vB.x / 16.0 - t * 0.05, vB.y)).r, edge = smoothstep(1.6, 0.0, abs(t * 46.0 - m)) * step(t, 1.2); vec3 e = mix(mix(uEA * 0.07, uEA * 0.62, st) * (0.75 + 0.25 * sin(t * uEv.w)), uEB * 1.35, wd) + edge * vec3(1.6); b = mix(b, e, w); }
+        vec2 g = abs(fract(vB * 36.0) - 0.5); float far = smoothstep(0.22, 0.75, fwidth(vB.y * 36.0)); diffuseColor.rgb = b * mix(1.55 * (1.0 - smoothstep(0.26, 0.46, max(g.x, g.y))), 1.0, far); }` : `#include <map_fragment>
+      { vec3 b = diffuseColor.rgb;      // (two flat colours by turns, a white line between them, the word in each in the colour of the other)
+        if (uEv.x > 0.0) { float t = uEv.z, m = abs(vB.x - uLen * 0.5), w = smoothstep(0.0, 0.3, t * 46.0 - m) * uEv.x, u = vB.x / 16.0 - t * 0.022 * uEv.y, n = u * uEvN, od = step(0.5, fract(n * 0.5)), ln = 1.0 - smoothstep(0.0, 0.012, min(fract(n), 1.0 - fract(n)) - 0.006);
+          float wd = texture2D(uEvT, vec2(u, vB.y)).r, fl = smoothstep(2.4, 0.0, abs(t * 46.0 - m)) * step(t, 1.2) + (1.0 - smoothstep(0.0, 0.16, fract(t * uEv.w * 0.16))) * 0.35 * step(t, 1.4); vec3 A = uEA * 0.95, D = uWvD * 0.9, e = mix(mix(A, D, od), mix(D, A, od), wd); e = mix(e, vec3(1.05), ln) + fl * vec3(1.3); b = mix(b, e, w); }
         vec2 g = abs(fract(vB * 36.0) - 0.5); float far = smoothstep(0.22, 0.75, fwidth(vB.y * 36.0)); diffuseColor.rgb = b * mix(1.55 * (1.0 - smoothstep(0.26, 0.46, max(g.x, g.y))), 1.0, far); }`); });
 }
 
@@ -72,7 +100,7 @@ const LOOK = {      // colours of the moving lights, how dark the stands are, ho
   grass: { c: ['#fff0c8', '#8fe0a0', '#9fd0ff'], house: 0.24, pool: 0.66, mir: [0, 0] }
 };
 const EV_ME = '#d8ef3a', EV_OP = '#ff3b5c';
-export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
+export function createStage({ surf, night, group, crowd, XS, ZB, H, back, cat }) {
   const K = LOOK[surf] || LOOK.hard, sp = K.c.map(C), S = { t: 0, live: 0, hot: 0, hotC: null, ev: null, ten: 0, house: 1, beam: 0, ph: 0, show: 0 }, tmp = V(0, 0, 0), up = V(0, 1, 0), at = V(0, 0, 0), aw = V(0, 0, 0), white = C('#ffffff'), big = V(2.3, 44, 2.3), m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), col = new THREE.Color(), own = [];
   // heads on the roofs: [x, y, z, way it looks (turn), phase, colour]
   const heads = []; for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) heads.push([s * (XS + back - 0.6), H + 3.3, (i - 1.5) * 8.4, s * Math.PI / 2, i * 1.7 + s, i % 3]); for (const x of [-12.2, -8, 8, 12.2]) heads.push([x, H + 1.5, s * (ZB + back), s > 0 ? 0 : Math.PI, x * 0.37 + s, (Math.abs(x) > 10 ? 0 : 1)]); }
@@ -96,12 +124,12 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
   }
   // what the boards say
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; own.push(tx); let said = null;
-  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = '900 italic 46px Duel,"Arial Black","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); tx.needsUpdate = true; }
+  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = (cat ? '900 italic 46px ' : '900 46px Paint,') + 'Duel,"Arial Black","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; U.uEvN.value = n; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); tx.needsUpdate = true; }
   U.uEvT.value = tx; U.uEv.value.set(0, 0, 0, 0); U.uPool.value = night ? K.pool : surf === 'hard' ? 0.16 : 0.10; U.uHouse.value = S.house = night ? K.house : 0.80; for (const c of U.uSC.value) c.set(0, 0, 0); U.uMirK.value.set(K.mir[0] * (night ? 1 : 0.45), K.mir[1] * (night ? 1 : 0.42), 0);
   const O = {
     K, S, mirror: K.mir[1] > 0,
     // k: how big (1 a winner .. 3 the match), me: is it good for the player looking, word: what the boards write
-    cue(k, me, word, T = 1.9 + k * 0.7, color) { S.hot = Math.max(S.hot, Math.min(1.6, 0.7 + k * 0.3)); S.hotT = T; S.hotC = C(color || (me ? EV_ME : EV_OP)); S.ev = { t: 0, T, w: word, c: S.hotC, sp: 1.5 + k * 0.4, pu: 14 }; say(word); },
+    cue(k, me, word, T = 1.9 + k * 0.7, color, wait = 0) { S.hot = Math.max(S.hot, Math.min(1.6, 0.7 + k * 0.3)); S.hotT = T; S.hotC = C(color || (me ? EV_ME : EV_OP)); S.ev = { t: -wait, T, w: word, c: S.hotC, sp: 1.5 + k * 0.4, pu: 14 }; say(word); },
     // 0 .. 1; word and colour for the boards while it lasts
     tension(v, me, word) { if (v && !(S.ten > 0)) { S.tc = C(me ? EV_ME : EV_OP); S.tw = word; S.tt = 0; } S.ten = v; },
     // the walk-on and the winner's moment: the full show
@@ -112,7 +140,7 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back }) {
       if (!(dt > 0)) return; const d = Math.min(dt, 0.05); S.t += d; U.uT.value = (U.uT.value + d) % 1000; const L = (a, b, k) => a + (b - a) * (1 - Math.exp(-k * d));
       if (S.hotT > 0) S.hotT -= d; else S.hot = L(S.hot, 0, 2.2); S.live = L(S.live, live ? 1 : 0, live ? 5 : 2); const hot = Math.max(S.hot, S.show), calm = S.live * (1 - 0.6 * Math.min(1, S.hot));
       // boards
-      const e = S.ev, E = U.uEv.value; if (e) { e.t += d; if (e.t > e.T) S.ev = null; E.set(cl((e.T - e.t) / 0.35), e.sp, e.t, e.pu); U.uEA.value.copy(e.c); } else if (S.ten > 0) { if (said !== S.tw) say(S.tw); S.tt += d; E.set(L(E.x, 0.9, 6), 0.35, S.tt + 1.2, 5.2); U.uEA.value.copy(S.tc); } else E.x = L(E.x, 0, 8) < 0.01 ? 0 : L(E.x, 0, 8);
+      const e = S.ev, E = U.uEv.value; if (e) { e.t += d; if (e.t > e.T) S.ev = null; E.set(e.t < 0 ? 0 : cl((e.T - e.t) / 0.35), e.sp, e.t, e.pu); U.uEA.value.copy(e.c); } else if (S.ten > 0) { if (said !== S.tw) say(S.tw); S.tt += d; E.set(L(E.x, 0.9, 6), 0.35, S.tt + 1.2, 5.2); U.uEA.value.copy(S.tc); } else E.x = L(E.x, 0, 8) < 0.01 ? 0 : L(E.x, 0, 8);
       if (!night) return;
       S.house = L(S.house, K.house * (1 - 0.45 * S.ten) * (1 - 0.25 * Math.min(1, hot)) * (1 - 0.5 * (S.ak || 0)), 2.5); U.uHouse.value = S.house;
       // spots over the stands

@@ -1,11 +1,14 @@
-duel.woff2 (letters and figures) is made from Saira:
-Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+duel.woff2 (letters and figures) is made from Archivo:
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 
 duel-tc.woff2 (Chinese) is made from Noto Sans TC:
 (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
-Both are modified versions: one weight only, only the characters used in this game, the Chinese leaned by 12 degrees,
-and renamed to "Duel" and "Duel Han" (see tools/fonts.py). They stay under the same licence:
+paint.woff2 (what is painted on the court) and the letters of the title inside index.html are made from Dela Gothic One:
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+
+All are modified versions: one weight only, only the characters used in this game, and renamed to "Duel", "Duel Han" and
+"Duel Paint" (see tools/fonts.py). They stay under the same licence:
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

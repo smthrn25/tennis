@@ -49,7 +49,7 @@ export class Foley {
   ok() { const o = this.out(0.35); this.sub(o, 230, 96, 0.17, 0.13, { gl: 0.05 }); this.ns(o, 2600, 1200, 0.9, 0.05, 0.3); this.metal(o, 740, 0.32, 0.04); this.metal(o, 1109, 0.42, 0.036, { t: 0.055 }); this.ns(o, 6500, 9500, 0.7, 0.2, 0.03, { t: 0.05, a: 0.04 }); }
   back() { const o = this.out(0.12); this.ns(o, 2600, 620, 1, 0.11, 0.2); this.os(o, 'triangle', 720, 340, 0.1, 0.085); }
   no() { const o = this.out(0.05); for (const t of [0, 0.105]) { this.os(o, 'triangle', 196, 150, 0.08, 0.34, { t }); this.ns(o, 640, 400, 1, 0.05, 0.3, { t }); } }
-  shut() { const o = this.sweep(-0.85, 0.5, 0.3, 0.3), q = this.out(0.5); this.ns(o, 300, 6800, 1.2, 0.31, 0.34, { a: 0.24 }); this.sub(q, 150, 62, 0.26, 0.2, { t: 0.285 }); this.ns(q, 2400, 700, 0.8, 0.07, 0.34, { t: 0.285 }); this.metal(q, 415, 0.55, 0.035, { t: 0.285 }); }
+  shut() { const o = this.sweep(-0.85, 0.5, 0.3, 0.3), q = this.out(0.5); this.ns(o, 300, 6800, 1.2, 0.31, 0.34, { a: 0.24 }); this.sub(q, 150, 62, 0.26, 0.2, { t: 0.285 }); this.ns(q, 2400, 700, 0.8, 0.07, 0.34, { t: 0.285 }); this.sub(q, 330, 120, 0.06, 0.12, { t: 0.285 }); }
   open() { this.ns(this.sweep(-0.3, 0.9, 0.36, 0.3), 5600, 420, 1.1, 0.4, 0.27, { a: 0.05 }); }
   coin() { const o = this.out(0.4); [1568, 2093, 2637, 3136].forEach((f, i) => this.metal(o, f, 0.4, 0.05, { t: i * 0.068, p: [1, 2.76, 5.4] })); this.ns(o, 7000, 10000, 0.6, 0.35, 0.05, { t: 0.05, a: 0.05 }); }
   count(u = 0) { const o = this.out(0.03); this.os(o, 'triangle', 1500 + 900 * u, 1450 + 900 * u, 0.022, 0.05); }
@@ -57,6 +57,11 @@ export class Foley {
   // a plate that slams into the picture
   card(k = 1) { const o = this.out(0.7), t = 0.1; this.ns(o, 420, 5200, 1, t + 0.02, 0.28 * k, { a: t }); this.sub(o, 175, 56, 0.55, 0.4 * k, { t }); this.ns(o, 2300, 340, 0.7, 0.2, 0.7 * k, { t }); this.metal(o, 233, 0.9, 0.06 * k, { t }); this.metal(o, 587, 0.6, 0.04 * k, { t: t + 0.01 }); }
   plate() { const o = this.out(0.3); this.ns(o, 3600, 800, 0.8, 0.1, 0.2); this.sub(o, 150, 82, 0.13, 0.1, { gl: 0.05 }); this.metal(o, 622, 0.24, 0.03); }
+  // a can of paint: the ball in it rattles, then one hiss for every stroke. n: how many letters, T: how long it takes
+  spray(n = 2, T = 0.36) {
+    const o = this.out(0.3), m = n * 4, d = T / m; for (const t of [0, 0.055]) { this.metal(o, 2300 + R() * 400, 0.05, 0.05, { t, p: [1, 1.51, 2.3] }); this.ns(o, 3800, 3000, 3, 0.02, 0.22, { t }); }
+    for (let i = 0; i < m; i++) this.ns(o, 4800 + R() * 900, 7000, 0.7, d * 1.6, 0.26, { t: 0.09 + i * d, a: d * 0.4 }); this.ns(o, 1100, 1700, 0.8, T, 0.09, { t: 0.09, a: 0.04 });
+  }
   hiss(T = 0.7) { this.ns(this.out(0.4), 5200, 3000, 0.5, T, 0.06, { type: 'highpass', a: 0.06 }); }
   // the super shot: the breath before it (T seconds), then the blow
   rise(T = 0.45) { const o = this.out(0.35); this.ns(o, 320, 5600, 1.3, T, 0.42, { a: T * 0.94 }); for (const d of [1, 1.013]) this.os(o, 'sawtooth', 98 * d, 392 * d, T, 0.075, { a: T * 0.9 }); this.metal(o, 1480, 0.6, 0.07, { t: T * 0.98 }); this.ns(o, 7200, 9800, 0.7, 0.3, 0.1, { t: T * 0.96, a: 0.02 }); }

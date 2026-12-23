@@ -1,10 +1,10 @@
-// The cut-in of a super shot: a slanted strip shoots across the picture with the face of whoever hits it. The faces are
+// The cut-in of a super shot: two white lines shoot across the picture and open into a band of the court, with the face of whoever hits it. The faces are
 // taken once, at the start of a match while nothing can be seen, from the figures of the match: same hair, same clothes,
 // same light. (People only; the cats have no such thing.)
 import * as THREE from 'three';
-import { outE, FACE } from './bold.js';
+import { outE, FACE, BIG, Y, HOT, grain } from './bold.js?v=103';
 
-const PW = 1000, PH = 360, SK = 0.2126, TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); }, rnd = i => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
+const PW = 1000, PH = 360, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // what a picture is like: size, lens, how far the camera goes round (rad), where the face is in it (m, to the side and up), which way the head and the eyes are turned
 const STRIP = { w: PW, h: PH, fov: 8.7, a: 0.50, side: 0.115, up: 0.066, low: 0.07, turn: 0.20, nod: 0.05, tilt: 0.03, gz: [0.26, 0.02], rim: 6, key: 2.5, fill: 0.7, sky: 0.55 };
@@ -49,28 +49,24 @@ export class CutIn {
   // how fast the match runs meanwhile
   get pace() { const q = this.on; if (!q || !q.big) return 1; const u = q.t / q.T; return u < 0.76 ? 0.02 : 0.02 + 0.98 * es((u - 0.76) / 0.24); }
   tick(dt) { const q = this.on; if (q && (q.t += dt) > q.T) this.stop(); }
-  draw(c, W, H) {
-    const q = this.on; if (!q) return; const t = q.t, u = outE(t / 0.17), e = cl((t - (q.T - 0.16)) / 0.16), v = e * e, big = q.big, d = q.me ? 1 : -1, h = Math.round(Math.min(H * (big ? 0.46 : 0.25), W * (big ? 0.5 : 0.28))), cy = big ? H * 0.47 : h * 0.5 + H * 0.05, L = W * 0.5 + h * 0.4 + 30, pic = this.pic[q.i];
-    c.save(); c.textBaseline = 'middle'; c.lineJoin = 'miter'; c.miterLimit = 2;
-    if (big) { c.fillStyle = `rgba(2,4,12,${0.62 * u * (1 - v)})`; c.fillRect(0, 0, W, H); }
-    c.translate(W / 2, cy); c.rotate((big ? -0.045 : -0.022) * d); c.scale(d, 1);      // (from here on everything runs from left to right; an opponent's is the other way round)
-    const x0 = -L + 2 * L * v, x1 = -L + 2 * L * u, hh = h * (0.25 + 0.75 * u) * (1 - 0.55 * v), k = SK * hh;
-    const strip = (a, b, y, n) => { c.beginPath(); c.moveTo(a - y * SK, y); c.lineTo(b - y * SK, y); c.lineTo(b - (y + n) * SK, y + n); c.lineTo(a - (y + n) * SK, y + n); c.closePath(); };
-    // the edges run ahead of the strip
-    c.fillStyle = q.tone; strip(Math.max(-L, x0 - W * 0.1), Math.min(L, x1 + W * 0.22), -hh / 2 - 7, 4); c.fill(); strip(Math.max(-L, x0 - W * 0.2), Math.min(L, x1 + W * 0.1), hh / 2 + 3, 4); c.fill(); c.fillStyle = 'rgba(255,255,255,.85)'; strip(-L + (x1 + L) * 0.3, x1, -hh / 2 - 12, 1.5); c.fill(); strip(x0, x0 + (x1 - x0) * 0.62, hh / 2 + 10.5, 1.5); c.fill();
-    c.save(); strip(x0, x1, -hh / 2, hh); c.clip();
-    { const g = c.createLinearGradient(-L, 0, L, 0); g.addColorStop(0, '#050816'); g.addColorStop(0.42, '#0b1128'); g.addColorStop(0.70, q.dark); g.addColorStop(1, q.tone); c.fillStyle = g; c.fillRect(-L, -hh, L * 2, hh * 2); }
-    // light rushing past
-    c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const s = i + q.sd, w = L * (0.12 + 0.5 * rnd(s + 7)), x = L * 1.3 - ((rnd(s) + t * (1.5 + 2.2 * rnd(s + 3))) % 1) * (L * 2.6 + w), y = (rnd(s + 11) - 0.5) * hh, n = 0.8 + 3.4 * rnd(s + 5) ** 3; c.globalAlpha = 0.10 + 0.34 * rnd(s + 9); c.fillStyle = i % 3 ? q.tone : '#ffffff'; strip(x, x + w, y, n); c.fill(); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    // the face
-    if (pic) { const s = hh / PH * 1.02, w = PW * s, fl = pic.lk > 0 ? -1 : 1, x = L * 0.50 - (fl < 0 ? 1 - pic.fx : pic.fx) * w + W * 0.34 * (1 - outE((t - 0.03) / 0.26)) - t * W * 0.035 + v * W * 0.2; c.save(); c.translate(x + w / 2, 0); c.scale(fl, 1); c.drawImage(pic, -w / 2, -hh * 0.51, w, hh * 1.02); c.restore(); }      // (it looks at the words)
-    { const g = c.createLinearGradient(0, -hh / 2, 0, hh / 2); g.addColorStop(0, 'rgba(3,5,14,.5)'); g.addColorStop(0.22, 'rgba(3,5,14,0)'); g.addColorStop(0.74, 'rgba(3,5,14,0)'); g.addColorStop(1, 'rgba(3,5,14,.62)'); c.fillStyle = g; c.fillRect(-L, -hh, L * 2, hh * 2); }
-    { const f = 1 - t / 0.13; if (f > 0) { c.fillStyle = `rgba(255,255,255,${0.9 * f * f})`; c.fillRect(-L, -hh, L * 2, hh * 2); } const s = (t - 0.2) / 0.34; if (s > 0 && s < 1) { const x = -L + 2 * L * es(s), w = hh * 0.5, g = c.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; strip(x - w, x + w, -hh / 2, hh); c.fill(); c.globalCompositeOperation = 'source-over'; } }
-    c.restore();
+  // T: the tone of the court (js/tones.js)
+  draw(c, W, H, T) {
+    const q = this.on; if (!q) return; const t = q.t, e = cl((t - (q.T - 0.17)) / 0.17), v = e * e, big = q.big, d = q.me ? 1 : -1, bh = Math.round(Math.min(H * (big ? 0.50 : 0.27), W * (big ? 0.5 : 0.28))), cy = Math.round(H * (big ? 0.47 : 0.40)), pic = this.pic[q.i], n = big ? 5 : 4;
+    const run = outE(t / 0.15), open = outE((t - 0.05) / 0.16) * (1 - v), h = Math.max(n, bh * open), a = 0, b = W * run, base = q.me ? T.i : T.o, tone = q.me ? Y : HOT, fw = Math.round(bh * 1.55), X = x => d > 0 ? x : W - x;      // (an opponent's comes from the other side)
+    const box = (x0, x1, y, hh) => c.fillRect(Math.min(X(x0), X(x1)), y, Math.abs(x1 - x0), hh);
+    c.save(); c.textBaseline = 'middle'; if (big) { c.fillStyle = `rgba(4,8,30,${0.5 * run * (1 - v)})`; c.fillRect(0, 0, W, H); }
+    c.fillStyle = '#fff'; box(a, b, cy - h / 2 - n, n); box(a, b, cy + h / 2, n); if (h <= n) { c.restore(); return; }
+    c.beginPath(); c.rect(Math.min(X(a), X(b)), cy - h / 2, b - a, h); c.clip(); c.fillStyle = base; box(0, W, cy - h / 2, h); grain(c, 0, cy - h / 2, W, h);
+    // the court rushes past underneath: its lines, straight across
+    { const s = W * 0.52, o = (t * W * 1.15) % s; c.fillStyle = 'rgba(255,255,255,.30)'; for (let x = W + s - o; x > -s; x -= s) { box(x, x + 5, cy - bh, bh * 2); box(x + s * 0.16, x + s * 0.16 + 3, cy - bh, bh * 2); } box(0, W, cy + bh * 0.27, 3); }
+    // the face stands in a block of its own
+    const f1 = W * (big ? 0.93 : 0.95) + (1 - outE((t - 0.04) / 0.22)) * W * 0.5, f0 = f1 - fw; c.fillStyle = tone; box(f0, f1, cy - bh / 2, bh); grain(c, Math.min(X(f0), X(f1)), cy - bh / 2, fw, bh); c.fillStyle = '#fff'; box(f0 - n, f0, cy - bh / 2, bh); box(f1, f1 + n, cy - bh / 2, bh);
+    if (pic) { const s = bh / PH * 1.02, w = PW * s, fl = pic.lk > 0 ? -1 : 1, m = (X(f0) + X(f1)) / 2, z = 1 + t * 0.05; c.save(); c.beginPath(); c.rect(Math.min(X(f0), X(f1)), cy - bh / 2, fw, bh); c.clip(); c.translate(m, cy); c.scale(fl * d * z, z); c.drawImage(pic, -pic.fx * w, -bh * 0.51, w, bh * 1.02); c.restore(); }      // (it looks at the words)
+    { const f = 1 - t / 0.12; if (f > 0) { c.fillStyle = `rgba(255,255,255,${0.8 * f * f})`; c.fillRect(0, 0, W, H); } }
     // the words
-    const o = outE((t - 0.05) / 0.2), fs = Math.round(Math.min(h * (big ? 0.40 : 0.42), W * 0.088)), kx = (1 + 0.5 * (1 - o)); c.globalAlpha = cl((t - 0.05) / 0.06) * (1 - v); c.translate(-W * (big ? 0.40 : 0.42) * 1 - W * 0.22 * (1 - o) + t * W * 0.02 + v * W * 0.3, 0); c.scale(d, 1); c.textAlign = d > 0 ? 'left' : 'right'; c.scale(kx, kx);
-    c.font = `italic 900 ${fs}px ${FACE}`; c.strokeStyle = 'rgba(3,5,14,.9)'; c.lineWidth = fs * 0.2; const y = -fs * 0.12; c.strokeText(q.word, 0, y); { const g = c.createLinearGradient(0, y - fs * 0.5, 0, y + fs * 0.5); g.addColorStop(0, '#fff'); g.addColorStop(0.48, '#e8edf8'); g.addColorStop(0.54, q.tone); g.addColorStop(1, '#fff'); c.fillStyle = g; } c.fillText(q.word, 0, y);
-    const f2 = Math.round(Math.max(11, fs * 0.27)); c.font = `italic 800 ${f2}px ${FACE}`; const w2 = c.measureText(q.sub).width + f2 * 1.5, y2 = y + fs * 0.5 + f2 * 1.05, x2 = d > 0 ? 0 : -w2; c.fillStyle = q.tone; c.beginPath(); c.moveTo(x2 + f2 * 0.3, y2 - f2 * 0.8); c.lineTo(x2 + w2 + f2 * 0.3, y2 - f2 * 0.8); c.lineTo(x2 + w2 - f2 * 0.05, y2 + f2 * 0.8); c.lineTo(x2 - f2 * 0.05, y2 + f2 * 0.8); c.fill(); c.fillStyle = '#060a18'; c.textAlign = 'center'; c.fillText(q.sub, x2 + w2 / 2 + f2 * 0.1, y2 + f2 * 0.04);
+    const room = f0 - W * 0.07 - 24, o = outE((t - 0.06) / 0.18), f2k = 0.30; let fs = Math.round(Math.min(bh * (big ? 0.44 : 0.46), W * 0.092)); c.font = `900 ${fs}px ${BIG}`; const mw = c.measureText(q.word).width, lim = (W * (big ? 0.93 : 0.95) - fw) - W * 0.07 - 24; if (mw > lim) { fs = Math.floor(fs * lim / mw); c.font = `900 ${fs}px ${BIG}`; } void room;
+    const x = X(W * 0.07 - W * 0.10 * (1 - o)), y = cy - fs * 0.20, k = 1 + 0.35 * (1 - o); c.globalAlpha = cl((t - 0.05) / 0.05); c.textAlign = d > 0 ? 'left' : 'right'; c.translate(x, y); c.scale(k, k); c.fillStyle = '#fff'; c.fillText(q.word, 0, 0);
+    const f2 = Math.round(Math.max(11, fs * f2k)); c.font = `900 ${f2}px ${FACE}`; const w2 = Math.min(lim, c.measureText(q.sub).width + f2 * 1.5), y2 = fs * 0.5 + f2 * 0.55, x2 = d > 0 ? 0 : -w2; c.fillStyle = tone; c.fillRect(x2, y2, w2, f2 * 1.75); c.fillStyle = q.me ? T.nv : '#fff'; c.textAlign = 'center'; c.fillText(q.sub, x2 + w2 / 2, y2 + f2 * 0.92, w2 - f2 * 0.8);
     c.restore();
   }
 }

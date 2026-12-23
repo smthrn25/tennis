@@ -1,7 +1,7 @@
 // What the particles are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
 // trail, bounces on each surface, slides, broken rackets, fountains of sparks, fireworks, confetti and what drifts in the air.
 // Only pictures: nothing here is ever asked by the game itself.
-import { createSparks } from './spark.js?v=102';
+import { createSparks } from './spark.js?v=103';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), TAU = Math.PI * 2, UP = { x: 0, y: 1, z: 0 };
 // from the hottest colour to the edge: whose energy it is. A ball trail from the collection colours everything its owner does.
@@ -138,6 +138,18 @@ export function createFx(G) {
     cone(s.spark, 34, x, 0.06, z, UP, 7.5, 0.5, 1.1); out(s.ember, 14, x, 0.08, z, 2, 1.6); dust(surf, 12, x, 0.08, z, 4.2, 0.9, 1.2);
     for (let i = n(5); i > 0; i--) put(s.bolt, x + (rnd() - 0.5) * 1.2, 0.2 + rnd() * 0.5, z + (rnd() - 0.5) * 1.2, 0, 0, 0, 1, -rnd() * 0.1);
   }
+  // paint from a can: a little mist where it hits the ground, and single drops
+  const MIST = {};
+  function mist(x, z, col, k = 1) {
+    if (P.q <= 0) return; const s = MIST[col] || (MIST[col] = [sty({ k: K.SMOKE, c: [col], hot: 0.2, l: [0.3, 0.7], s: [0.4, 1.8], sr: 0.5, g: 0.3, d: 4, m: 0.25, h: 0, sp: 1.2 }), sty({ k: K.GLOW, c: [col], hot: 0.9, l: [0.25, 0.5], s: [0.05, 0.03], sr: 0.6, g: -5, d: 1.5, m: 1, h: 0 })]);
+    for (let i = n(2.6 * k); i > 0; i--) put(s[0], x + (rnd() - 0.5) * 0.5, 0.12 + rnd() * 0.2, z + (rnd() - 0.5) * 0.5, (rnd() - 0.5) * 1.6, 0.4 + rnd() * 0.7, (rnd() - 0.5) * 1.6); for (let i = n(7 * k); i > 0; i--) put(s[1], x, 0.15, z, (rnd() - 0.5) * 5, 0.6 + rnd() * 1.6, (rnd() - 0.5) * 5);
+  }
+  // a ball on a line: white dust, thrown on the way the ball goes
+  const CHALK = sty({ k: K.SMOKE, c: ['#ffffff'], hot: 0.95, l: [0.45, 1.0], s: [0.16, 0.95], sr: 0.5, g: 0.2, d: 3.6, m: 0.8, h: 0.1, sp: 1.2 }), SPECK = sty({ k: K.GLOW, c: ['#ffffff'], hot: 1.1, l: [0.3, 0.7], s: [0.05, 0.03], sr: 0.6, g: -9.8, d: 1.2, m: 1, h: 0.2, b: 1 });
+  function chalk(x, z, vx, vz) {
+    if (P.q <= 0) return; const v = Math.hypot(vx, vz) || 1, dx = vx / v, dz = vz / v, a = Math.min(1.4, v / 16);
+    for (let i = n(12); i > 0; i--) { const f = rnd(), s = (rnd() - 0.5) * 1.8; put(CHALK, x + dx * f * 0.3, 0.05 + rnd() * 0.08, z + dz * f * 0.3, dx * f * 5 * a - dz * s, 0.4 + rnd() * 1.3, dz * f * 5 * a + dx * s); } for (let i = n(26); i > 0; i--) { const f = rnd(), s = (rnd() - 0.5) * 3; put(SPECK, x, 0.05, z, dx * f * 6 * a - dz * s, 0.8 + rnd() * 2.6, dz * f * 6 * a + dx * s); }
+  }
   // a foot or a body scraping along; (dx, dz): which way, unit
   function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } for (let i = n(m * (surf === 'hard' ? 0.5 : 0.35)); i > 0; i--) dustTo(surf, x, z, dx * sp * rnd() * 0.8, dz * sp * rnd() * 0.8); }
   function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', 0.6); dust(surf, 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
@@ -176,5 +188,5 @@ export function createFx(G) {
       put(q, x, y, z, w.x * 0.15 + (rnd() - 0.5) * 0.3, (rnd() - 0.4) * 0.22, w.z * 0.4 + (rnd() - 0.5) * 0.5); } });
   }
 
-  return { P, set, hit, charge, aura, glitter, fly, bounce, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, get big() { return big; }, set big(v) { big = v; } };
+  return { P, set, hit, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, get big() { return big; }, set big(v) { big = v; } };
 }

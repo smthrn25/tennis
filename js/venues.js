@@ -1,7 +1,8 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=102';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=103';
+import { TONES, BALL } from './tones.js?v=103';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -159,7 +160,10 @@ function people(type, list, cheer = true) {
 /* ---------------- textures with writing ---------------- */
 function canvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const FONT = 'Duel,"Arial Black", "Helvetica Neue", "PingFang TC", sans-serif';
-function boardTex(v, cat) {
+function boardTex(v, cat, surf) {
+  if (!cat) return canvas(4096, 128, (g, w, h) => {      // (people: flat blocks between white lines, like everything else)
+    const T = TONES[surf] || TONES.hard, L = [['TENNIS DUEL', BALL, T.nv], [v.en, T.i, '#fff'], ['GAME · SET · MATCH', '#fff', T.o], ['RALLY ON', T.d, '#fff']]; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `900 72px ${FONT}`; const ws = L.map(l => g.measureText(l[0]).width + 170), sum = ws.reduce((a, b) => a + b, 0), n = Math.max(1, Math.round(w / sum)), k = w / (n * sum); let x = 0;
+    for (let i = 0; i < n * L.length; i++) { const [t, bg, ink] = L[i % L.length], bw = ws[i % L.length] * k; g.fillStyle = bg; g.fillRect(x, 0, bw + 1, h); g.fillStyle = '#fff'; g.fillRect(x - 5, 0, 10, h); g.fillStyle = ink; g.fillText(t, x + bw / 2, h / 2 + 5, bw - 40); x += bw; } });
   const [a, b, c, d] = v.board, words = cat ? ['CAT TENNIS', 'MEOW OPEN', 'NYA', v.en, 'PURRFECT'] : ['TENNIS DUEL', v.en, 'ACE', 'GAME · SET · MATCH', 'RALLY ON'];
   return canvas(4096, 128, (g, w, h) => { let x = 0; const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, b); q.addColorStop(1, a); g.fillStyle = q; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = `900 italic 66px ${FONT}`; let i = 0;
     while (x < w - 200) { const t = words[i % words.length], tw = g.measureText(t).width + 150; if (x + tw > w) break; g.fillStyle = i % 2 ? c : d; g.globalAlpha = 0.95; g.beginPath(); g.moveTo(x + 22, h); g.lineTo(x + 52, 0); g.lineTo(x + 68, 0); g.lineTo(x + 38, h); g.fill(); g.fillText(t, x + 92, h / 2 + 5); x += tw; i++; } g.globalAlpha = 1; g.fillStyle = c; g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); });
@@ -198,8 +202,8 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
     for (let i = 0; i <= n; i += 13) { }
     return { M, H, grp, used };
   }
-  const bt = boardTex(v, cat), S = [];
-  const board = (parent, len, x, y, z, ry, h, kk) => { const t = bt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(-len / (h * 32), 1); t.offset.x = rnd(); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), night || surf === 'hard' ? new THREE.MeshBasicMaterial({ map: t, color: C('#ffffff').multiplyScalar(kk) }) : new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 })); if (surf === 'hard' || night) led(m.material, len, h); m.layers.enable(MIRROR); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); if (surf === 'hard') anim.push((T, dt) => { t.offset.x += dt * 0.008; }); return m; };
+  const bt = boardTex(v, cat, surf), S = [];
+  const board = (parent, len, x, y, z, ry, h, kk) => { const t = bt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(-len / (h * 32), 1); t.offset.x = rnd(); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), night || surf === 'hard' || !cat ? new THREE.MeshBasicMaterial({ map: t, color: C('#ffffff').multiplyScalar(kk) }) : new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 })); if (surf === 'hard' || night || !cat) led(m.material, len, h, false, cat); m.layers.enable(MIRROR); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); if (surf === 'hard') anim.push((T, dt) => { t.offset.x += dt * 0.008; }); return m; };
   for (const s2 of [-1, 1]) {
     const ei = s2 > 0 ? 1 : 0, a = stand(eb[ei], 0, 2 * XS + 7, false, s2, v.seats), b = stand(main, 0, 2 * ZB - 0.5, true, s2, v.seats);
     a.grp.forEach(m => ends[ei].add(m)); b.grp.forEach(m => group.add(m)); S.push({ seats: a.used, parent: ends[ei] }, { seats: b.used, parent: group }); sections[ei] = a; sections[2 + ei] = b;
@@ -316,7 +320,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
   for (const i of [0, 1]) { if (eb[i].L.p.length) ends[i].add(eb[i].L.mesh(lit)); if (eb[i].E.p.length) { const e = eb[i].E.mesh(glowM); e.layers.enable(MIRROR); ends[i].add(e); } }
   if (main.L.p.length) group.add(main.L.mesh(lit)); if (main.E.p.length) { const e = main.E.mesh(glowM); e.layers.enable(MIRROR); group.add(e); } const dm = deco.L.mesh(lit); dm.castShadow = true; dm.receiveShadow = true; group.add(dm);
   if (far.p.length) group.add(far.mesh(farM)); if (farE.p.length) group.add(farE.mesh(glowM));
-  const stage = createStage({ surf, night, group, crowd: S, XS, ZB, H, back });
+  const stage = createStage({ surf, night, group, crowd: S, XS, ZB, H, back, cat });
   let T = 0;
   return { group, ends, k, v, kids, stage, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); stage.update(dt, live); },
     dispose() { stage.dispose(); const tx = new Set(); group.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
