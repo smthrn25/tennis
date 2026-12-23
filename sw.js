@@ -1,14 +1,15 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v102';
+const VERSION = 'tennis-duel-v103';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=102', './js/venues.js?v=102', './js/post.js?v=102', './js/stage.js?v=102', './js/gloss.js?v=102', './js/serve.js?v=102', './js/arms.js?v=102', './js/reach.js?v=102', './js/kid.js?v=102', './js/strokes.js?v=102', './js/cheer.js?v=102', './js/bold.js?v=102', './js/cutin.js?v=102', './js/cap.js?v=102', './js/foley.js?v=102', './js/toon.js?v=102', './js/spark.js?v=102', './js/fx.js?v=102', './js/gait.js?v=102', './js/rivals.js?v=102', './js/gauntlet.js?v=102', './js/career.js?v=102', './js/drills.js?v=102', './js/gear.js?v=102', './js/audio.js?v=102', './js/show.js?v=102',
+  './js/hero.js?v=103', './js/venues.js?v=103', './js/post.js?v=103', './js/stage.js?v=103', './js/gloss.js?v=103', './js/serve.js?v=103', './js/arms.js?v=103', './js/reach.js?v=103', './js/kid.js?v=103', './js/strokes.js?v=103', './js/cheer.js?v=103', './js/tones.js?v=103', './js/bold.js?v=103', './js/paint.js?v=103', './js/cutin.js?v=103', './js/cap.js?v=103', './js/foley.js?v=103', './js/toon.js?v=103', './js/spark.js?v=103', './js/fx.js?v=103', './js/gait.js?v=103', './js/rivals.js?v=103', './js/gauntlet.js?v=103', './js/career.js?v=103', './js/drills.js?v=103', './js/gear.js?v=103', './js/audio.js?v=103', './js/show.js?v=103',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
-  './fonts/duel.woff2', './fonts/duel-tc.woff2', './img/gear.webp', './img/rivals.webp',
+  './fonts/duel.woff2', './fonts/duel-tc.woff2', './fonts/paint.woff2', './img/gear.webp', './img/rivals.webp',
+  './img/cover.webp', './img/cover-tall.webp', './img/court.webp', './img/clay.webp', './img/grass.webp', './img/shade.webp', './img/wear.png', './img/spray.webp', './img/ball.webp', './img/title.webp',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js',

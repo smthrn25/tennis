@@ -1,6 +1,6 @@
 // Career: a season of twelve weeks on three surfaces, a ranking to climb, skills to train, rivals who remember you.
 // All state lives on this phone (store key "career"). The game passes in what it needs through `G`.
-import { RIVALS, rivalById, WEAK } from './rivals.js?v=102';
+import { RIVALS, rivalById, WEAK } from './rivals.js?v=103';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -176,7 +176,7 @@ export function createCareer(G) {
   const surfTag = s => `<u class="sf ${s}">${SURF_NAME[s]}</u>`;
   function head() {
     const need = xpNeed(C.lv), p = pts(), rk = rank();
-    $('#cHead').innerHTML = `<div class="crk"><small>世界排名</small><b>${rk}</b></div><div class="cid"><b>${esc(G.settings.name)}</b><small>第 ${C.yr} 季 · 第 ${C.wk}/12 週 · ${C.w} 勝 ${C.l} 負</small><span class="xpb"><i style="width:${Math.round(C.xp / need * 100)}%"></i></span><small>Lv.${C.lv}　${C.xp}/${need} XP</small></div><div class="cst"><span>積分<b>${p}</b></span><span>金幣<b>${coins()}</b></span><span>冠軍<b>${C.titles.length}</b></span></div>`;
+    $('#cHead').innerHTML = `<div class="crk"><small>世界排名</small><b>${rk}</b></div><div class="cid"><b>${esc(G.settings.name)}</b><small>第 ${C.yr} 季 · 第 ${C.wk}<u>/12</u> 週 · ${C.w} 勝 ${C.l} 負</small><span class="xpb"><i style="width:${Math.round(C.xp / need * 100)}%"></i></span><small>Lv.${C.lv}　${C.xp}/${need} XP</small></div><div class="cst"><span>積分<b>${p}</b></span><span>金幣<b>${coins()}</b></span><span>冠軍<b>${C.titles.length}</b></span></div>`;
     $('#cTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); const n = b.dataset.t === 'mail' ? C.mail.length - C.read : b.dataset.t === 'skill' ? C.sp : 0; b.classList.toggle('dot', n > 0); });
   }
   function render() {
@@ -191,7 +191,7 @@ export function createCareer(G) {
   }
   function weekHtml() {
     const rk = rank();
-    return `<p class="ctip">選一站參加。積分取最近 8 站。</p>` + weekEvents().map((e, i) => { const T = TIERS[e.t], ok = rk <= T.rank; return `<button class="cev t${e.t}${ok ? '' : ' lock'}" data-ev="${i}"><b>${e.name}</b><small>${surfTag(e.surf)} ${e.night ? '夜場' : '日場'} · ${T.rounds} 輪 · 冠軍 ${T.pts[T.rounds]} 分・${T.coin * 2} 金幣</small><i>${ok ? '參賽' : `需前 ${T.rank} 名`}</i></button>`; }).join('')
+    return `<p class="ctip">選一站參加。積分取最近 8 站。</p>` + weekEvents().map((e, i) => { const T = TIERS[e.t], ok = rk <= T.rank; return `<button class="cev t${e.t} g-${e.surf}${ok ? '' : ' lock'}" data-ev="${i}"><b>${e.name}</b><small>${surfTag(e.surf)} ${e.night ? '夜場' : '日場'} · ${T.rounds} 輪 · 冠軍 ${T.pts[T.rounds]} 分・${T.coin * 2} 金幣</small><i>${ok ? '參賽' : `需前 ${T.rank} 名`}</i></button>`; }).join('')
       + `<button class="cev rest" data-a="rest"><b>休息一週</b><small>直接到下一週，積分不變</small><i>跳過</i></button>`;
   }
   function evHtml() {
@@ -226,7 +226,7 @@ export function createCareer(G) {
   function mailHtml() { return C.mail.slice().reverse().map(id => MAIL.find(m => m.id === id)).filter(Boolean).map((m, i) => { const r = rivalById[m.from]; return `<div class="cml${i < C.mail.length - C.read ? ' new' : ''}">${r ? face(r) : coach()}<div><b>${r ? r.name : m.from}</b><p>${m.text}</p></div></div>`; }).join(''); }
   function trophyHtml() {
     const by = TIERS.map(T => [T, C.titles.filter(t => t.tier === T.id).length]).reverse();
-    return `<div class="tro">${by.map(([T, n]) => `<div class="tc t${T.id}${n ? '' : ' no'}"><i></i><b>${n}</b><small>${T.name}</small></div>`).join('')}</div><p class="ctip">最佳排名 ${C.bestRank}　目前${C.strk > 0 ? `${C.strk} 連勝` : C.strk < 0 ? `${-C.strk} 連敗` : '—'}</p>`
+    return `<div class="tro">${by.map(([T, n]) => `<div class="tc t${T.id}${n ? '' : ' no'}"><i></i><b>${n}</b><small>${T.name}</small></div>`).join('')}</div><p class="ctip">最佳排名 ${C.bestRank}　目前 ${C.strk > 0 ? `${C.strk} 連勝` : C.strk < 0 ? `${-C.strk} 連敗` : '—'}</p>`
       + `<label class="f">最近戰績</label>` + (C.res.length ? C.res.slice().reverse().slice(0, 12).map(r => `<div class="rs"><b>${r.n}</b><small>第 ${r.yr} 季第 ${r.wk} 週</small><i>${r.r === TIERS[r.t].rounds ? '冠軍' : ROUND(TIERS[r.t].rounds - r.r)} +${r.p}</i></div>`).join('') : '<p class="ctip">還沒打過比賽。</p>');
   }
   $('#cTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; render(); } });
@@ -245,6 +245,7 @@ export function createCareer(G) {
   function play() { if (!C.ev || C.ev.out || C.ev.champ) { G.show('scCareer'); return; } const T = TIERS[C.ev.t]; preview(matchCfg(who(oppId()), { kind: 'ev', surf: C.ev.surf, night: C.ev.night, len: C.ev.rd === T.rounds - 1 && T.id >= 3 ? 'one' : T.len })); }
   return {
     open(t) { if (t) tab = t; render(); }, play, after,
+    menu() { const e = C && (C.ev || weekEvents().find(e => rank() <= TIERS[e.t].rank)); return C ? { next: e ? `本週 ${e.name}・${SURF_NAME[e.surf]}` : '', rank: rank(), week: `第 ${C.yr} 季・第 ${C.wk} 週`, line: C.ev && !C.ev.out && !C.ev.champ ? `${C.ev.name}進行中` : '打到世界第一' } : { next: '從社區公開賽開始', rank: 800, week: '第 1 季・第 1 週', line: '打到世界第一' }; },
     tile() { return C ? `世界第 ${rank()} · 第 ${C.yr} 季第 ${C.wk} 週${C.ev && !C.ev.out && !C.ev.champ ? ` · ${C.ev.name}進行中` : ''}` : '從世界第 800 名開始，打到世界第一'; },
     get data() { return C; }, coins, addCoins, train(xp) { if (!C) return 0; C.xp += xp; let u = 0; while (C.xp >= xpNeed(C.lv)) { C.xp -= xpNeed(C.lv); C.lv++; C.sp += 2; u++; } save(); return u; }, startLast() { return last; }, set(c) { C = c; save(); }
   };

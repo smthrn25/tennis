@@ -106,7 +106,7 @@ export function createGear(G) {
     G.preview(trying ? { [trying.k]: trying.id } : null, tab);
   }
   $('#gTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { tab = b.dataset.t; trying = null; render(); $('#gBody').scrollTop = 0; } });
-  $('#gBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.i, y = $('#gBody').scrollTop; if (has(tab, id)) { trying = null; G.wear(tab, id); } else trying = { k: tab, id }; render(); $('#gBody').scrollTop = y; });
+  $('#gBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.i, y = $('#gBody').scrollTop; if (has(tab, id)) { trying = null; G.wear(tab, id); } else trying = { k: tab, id }; render(); const B = $('#gBody'), t = B.querySelector('.try'); B.scrollTop = y; if (t) { const d = t.getBoundingClientRect().bottom - B.getBoundingClientRect().bottom; if (d > 0) B.scrollTop = y + d; } });      // (what is being tried on stays above the bar that sells it)
   $('#gBuy').addEventListener('click', () => { if (!trying) return; const it = SETS[trying.k][trying.id]; if (!it.cost || G.coins() < it.cost) return; G.addCoins(-it.cost, true); own[just = trying.k + ':' + trying.id] = 1; store.set('own', own); G.wear(trying.k, trying.id); trying = null; G.chime(8); render(); just = ''; });
   return { open() { trying = null; check(); render(); }, match, check, has, toast, title: l => (TITLES[(l || G.look()).ttl] && (l || G.look()).ttl !== 'none' ? TITLES[(l || G.look()).ttl].name : ''), get tab() { return tab; } };
 }

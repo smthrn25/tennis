@@ -21,6 +21,7 @@ export const DRILLS = [
   { id: 'serve', name: '發球', sub: '發進指定的角落', n: 10, stars: [8, 15, 22], tip: '綠區放開最準；按住時搖桿左右＝外角或中線', serve: true, tgt: i => i, score: r => r.in ? Math.max(1, r.near) : 0 },
   { id: 'rally', name: '長拍', sub: '和教練對打，三條命', n: 999, lives: 3, stars: [12, 28, 50], tip: '穩穩打回去，累計拍數', rally: true, feed: 'easy', score: r => r.in ? 1 : 0 }
 ];
+const STEN = { time: 'fh', aim: 'target', spin: 'slice', run: 'run', vol: 'volley', smash: 'smash', serve: 'toss', rally: 'duel' };      // the picture sprayed next to each (css: .s-…)
 // the lesson: each step waits until the player has done it
 const STEPS = [
   { t: '移動', d: '左手推搖桿，跑一跑', move: 2.2 },
@@ -130,7 +131,7 @@ export function createDrills(G) {
   function stop() { D = null; ring.visible = false; $('#drl').classList.remove('on'); }
   function renderList() {
     const le = best('lesson'), n = DRILLS.reduce((a, d) => a + best(d.id).s, 0);
-    $('#drList').innerHTML = `<button class="dr les" data-d="lesson"><b>新手教學</b><small>11 步學會所有操作，約 3 分鐘${le.s ? '　已完成' : '　完成送 150 金幣'}</small></button>` + DRILLS.map(d => { const b = best(d.id); return `<button class="dr" data-d="${d.id}"><b>${d.name}</b>${starHtml(b.s)}<small>${d.sub}</small><i>${b.b ? `最佳 ${b.b}` : ''}</i></button>`; }).join('');
+    $('#drList').innerHTML = `<button class="dr les stn s-split" data-d="lesson"><b>新手教學</b><small>11 步學會所有操作，約 3 分鐘${le.s ? '　已完成' : '　完成送 150 金幣'}</small></button>` + DRILLS.map(d => { const b = best(d.id); return `<button class="dr stn s-${STEN[d.id]}" data-d="${d.id}"><b>${d.name}</b>${starHtml(b.s)}<small>${d.sub}</small><i>${b.b ? `最佳 ${b.b}` : ''}</i></button>`; }).join('');
     $('#drSum').textContent = `${n}/${DRILLS.length * 3} 顆星`;
   }
   $('#drList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { G.click(); start(b.dataset.d); } });

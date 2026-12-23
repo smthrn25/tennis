@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out] 
   for (const [a, z] of [[393, 852], [390, 844], [402, 874], [430, 932], [440, 956], [420, 912]]) for (const [w, h] of [[a, z], [z, a]]) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3 }), p = await c.newPage();
     await p.route(/three|\/js\/|models\/|peerjs|audio/, () => {});      // nothing arrives: it stays at 0 %
-    await p.goto(base + '/index.html?boot=1', { waitUntil: 'commit' }); await p.waitForSelector('#boot .orb,#boot .bb svg'); await p.waitForTimeout(150);
+    await p.goto(base + '/index.html?boot=1', { waitUntil: 'commit' }); await p.waitForSelector('#boot .pic'); await p.evaluate(() => Promise.all(['cover', 'cover-tall', 'ball'].map(n => { const i = new Image(); i.src = `img/${n}.webp`; return i.decode(); }).concat(document.fonts.load('900 60px DuelT', '網球對決TENNIS')))); await p.waitForTimeout(200);
     await p.addStyleTag({ content: '#boot .tip{visibility:hidden}' }); await p.evaluate(() => document.getAnimations().forEach(x => { x.pause(); x.currentTime = 0; }));
     await p.screenshot({ path: `${out}/${w}x${h}.png` }); await c.close();
   }
