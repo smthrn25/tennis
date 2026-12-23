@@ -1,7 +1,7 @@
 // What the particles are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
 // trail, bounces on each surface, slides, broken rackets, fountains of sparks, fireworks, confetti and what drifts in the air.
 // Only pictures: nothing here is ever asked by the game itself.
-import { createSparks } from './spark.js?v=92';
+import { createSparks } from './spark.js?v=93';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), TAU = Math.PI * 2, UP = { x: 0, y: 1, z: 0 };
 // from the hottest colour to the edge: whose energy it is. A ball trail from the collection colours everything its owner does.
@@ -126,7 +126,7 @@ export function createFx(G) {
     for (let i = n(5); i > 0; i--) put(s.bolt, x + (rnd() - 0.5) * 1.2, 0.2 + rnd() * 0.5, z + (rnd() - 0.5) * 1.2, 0, 0, 0, 1, -rnd() * 0.1);
   }
   // a foot or a body scraping along; (dx, dz): which way, unit
-  function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } if (surf !== 'hard') for (let i = n(m * 0.35); i > 0; i--) put(puffs(surf), x, 0.07, z, dx * sp * rnd() * 0.8, 0.3, dz * sp * rnd() * 0.8); }
+  function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } for (let i = n(m * (surf === 'hard' ? 0.5 : 0.35)); i > 0; i--) put(puffs(surf), x, 0.07, z, dx * sp * rnd() * 0.8, 0.3, dz * sp * rnd() * 0.8); }
   function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', 0.6); out(puffs(surf), 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
   function net(x, y, z) { if (P.q <= 0) return; ball(HIT.good.s, 9, x, y, z, 3.2, 1); out(FELT, 5, x, y, z, 0.8, 0.6); }
   function wreck(x, y, z, col, all) { if (P.q <= 0) return; out(wood(col), all ? 20 : 8, x, y, z, 2.6, 4.6); out(HIT.smash.s, all ? 22 : 12, x, y, z, 4.5, 4.5); out(STRING, all ? 10 : 4, x, y, z, 2, 3.4); flat(K.RING, x, 0.03, z, 0, 1, 0, 0.3, 0.2, 1.8, '#ffffff', 1.2); }

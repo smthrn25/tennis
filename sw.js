@@ -1,12 +1,12 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v92';
+const VERSION = 'tennis-duel-v93';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=92', './js/venues.js?v=92', './js/post.js?v=92', './js/serve.js?v=92', './js/arms.js?v=92', './js/reach.js?v=92', './js/kid.js?v=92', './js/strokes.js?v=92', './js/cheer.js?v=92', './js/toon.js?v=92', './js/spark.js?v=92', './js/fx.js?v=92', './js/gait.js?v=92', './js/rivals.js?v=92', './js/gauntlet.js?v=92', './js/career.js?v=92', './js/drills.js?v=92', './js/gear.js?v=92', './js/audio.js?v=92', './js/show.js?v=92',
+  './js/hero.js?v=93', './js/venues.js?v=93', './js/post.js?v=93', './js/serve.js?v=93', './js/arms.js?v=93', './js/reach.js?v=93', './js/kid.js?v=93', './js/strokes.js?v=93', './js/cheer.js?v=93', './js/toon.js?v=93', './js/spark.js?v=93', './js/fx.js?v=93', './js/gait.js?v=93', './js/rivals.js?v=93', './js/gauntlet.js?v=93', './js/career.js?v=93', './js/drills.js?v=93', './js/gear.js?v=93', './js/audio.js?v=93', './js/show.js?v=93',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',
