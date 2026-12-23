@@ -1,6 +1,7 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=95';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -9,10 +10,10 @@ const n1 = (x, y, z) => Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.3) * Math.cos(z
 /* ---------------- looks ---------------- */
 export const VENUES = {
   hard: {
-    name: '海港之夜', en: 'HARBOR ARENA', inner: '#2467cf', outer: '#3a429c', line: '#ffffff', board: ['#0b1030', '#141b4d', '#35e0ff', '#ff4fd8'], seats: ['#27348f', '#3a49b8', '#1f7fb0'], wall: '#161c46', step: '#2a2f5e', accent: '#35e0ff',
+    name: '海港之夜', en: 'HARBOR ARENA', inner: '#1f66cc', outer: '#2b3a86', line: '#ffffff', board: ['#070b22', '#0f1640', '#35e0ff', '#ff4fd8'], seats: ['#22307f', '#3346a6', '#1b6f9c'], wall: '#12183a', step: '#272c50', accent: '#35e0ff',
     night: { sky: { top: '#060a24', mid: '#16205a', hor: '#5b3f9a', gnd: '#0a0d24', sun: [-0.5, 0.35, 0.78], sunCol: '#dfe6ff', disc: 0.9992, glow: 0.12, cover: 0.40, lit: '#5a5fae', shade: '#1a1f52', stars: 1 },
-      fog: ['#1d2260', 60, 260], hemi: ['#8fa4ff', '#2a2350', 0.75], sun: ['#eef1ff', 3.1, [3, 30, -5]], fill: ['#7fb4ff', 0.8], rim: ['#ff7ad9', 0.9], exp: 0.98, hero: ['#8fd0ff', 1.15], env: ['#0d1440', '#4a3f8f', '#1c2a55', 8],
-      grade: { sat: 1.16, con: 1.06, lift: [0.006, 0.004, 0.022], gain: [1.0, 0.99, 1.04] }, bloom: [0.95, 0.55], lampK: 1 },
+      fog: ['#141a48', 60, 260], hemi: ['#a9b8e8', '#252a4c', 0.50], sun: ['#fff6ea', 3.1, [3, 30, -5]], fill: ['#8fbcff', 0.75], rim: ['#ffb7e0', 0.7], exp: 0.98, hero: ['#9fdcff', 1.25], env: ['#0b1030', '#39396e', '#1c2a4c', 9],
+      grade: { sat: 1.10, con: 1.15, lift: [0.0, 0.003, 0.012], gain: [1.02, 1.0, 1.01] }, bloom: [0.95, 0.60], lampK: 1 },
     day: { sky: { top: '#1c6fd6', mid: '#58aef0', hor: '#d5eefc', gnd: '#8fb6cf', sun: [-0.55, 0.55, -0.6], sunCol: '#fff3d6', disc: 0.9995, glow: 0.35, cover: 0.52, lit: '#ffffff', shade: '#a9c6e6', stars: 0 },
       fog: ['#bfe2f7', 90, 420], hemi: ['#eaf4ff', '#a9b4d0', 1.7], sun: ['#fff1d4', 3.6, [-13, 17, -15]], fill: ['#a9ccff', 0.4], rim: ['#ffffff', 0.35], exp: 0.80, hero: ['#d9efff', 0.7], env: ['#5fa6ea', '#dff0fb', '#6b78b8', 3],
       grade: { sat: 1.14, con: 1.10, lift: [0.0, 0.0, 0.004], gain: [1.03, 1.0, 0.98] }, bloom: [1.25, 0.32], lampK: 0 } },
@@ -22,16 +23,16 @@ export const VENUES = {
       fog: ['#f3cfa0', 80, 360], hemi: ['#e6ebff', '#94685a', 1.35], sun: ['#ffe6c2', 3.7, [15, 13, -13]], fill: ['#9fb6ff', 0.6], rim: ['#ffc48f', 0.6], exp: 0.84, hero: ['#ffd9a8', 0.95], env: ['#7fa8dc', '#ffe0b0', '#a0603c', 4],
       grade: { sat: 1.06, con: 1.09, lift: [0.004, 0.002, 0.004], gain: [1.02, 1.0, 0.98] }, bloom: [1.2, 0.4], lampK: 0 },
     night: { sky: { top: '#0b1236', mid: '#3a2a66', hor: '#e07a4a', gnd: '#2a1420', sun: [0.62, 0.02, 0.75], sunCol: '#ff9a5a', disc: 2, glow: 0.7, cover: 0.36, lit: '#c2685e', shade: '#3a2a5a', stars: 0.7 },
-      fog: ['#5a3352', 60, 300], hemi: ['#ffcfa8', '#4a2430', 0.75], sun: ['#fff0dc', 3.1, [-3, 30, -5]], fill: ['#b7a4ff', 0.7], rim: ['#ff9a5a', 0.9], exp: 0.98, hero: ['#ffb98a', 1.1], env: ['#1c1a44', '#a0583f', '#4a2620', 8],
-      grade: { sat: 1.06, con: 1.06, lift: [0.008, 0.004, 0.012], gain: [1.03, 0.99, 0.99] }, bloom: [0.95, 0.5], lampK: 1 } },
+      fog: ['#5a3352', 60, 300], hemi: ['#e8c8c0', '#3e2430', 0.48], sun: ['#fff1e0', 2.9, [-3, 30, -5]], fill: ['#b7a4ff', 0.7], rim: ['#ff9a5a', 0.9], exp: 0.96, hero: ['#ffb98a', 1.1], env: ['#1c1a44', '#a0583f', '#4a2620', 8],
+      grade: { sat: 1.00, con: 1.15, lift: [0.002, 0.001, 0.010], gain: [1.02, 0.99, 1.0] }, bloom: [0.95, 0.5], lampK: 1 } },
   grass: {
     name: '花園草地', en: 'GARDEN CLUB', inner: '#63ad45', outer: '#3f8a3a', line: '#ffffff', board: ['#0f3d2a', '#14513a', '#f2ead0', '#b9d98a'], seats: ['#1f5c40', '#2a7350', '#f0ecdc'], wall: '#174a33', step: '#8f9c88', accent: '#e9d58a',
     day: { sky: { top: '#2f7fd6', mid: '#7cc0ee', hor: '#e4f4f4', gnd: '#7fa86a', sun: [-0.55, 0.5, 0.55], sunCol: '#fff6dc', disc: 0.9995, glow: 0.45, cover: 0.60, lit: '#ffffff', shade: '#b3cbe4', stars: 0 },
       fog: ['#cfe8ee', 90, 400], hemi: ['#e8f5ff', '#5b8a45', 1.5], sun: ['#fff3d8', 3.4, [-14, 16, -14]], fill: ['#b9d6ff', 0.4], rim: ['#fff6d8', 0.45], exp: 0.86, hero: ['#fff3d0', 0.8], env: ['#77b2ea', '#eaf6f4', '#4f8a3f', 3],
       grade: { sat: 1.10, con: 1.09, lift: [0.0, 0.002, 0.004], gain: [1.02, 1.0, 0.98] }, bloom: [1.25, 0.32], lampK: 0 },
     night: { sky: { top: '#0a1a3a', mid: '#254a78', hor: '#e8a37c', gnd: '#142a22', sun: [-0.55, 0.05, 0.75], sunCol: '#ffc08a', disc: 2, glow: 0.6, cover: 0.42, lit: '#b9849a', shade: '#33467a', stars: 0.6 },
-      fog: ['#4c5f7a', 60, 300], hemi: ['#cfe0ff', '#24402c', 0.8], sun: ['#fff8e6', 3.0, [3, 30, -5]], fill: ['#9fc4ff', 0.7], rim: ['#ffc89a', 0.8], exp: 0.98, hero: ['#ffe0b8', 1.0], env: ['#16305a', '#a08a80', '#2a4a30', 8],
-      grade: { sat: 1.12, con: 1.05, lift: [0.004, 0.008, 0.014], gain: [1.02, 1.0, 0.98] }, bloom: [0.95, 0.5], lampK: 1 } }
+      fog: ['#4c5f7a', 60, 300], hemi: ['#c3d4f0', '#1e3426', 0.50], sun: ['#fff8e6', 2.75, [3, 30, -5]], fill: ['#9fc4ff', 0.7], rim: ['#ffc89a', 0.8], exp: 0.95, hero: ['#ffe0b8', 1.0], env: ['#16305a', '#a08a80', '#2a4a30', 8],
+      grade: { sat: 1.02, con: 1.14, lift: [0.0, 0.003, 0.010], gain: [1.02, 1.0, 0.99] }, bloom: [0.95, 0.5], lampK: 1 } }
 };
 
 /* ---------------- sky: painted once into a panorama ---------------- */
@@ -150,7 +151,7 @@ function capped(type) {
 // list: [x, y, z, rotY, {shirt, pants, k}]
 function people(type, list, cheer = true) {
   const src = PEOPLE[type]; if (!src || !list.length) return null; const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'aUp', 'aPart']) g.setAttribute(k, src.attributes[k]); g.setIndex(src.index);
-  const m = new THREE.InstancedMesh(g, peopleMat(src.userData), list.length), o = new THREE.Object3D(), A = { iShirt: [], iSkin: [], iHair: [], iPants: [] }, ip = [];
+  const m = new THREE.InstancedMesh(g, inStand(peopleMat(src.userData)), list.length), o = new THREE.Object3D(), A = { iShirt: [], iSkin: [], iHair: [], iPants: [] }, ip = [];
   list.forEach((s, i) => { const e = s[4] || {}; o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.scale.setScalar(e.s || rr(0.94, 1.05)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); for (const [k, c] of [['iShirt', e.shirt || '#ffffff'], ['iSkin', e.skin || pick(SKINS)], ['iHair', e.hair || pick(HAIRS)], ['iPants', e.pants || pick(['#2b3350', '#4a4a52', '#7a6a58', '#25252b'])]]) { const q = C(c); A[k].push(q.r, q.g, q.b); } ip.push(rnd() * 6.28, cheer ? 0.15 + rnd() * 0.75 : 9, s[3], e.k || 1); });
   for (const k in A) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(A[k]), 3)); g.setAttribute('iP', new THREE.InstancedBufferAttribute(new Float32Array(ip), 4)); m.frustumCulled = false; if (list.length > 40) m.userData.full = list.length; return m;
 }
@@ -170,12 +171,12 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
   seed = { hard: 11, clay: 23, grass: 37 }[surf] || 5;
   const v = VENUES[surf], k = night ? v.night : v.day, group = new THREE.Group(), ends = [new THREE.Group(), new THREE.Group()], ZB = HL + 7, XS = 15, anim = [], sections = [[], [], [], []];
   group.add(ends[0], ends[1]);
-  const lit = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), glowM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), farM = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const lit = inStand(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), glowM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), farM = new THREE.MeshLambertMaterial({ vertexColors: true });
   const bag = () => ({ L: new Bag(), E: new Bag() }), main = bag(), eb = [bag(), bag()], far = new Bag(), farE = new Bag();
   const gl = (c, i) => C(c).multiplyScalar(i), acc = v.accent;
 
   // ground beyond the court texture
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * XS + 0.2, 2 * ZB + 0.4), new THREE.MeshStandardMaterial({ color: v.outer, roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.012; ground.receiveShadow = true; group.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * XS + 0.2, 2 * ZB + 0.4), onFloor(new THREE.MeshStandardMaterial({ color: v.outer, roughness: 0.95 }))); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.012; ground.receiveShadow = true; group.add(ground);
 
   // ---- stands
   const ROWS = 9, sh = 0.62, sd = 0.95, seatG = (() => { const b = new Bag(); b.add(box(0.46, 0.06, 0.40), '#ffffff', { p: [0, 0.30, 0], b: 0.8 }); b.add(box(0.46, 0.42, 0.05), '#ffffff', { p: [0, 0.54, -0.21], r: [-0.12, 0, 0], b: 0.62 }); b.add(box(0.05, 0.3, 0.05), '#555560', { p: [0, 0.14, 0] }); return b.mesh(null).geometry; })();
@@ -186,7 +187,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
     const rotY = side ? s2 * Math.PI / 2 + Math.PI : s2 > 0 ? Math.PI : 0, p = V(0, 0, 0), seats = [], o = new THREE.Object3D(), pitch = 0.64, n = Math.floor(len / pitch), aisle = i => { const t = (i % 13); return t === 6; };
     for (let r = 0; r < ROWS; r++) { const top = 1.25 + r * sh, z = 0.5 + r * sd; B.L.add(box(len, top, sd), C(v.step).multiplyScalar(r % 2 ? 1 : 0.92), { p: [0, top / 2, z], m: M, b: 0.55 });
       for (let i = 0; i < n; i++) { const x = -len / 2 + (i + 0.5) * pitch; if (aisle(i)) { if (r) B.L.add(box(pitch * 0.9, 0.31, 0.45), C(v.step).multiplyScalar(1.25), { p: [x, top - sh + 0.155 + 0.0, z - sd / 2 - 0.2], m: M }); continue; } p.set(x, top, z + 0.1).applyMatrix4(M); seats.push([p.x, p.y, p.z, rotY, Math.floor((i + 7) / 13)]); } }
-    const sm = new THREE.InstancedMesh(seatG, new THREE.MeshLambertMaterial({ vertexColors: true }), seats.length), q = new THREE.Color(); seats.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); sm.setColorAt(i, q.set(seatC[s[4] % seatC.length])); });
+    const sm = new THREE.InstancedMesh(seatG, inStand(new THREE.MeshLambertMaterial({ vertexColors: true })), seats.length), q = new THREE.Color(); seats.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); sm.setColorAt(i, q.set(seatC[s[4] % seatC.length])); });
     // people
     const T = { crowd_m1: [], crowd_m2: [], crowd_f1: [], crowd_f2: [] }, keys = Object.keys(T), used = [];
     for (const s of seats) if (rnd() < 0.86 * density) { T[keys[Math.floor(rnd() * 4)]].push([s[0], s[1] + 0.42, s[2], s[3] + rr(-0.12, 0.12), { shirt: pick(cloth), k: night ? rr(0.62, 0.85) : rr(0.82, 1.0) }]); used.push([s[0], s[1] + 0.42, s[2], s[3]]); }
@@ -198,7 +199,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
     return { M, H, grp, used };
   }
   const bt = boardTex(v, cat), S = [];
-  const board = (parent, len, x, y, z, ry, h, kk) => { const t = bt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(-len / (h * 32), 1); t.offset.x = rnd(); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), night || surf === 'hard' ? new THREE.MeshBasicMaterial({ map: t, color: C('#ffffff').multiplyScalar(kk) }) : new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 })); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); if (surf === 'hard') anim.push((T, dt) => { t.offset.x += dt * 0.008; }); return m; };
+  const board = (parent, len, x, y, z, ry, h, kk) => { const t = bt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(-len / (h * 32), 1); t.offset.x = rnd(); t.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), night || surf === 'hard' ? new THREE.MeshBasicMaterial({ map: t, color: C('#ffffff').multiplyScalar(kk) }) : new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 })); if (surf === 'hard' || night) led(m.material, len, h); m.layers.enable(MIRROR); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); if (surf === 'hard') anim.push((T, dt) => { t.offset.x += dt * 0.008; }); return m; };
   for (const s2 of [-1, 1]) {
     const ei = s2 > 0 ? 1 : 0, a = stand(eb[ei], 0, 2 * XS + 7, false, s2, v.seats), b = stand(main, 0, 2 * ZB - 0.5, true, s2, v.seats);
     a.grp.forEach(m => ends[ei].add(m)); b.grp.forEach(m => group.add(m)); S.push({ seats: a.used, parent: ends[ei] }, { seats: b.used, parent: group }); sections[ei] = a; sections[2 + ei] = b;
@@ -214,7 +215,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
     const ei = s2 > 0 ? 1 : 0, B = eb[ei], M = new THREE.Matrix4().makeRotationY(s2 > 0 ? 0 : Math.PI).setPosition(0, 0, s2 * (ZB + 0.35)), SM = new THREE.Matrix4().makeRotationY(s2 * Math.PI / 2).setPosition(s2 * (XS + 0.35), 0, 0);
     // big screen over the far stand
     const sy = H + 2.35, sw = 8.2, shh = 3.2; B.L.add(box(sw + 0.5, shh + 0.5, 0.5), C(v.wall).multiplyScalar(0.7), { p: [0, sy, back - 0.35], m: M }); for (const x of [-3, 3]) B.L.add(box(0.3, 2.2, 0.3), '#555a66', { p: [x, H + 0.6, back - 0.3], m: M });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: scoreTex, color: C('#ffffff').multiplyScalar(night ? 1.25 : 1.0) })); scr.position.set(0, sy, s2 * (ZB + back - 0.29)); scr.rotation.y = s2 > 0 ? Math.PI : 0; ends[ei].add(scr);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: scoreTex, color: C('#ffffff').multiplyScalar(night ? 1.25 : 1.0) })); scr.position.set(0, sy, s2 * (ZB + back - 0.29)); scr.rotation.y = s2 > 0 ? Math.PI : 0; scr.layers.enable(MIRROR); ends[ei].add(scr);
     if (surf === 'hard') {
       B.E.add(box(sw + 0.7, 0.07, 0.07), gl('#35e0ff', night ? 3 : 1), { p: [0, sy + shh / 2 + 0.3, back - 0.62], m: M }); B.E.add(box(sw + 0.7, 0.07, 0.07), gl('#ff4fd8', night ? 3 : 1), { p: [0, sy - shh / 2 - 0.3, back - 0.62], m: M });
       // wing canopies on the side stands
@@ -237,7 +238,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
     [-14.5, -11.5, -8.5, -5.8, 5.8, 8.5, 11.5, 14.5].forEach((x, i) => { const fy = H + (surf === 'clay' ? 6.4 : 3.6); B.L.add(cyl(0.045, 0.06, fy - H + 0.4, 6), '#e8e8ee', { p: [x, (fy + H) / 2, back + 0.3], m: M }); const g = new THREE.PlaneGeometry(1.7, 0.95, 8, 1); g.translate(0.85, 0, 0); const f = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: cols[i % 4], side: THREE.DoubleSide, emissive: cols[i % 4], emissiveIntensity: 0.12 })); f.position.set(s2 > 0 ? x : -x, fy, s2 * (ZB + 0.35 + back + 0.3)); ends[ei].add(f); const P = g.attributes.position, z0 = Float32Array.from(P.array), ph = i * 1.3; anim.push((T) => { if (!ends[ei].visible) return; for (let j = 0; j < P.count; j++) { const u = z0[j * 3]; P.setZ(j, Math.sin(u * 3.1 - T * 6 + ph) * 0.13 * u); P.setY(j, z0[j * 3 + 1] - 0.10 * u + 0.04 * Math.sin(u * 2 - T * 5 + ph) * u); } P.needsUpdate = true; }); });
     // light masts at the corners
     for (const sx of [-1, 1]) { const x = sx * (XS + 5.6), z = s2 * (ZB + 5.6), top = 19; B.L.add(cyl(0.16, 0.34, top, 8), surf === 'grass' ? '#3a6a52' : '#8f97b8', { p: [x, top / 2, z], b: 0.6 }); const lm = new THREE.Matrix4().lookAt(V(x, top, z), V(0, 0, 0), V(0, 1, 0)).setPosition(x, top + 0.6, z); B.L.add(box(4.0, 2.2, 0.25), '#343a56', { m: lm }); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) (night ? B.E : B.L).add(new THREE.CircleGeometry(0.4, 12), night ? gl('#fff4dc', 9) : '#e9edf5', { p: [(i - 1.5) * 0.95, (j - 0.5) * 1.0, -0.14], r: [0, Math.PI, 0], m: lm });
-      if (night) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO || (HALO = haloTex()), color: gl('#cfe0ff', 0.75), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); h.scale.set(17, 17, 1); h.position.set(x, top + 0.6, z); ends[ei].add(h); } }
+      if (night) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO || (HALO = haloTex()), color: gl('#cfe0ff', 0.75), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); h.scale.set(17, 17, 1); h.position.set(x, top + 0.6, z); h.layers.enable(MIRROR); ends[ei].add(h); } }
   }
 
   // ---- at the side of the court
@@ -312,12 +313,13 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1 }) 
   // birds
   { const N = 14, g = new THREE.BufferGeometry(), arr = new Float32Array(N * 18); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); if (!night) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: surf === 'hard' ? '#ffffff' : '#3a4a58', side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; group.add(m); const B = Array.from({ length: N }, () => [rnd() * 6, rr(26, 46), rr(22, 34), rr(0.06, 0.12), rnd() * 6]); anim.push(T => { B.forEach((b, i) => { const a = b[0] + T * b[3], x = Math.sin(a) * b[1], z = Math.cos(a) * b[1] * 1.3, y = b[2] + Math.sin(T * 0.4 + b[4]) * 2, w = Math.sin(T * 7 + b[4]) * 0.32, ca = Math.cos(a), sa = Math.sin(a), o = i * 18; const pt = (n, f, s, h) => { arr[o + n * 3] = x + ca * f + sa * s; arr[o + n * 3 + 1] = y + h; arr[o + n * 3 + 2] = z - sa * f * 1.0 + ca * s; }; pt(0, 0.28, 0, 0); pt(1, -0.2, 0, 0); pt(2, -0.05, 0.85, w); pt(3, 0.28, 0, 0); pt(4, -0.05, -0.85, w); pt(5, -0.2, 0, 0); }); g.attributes.position.needsUpdate = true; }); } }
 
-  for (const i of [0, 1]) { if (eb[i].L.p.length) ends[i].add(eb[i].L.mesh(lit)); if (eb[i].E.p.length) ends[i].add(eb[i].E.mesh(glowM)); }
-  if (main.L.p.length) group.add(main.L.mesh(lit)); if (main.E.p.length) group.add(main.E.mesh(glowM)); const dm = deco.L.mesh(lit); dm.castShadow = true; dm.receiveShadow = true; group.add(dm);
+  for (const i of [0, 1]) { if (eb[i].L.p.length) ends[i].add(eb[i].L.mesh(lit)); if (eb[i].E.p.length) { const e = eb[i].E.mesh(glowM); e.layers.enable(MIRROR); ends[i].add(e); } }
+  if (main.L.p.length) group.add(main.L.mesh(lit)); if (main.E.p.length) { const e = main.E.mesh(glowM); e.layers.enable(MIRROR); group.add(e); } const dm = deco.L.mesh(lit); dm.castShadow = true; dm.receiveShadow = true; group.add(dm);
   if (far.p.length) group.add(far.mesh(farM)); if (farE.p.length) group.add(farE.mesh(glowM));
+  const stage = createStage({ surf, night, group, crowd: S, XS, ZB, H, back });
   let T = 0;
-  return { group, ends, k, v, kids, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); },
-    dispose() { const tx = new Set(); group.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
+  return { group, ends, k, v, kids, stage, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); stage.update(dt, live); },
+    dispose() { stage.dispose(); const tx = new Set(); group.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
 }
 let HALO = null;
 const SWL = dw => dw - 1.37;

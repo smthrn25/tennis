@@ -5,14 +5,14 @@
 export const RACKETS = {
   std:   { name: '標準', how: 0, sub: '配合球衣顏色' },
   black: { name: '夜影', cost: 200, frame: '#15181d', frame2: '#2c333d', str: '#5b6470', grip: '#15181d' },
-  volt:  { name: '電光', cost: 300, frame: '#d7f23c', frame2: '#15181d', str: '#f7ffd0', grip: '#15181d' },
-  coral: { name: '珊瑚', cost: 300, frame: '#ff6f61', frame2: '#fff1e6', str: '#ffd6cf', grip: '#fff1e6' },
-  ice:   { name: '冰晶', cost: 450, frame: '#a8e6ff', frame2: '#ffffff', str: '#d8f4ff', grip: '#e8f8ff', m: 0.4 },
-  wood:  { name: '古董木拍', cost: 500, frame: '#a8713c', frame2: '#6d431f', str: '#f3e6c8', grip: '#4a2c17' },
-  neon:  { name: '霓虹', cost: 650, frame: '#ff2fa0', frame2: '#21e6ff', str: '#21e6ff', grip: '#1a1030', glow: 0.6 },
-  lava:  { name: '熔岩', cost: 800, frame: '#2a0d08', frame2: '#ff5a1f', str: '#ff8a2a', grip: '#2a0d08', glow: 0.7 },
-  galaxy:{ name: '銀河', cost: 1000, frame: '#3a2a8a', frame2: '#b56bff', str: '#c8b8ff', grip: '#1a1240', m: 0.6, glow: 0.25 },
-  gold:  { name: '黃金', ach: 'slam', frame: '#e7b93a', frame2: '#fff0b8', str: '#fff4cf', grip: '#ffffff', m: 0.9 }
+  volt:  { p: 7, name: '電光', cost: 300, frame: '#d7f23c', frame2: '#15181d', str: '#f7ffd0', grip: '#15181d' },
+  coral: { p: 8, name: '珊瑚', cost: 300, frame: '#ff6f61', frame2: '#fff1e6', str: '#ffd6cf', grip: '#fff1e6' },
+  ice:   { p: 1, name: '冰晶', cost: 450, frame: '#a8e6ff', frame2: '#ffffff', str: '#d8f4ff', grip: '#e8f8ff', m: 0.4 },
+  wood:  { p: 2, name: '古董木拍', cost: 500, frame: '#a8713c', frame2: '#6d431f', str: '#f3e6c8', grip: '#4a2c17' },
+  neon:  { p: 3, name: '霓虹', cost: 650, frame: '#ff2fa0', frame2: '#21e6ff', str: '#21e6ff', grip: '#1a1030', glow: 0.6 },
+  lava:  { p: 4, name: '熔岩', cost: 800, frame: '#2a0d08', frame2: '#ff5a1f', str: '#ff8a2a', grip: '#2a0d08', glow: 0.7 },
+  galaxy:{ p: 5, name: '銀河', cost: 1000, frame: '#3a2a8a', frame2: '#b56bff', str: '#c8b8ff', grip: '#1a1240', m: 0.6, glow: 0.25 },
+  gold:  { p: 6, name: '黃金', ach: 'slam', frame: '#e7b93a', frame2: '#fff0b8', str: '#fff4cf', grip: '#ffffff', m: 0.9 }
 };
 export const SHOES = {
   std:  { name: '標準白', how: 0 },
