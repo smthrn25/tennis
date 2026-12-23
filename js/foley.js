@@ -6,10 +6,10 @@ const BELL = [1, 2.01, 3.02, 5.43], STEEL = [1, 1.504, 2.247, 3.779, 5.43];
 
 export class Foley {
   constructor() { this.ac = null; this.nx = null; this.dr = null; }
-  start(ac, nb) {
+  start(ac, nb, dest = ac.destination) {
     this.ac = ac; this.nb = nb; const bus = this.bus = ac.createGain(), cp = ac.createDynamicsCompressor(), out = ac.createGain();
     // a big moment is loud, but it never clips
-    cp.threshold.value = -8; cp.knee.value = 6; cp.ratio.value = 4; cp.attack.value = 0.002; cp.release.value = 0.13; out.gain.value = 0.8; bus.connect(cp); cp.connect(out); out.connect(ac.destination);
+    cp.threshold.value = -8; cp.knee.value = 6; cp.ratio.value = 4; cp.attack.value = 0.002; cp.release.value = 0.13; out.gain.value = 0.8; bus.connect(cp); cp.connect(out); out.connect(dest);
     // the echo of a stadium: first the stands, one after the other, then a tail that gets darker
     const sr = ac.sampleRate, n = Math.floor(sr * 1.4), ir = ac.createBuffer(2, n, sr);
     for (let c = 0; c < 2; c++) {
@@ -49,8 +49,9 @@ export class Foley {
   ok() { const o = this.out(0.35); this.sub(o, 230, 96, 0.17, 0.13, { gl: 0.05 }); this.ns(o, 2600, 1200, 0.9, 0.05, 0.3); this.metal(o, 740, 0.32, 0.04); this.metal(o, 1109, 0.42, 0.036, { t: 0.055 }); this.ns(o, 6500, 9500, 0.7, 0.2, 0.03, { t: 0.05, a: 0.04 }); }
   back() { const o = this.out(0.12); this.ns(o, 2600, 620, 1, 0.11, 0.2); this.os(o, 'triangle', 720, 340, 0.1, 0.085); }
   no() { const o = this.out(0.05); for (const t of [0, 0.105]) { this.os(o, 'triangle', 196, 150, 0.08, 0.34, { t }); this.ns(o, 640, 400, 1, 0.05, 0.3, { t }); } }
-  shut() { const o = this.sweep(-0.85, 0.5, 0.3, 0.3), q = this.out(0.5); this.ns(o, 300, 6800, 1.2, 0.31, 0.34, { a: 0.24 }); this.sub(q, 150, 62, 0.26, 0.2, { t: 0.285 }); this.ns(q, 2400, 700, 0.8, 0.07, 0.34, { t: 0.285 }); this.sub(q, 330, 120, 0.06, 0.12, { t: 0.285 }); }
-  open() { this.ns(this.sweep(-0.3, 0.9, 0.36, 0.3), 5600, 420, 1.1, 0.4, 0.27, { a: 0.05 }); }
+  // the ball that rolls the next picture in: felt on the ground, nothing that hisses
+  shut() { const o = this.sweep(-0.7, 0.3, 0.32, 0.12), q = this.out(0.3); this.ns(o, 260, 900, 0.6, 0.34, 0.3, { type: 'lowpass', a: 0.2 }); this.sub(q, 240, 96, 0.15, 0.17, { t: 0.29, gl: 0.05 }); this.ns(q, 900, 500, 0.7, 0.045, 0.2, { t: 0.29 }); }
+  open() { this.ns(this.sweep(0, 0.8, 0.36, 0.12), 900, 240, 0.6, 0.4, 0.24, { type: 'lowpass', a: 0.06 }); }
   coin() { const o = this.out(0.4); [1568, 2093, 2637, 3136].forEach((f, i) => this.metal(o, f, 0.4, 0.05, { t: i * 0.068, p: [1, 2.76, 5.4] })); this.ns(o, 7000, 10000, 0.6, 0.35, 0.05, { t: 0.05, a: 0.05 }); }
   count(u = 0) { const o = this.out(0.03); this.os(o, 'triangle', 1500 + 900 * u, 1450 + 900 * u, 0.022, 0.05); }
   /* ---- the show ---- */
