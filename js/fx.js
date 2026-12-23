@@ -1,7 +1,7 @@
 // What the particles are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
 // trail, bounces on each surface, slides, broken rackets, fountains of sparks, fireworks, confetti and what drifts in the air.
 // Only pictures: nothing here is ever asked by the game itself.
-import { createSparks } from './spark.js?v=100';
+import { createSparks } from './spark.js?v=101';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), TAU = Math.PI * 2, UP = { x: 0, y: 1, z: 0 };
 // from the hottest colour to the edge: whose energy it is. A ball trail from the collection colours everything its owner does.
@@ -32,8 +32,15 @@ export function createFx(G) {
     poor: { s: sty({ k: K.STREAK, c: ['#cfd6e6'], hot: 1.4, l: [0.12, 0.26], s: [0.045, 0.01], g: -9.8, d: 4, st: 0.016, b: 1, m: 0.5 }), f: '#c8d0e4' }
   };
   const FELT = sty({ k: K.GLOW, c: ['#e8ff5a', '#c8e83a'], l: [0.4, 0.9], s: [0.05, 0.035], g: -2.2, d: 5, m: 1, h: 0.4 });
+  const GOLD = sty({ k: K.GLOW, c: ['#fff3c0', '#ffd23a'], e: ['#ff7a1a'], hot: 5, l: [0.5, 1.1], s: [0.075, 0.015], sr: 0.5, g: -9.8, d: 1.1, b: 1 });      // (people)
   const STARS = sty({ k: K.STAR, c: ['#ffd23a', '#ffe98a', '#ffffff', '#ff9ab8'], l: [0.5, 0.8], s: [0.36, 0.1], sr: 0.2, g: -5, d: 0.8, sp: 7, m: 1, h: 0.8 });
   const PUFF = {}, puffs = s => PUFF[s] || (PUFF[s] = sty({ k: K.CLOUD, c: s === 'clay' ? ['#dd9468', '#c97a4e'] : s === 'grass' ? ['#cfe6b0', '#b5d694'] : ['#e6edf6', '#cfd9e8'], l: [0.3, 0.6], s: [0.34, 0.12], sr: 0.45, g: 0.5, d: 5, m: 1, h: 0.55, sp: 0.8 }));
+  // for people it is dust, not little clouds: soft, it grows and thins out while it drifts. A hard court gives off next to nothing, clay a lot, and the finest of it stays in the air for a while
+  const DUST = {}, dusts = s => DUST[s] || (DUST[s] = s === 'clay' ? [sty({ k: K.SMOKE, c: ['#b8623c', '#a8542f'], hot: 0.5, l: [0.55, 1.0], s: [0.26, 0.95], sr: 0.5, g: 0.25, d: 4.2, m: 0.5, h: 0.05, sp: 1.2 }), sty({ k: K.SMOKE, c: ['#d08a5e'], hot: 0.25, l: [1.1, 2.0], s: [0.5, 1.7], sr: 0.4, g: 0.12, d: 2.6, m: 0.25, h: 0, sp: 0.5 })]
+    : s === 'grass' ? [sty({ k: K.SMOKE, c: ['#c9c48e', '#a9b87a'], hot: 0.25, l: [0.4, 0.8], s: [0.2, 0.7], sr: 0.5, g: 0.2, d: 4.5, m: 0.25, h: 0, sp: 1 })] : [sty({ k: K.SMOKE, c: ['#dfe9f7'], hot: 0.2, l: [0.35, 0.7], s: [0.18, 0.75], sr: 0.5, g: 0.25, d: 4.5, m: 0.25, h: 0, sp: 1 })]);
+  // m puffs going outwards / along (dx, dz)
+  function dust(s, m, x, y, z, v, vy, k = 1) { if (G.cat) return out(puffs(s), m, x, y, z, v, vy, k); const D = dusts(s); out(D[0], m * (s === 'hard' ? 0.7 : 1), x, y, z, v, vy, k); if (D[1]) out(D[1], m * 0.45, x, y, z, v * 0.7, vy * 1.4, k); }
+  function dustTo(s, x, z, vx, vz, k = 1) { if (G.cat) return put(puffs(s), x, 0.07, z, vx, 0.3, vz, k); const D = dusts(s); put(D[0], x, 0.06, z, vx, 0.25, vz, k); if (D[1] && rnd() < 0.5) put(D[1], x, 0.08, z, vx * 0.6, 0.4, vz * 0.6, k); }
   const BITS = {
     clay: sty({ k: K.SHARD, c: ['#c26a42', '#8f4526', '#e09668'], l: [0.45, 0.9], s: [0.11, 0.085], sr: 0.55, g: -9.8, d: 0.9, st: -1, sp: 13, m: 1, h: 0.7, b: 1 }),
     grass: sty({ k: K.BLADE, c: ['#7fcf55', '#3f9a3e', '#b4e276'], l: [0.6, 1.1], s: [0.21, 0.18], g: -8, d: 1.6, st: -1, sp: 11, m: 1, h: 0.7, b: 1 }),
@@ -50,7 +57,8 @@ export function createFx(G) {
     put(sty({ k: K.TWINKLE, c: [H.f], hot: w === 'poor' ? 1.5 : strong ? 6 : 4, l: [0.12, 0.14], s: [strong ? 1.6 : 0.8, 0.4], sr: 0.1 }), x, y, z, 0, 0, 0, k * me);
     cone(H.s, { poor: 5, good: 12, perfect: 32, smash: 36 }[w] * me, x, y, z, d, (strong ? 12 : 8.5) * v, 0.5, k);
     if (w !== 'poor') out(FELT, 5 * me, x, y, z, 1.1, 0.8, k);
-    if (w === 'perfect') for (let i = n(7 * me), j = i, a0 = rnd() * TAU; i > 0; i--) { const a = a0 + i / j * TAU, v = 2.8 + rnd() * 1.2; put(STARS, x, y, z, Math.cos(a) * v, 1.1 + Math.sin(a) * v, (rnd() - 0.5) * 0.8, k); }
+    if (w === 'perfect' && !G.cat) out(GOLD, 14 * me, x, y, z, 2.6, 2.2, k);
+    else if (w === 'perfect') for (let i = n(7 * me), j = i, a0 = rnd() * TAU; i > 0; i--) { const a = a0 + i / j * TAU, v = 2.8 + rnd() * 1.2; put(STARS, x, y, z, Math.cos(a) * v, 1.1 + Math.sin(a) * v, (rnd() - 0.5) * 0.8, k); }
     if (strong && big) { flat(K.RING, x, y, z, d.x, d.y, d.z, 0.3, 0.25 * k, 1.9 * k, H.r, 2, 2.5, null, 0.5); put(sty({ k: K.RAYS, c: [H.f], e: [H.r], hot: 2.4, l: [0.17, 0.18], s: [0.5, w === 'smash' ? 2.3 : 1.7], sr: 0 }), x, y, z, 0, 0, 0, k * me); }
   }
   function superHit({ x, y, z, d, k, mine, id, surf }) {
@@ -61,7 +69,7 @@ export function createFx(G) {
     flat(K.RING, x, 0.03, z, 0, 1, 0, 0.5, 0.4 * k, 4.6 * k, s.b, 2.2, 0, s.c, 0.5); flat(K.GLOW, x, 0.025, z, 0, 1, 0, 0.34, 5 * k, 6 * k, s.b, 0.8, 0, null, 0.25);
     cone(s.spark, 46 * me, x, y, z, d, 13, 0.42, k * 1.15); ball(s.spark, 14 * me, x, y, z, 6, 1.5, k); ball(s.ember, 18 * me, x, y, z, 2.6, 0.6, k);
     for (let i = n(9 * me); i > 0; i--) put(s.bolt, x + (rnd() - 0.5) * 0.9 * k, y + (rnd() - 0.5) * 0.9 * k, z + (rnd() - 0.5) * 0.5, 0, 0, 0, k, -rnd() * 0.12);
-    out(puffs(surf), 12 * me, x, 0.08, z, 5.2, 0.5, k * 1.1);
+    dust(surf, 12 * me, x, 0.08, z, 5.2, 0.5, k * 1.1);
   }
 
   /* ---- before the hit: energy runs into the racket while the button is held ---- */
@@ -122,17 +130,17 @@ export function createFx(G) {
 
   /* ---- on the court ---- */
   function bounce(surf, x, z, vx, vz, sp, sup, id) {
-    if (P.q <= 0) return; const v = clamp(sp / 20, 0.3, 1.3), B = BITS[surf] || BITS.hard, m = { clay: 16, grass: 12, hard: 9 }[surf] || 9; if (surf === 'clay') out(puffs(surf), 5 * v, x, 0.06, z, 1.9, 0.5, 0.8);
+    if (P.q <= 0) return; const v = clamp(sp / 20, 0.3, 1.3), B = BITS[surf] || BITS.hard, m = { clay: 16, grass: 12, hard: 9 }[surf] || 9; if (surf === 'clay') dust(surf, 5 * v, x, 0.06, z, 1.9, 0.5, 0.8);
     for (let i = n(m * v * (sup ? 2.2 : 1)); i > 0; i--) { const a = rnd() * TAU, w = 0.5 + rnd() * 1.3; put(B, x, 0.03, z, Math.cos(a) * w + vx * 0.10 * rnd(), (1.0 + rnd() * 1.9) * (0.6 + 0.6 * v), Math.sin(a) * w + vz * 0.10 * rnd(), sup ? 1.35 : 1); }
     flat(K.RING, x, 0.02, z, 0, 1, 0, 0.24, 0.1, 0.42 + 0.35 * v, '#ffffff', surf === 'hard' ? 0.8 : 0.45);
     if (!sup) return; const s = set(id);
     flat(K.RING, x, 0.03, z, 0, 1, 0, 0.42, 0.3, 4.2, s.a, 3, 0, s.c); if (big) flat(K.RAYS, x, 0.028, z, 0, 1, 0, 0.5, 1.2, 4.0, s.b, 3, 0, s.c); flat(K.GLOW, x, 0.024, z, 0, 1, 0, 0.8, 2.4, 3.2, s.c, 1.2);
-    cone(s.spark, 34, x, 0.06, z, UP, 7.5, 0.5, 1.1); out(s.ember, 14, x, 0.08, z, 2, 1.6); out(puffs(surf), 12, x, 0.08, z, 4.2, 0.9, 1.2);
+    cone(s.spark, 34, x, 0.06, z, UP, 7.5, 0.5, 1.1); out(s.ember, 14, x, 0.08, z, 2, 1.6); dust(surf, 12, x, 0.08, z, 4.2, 0.9, 1.2);
     for (let i = n(5); i > 0; i--) put(s.bolt, x + (rnd() - 0.5) * 1.2, 0.2 + rnd() * 0.5, z + (rnd() - 0.5) * 1.2, 0, 0, 0, 1, -rnd() * 0.1);
   }
   // a foot or a body scraping along; (dx, dz): which way, unit
-  function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } for (let i = n(m * (surf === 'hard' ? 0.5 : 0.35)); i > 0; i--) put(puffs(surf), x, 0.07, z, dx * sp * rnd() * 0.8, 0.3, dz * sp * rnd() * 0.8); }
-  function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', 0.6); out(puffs(surf), 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
+  function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } for (let i = n(m * (surf === 'hard' ? 0.5 : 0.35)); i > 0; i--) dustTo(surf, x, z, dx * sp * rnd() * 0.8, dz * sp * rnd() * 0.8); }
+  function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', 0.6); dust(surf, 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
   function net(x, y, z) { if (P.q <= 0) return; ball(HIT.good.s, 9, x, y, z, 3.2, 1); out(FELT, 5, x, y, z, 0.8, 0.6); }
   function wreck(x, y, z, col, all) { if (P.q <= 0) return; out(wood(col), all ? 20 : 8, x, y, z, 2.6, 4.6); out(HIT.smash.s, all ? 22 : 12, x, y, z, 4.5, 4.5); out(STRING, all ? 10 : 4, x, y, z, 2, 3.4); flat(K.RING, x, 0.03, z, 0, 1, 0, 0.3, 0.2, 1.8, '#ffffff', 1.2); }
 
