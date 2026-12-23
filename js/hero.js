@@ -173,14 +173,16 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
     if (kind === 'skin') { col(SKIN_COL); F('#include <roughnessmap_fragment>', SKIN_ROU); F('#include <normal_fragment_maps>', SKIN_NRM); F('#include <emissivemap_fragment>', RIM('0.8')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.55, 0.20, 0.12', '0.9'))); }
     else if (kind === 'hair') { col('#include <color_fragment>\n' + HAIR_COL); F('#include <normal_fragment_maps>', HAIR_NRM); F('#include <emissivemap_fragment>', RIM('0.25')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.35', '0.6') + HAIR_LIT)); }
     else if (kind === 'eyes') { F('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EYE_LIT.replace('#include <emissivemap_fragment>', '')); }
-    else if (kind === 'cloth') { col(CLOTH_COL(reg)); F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM('1.0')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
+    else if (kind === 'cloth') { col(CLOTH_COL(reg) + '\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.34;');      // looking into a sleeve or under a hem: in its own shade
+      F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM('1.0')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
     else if (kind === 'brow') { col('#include <color_fragment>\n' + BROW_COL); }
     else { F('#include <emissivemap_fragment>', RIM('1.0')); }
     sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec2 aB_;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
     v = V_HEAD + (kind === 'brow' ? 'attribute vec2 aB; varying vec2 aB_;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : ''));
     if (kind === 'cloth' && reg !== 'other') v = v.replace('#include <skinning_vertex>', CLOTH_VTX(reg)); if (shell) v = v.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * uShell.x;');
     // cloth counts as a few cm nearer than it is, so a lifted thigh cannot show through it
-    if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${front.toFixed(3)}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
+    // cloth is drawn a little nearer than it is, so that no skin shows through; the waist of a skirt is not, it lies under the shirt
+    if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${reg === 'skirt' ? `0.008 + ${front.toFixed(3)} * (1.0 - smoothstep(uHem.x - 0.06, uHem.x + 0.01, aR.y))` : front.toFixed(3)}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
     sh.vertexShader = v;
   };
   m.customProgramCacheKey = () => ['h83', kind, reg, uH ? 'h' : '', front, shell ? 's' : ''].join('-');
@@ -248,8 +250,8 @@ function own(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRG
 
 // which parts of the model this look wears
 const HAIR_UNDER_CAP = { short: 'buzz', buzz: 'buzz', swept: 'buzz', messy: 'buzz', curly: 'buzz', beard: 'buzz', pony: 'pony', bun: 'pony', buns: 'pony', long: 'pony' };
-export function heroParts(pal) {
-  const top = pal.top || 'tee', cap = pal.head === 'cap', hs = pal.hs || 'short', W = pal.wrist || 'band';
+export function heroParts(pal) {      // (the sleeveless shirt is for the man only: on her the straps sink into the shoulders as soon as an arm comes forward)
+  const top = pal.top === 'tank' && pal.fig === 'f' ? 'tee' : pal.top || 'tee', cap = pal.head === 'cap', hs = pal.hs || 'short', W = pal.wrist || 'band';
   const s = new Set(['skin', 'eyes', 'brows', 'mouth', 'socks', 'shoes', top === 'tank' ? 'top_tank' : 'top_tee', top === 'tank' ? 'top_tank_trim' : 'top_tee_trim']);
   if (top === 'polo') s.add('top_polo');
   if (pal.bot === 'skirt' && pal.fig === 'f') { s.add('bot_skirt'); s.add('bot_under'); } else s.add('bot_shorts');
@@ -278,11 +280,31 @@ export function heroMat(src, part, pal, fx, shell) {
   else if (n === 'mouth') { m.color.set('#3a0d10'); m.roughness = 0.7; } else if (n === 'teeth') { m.color.set('#f2eee4'); m.roughness = 0.3; }
   return m;
 }
+// weights are kept in bytes. They must add up to exactly 255: one too few, and a player at the baseline has that point pulled 5 cm towards the middle of the court
+const weigh = (at, i, w) => { const q = w.map(v => Math.round(v * 255)); q[0] += 255 - q[0] - q[1] - q[2] - q[3]; at.setXYZW(i, q[0] / 255, q[1] / 255, q[2] / 255, q[3] / 255); };      // (the largest comes first)
+// a skirt is worn under the shirt: where the two overlap it lies a finger's breadth inside it and moves with it, or it comes through the hem in ragged pieces
+function tuckSkirt(tops, skirts) {
+  const pts = []; let hem = 9; for (const o of tops) { restAttr(o); const Q = o.geometry.attributes.aR.array, a = o.geometry.attributes, ids = o.skeleton.bones.map(b => b.name); let lo = 9; for (let i = 1; i < Q.length; i += 3) lo = Math.min(lo, Q[i]); hem = Math.min(hem, lo);
+    for (let i = 0; i < a.aR.count; i++) { const x = Q[i * 3], y = Q[i * 3 + 1], z = Q[i * 3 + 2]; if (y > lo + 0.16 || Math.abs(x) > 0.3) continue; pts.push({ o, lo, y, a: Math.atan2(x, z), r: Math.hypot(x, z), w: [0, 1, 2, 3].map(e => [ids[a.skinIndex.getComponent(i, e)], a.skinWeight.getComponent(i, e)]) }); } }
+  if (!pts.length) return; const v = new THREE.Vector3(), m = new THREE.Matrix4();
+  for (const o of skirts) {
+    restAttr(o); const a = o.geometry.attributes, Q = a.aR.array, k = o.skeleton, idx = {}; k.bones.forEach((b, i) => { idx[b.name] = i; }); m.multiplyMatrices(k.bones[0].matrixWorld, k.boneInverses[0]).multiply(o.bindMatrix).invert();
+    for (let i = 0; i < a.aR.count; i++) {
+      const x = Q[i * 3], y = Q[i * 3 + 1], z = Q[i * 3 + 2], r = Math.hypot(x, z), th = Math.atan2(x, z); let u = (y - hem + 0.055) / 0.045; if (u <= 0) continue; u = Math.min(1, u); u = u * u * (3 - 2 * u);
+      let sum = 0, R = 0; const w = new Map(); for (const p of pts) { let d = Math.abs(p.a - th); if (d > Math.PI) d = 2 * Math.PI - d; const dy = p.y - Math.max(y, p.lo + 0.004); if (d > 0.35 || Math.abs(dy) > 0.05) continue; const c = Math.exp(-d * d / 0.008 - dy * dy / 0.0002); sum += c; R += p.r * c; for (const [n, q] of p.w) if (q > 0) w.set(n, (w.get(n) || 0) + q * c); }
+      if (sum < 1e-6) continue; const to = Math.min(r, R / sum - 0.018), q = r > 1e-4 ? (r + (to - r) * u) / r : 1; Q[i * 3] = x * q; Q[i * 3 + 2] = z * q; v.set(x * q, y, z * q).applyMatrix4(m); a.position.setXYZ(i, v.x, v.y, v.z);
+      const t = new Map(); for (const [n, c] of w) if (idx[n] != null) t.set(idx[n], c / sum * u); for (let e = 0; e < 4; e++) { const c = a.skinWeight.getComponent(i, e) * (1 - u); if (c > 0) { const n = a.skinIndex.getComponent(i, e); t.set(n, (t.get(n) || 0) + c); } }
+      const l = [...t].sort((p, c) => c[1] - p[1]).slice(0, 4), s = l.reduce((p, c) => p + c[1], 0) || 1; while (l.length < 4) l.push([0, 0]); a.skinIndex.setXYZW(i, l[0][0], l[1][0], l[2][0], l[3][0]); weigh(a.skinWeight, i, l.map(q => q[1] / s));
+    }
+    a.position.needsUpdate = a.skinIndex.needsUpdate = a.skinWeight.needsUpdate = a.aR.needsUpdate = true;
+  }
+}
 // the lower edge of a shirt moves with the shorts under it: it takes over their bone weights (fading out upwards), so a
 // bent hip no longer pushes the shorts through the shirt. Done once per model, in the rest pose
 export function hemFollows(root) {
   const by = {}; root.traverse(o => { if (o.isSkinnedMesh) { const n = partName(o); if (/^(bot_shorts|bot_skirt|top_tee|top_tank)$/.test(n)) (by[n] = by[n] || []).push(o); } });
-  const B = by.bot_shorts && by.bot_shorts[0]; if (!B || by.bot_skirt) return;      // (over a skirt the hem already moves with the hips, as the skirt does)
+  if (by.bot_skirt) { tuckSkirt([...(by.top_tee || []), ...(by.top_tank || [])], by.bot_skirt); return; }
+  const B = by.bot_shorts && by.bot_shorts[0]; if (!B) return;
   restAttr(B); const g = B.geometry.attributes, R = g.aR.array, near = [], ids = B.skeleton.bones.map(b => b.name); let top = -9;
   for (let j = 0; j < g.aR.count; j++) top = Math.max(top, R[j * 3 + 1]);
   const own = [...(by.top_tee || []), ...(by.top_tank || [])], R2 = 0.03 * 0.03; for (let j = 0; j < g.aR.count; j++) near.push(j); near.sort((a, b) => R[a * 3 + 1] - R[b * 3 + 1]);
@@ -294,7 +316,7 @@ export function hemFollows(root) {
       const w = new Map(); let sum = 0;
       for (let q = lo; q < near.length; q++) { const j = near[q], dy = R[j * 3 + 1] - y; if (dy > 0.03) break; const dx = R[j * 3] - x, dz = R[j * 3 + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d > R2) continue; const c = Math.exp(-d / 0.00012); sum += c; for (let e = 0; e < 4; e++) { const v = g.skinWeight.getComponent(j, e) * c; if (v > 0) { const n = ids[g.skinIndex.getComponent(j, e)]; w.set(n, (w.get(n) || 0) + v); } } }
       if (sum < 1e-6) continue; const m = new Map(); for (const [n, v] of w) if (idx[n] != null) m.set(idx[n], v / sum * k); for (let e = 0; e < 4; e++) { const v = a.skinWeight.getComponent(i, e) * (1 - k); if (v > 0) { const n = a.skinIndex.getComponent(i, e); m.set(n, (m.get(n) || 0) + v); } }
-      const t = [...m].sort((p, q) => q[1] - p[1]).slice(0, 4), s = t.reduce((p, q) => p + q[1], 0) || 1; while (t.length < 4) t.push([0, 0]); a.skinIndex.setXYZW(i, t[0][0], t[1][0], t[2][0], t[3][0]); a.skinWeight.setXYZW(i, t[0][1] / s, t[1][1] / s, t[2][1] / s, t[3][1] / s);
+      const t = [...m].sort((p, q) => q[1] - p[1]).slice(0, 4), s = t.reduce((p, q) => p + q[1], 0) || 1; while (t.length < 4) t.push([0, 0]); a.skinIndex.setXYZW(i, t[0][0], t[1][0], t[2][0], t[3][0]); weigh(a.skinWeight, i, t.map(q => q[1] / s));
     }
     a.skinIndex.needsUpdate = a.skinWeight.needsUpdate = true;
   }

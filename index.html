@@ -920,25 +920,25 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=92';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=92';
-import { Post } from './js/post.js?v=92';
-import { swingFoot } from './js/gait.js?v=92';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=92';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=92';
-import { solveArm } from './js/arms.js?v=92';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=92';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=92';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=92';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=92';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=92';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=92';
-import { createCareer } from './js/career.js?v=92';
-import { createDrills, COACH } from './js/drills.js?v=92';
-import { Sound } from './js/audio.js?v=92';
-import { createShow } from './js/show.js?v=92';
-import { createFx } from './js/fx.js?v=92';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=92';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=93';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=93';
+import { Post } from './js/post.js?v=93';
+import { swingFoot } from './js/gait.js?v=93';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=93';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=93';
+import { solveArm } from './js/arms.js?v=93';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=93';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=93';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=93';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=93';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=93';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=93';
+import { createCareer } from './js/career.js?v=93';
+import { createDrills, COACH } from './js/drills.js?v=93';
+import { Sound } from './js/audio.js?v=93';
+import { createShow } from './js/show.js?v=93';
+import { createFx } from './js/fx.js?v=93';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=93';
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -4364,7 +4364,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v92';
+const VERSION_TAG = 'v93';
 const CAT_ED = !!window.CAT_ED;
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5607,7 +5607,8 @@ function addBallMark(x, z, vx, vz) {
   m.visible = true; m.position.set(x, 0.006, z); m.rotation.y = Math.atan2(vx, vz) + Math.PI / 2; m.scale.set(0.2, 0.09, 1);
 }
 function clearBallMarks() { for (const m of ballMarks) m.visible = false; }
-function addDust(x, z, k) { if (!S) return; const col = S.cfg.surface === 'clay' ? '#d98a5a' : S.cfg.surface === 'grass' ? '#bfe3a0' : '#dfe8f0'; for (let i = 0; i < 6 * k + 2; i++) L.parts.push({ x, y: 0.03, z, vx: randn() * 0.9, vy: 0.15 + Math.random() * 0.7, vz: randn() * 0.9, life: 0.38 + Math.random() * 0.3, t: 0, col, r: 0.032 + Math.random() * 0.034, dust: true }); }
+function addDust(x, z, k) { if (!S || pfx.P.q > 0) return;      // (drawn flat over the picture: only for when the particles are turned off)
+  const col = S.cfg.surface === 'clay' ? '#d98a5a' : S.cfg.surface === 'grass' ? '#bfe3a0' : '#dfe8f0'; for (let i = 0; i < 6 * k + 2; i++) L.parts.push({ x, y: 0.03, z, vx: randn() * 0.9, vy: 0.15 + Math.random() * 0.7, vz: randn() * 0.9, life: 0.38 + Math.random() * 0.3, t: 0, col, r: 0.032 + Math.random() * 0.034, dust: true }); }
 // little stars that fly out of a good hit
 const STARS = ['#ffd23a', '#ffe98a', '#ffffff', '#ff9ab8'];
 function addStars(x, y, z, n, k = 1) { for (let i = 0; i < n; i++) { const a = (i + Math.random() * 0.7) / n * Math.PI * 2, v = (1.5 + Math.random() * 1.3) * k; L.parts.push({ x, y, z, vx: Math.cos(a) * v, vy: 1.6 + Math.sin(a) * v * 0.9, vz: randn() * 0.5, life: 0.5 + Math.random() * 0.25, t: 0, col: STARS[i % 4], r: (0.055 + Math.random() * 0.035) * k, rot: a, vr: (Math.random() - 0.5) * 14, star: true }); } }
@@ -5871,7 +5872,7 @@ function update3D(dt) {
       p.mv = p.wmv; p.vbx = p.wbx || 0; p.vbd = p.wbd || 0; p.run += dt * Math.PI * runCadence(p.mv) * clamp(p.mv / 0.6, 0, 1); }
     try {
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
-    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) { addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); if (S.cfg.surface !== 'hard') fxSkid(p, 2.6, 1.7, true); } p.stN = n; } }
+    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) { addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); fxSkid(p, S.cfg.surface === 'hard' ? 1.4 : 2.6, 1.7, true); } p.stN = n; } }
     p.sqT = Math.max(0, (p.sqT || 0) - dt);
     const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && !p.lg.soft && p.lg.t < 0.05);
     if (hardStop && !p.sqT && !L.paused) { p.jk = (p.jk || 0) - 0.9; addDust(p.x, p.z, 0.4); fxSkid(p, 7, 2.4); p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.skid(); else sfx.squeak(vol); }
@@ -7057,7 +7058,8 @@ function syncSegs() {
     const k = seg.dataset.key;
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
   });
-  document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', myLook[seg.dataset.lookseg] === b.dataset.v)));
+  document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (seg.dataset.lookseg === 'top' && myLook.fig === 'f' && myLook.top === 'tank' ? 'tee' : myLook[seg.dataset.lookseg]) === b.dataset.v)));
+  { const b = document.querySelector('.seg[data-lookseg=top] [data-v=tank]'); if (b) b.style.display = myLook.fig === 'f' ? 'none' : ''; }      // sleeveless: men only (see heroParts)
   document.querySelectorAll('.sw[data-look]').forEach(sw => sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', myLook[sw.dataset.look] === b.dataset.v)));
   $('#netHint').textContent = settings.net === 'p2p'
     ? 'P2P：兩支手機直接相連，延遲最低。配對時會用到免費公用配對服務；部分校園 Wi-Fi／行動網路可能連不上。雙方必須選同一種方式。'
