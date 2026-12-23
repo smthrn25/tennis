@@ -128,7 +128,7 @@ function peopleMat(geoD) {
         float cy = cos(yw), sy = sin(yw); objectNormal.xz = vec2(cy * objectNormal.x + sy * objectNormal.z, -sy * objectNormal.x + cy * objectNormal.z);`)
       .replace('#include <begin_vertex>', `float ex = smoothstep(iP.y, iP.y + 0.25, uEx), bt = abs(sin(uT * (5.5 + iP.y * 2.0) + iP.x)); vec3 transformed = mix(position, aUp, ex * (0.62 + 0.38 * bt));
         transformed.xz -= uHd.xz * hw; transformed.xz = mix(transformed.xz, vec2(cy * transformed.x + sy * transformed.z, -sy * transformed.x + cy * transformed.z), hw); transformed.xz += uHd.xz * hw;
-        transformed.y += ex * bt * 0.13; transformed.x += 0.012 * sin(uT * 0.9 + iP.x * 5.0) * max(0.0, position.y);
+        float sq = ex * (1.0 - smoothstep(0.0, 0.42, bt)); transformed.y *= 1.0 - 0.13 * sq + 0.05 * ex * bt; transformed.xz *= 1.0 + 0.08 * sq; transformed.y += ex * bt * 0.17; transformed.x += 0.02 * sin(uT * 0.9 + iP.x * 5.0) * max(0.0, position.y);
         float pc = aPart.x; vPC = (pc < 0.5 ? iShirt : pc < 1.5 ? iSkin : pc < 2.5 ? iHair : pc < 3.5 ? iPants : pc < 4.5 ? vec3(0.86) : pc < 5.5 ? vec3(0.02) : vec3(0.95)) * (0.35 + 0.65 * aPart.y) * iP.w;`);
     sh.fragmentShader = 'varying vec3 vPC;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vPC;');
   };
