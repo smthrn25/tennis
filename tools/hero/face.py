@@ -30,29 +30,21 @@ def f_smile(c): return mouth(c, 0.0068 * HK, 0.0050 * HK, 0.003)
 def f_frown(c):
     if not front(c): return Vector()
     b = g2(abs(c.x) - 0.014 * HK, c.z - (EZ + 0.016 * HK), 0.012 * HK, 0.010 * HK); return mouth(c, -0.0050 * HK, -0.0005) + Vector((0, 0, -0.0035 * HK * b))
-def f_effort(c):
-    if not front(c): return Vector()
-    b = g2(abs(c.x) - 0.016 * HK, c.z - (EZ + 0.016 * HK), 0.014 * HK, 0.010 * HK); lid = f_blink(c) * 0.22; m = mouth(c, 0.0012 * HK, 0.0060 * HK, 0.002); up = g2(c.x, c.z - (MZ + 0.006 * HK), MW, 0.006 * HK); lo_ = g2(c.x, c.z - (MZ - 0.007 * HK), MW, 0.006 * HK)
-    return m + lid + Vector((0, 0, -0.0045 * HK * b + 0.0022 * HK * (up - lo_)))
-def f_shout(c):
-    if not front(c): return Vector()
-    t = sm((MZ + 0.001 - c.z) / (0.010 * HK)) * sm(1.5 - abs(c.x) / (0.045 * HK)) * sm((c.z - (MZ - 0.075 * HK)) / (0.030 * HK)); up = g2(c.x, c.z - (MZ + 0.005 * HK), MW, 0.007 * HK); q = g2(abs(c.x) - MW, c.z - MZ, 0.012 * HK, 0.014 * HK)
-    return Vector((-0.004 * HK * q * (1 if c.x > 0 else -1), 0.004 * t, -0.0165 * HK * t + 0.0030 * HK * up))
 # at rest: calm and sure of themselves
 bs_, bl_ = (0.02, 0.0) if M else (0.10, 0.0)
 for v in body.data.vertices: v.co = v.co + f_smile(v.co) * bs_ - f_blink(v.co) * bl_
 for i in lash: v = brows.data.vertices[i]; v.co = v.co - Vector((0, 0, f_blink(v.co).z * bl_))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mouth.py')).read())
 # vertex colour of the skin, read by the game's shader: green = how open a point lies (eye sockets, nostrils, ears, between
-# the fingers: less), blue = 0 where the lips meet and behind them
-ca = body.data.color_attributes['Color']; tl = bvh(body); hid = set(); seam = set()
-for i, v in enumerate(body.data.vertices):
-    c = v.co
-    if c.y < HP.y and abs(c.x) < 0.034 * HK and abs(c.z - MZ) < 0.013 * HK:
-        r = tl.ray_cast(Vector((c.x, -0.6, c.z)), Vector((0, 1, 0)))
-        if r[0] is not None and c.y - r[0].y > 0.0004: hid.add(i)
-for e in body.data.edges:
-    p, q = e.vertices
-    if (p in hid) != (q in hid): seam.add(q if p in hid else p)
+# the fingers: less); blue = the way to the line where the lips meet: 0.5 on it, 1 from 6 mm outside, 0 from 12 mm inside the mouth
+ca = body.data.color_attributes['Color']; tl = bvh(body); LN = [Vector((x, 0, ZL(x))) for x in [XC * (i / 20 - 1) for i in range(41)]]
+def to_line(c):
+    p = Vector((c.x, 0, c.z)); return min((lambda a, b: (p - a - (b - a) * max(0, min(1, (p - a).dot(b - a) / max(1e-12, (b - a).length_squared)))).length)(a, b) for a, b in zip(LN, LN[1:]))
+def lip_b(i, c):
+    if i in rim: return 0.5
+    if i in pocket: return 0.5 - 0.5 * min(1, depth(i, c) / 0.012)
+    if c.y > HP.y - 0.02 or abs(c.x) > 0.04 * HK or abs(c.z - MZ) > 0.02 * HK: return 1.0
+    return 0.5 + 0.5 * min(1, to_line(c) / 0.006)
 body.data.update(); dirs = []; nr = [v.normal.copy() for v in body.data.vertices]; op = []
 for i in range(26): z = 1 - (i + 0.5) / 26; r = math.sqrt(1 - z * z); a = i * 2.399963; dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
 for v, n in zip(body.data.vertices, nr):
@@ -64,36 +56,23 @@ for v, n in zip(body.data.vertices, nr):
 adj = [[] for _ in op]
 for e in body.data.edges: p, q = e.vertices; adj[p].append(q); adj[q].append(p)
 for _ in range(2): op = [(c * 2 + sum(op[j] for j in adj[i]) / max(1, len(adj[i]))) / 3 for i, c in enumerate(op)]
-for i, c in enumerate(op): k = ca.data[i].color; ca.data[i].color = (k[0], max(0.0, min(1.0, (c - 0.12) / 0.80)), 0.0 if i in hid or i in seam else 1.0, 1)
-print('LIPS', len(hid), len(seam), 'OPEN', round(min(op), 2), round(sum(op) / len(op), 2))
-for n, f in (('blink', f_blink), ('smile', f_smile), ('frown', f_frown), ('effort', f_effort), ('shout', f_shout)): morph(body, n, f)
+for i, c in enumerate(op):
+    k = ca.data[i].color; g = max(0.0, min(1.0, (c - 0.12) / 0.80)); b = lip_b(i, co[i]); g = 1.0 if i in pocket else max(g, 0.92 - 0.30 * sm(((b - 0.5) * 2 - 0.4) / 0.6)) if b < 1 else g; ca.data[i].color = (k[0], g, b, 1)
+print('OPEN', round(min(op), 2), round(sum(op) / len(op), 2))
+for n, f in (('blink', f_blink), ('smile', f_smile), ('frown', f_frown)): morph(body, n, f)
+for n, f in (('effort', m_effort), ('shout', m_shout), ('grin', m_grin)):
+    k = key(body, n)
+    for i, v in enumerate(body.data.vertices): k.data[i].co = v.co + f(i, v.co)
 k = key(brows, 'blink')               # the lashes go down with the lid
 for i, v in enumerate(brows.data.vertices):
     d = f_blink(v.co) if i in lash else Vector(); k.data[i].co = v.co + Vector((0, d.y - (0.0012 if d.length > 1e-5 else 0), d.z))
 inner = lambda c: 1 - sm((abs(c.x) - 0.010 * HK) / (0.040 * HK))
-morph(brows, 'smile', lambda c: Vector((0, 0, 0.0025 * HK))); morph(brows, 'frown', lambda c: Vector((0, 0, 0.0045 * HK * (inner(c) - 0.45))))
-morph(brows, 'effort', lambda c: Vector((-0.002 * HK * inner(c) * (1 if c.x > 0 else -1), -0.0008, -0.0062 * HK * inner(c)))); morph(brows, 'shout', lambda c: Vector((0, 0, 0.0035 * HK)))
-# open mouth: a dark cavity with a row of teeth, folded away behind the lips until it is needed
-mouthM = mat('mouth', (0.13, 0.02, 0.02), rough=0.7, double=True); teethM = mat('teeth', (0.9, 0.88, 0.83), rough=0.35, double=True)
-def mouthpiece():
-    vs = []; fs = []; tgt = []; n = 20
-    def ell(a, k, w, hu, hl): x = math.cos(a) * w * k; s = math.sin(a); return Vector((x, 0, (hu if s > 0 else hl) * s * k))
-    for k in (1.0, 0.55, 0.0):
-        for i in range(n): a = i / n * math.tau; b = ell(a, k, MW * 0.78, 0.0002, 0.0002); t = ell(a, k, MW * 0.74, 0.0035 * HK, 0.0150 * HK); vs.append(b); tgt.append(t)
-    for r in range(2):
-        for i in range(n): j = (i + 1) % n; fs.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
-    nm = len(fs); b0 = len(vs)
-    for r in range(2):
-        for i in range(9): x = (i / 8 * 2 - 1); vs.append(Vector((x * MW * 0.55, 0, 0))); tgt.append(Vector((x * MW * 0.58, -0.0008, (0.0030 * (1 - x * x * 0.5) if r == 0 else -0.0022 + 0.0012 * x * x) * HK)))
-    for i in range(8): fs.append((b0 + i, b0 + i + 1, b0 + 10 + i, b0 + 9 + i))
-    def place(p, dy):
-        ys = [r[0].y for r in (skb.ray_cast(Vector((p.x, -0.6, MZ + q * HK)), Vector((0, 1, 0))) for q in (-0.010, -0.006, -0.003, 0, 0.003, 0.006)) if r[0] is not None]
-        y = (min(ys) if dy < 0 else max(ys)) if ys else my; return Vector((p.x, y + dy + p.y, MZ + p.z))
-    o = meshobj('mouth', [place(v, 0.015) for v in vs], fs, [(0, 0)] * len(vs)); shade(o); setmat(o, mouthM, teethM)
-    for i, p in enumerate(o.data.polygons): p.material_index = 0 if i < nm else 1
-    for name, amt in (('shout', 1.0), ('effort', 0.32)):
-        k = key(o, name)
-        for i, t in enumerate(tgt): k.data[i].co = place(Vector((t.x, t.y, t.z * amt + (0.0018 * HK if amt < 1 else 0))), -0.0060 if amt == 1 else -0.0030)
-    rigid(o, 'head'); return o
+def brow(n, f, lid=0.0):
+    k = key(brows, n)
+    for i, v in enumerate(brows.data.vertices):
+        if i in lash: d = f_blink(v.co) * lid; k.data[i].co = v.co + Vector((0, d.y, d.z))      # (the lashes stay on the lids, whatever the brows do)
+        else: k.data[i].co = v.co + f(v.co)
+brow('smile', lambda c: Vector((0, 0, 0.0025 * HK))); brow('frown', lambda c: Vector((0, 0, 0.0045 * HK * (inner(c) - 0.45))))
+brow('effort', lambda c: Vector((-0.002 * HK * inner(c) * (1 if c.x > 0 else -1), -0.0008, -0.0062 * HK * inner(c))), 0.22); brow('shout', lambda c: Vector((0, 0, 0.0035 * HK)), 0.10)
 mp = mouthpiece()
 for o in [body, eyes, brows, mp] + parts: bind(o)

@@ -37,7 +37,7 @@ function tiled(d, N) { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat
 export function heroFx() {
   const v = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), n = x => ({ value: x });
   return { uEye: v(0.033, 1.69, 0.1), uMth: v(0, 1.62, 0.1), uSh: v(0.17, 1.42, 0), uEl: v(0.4, 1.2, 0), uHd: v(0.6, 1.0, 0), uHp: v(0.09, 0.95, 0), uKn: v(0.1, 0.5, 0), uCr: v(0, 1.8, -0.02), uHem: v(0.9, 1.05, 0),
-    uSweat: n(0), uTw: v(), uArm: v(), uHip: v(), uLag: v(), uSpin: n(0), uT: n(0), uMale: n(1) };
+    uSweat: n(0), uTw: v(), uArm: v(), uHip: v(), uLag: v(), uSpin: n(0), uT: n(0), uMale: n(1), uGz: { value: new THREE.Vector2() } };      // (uGz: where the eyes are turned, in radians: to the left of the face, up)
 }
 // rest position of every vertex in metres (the files store them squeezed into 16 bits)
 export function restAttr(o) {
@@ -46,8 +46,9 @@ export function restAttr(o) {
 }
 export function heroMarks(fx, meshes, rest, fem) {
   const box = n => { const o = meshes.find(m => m.userData.part === n || m.material.name === n), b = new THREE.Box3(); if (!o || !o.geometry.attributes.aR) return null; b.setFromBufferAttribute(o.geometry.attributes.aR); return b; }, V = n => rest[n].p;
-  const e = box('eyes'), m = box('mouth'), h = box('skin'), t = meshes.find(q => /^top_(tee|tank)$/.test(q.userData.part)), tb = t && new THREE.Box3().setFromBufferAttribute(t.geometry.attributes.aR);
-  if (e) fx.uEye.value.set((e.max.x + Math.max(0, e.max.x - (e.max.y - e.min.y))) / 2, (e.max.y + e.min.y) / 2, e.max.z); if (m) fx.uMth.value.set(0, (m.max.y + m.min.y) / 2, m.max.z);
+  const e = box('eyes'), h = box('skin'), sk = meshes.find(q => q.userData.part === 'skin'), t = meshes.find(q => /^top_(tee|tank)$/.test(q.userData.part)), tb = t && new THREE.Box3().setFromBufferAttribute(t.geometry.attributes.aR);
+  if (e) fx.uEye.value.set((e.max.x + Math.max(0, e.max.x - (e.max.y - e.min.y))) / 2, (e.max.y + e.min.y) / 2, e.max.z);
+  { const R = sk && sk.geometry.attributes.aR, C = sk && sk.geometry.attributes.color; let y = 0, z = -9, n = 0; if (R && C) for (let i = 0; i < R.count; i++) if (Math.abs(C.getZ(i) - 0.5) < 0.02 && Math.abs(R.getX(i)) < 0.012) { y += R.getY(i); n++; z = Math.max(z, R.getZ(i)); } if (n) fx.uMth.value.set(0, y / n, z); }      // (the skin's colour says where the lips meet)
   for (const [k, b] of [['uSh', 'upperarm_l'], ['uEl', 'lowerarm_l'], ['uHd', 'hand_l'], ['uHp', 'thigh_l'], ['uKn', 'calf_l']]) if (rest[b]) fx[k].value.set(Math.abs(V(b).x), V(b).y, V(b).z);
   if (h) fx.uCr.value.set(0, h.max.y, V('head').z - 0.012); if (tb) fx.uHem.value.set(tb.min.y, tb.min.y + 0.16, 0); fx.uMale.value = fem ? 0 : 1;
 }
@@ -67,7 +68,7 @@ export function heroTick(P, sweat, dt, kb = 1) {
 }
 
 const V_HEAD = `attribute vec3 aR; varying vec3 vR, vRn; uniform vec3 uSh, uEl, uHp, uKn, uHem, uLag; uniform float uSpin, uT, uSweat;\n`;
-const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gInn = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
+const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gLp = 0.0, gInn = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
 vec2 ruv(float k) { return vec2(vR.x + vR.z * 0.83, vR.y + vR.z * 0.31) * k; }
 float bl(vec2 d, float s) { return exp(-dot(d, d) / (s * s)); }\n`;
 const F_FN = `float RDG(float x) { return pow(0.5 + 0.5 * sin(x), 2.2); }
@@ -93,19 +94,23 @@ const WRAP = (w, k) => `
 const LIGHTS = c => `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0${c}\n#endif`;
 
 const SKIN_COL = `
-  gLip = pow(saturate(1.0 - vColor.b), 3.0); gOpen = saturate(vColor.g); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.26, 0.08, 0.07), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // where the lips meet; hollows are darker and warmer
-  gInn = (1.0 - smoothstep(-0.10, 0.30, vRn.z)) * step(uMth.z - 0.045, vR.z) * smoothstep(1.0, 0.75, length(vec2(vR.x / 0.032, (vR.y - uMth.y) / 0.016)));      // the inside of the lips
+  gFade = 1.0 - smoothstep(0.0012, 0.006, fwidth(vR.x) + fwidth(vR.y) + fwidth(vR.z));
+  // the mouth. lz is the way to where the lips meet: + outside (1 = 6 mm), - inside (-1 = 12 mm). Shut, they meet in a thin dark line; open (vOpn), one looks past the wet inside of the lips into the dark
+  float lz = vColor.b * 2.0 - 1.0; { float deep = smoothstep(0.05, 0.60, -lz), line = 1.0 - smoothstep(0.03, 0.17, abs(lz)); gLip = max(deep, max(line, step(lz, -0.03)) * (1.0 - vOpn)); gInn = smoothstep(0.0, 0.25, -lz); gOpen = saturate(vColor.g); }
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.15, 0.045, 0.04), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // (hollows are darker and warmer)
   { float ax = abs(vR.x), fr = smoothstep(0.1, 0.6, vRn.z), n = texture2D(tN, ruv(5.0)).r - 0.5, n2 = texture2D(tN, ruv(17.0)).g - 0.5; float hd = smoothstep(uMth.y - 0.09, uMth.y - 0.05, vR.y);
     float red = 0.40 * bl(vec2(ax - uEye.x * 1.42, vR.y - uEye.y + 0.036), 0.021) * fr + 0.42 * bl(vec2(vR.x, vR.y - uEye.y + 0.040), 0.013) * fr + 0.7 * smoothstep(uEye.x + 0.036, uEye.x + 0.046, ax) * hd * step(vR.y, uEye.y + 0.03) + 0.35 * bl(vec2(vR.x, vR.y - uMth.y + 0.030), 0.016) * fr;
     vec3 q = vec3(ax, vR.yz); red += 0.55 * smoothstep(0.055, 0.12, distance(q, uHd)) * step(uHd.x - 0.02, ax) * step(vR.y, uSh.y) + 0.45 * bl(vec2(distance(q, uEl + vec3(0.0, 0.0, -0.035)), 0.0), 0.045) + 0.45 * bl(vec2(distance(q, uKn + vec3(0.0, 0.0, 0.05)), 0.0), 0.055) + 0.3 * bl(vec2(distance(q, uSh + vec3(0.0, 0.03, 0.0)), 0.0), 0.08);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.10, 0.80, 0.76), saturate(red + n * 0.5 * (1.0 + hd * 0.2)) * 0.62); diffuseColor.rgb *= 1.0 + n * 0.12 + n2 * 0.055;
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.93, 0.88, 0.92), 0.40 * uMale * bl(vec2((ax - uEye.x) * 0.7, vR.y - uEye.y + 0.015), 0.009) * fr);                       // under the eyes
-    float lip = smoothstep(1.0, 0.55, length(vec2(vR.x / 0.0265, (vR.y - uMth.y) / 0.0085))) * fr; diffuseColor.rgb *= mix(vec3(1.0), uMale > 0.5 ? vec3(1.0, 0.80, 0.78) : vec3(1.02, 0.66, 0.68), lip * 0.8);
+    float lx = min(1.0, ax / 0.0255), ly = vR.y - uMth.y, rd = sqrt(1.0 - lx * lx), hi = 0.0070 * mix(1.0 - lx, rd, 0.55) + 0.0011 * bl(vec2(ax - 0.0055, 0.0), 0.0040) - 0.0008 * bl(vec2(ax, 0.0), 0.0022), lo = 0.0084 * mix(1.0 - lx * lx, rd, 0.4);      // the red of the lips, with its two peaks under the nose
+    float lip = smoothstep(0.0014, -0.0014, ly > 0.0 ? ly - hi : -ly - lo) * smoothstep(-0.35, 0.15, vRn.z) * step(uMth.z - 0.03, vR.z) * step(lx, 0.999); lip = max(lip, step(lz, 0.0)); gLp = lip;
+    diffuseColor.rgb *= mix(vec3(1.0), uMale > 0.5 ? vec3(1.0, 0.80, 0.78) : vec3(1.02, 0.66, 0.68), lip * 0.8) * (1.0 + (texture2D(tN, vec2(vR.x * 90.0, vR.y * 13.0)).g - 0.5) * 0.30 * lip * gFade);
     float bd = uMale * hd * smoothstep(uEye.y - 0.036, uEye.y - 0.058, vR.y - 0.35 * max(0.0, ax - 0.045)) * smoothstep(uMth.y - 0.075, uMth.y - 0.045, vR.y) * (1.0 - lip) * smoothstep(-0.02, 0.03, vR.z - uCr.z); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.88, 0.91), bd * (0.62 + n2));      // shaved beard
-    gSweat = uSweat * smoothstep(0.30, 0.62, texture2D(tN, ruv(3.1) + 0.3).r + uSweat * 0.35); gFade = 1.0 - smoothstep(0.0012, 0.006, fwidth(vR.x) + fwidth(vR.y) + fwidth(vR.z)); }`;
+    gSweat = uSweat * smoothstep(0.30, 0.62, texture2D(tN, ruv(3.1) + 0.3).r + uSweat * 0.35); }`;
 const SKIN_ROU = `#include <roughnessmap_fragment>
   { float fr = smoothstep(0.1, 0.6, vRn.z), oil = bl(vec2(vR.x, (vR.y - uEye.y - 0.035) * 0.8), 0.036) * fr + bl(vec2(vR.x * 1.6, (vR.y - uEye.y + 0.02) * 0.6), 0.02) * fr + 0.5 * bl(vec2(abs(vR.x) - uEye.x * 1.5, vR.y - uEye.y + 0.022), 0.014) * fr;
-    roughnessFactor = mix(0.60, 0.44, saturate(oil)) + (texture2D(tN, ruv(23.0)).g - 0.5) * 0.10; roughnessFactor = mix(mix(roughnessFactor, 0.27, gSweat * 0.85), 1.0, max(gLip, (1.0 - gOpen) * 0.8)); }`;
+    roughnessFactor = mix(0.60, 0.44, saturate(oil)) + (texture2D(tN, ruv(23.0)).g - 0.5) * 0.10; roughnessFactor = mix(mix(mix(roughnessFactor, 0.42, gLp * 0.8), 0.27, gSweat * 0.85), 1.0, max(gLip, (1.0 - gOpen) * 0.8)); }`;
 const SKIN_NRM = `#include <normal_fragment_maps>
   if (gFade > 0.01) { vec2 m = texture2D(tM, ruv(19.0)).rg * 2.0 - 1.0; normal = microN(normal, m, 0.20 * gFade); float bead = texture2D(tN, ruv(9.0)).a; if (gSweat > 0.02) normal = bumpH(normal, bead * 0.0011 * gFade * smoothstep(0.35, 0.8, gSweat)); }
   normal = normalize(mix(normal, normalize(vViewPosition), gInn));      // (no light from behind gets into the mouth)`;
@@ -160,11 +165,12 @@ const HAIR_LIT = `
     reflectedLight.directSpecular += directionalLights[i].color * wr * (s1 * 0.014 * vec3(1.0) + s2 * 0.20 * diffuseColor.rgb * (0.4 + gStr * 1.2)); }`;
 // the eye picture holds brightness, "is iris" and the distance from the pupil; colour, depth and the one highlight come from here
 const EYE_COL = `
-  { vec3 e = texture2D(map, vMapUv).rgb; float br = pow(e.r, 0.4545), ir = smoothstep(0.35, 0.65, e.g), r = pow(e.b, 0.4545); vec2 c = vec2(vR.x - sign(vR.x) * uEye.x, vR.y - uEye.y);
-    vec3 white = vec3(0.80, 0.77, 0.74) * br, col = uIris * (0.30 + 1.25 * br * br) * (0.62 + 0.75 * smoothstep(0.004, -0.005, c.y) * smoothstep(0.38, 0.6, r)) + vec3(0.004); col *= smoothstep(0.36, 0.44, r);
+  { float sd = sign(vR.x); vec3 e = texture2D(map, vMapUv - vec2(sd * 0.2148 * uGz.x + 0.1499 * uGz.y, sd * 0.1499 * uGz.x - 0.2148 * uGz.y)).rgb;      // (the picture lies round the ball by angle, turned by 35 degrees: turning the eye is moving the picture)
+    float br = pow(e.r, 0.4545), ir = smoothstep(0.35, 0.65, e.g), r = pow(e.b, 0.4545); vec2 c = vec2(vR.x - sd * uEye.x, vR.y - uEye.y);
+    vec3 white = vec3(0.80, 0.77, 0.74) * br, col = uIris * (0.30 + 1.25 * br * br) * (0.62 + 0.75 * smoothstep(0.004, -0.005, c.y - 0.0125 * uGz.y) * smoothstep(0.38, 0.6, r)) + vec3(0.004); col *= smoothstep(0.36, 0.44, r);
     white *= mix(vec3(1.0), vec3(0.86, 0.68, 0.64), smoothstep(0.008, 0.0145, abs(c.x))); diffuseColor.rgb = mix(white, col, ir) * mix(1.0, 0.30, smoothstep(0.0000, 0.0075, c.y)); }`;
 const EYE_LIT = `
-  { vec2 c = vec2(vR.x - sign(vR.x) * uEye.x, vR.y - uEye.y); float k = smoothstep(0.00165, 0.00095, length((c + vec2(0.0019, -0.0021)) * vec2(1.0, 0.85))); totalEmissiveRadiance = (vec3(0.62) + uRimC * 0.3) * k; }`;
+  { vec2 c = vec2(vR.x - sign(vR.x) * uEye.x, vR.y - uEye.y) - 0.0062 * uGz; float k = smoothstep(0.00165, 0.00095, length((c + vec2(0.0019, -0.0021)) * vec2(1.0, 0.85))); totalEmissiveRadiance = (vec3(0.62) + uRimC * 0.3) * k; }`;
 
 const BROW_COL = `
   { float up = step(0.5, aB_.z), ax = abs(vR.x); vec2 d = normalize(mix(vec2(0.35, 0.94), vec2(0.97, 0.25), smoothstep(0.05, 0.55, aB_.y))); vec2 q = vec2(ax, vR.y - uEye.y); float n = texture2D(tN, vec2(dot(q, vec2(d.y, -d.x)) * 27.0, dot(q, d) * 14.0)).b;
@@ -181,7 +187,7 @@ export function browAttr(o) {
   g.setAttribute('aB', new THREE.BufferAttribute(a, 3));
 }
 
-function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = null } = {}) {
+function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = null, fold = false } = {}) {
   const uH = hair ? { value: new THREE.Color(hair) } : null; fx = fx || heroFx();
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, fx, { tN: { value: noiseTex() }, tM: { value: microTex() }, uRimC: heroLight.rim, uRimK: heroLight.rimK }); if (uH) sh.uniforms.uHair = uH; if (shell) sh.uniforms.uShell = { value: new THREE.Vector2(...shell) };
@@ -193,15 +199,15 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
       F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM_CLOTH); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
     else if (kind === 'brow') { col('#include <color_fragment>\n' + BROW_COL); }
     else { F('#include <emissivemap_fragment>', RIM('1.0')); }
-    sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec3 aB_;\n' : '') + (kind === 'eyes' ? 'uniform vec3 uIris;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
-    v = V_HEAD + (kind === 'brow' ? 'attribute vec3 aB; varying vec3 aB_;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : ''));
+    sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec3 aB_;\n' : '') + (kind === 'skin' ? 'varying float vOpn;\n' : '') + (kind === 'eyes' ? 'uniform vec3 uIris; uniform vec2 uGz;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
+    v = V_HEAD + (kind === 'brow' ? 'attribute vec3 aB; varying vec3 aB_;\n' : '') + (kind === 'skin' ? 'varying float vOpn;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : kind === 'skin' ? '\nvOpn = 0.0;\n#if defined(USE_MORPHTARGETS) && MORPHTARGETS_COUNT > 5\nvOpn = min(1.0, morphTargetInfluences[3] + morphTargetInfluences[4] * 2.0 + morphTargetInfluences[5] * 1.4);\n#endif' : ''));      // (vOpn: how far the mouth is open: effort, shout, grin; the order in the files is blink, smile, frown, effort, shout, grin)
     if (kind === 'cloth' && reg !== 'other') v = v.replace('#include <skinning_vertex>', CLOTH_VTX(reg)); if (shell) v = v.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * uShell.x;');
     // cloth counts as a few cm nearer than it is, so a lifted thigh cannot show through it
     // cloth is drawn a little nearer than it is, so that no skin shows through; the waist of a skirt is not, it lies under the shirt
-    if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${reg === 'skirt' ? `0.008 + ${front.toFixed(3)} * (1.0 - smoothstep(uHem.x - 0.06, uHem.x + 0.01, aR.y))` : front.toFixed(3)}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
+    if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${reg === 'skirt' ? `0.008 + ${front.toFixed(3)} * (1.0 - smoothstep(uHem.x - 0.06, uHem.x + 0.01, aR.y))` : front.toFixed(3) + (fold ? ' * smoothstep(0.42, 0.66, 1.0 - uv.y)' : '')}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
     sh.vertexShader = v;
   };
-  m.customProgramCacheKey = () => ['h100', kind, reg, uH ? 'h' : '', front, shell ? 's' : ''].join('-');
+  m.customProgramCacheKey = () => ['h102', kind, reg, uH ? 'h' : '', front, shell ? 's' : '', fold ? 'f' : ''].join('-');
   return m;
 }
 // a few thin outer layers of loose strands: the outline of the hair is soft instead of cut from plastic
@@ -284,7 +290,7 @@ export function partName(o) { for (let q = o; q; q = q.parent) { const n = (q.na
 export function heroMat(src, part, pal, fx, shell) {
   const n = src.name.replace(/\.\d+$/, '').replace(/^(shirt|shorts)_\w+$/, '$1'), m = src.clone(); if (m.normalMap && n !== 'skin') m.normalMap.anisotropy = 4; m.name = n; m.userData = { real: true };
   const front = /skirt/.test(part) ? 0.05 : /^top_/.test(part) ? 0.03 : /^bot_/.test(part) ? 0.012 : 0, reg = /skirt/.test(part) ? 'skirt' : n === 'shirt' ? 'top' : /^bot_/.test(part) ? 'bot' : 'other';
-  const wh = c => { const q = new THREE.Color(c); return lumOf(c) > 0.86 ? q.multiplyScalar(0.86) : q; }, S = (col, rough, kind = 'cloth') => { m.color.copy(wh(col)); m.roughness = rough; m.metalness = 0; return painted(m, kind, fx, { front, reg }); };
+  const wh = c => { const q = new THREE.Color(c); return lumOf(c) > 0.86 ? q.multiplyScalar(0.86) : q; }, S = (col, rough, kind = 'cloth') => { m.color.copy(wh(col)); m.roughness = rough; m.metalness = 0; return painted(m, kind, fx, { front, reg, fold: part === 'top_polo' }); };      // (fold: the inside of a collar stays behind the neck)
   // even the fairest skin throws back only ~70 % of the light
   if (n === 'skin') { { const c = m.color.set(pal.skin), q = c.r > 0.55 ? 0.55 + (c.r - 0.55) * 0.42 : c.r; c.multiplyScalar(1.72 * q / Math.max(c.r, 1e-3)); const w = Math.max(0, Math.min(1, (q - 0.4) / 0.3)); c.g *= 1 - 0.07 * w; c.b *= 1 - 0.03 * w; } m.vertexColors = true; m.roughness = 0.52; m.metalness = 0; if (m.normalScale) m.normalScale.multiplyScalar(0.95); return painted(m, 'skin', fx, { hair: new THREE.Color(pal.hair).multiplyScalar(0.8) }); }
   if (n === 'shirt') { S('#ffffff', 0.84); m.map = kitTex(pal); m.vertexColors = true; }
@@ -296,7 +302,7 @@ export function heroMat(src, part, pal, fx, shell) {
   else if (n.startsWith('hair') || n === 'beard') { { const c = new THREE.Color(pal.hair); m.color.copy(c.multiplyScalar(lumOf(pal.hair) > 0.45 ? 1.0 : 1.35)); } m.roughness = 0.82; m.metalness = 0; m.vertexColors = true; m.side = shell ? THREE.FrontSide : THREE.DoubleSide; if (shell) { m.alphaToCoverage = true; m.transparent = false; } painted(m, 'hair', fx, { shell }); }
   else if (n === 'brows') { S(new THREE.Color(pal.hair).multiplyScalar(0.8), 0.9, 'brow'); m.alphaToCoverage = true; }
   else if (n === 'eyes') { m.color.setScalar(1); m.roughness = 0.12; m.metalness = 0; m.userData.iris = new THREE.Color(irisOf(pal)); painted(m, 'eyes', fx); }
-  else if (n === 'mouth') { m.color.set('#3a0d10'); m.roughness = 0.7; } else if (n === 'teeth') { m.color.set('#f2eee4'); m.roughness = 0.3; }
+  else if (n === 'mouth') { m.color.setScalar(1); m.vertexColors = true; m.roughness = 0.34; m.metalness = 0; }      // teeth, gums and tongue, coloured by their vertices
   return m;
 }
 // weights are kept in bytes. They must add up to exactly 255: one too few, and a player at the baseline has that point pulled 5 cm towards the middle of the court

@@ -1,5 +1,5 @@
 // The pictures in the menus, taken from the game's own models: every racket, shoe, ball trail and shirt print in a small studio, and a portrait of every rival.
-//   node tools/shots.js http://localhost:8765 /tmp/shots [folder with three-0.187.0/package] [rk,sho,fx,pat,riv] && python3 tools/shots.py /tmp/shots img
+//   node tools/shots.js http://localhost:8765 /tmp/shots [folder with three-0.187.0/package] [rk,sho,fx,pat,riv] && python3 tools/shots.py /tmp/shots img      (IDS=zed,vera: only these)
 // (run it again whenever js/gear.js or js/rivals.js gets a new entry or js/gloss.js or the faces change; needs Playwright. The order is the order of the lists there)
 const { chromium } = require('playwright'), fs = require('fs'), [, , base, out, disk, only = ''] = process.argv;
 (async () => {
@@ -26,18 +26,13 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out, 
     const part = (P, re, mat) => { const o = new THREE.Group(); P.g.traverse(m => { if (!m.isSkinnedMesh || !re.test(m.userData.part || '')) return; H.restAttr(m); const geo = m.geometry.clone(); geo.setAttribute('position', geo.attributes.aR.clone()); geo.boundingBox = geo.boundingSphere = null; smooth(geo); const a = mat ? mat(m) : m.material, f = m.material.name === 'shoe_c' ? 0.35 : m.material.name === 'shoe_b' ? 0.5 : 0.3, k = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: a.color, map: a.map, vertexColors: a.vertexColors, normalMap: mat ? a.normalMap : null, roughness: mat ? 0.8 : f, clearcoat: mat ? 0 : 0.5, clearcoatRoughness: 0.25, sheen: mat ? 0.6 : 0, sheenRoughness: 0.5, side: THREE.DoubleSide }));      // (the game's own cloth and leather need a living body)
       k.name = m.material.name; o.add(k); }); return o; };
     const RV = T.rivals.map(x => [x.id, x]).concat([['coach', { name: '教練', look: { shirt: '#1d2436', shorts: '#1d2436', skin: '#d9a07a', hair: '#9a9ca2', head: 'none', fig: 'm', hs: 'beard', top: 'polo', pat: 'plain', trim: '#d8ef3a', build: 'std', wrist: 'none' } }]]), RM = new Map(RV);
-    // a portrait: the figure of the title screen in the game's own light and finish, once on black and once on white (that gives what is see-through)
-    let empty = null; const port = async id => {
+    // a portrait: the figure of the title screen in the studio of the cut-in (js/cutin.js), eyes on the camera, with the look the player is known for
+    const CI = await import(new URL('js/cutin.js' + q, location.href)), RJ = await import(new URL('js/rivals.js' + q, location.href));
+    const port = async id => {
       const q = RM.get(id), old = stage.P; stage.alt = { look: q.look, name: q.name }; for (let i = 0; i < 80 && (stage.P === old || !stage.P || !stage.P.real); i++) await wait(40); await wait(400);
-      const P = stage.P, sc = T.scene, R = T.post.r, bn = P.real.bones.head, h = bn.getWorldPosition(new THREE.Vector3()), c = new THREE.PerspectiveCamera(16.5, 1, 0.05, 60), k = P.real.cont.scale.y, hid = [], cv = document.createElement('canvas'), fr = new THREE.Vector3(0, 0, 1).applyQuaternion(P.g.getWorldQuaternion(new THREE.Quaternion()));
-      const dir = (() => { const a = P.real.bones.foot_l.getWorldPosition(new THREE.Vector3()), b = P.real.bones.ball_l.getWorldPosition(new THREE.Vector3()).sub(a); b.y = 0; return b.normalize(); })(), sd = new THREE.Vector3(-dir.z, 0, dir.x);
-      c.position.copy(h).addScaledVector(dir, 1.62 * k).addScaledVector(sd, 0.62 * k); c.position.y += 0.05 * k; c.lookAt(h.x, h.y + 0.02 * k, h.z); c.updateProjectionMatrix(); c.updateMatrixWorld();
-      cv.width = R.domElement.width; cv.height = R.domElement.height; const x = cv.getContext('2d', { willReadFrequently: true }), bg = sc.background, vis = o => { let l = false; o.traverse(q => { if (q.isLight) l = true; }); return l; };
-      for (const o of sc.children) if (o !== P.g && o.visible && !vis(o)) { o.visible = false; hid.push(o); } const rim = new THREE.DirectionalLight('#bcd2ff', 2.2); rim.position.copy(h).addScaledVector(dir, -3).addScaledVector(sd, -2.4); rim.position.y += 1.6; rim.target.position.copy(h); sc.add(rim, rim.target);
-      const take = col => { sc.background = new THREE.Color(col); T.post.render(sc, c); x.drawImage(R.domElement, 0, 0); return x.getImageData(0, 0, cv.width, cv.height); };
-      if (!empty) { P.g.visible = false; empty = [take('#000000'), take('#ffffff')]; P.g.visible = true; }
-      const A = take('#000000'), B = take('#ffffff'), a = A.data, b = B.data, e0 = empty[0].data, e1 = empty[1].data; for (let i = 0; i < a.length; i += 4) { let t = 0; for (let j = 0; j < 3; j++) t += (b[i + j] - a[i + j]) / Math.max(1, e1[i + j] - e0[i + j]); t = Math.min(1, Math.max(0, 1 - t / 3)); a[i + 3] = t * 255; if (t > 0.02) for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, a[i + j] / t); }
-      x.clearRect(0, 0, cv.width, cv.height); x.putImageData(A, 0, 0); for (const o of hid) o.visible = true; sc.background = bg; sc.remove(rim, rim.target); return cv.toDataURL('image/png');
+      const c = new THREE.Color(q.look.shirt), l = {}; c.getHSL(l); c.setHSL(l.h, Math.min(1, l.s * 1.1), Math.max(0.55, l.l)); if (l.s < 0.15) c.set(q.look.trim && new THREE.Color(q.look.trim).getHSL({}).s > 0.2 ? q.look.trim : '#9fc4ff');      // (the light from behind in the player's colour)
+      const f = RJ.FACES[id] || {}, m = { smile: f.smile || 0, frown: f.frown || 0, effort: f.effort || 0, grin: Math.min(1, Math.max(0, ((f.smile || 0) - 0.42) / 0.5)), blink: f.lid || 0 };
+      T.scene.updateMatrixWorld(true); return T.cut.shoot(stage.P, -1, '#' + c.getHexString(), T.studio, CI.BUST, m).toDataURL('image/png');
     };
     window.__snap = async (kind, id) => {
       if (kind === 'riv') return port(id); stage.alt = null;
@@ -69,6 +64,6 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out, 
     };
     return [['rk', G.RACKETS], ['sho', G.SHOES], ['fx', G.TRAILS], ['pat', G.PRINTS]].flatMap(([k, o]) => Object.keys(o).map(id => [k, id])).concat(RV.map(x => ['riv', x[0]]));
   });
-  let i = 0; for (const [k, id] of list) { const f = `${out}/${String(i++).padStart(2, '0')}_${k}_${id}.png`; if (only && !only.split(',').includes(k)) continue; const d = await p.evaluate(([k, id]) => __snap(k, id), [k, id]); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); }
+  const ids = process.env.IDS ? process.env.IDS.split(',') : null; let i = 0; for (const [k, id] of list) { const f = `${out}/${String(i++).padStart(2, '0')}_${k}_${id}.png`; if (only && !only.split(',').includes(k) || ids && !ids.includes(id)) continue; const d = await p.evaluate(([k, id]) => __snap(k, id), [k, id]); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); }
   console.log(i, 'pictures'); await b.close();
 })();

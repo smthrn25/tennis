@@ -10,7 +10,7 @@ export function createShow(G) {
   const text = (e, a, b, c) => { e.innerHTML = '<small></small><b></b><i></i>'; e.children[0].textContent = c || ''; e.children[1].textContent = a; e.children[2].textContent = b || ''; };
   function begin(o) { stop(true); on = Object.assign({ t: 0, n: -1 }, o); document.body.classList.add('cine'); el.className = 'on'; low.className = big.className = ''; }
   function stop(quiet) {
-    if (!on) return; const o = on; on = null; document.body.classList.remove('cine'); el.className = ''; low.className = big.className = '';
+    if (!on) return; const o = on; on = null; if (o.bye) o.bye(); document.body.classList.remove('cine'); el.className = ''; low.className = big.className = '';
     if (cup) cup.visible = false; if (G.over) G.over(); if (!quiet && o.done) o.done();
   }
   el.addEventListener('pointerdown', e => { e.preventDefault(); if (on && on.t > 0.2) stop(); });
@@ -52,14 +52,16 @@ export function createShow(G) {
   function after(o) {      // o: w (winner), happy, asp: how wide the picture is
     stop(true); const S = G.S(), p = S.players[o.w], f = -p.s, mate = S.mates && S.mates[o.w], gap = mate ? 0.46 : 0, two = mate ? [p, mate] : [p], d = mate ? 4.4 : 3.05; let n = 1, m = 0, wait = 0.6, fall = 0;
     p.sw = null; p.chg = null; p.mvx = p.mvy = 0; if ('vx' in p) p.vx = p.vz = 0; if (mate) mate.emo = null;
+    // the winner looks at whoever watches, now and then away to the stands
+    const eye = { x: 0, y: 1.6, z: 0, calm: true }; let gt = 1.1, on2 = false; const see = dt => { if ((gt -= dt) < 0) { on2 = !on2; gt = on2 ? 2.8 + Math.random() * 2.4 : 1.1 + Math.random(); } for (const q of two) { q.eye = on2 ? eye : null; q.joy = q.eye ? 0.95 : 0.6; } };
     const put = () => { p.x = gap * f; p.z = p.s * 4.6; if (mate) { mate.x = -gap * f; mate.z = p.s * 4.75; } for (const q of [...S.players, ...(S.mates || [])]) if (!two.includes(q)) q.x = q.s * 44; S.ball.act = false; };
     put(); if (G.hold) G.hold(p);
-    on = { kind: 'after', t: 0, n: -1, tick: dt => {
-      put(); if (o.happy && (fall -= dt) < 0) { fall = 1.5; if (G.flakes) G.flakes(p.z); }
+    on = { kind: 'after', t: 0, n: -1, bye: () => { for (const q of two) { q.eye = null; q.joy = 0; } }, tick: dt => {
+      put(); see(dt); if (o.happy && (fall -= dt) < 0) { fall = 1.5; if (G.flakes) G.flakes(p.z); }
       if (mate && mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null;
       if (!p.emo && !(mate && mate.emo) && (wait -= dt) < 0) { wait = 3.5 + Math.random() * 4; (mate && m++ % 2 ? mate : p).emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; }
     }, shots: [{ T: 1e9, who: o.w, go() {}, cam: w => {
-      const y = (mate ? 0.12 : 0.34) + 0.17 * Math.sin(on.t * 0.32), fx = Math.sin(y) * f, fz = f * Math.cos(y), sh = d * 0.268 * o.asp() * (mate ? 0.58 : 0.63), h = mate ? 1.08 : 1.19; w.pos.set(fx * d, h + 0.05, p.z + fz * d); w.tgt.set(-fz * sh, h, p.z + fx * sh); w.fov = 30; } }] };
+      const y = (mate ? 0.12 : 0.34) + 0.17 * Math.sin(on.t * 0.32), fx = Math.sin(y) * f, fz = f * Math.cos(y), sh = d * 0.268 * o.asp() * (mate ? 0.58 : 0.63), h = mate ? 1.08 : 1.19; w.pos.set(fx * d, h + 0.05, p.z + fz * d); w.tgt.set(-fz * sh, h, p.z + fx * sh); w.fov = 30; eye.x = w.pos.x; eye.y = w.pos.y; eye.z = w.pos.z; } }] };
   }
   const METAL = { gold: ['#f2c14a', '#7a4a00'], silver: ['#dfe6ee', '#3a4450'], bronze: ['#c9793a', '#4a1e00'] };
   function trophy() {
