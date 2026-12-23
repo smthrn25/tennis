@@ -1,6 +1,6 @@
 // Career: a season of twelve weeks on three surfaces, a ranking to climb, skills to train, rivals who remember you.
 // All state lives on this phone (store key "career"). The game passes in what it needs through `G`.
-import { RIVALS, rivalById, WEAK } from './rivals.js?v=95';
+import { RIVALS, rivalById, WEAK } from './rivals.js?v=96';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -170,7 +170,9 @@ export function createCareer(G) {
   function checkMail() { for (const m of MAIL) if (!C.mail.includes(m.id) && m.when(C)) { C.mail.push(m.id); if (C.mail.length - C.read > 2) break; } }
 
   /* ---- pages ---- */
-  const face = r => r ? `<em class="av" style="--c1:${r.look.shirt};--c2:${r.look.trim || '#fff'};--c3:${r.look.skin};--c4:${r.look.hair}"></em>` : `<em class="av me"></em>`;
+  // (img/rivals.webp: 6 across, in the order of RIVALS, the coach last; made by tools/shots.js)
+  const at = i => `--p:${i % 6 * 20}% ${Math.floor(i / 6) * 50}%`, coach = () => G.cat ? '<em class="av coach"></em>' : `<em class="av ph" style="--c1:#8fae0c;${at(RIVALS.length)}"></em>`;
+  const face = r => r && !G.cat && RIVALS.includes(r) ? `<em class="av ph" style="--c1:${r.look.shirt};${at(RIVALS.indexOf(r))}"></em>` : r ? `<em class="av" style="--c1:${r.look.shirt};--c2:${r.look.trim || '#fff'};--c3:${r.look.skin};--c4:${r.look.hair}"></em>` : `<em class="av me"></em>`;
   const surfTag = s => `<u class="sf ${s}">${SURF_NAME[s]}</u>`;
   function head() {
     const need = xpNeed(C.lv), p = pts(), rk = rank();
@@ -218,9 +220,10 @@ export function createCareer(G) {
       const o = C.h2h[r.id] || { w: 0, l: 0 }, sc = C.scout[r.id] || 0, bars = [['發球', 0.45 + r.lv * 0.4 + r.s.serveAdd * 2], ['進攻', r.s.agg], ['穩定', 0.5 + r.lv * 0.3 + r.s.cons * 3], ['跑動', 0.35 + r.lv * 0.45 + ((r.d || {}).speed || 0) * 0.4], ['體力', r.stam], ['脾氣', r.temper]];
       h += `<div class="rcard"><div class="rh"><b>${r.name}</b><small>${r.en} · 世界第 ${rivalRank(r)} · ${r.s.name} · 主場 ${surfTag(r.home)}</small></div><p>${r.bio}</p><div class="rbars">${bars.map(([n, v]) => `<span>${n}<i><u style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></u></i></span>`).join('')}</div><p class="wk">${sc >= 3 ? `弱點：<b>${WEAK[r.weak].name}</b> — ${WEAK[r.weak].tip}` : `弱點：未知（抓到 ${sc}/3 次就會揭曉）`}</p><p>對戰：${o.w} 勝 ${o.l} 負</p>${C.met.includes(r.id) ? `<button class="btn pri" data-a="friend">約一場友誼賽</button>` : '<p class="ctip">在比賽中遇過，才能約友誼賽。</p>'}</div>`;
     }
+    if (!G.cat) return h + `<div class="rgrid">${L.map(x => { const o = C.h2h[x.id], k = rivalRank(x), m = C.met.includes(x.id); return `<button class="riv${sel === x.id ? ' on' : ''}${m ? '' : ' new'}" data-r="${x.id}" data-k="${k < 4 ? k : ''}" style="--c1:${x.look.shirt}">${face(x)}<strong>${k}</strong><b>${x.name}</b><small>${x.s.name}</small><i>${o ? `${o.w}-${o.l}` : m ? '' : '未遇過'}</i></button>`; }).join('')}</div>`;
     return h + L.map(x => { const o = C.h2h[x.id]; return `<button class="riv${sel === x.id ? ' on' : ''}" data-r="${x.id}">${face(x)}<b>${x.name}</b><small>第 ${rivalRank(x)} · ${x.s.name}</small><i>${o ? `${o.w}-${o.l}` : C.met.includes(x.id) ? '' : '未遇過'}</i></button>`; }).join('');
   }
-  function mailHtml() { return C.mail.slice().reverse().map(id => MAIL.find(m => m.id === id)).filter(Boolean).map((m, i) => { const r = rivalById[m.from]; return `<div class="cml${i < C.mail.length - C.read ? ' new' : ''}">${r ? face(r) : '<em class="av coach"></em>'}<div><b>${r ? r.name : m.from}</b><p>${m.text}</p></div></div>`; }).join(''); }
+  function mailHtml() { return C.mail.slice().reverse().map(id => MAIL.find(m => m.id === id)).filter(Boolean).map((m, i) => { const r = rivalById[m.from]; return `<div class="cml${i < C.mail.length - C.read ? ' new' : ''}">${r ? face(r) : coach()}<div><b>${r ? r.name : m.from}</b><p>${m.text}</p></div></div>`; }).join(''); }
   function trophyHtml() {
     const by = TIERS.map(T => [T, C.titles.filter(t => t.tier === T.id).length]).reverse();
     return `<div class="tro">${by.map(([T, n]) => `<div class="tc t${T.id}${n ? '' : ' no'}"><i></i><b>${n}</b><small>${T.name}</small></div>`).join('')}</div><p class="ctip">最佳排名 ${C.bestRank}　目前${C.strk > 0 ? `${C.strk} 連勝` : C.strk < 0 ? `${-C.strk} 連敗` : '—'}</p>`

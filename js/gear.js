@@ -56,7 +56,7 @@ export const gearKeys = SETS;
 
 export function createGear(G) {
   const { $, store } = G;
-  let own = store.get('own', {}), got = store.get('ach', {}), cnt = store.get('cnt', {}), tab = 'rk', trying = null;
+  let own = store.get('own', {}), got = store.get('ach', {}), cnt = store.get('cnt', {}), tab = 'rk', trying = null, just = '';
   const has = (k, id) => { const it = SETS[k][id]; return !!it && (it.how === 0 || !!own[k + ':' + id] || (it.ach && !!got[it.ach])); };
   const add = (k, n) => { cnt[k] = (cnt[k] || 0) + n; }, top = (k, n) => { cnt[k] = Math.max(cnt[k] || 0, n); };
   // values that come from other places are looked up, the rest are counted here
@@ -88,7 +88,10 @@ export function createGear(G) {
     check(); return c;
   }
   const NAMES = { rk: '球拍', sho: '球鞋', fx: '球軌', pat: '圖案', ttl: '稱號', ach: '成就' };
-  const dotOf = (k, id, it) => k === 'rk' ? `<em class="gd rk" style="--a:${it.frame || '#cfd6dd'};--b:${it.str || '#fff'};--c:${it.frame2 || '#8a94a0'}"></em>` : k === 'sho' ? `<em class="gd sh" style="--a:${it.a || '#f6f6f6'};--c:${it.c || '#d63f37'}"></em>` : k === 'fx' ? `<em class="gd fx" style="--a:${it.col === 'rainbow' ? '#ff5fb0' : it.col || '#d8ef3a'};--b:${it.col === 'rainbow' ? '#3ff0ff' : (it.p || ['#fff'])[0]}"></em>` : k === 'pat' ? `<em class="gd pt" style="background-image:url(${G.printIcon(id)})"></em>` : '';
+  // a picture of the thing itself (img/gear.webp, made by tools/shots.js: 6 across, in the order of the lists above); the cats keep the small drawings
+  const AT = {}; { let n = 0; for (const k of ['rk', 'sho', 'fx', 'pat']) for (const id in SETS[k]) AT[k + ':' + id] = n++; }
+  const rare = it => it.ach || it.cost >= 800 ? 3 : it.cost >= 450 ? 2 : it.cost >= 250 ? 1 : 0;
+  const dotOf = (k, id, it) => !G.cat && k + ':' + id in AT ? `<i class="shot" style="background-position:${AT[k + ':' + id] % 6 * 20}% ${Math.floor(AT[k + ':' + id] / 6) * 20}%"></i>` : k === 'rk' ? `<em class="gd rk" style="--a:${it.frame || '#cfd6dd'};--b:${it.str || '#fff'};--c:${it.frame2 || '#8a94a0'}"></em>` : k === 'sho' ? `<em class="gd sh" style="--a:${it.a || '#f6f6f6'};--c:${it.c || '#d63f37'}"></em>` : k === 'fx' ? `<em class="gd fx" style="--a:${it.col === 'rainbow' ? '#ff5fb0' : it.col || '#d8ef3a'};--b:${it.col === 'rainbow' ? '#3ff0ff' : (it.p || ['#fff'])[0]}"></em>` : k === 'pat' ? `<em class="gd pt" style="background-image:url(${G.printIcon(id)})"></em>` : '';
   function render() {
     $('#gCoin').textContent = G.coins(); $('#gTabs').querySelectorAll('button[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     const B = $('#gBody'); B.className = tab === 'ach' || tab === 'ttl' ? 'gl' : 'gg';
@@ -96,7 +99,7 @@ export function createGear(G) {
       B.innerHTML = ACHS.map(a => { const v = value(a.v), k = got[a.id] ? 1 : a.v === 'top' ? Math.min(0.97, a.n / Math.max(1, v)) : Math.min(1, v / a.n); return `<div class="ga${got[a.id] ? ' ok' : ''}"><b>${a.name}</b><small>${a.d}</small><span><i style="width:${Math.round(k * 100)}%"></i></span><u>${got[a.id] ? '完成' : a.v === 'top' ? `目前 ${v > 800 ? '—' : v}` : `${Math.min(v, a.n)}/${a.n}`}・${a.coin}</u></div>`; }).join('');
     } else {
       const s = SETS[tab], cur = G.look()[tab] || (tab === 'ttl' ? 'none' : 'std');
-      B.innerHTML = Object.entries(s).map(([id, it]) => { const h = has(tab, id), on = cur === id, t = trying && trying.k === tab && trying.id === id; return `<button class="gi${on ? ' on' : ''}${t ? ' try' : ''}${h ? '' : ' lk'}" data-i="${id}">${dotOf(tab, id, it)}<b>${it.name}</b><small>${on ? '使用中' : h ? '已擁有' : it.ach ? `成就「${ACHS.find(a => a.id === it.ach).name}」` : `${it.cost} 金幣`}</small></button>`; }).join('');
+      B.innerHTML = Object.entries(s).map(([id, it]) => { const h = has(tab, id), on = cur === id, t = trying && trying.k === tab && trying.id === id; return `<button class="gi${on ? ' on' : ''}${t ? ' try' : ''}${h ? '' : ' lk'}${just === tab + ':' + id ? ' got' : ''}" data-r="${rare(it)}" data-i="${id}">${dotOf(tab, id, it)}<b>${it.name}</b><small>${on ? '使用中' : h ? '已擁有' : it.ach ? `成就「${ACHS.find(a => a.id === it.ach).name}」` : `${it.cost} 金幣`}</small></button>`; }).join('');
     }
     const it = trying && SETS[trying.k][trying.id]; $('#gBuy').style.display = it && it.cost ? 'block' : 'none';
     if (it && it.cost) { const ok = G.coins() >= it.cost; $('#gBuy').textContent = ok ? `購買「${it.name}」　${it.cost} 金幣` : `還差 ${it.cost - G.coins()} 金幣（「${it.name}」${it.cost}）`; $('#gBuy').disabled = !ok; }
@@ -104,6 +107,6 @@ export function createGear(G) {
   }
   $('#gTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { tab = b.dataset.t; trying = null; render(); $('#gBody').scrollTop = 0; } });
   $('#gBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.i, y = $('#gBody').scrollTop; if (has(tab, id)) { trying = null; G.wear(tab, id); } else trying = { k: tab, id }; render(); $('#gBody').scrollTop = y; });
-  $('#gBuy').addEventListener('click', () => { if (!trying) return; const it = SETS[trying.k][trying.id]; if (!it.cost || G.coins() < it.cost) return; G.addCoins(-it.cost, true); own[trying.k + ':' + trying.id] = 1; store.set('own', own); G.wear(trying.k, trying.id); trying = null; G.chime(8); render(); });
+  $('#gBuy').addEventListener('click', () => { if (!trying) return; const it = SETS[trying.k][trying.id]; if (!it.cost || G.coins() < it.cost) return; G.addCoins(-it.cost, true); own[just = trying.k + ':' + trying.id] = 1; store.set('own', own); G.wear(trying.k, trying.id); trying = null; G.chime(8); render(); just = ''; });
   return { open() { trying = null; check(); render(); }, match, check, has, toast, title: l => (TITLES[(l || G.look()).ttl] && (l || G.look()).ttl !== 'none' ? TITLES[(l || G.look()).ttl].name : ''), get tab() { return tab; } };
 }

@@ -1,13 +1,14 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v95';
+const VERSION = 'tennis-duel-v96';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=95', './js/venues.js?v=95', './js/post.js?v=95', './js/stage.js?v=95', './js/gloss.js?v=95', './js/serve.js?v=95', './js/arms.js?v=95', './js/reach.js?v=95', './js/kid.js?v=95', './js/strokes.js?v=95', './js/cheer.js?v=95', './js/bold.js?v=95', './js/toon.js?v=95', './js/spark.js?v=95', './js/fx.js?v=95', './js/gait.js?v=95', './js/rivals.js?v=95', './js/gauntlet.js?v=95', './js/career.js?v=95', './js/drills.js?v=95', './js/gear.js?v=95', './js/audio.js?v=95', './js/show.js?v=95',
+  './js/hero.js?v=96', './js/venues.js?v=96', './js/post.js?v=96', './js/stage.js?v=96', './js/gloss.js?v=96', './js/serve.js?v=96', './js/arms.js?v=96', './js/reach.js?v=96', './js/kid.js?v=96', './js/strokes.js?v=96', './js/cheer.js?v=96', './js/bold.js?v=96', './js/toon.js?v=96', './js/spark.js?v=96', './js/fx.js?v=96', './js/gait.js?v=96', './js/rivals.js?v=96', './js/gauntlet.js?v=96', './js/career.js?v=96', './js/drills.js?v=96', './js/gear.js?v=96', './js/audio.js?v=96', './js/show.js?v=96',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
+  './fonts/duel.woff2', './fonts/duel-tc.woff2', './img/gear.webp', './img/rivals.webp',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js',

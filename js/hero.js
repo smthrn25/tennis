@@ -240,7 +240,7 @@ function kitTex(pal) {
     if (!bk) {   // the game's own crest: a ball with a crown of three dots
       const x = mx(0.075), y = my(1.355); g.fillStyle = pat === 'split' ? A : B; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.strokeStyle = pat === 'split' ? B : A; g.lineWidth = 2.5; g.beginPath(); g.arc(x - 13, y, 11, -0.9, 0.9); g.stroke(); g.beginPath(); g.arc(x + 13, y, 11, Math.PI - 0.9, Math.PI + 0.9); g.stroke();
     } else if (pal.name) {
-      const nm = String(pal.name).replace(/^AI·/, '').split('·')[0].slice(0, 10); g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 46; g.font = `800 ${fs}px "Arial Narrow", "PingFang TC", "Noto Sans TC", sans-serif`; const w = g.measureText(nm).width; if (w > mx(0.27)) { fs *= mx(0.27) / w; g.font = `800 ${fs}px "Arial Narrow", "PingFang TC", "Noto Sans TC", sans-serif`; }
+      const nm = String(pal.name).replace(/^AI·/, '').split('·')[0].slice(0, 10); g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 46; g.font = `800 ${fs}px Duel, "Arial Narrow", "PingFang TC", "Noto Sans TC", sans-serif`; const w = g.measureText(nm).width; if (w > mx(0.27)) { fs *= mx(0.27) / w; g.font = `800 ${fs}px Duel, "Arial Narrow", "PingFang TC", "Noto Sans TC", sans-serif`; }
       const y = my(1.335); g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = ['fade', 'side', 'plain', 'sash', 'chest'].includes(pat) ? A : D; g.strokeText(nm, 0, y); g.fillStyle = lumOf(pal.shirt) > 0.8 ? '#1d2436' : '#ffffff'; g.fillText(nm, 0, y);
     }
     g.restore();
