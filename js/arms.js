@@ -81,7 +81,7 @@ function evalArm(sig, psi, th) {
   inf.th = th; inf.ext = ext; inf.dev = dev; inf.roll = roll; inf.hum = hum; inf.flex = Math.acos(cl(cf, -1, 1)); Nr[0] = nx2; Nr[1] = ny2; Nr[2] = nz2;
   return cost;
 }
-const DEF = { t0: 0.7, t1: 1.66, phi: 0, wf: 0, we: 0, wp: 0, lift: 0.35, rx: 0.17, rz: 0.13, ext: LIM.ext, hum: LIM.hum, two: true };
+const DEF = { give: 0, t0: 0.7, t1: 1.66, phi: 0, wf: 0, we: 0, wp: 0, lift: 0.35, rx: 0.17, rz: 0.13, ext: LIM.ext, hum: LIM.hum, two: true };
 /* o: s 'r'|'l'; sh shoulder; a, b upper arm, forearm; G handle centre in the palm; d racket direction; A, B wrist to
    handle (along the hand, out of the palm); X, U, F, C chest frame and centre; nf, wf strings; phi grip; e0, we wanted
    elbow. st: this arm's memory. dt, rate: how fast it may turn to a new solution. Result: st.e, st.w, st.h, st.sd, st.p, st.n */
@@ -96,19 +96,30 @@ export function solveArm(o, st, dt, rate) {
   norm(B1); B2[0] = d[1] * B1[2] - d[2] * B1[1]; B2[1] = d[2] * B1[0] - d[0] * B1[2]; B2[2] = d[0] * B1[1] - d[1] * B1[0];
   const po = st.po || (st.po = [-o.U[0], -o.U[1], -o.U[2]]); P0[0] = po[0]; P0[1] = po[1]; P0[2] = po[2];
   const th0 = st.th == null ? 1.1 : st.th;
-  let bs = 0, bp = 0, bc = evalArm(0, 0, th0);
+  let bs = 0, bp = 0, bc = evalArm(0, 0, th0); const ov = o.give > 0 ? o.give * (Math.abs(past(inf.roll, HARD.roll)) * bent() + Math.abs(past(inf.ext, HARD.ext)) + Math.abs(past(inf.dev, HARD.dev))) : 0;      // how far beyond the joints' limits the hand is right now
   const first = !st.ok, near = first ? 0 : 0.012 * rate;      // (small preference for staying where it is, so it does not dither between two equal ways)
   // look everywhere, coarsely (every third frame is enough), then settle
   const all = first || !(st.fr = ((st.fr || 0) + 1) % 3);
   if (all) for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const s = wrap(i * PI2 / 12), q = wrap(j * PI2 / 12); if (!i && !j) continue; const c = evalArm(s, q, th0) + (first ? 0 : 0.05 * (Math.abs(s) + Math.abs(q))); if (c < bc) { bc = c; bs = s; bp = q; } }
   for (let h = 0.27; h > 0.02; h *= 0.5) for (let n = 0; n < 3; n++) { let go = false; for (const [x, y] of STEP) { const s = bs + x * h, q = bp + y * h, c = evalArm(s, q, th0) + (first ? 0 : 0.05 * (Math.abs(wrap(s)) + Math.abs(wrap(q)))); if (c < bc - 1e-7) { bc = c; bs = s; bp = q; go = true; } } if (!go) break; }
   // turn toward it
-  const f = first ? 1 : 1 - Math.exp(-rate * dt), s = wrap(bs) * f, q = wrap(bp) * f;
+  const f = first ? 1 : 1 - Math.exp(-rate * dt * (1 + 3 * ov)), s = wrap(bs) * f, q = wrap(bp) * f;
   st.c = evalArm(s, q, th0); st.ok = true; st.th = inf.th; st.i = Object.assign({}, inf);
   st.p = [Pn[0], Pn[1], Pn[2]]; st.h = [Hd[0], Hd[1], Hd[2]]; st.sd = [Sd[0], Sd[1], Sd[2]]; st.e = [E[0], E[1], E[2]]; st.w = [Wr[0], Wr[1], Wr[2]]; st.n = [Nr[0], Nr[1], Nr[2]];
+  st.g = null; if (o.give > 0) {
+    const q = st.gv || (st.gv = [0, 0, 0]), k1 = first ? 1 : 1 - Math.exp(-42 * dt), k2 = first ? 1 : 1 - Math.exp(-16 * dt), T = [past(inf.roll, HARD.roll) * bent(), past(inf.ext, HARD.ext), past(inf.dev, HARD.dev)]; for (let i = 0; i < 3; i++) q[i] += (T[i] - q[i]) * (T[i] * q[i] >= 0 && Math.abs(T[i]) > Math.abs(q[i]) ? k1 : k2);      // (softly, and back again more softly still, or the racket would twitch)
+    const r = q[0] * o.give, x = q[1] * o.give, y = q[2] * o.give;
+    if (Math.abs(r) + Math.abs(x) + Math.abs(y) > 1e-4) {
+      const g = st.g = { h: st.h.slice(), sd: st.sd.slice(), p: st.p.slice(), n: st.n.slice(), d: [d[0], d[1], d[2]] }, all = Object.values(g), rot = (a, t) => { a = a.slice(); for (const v of all) spin(v, a, t); }, m = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      if (r) rot(norm([Wr[0] - E[0], Wr[1] - E[1], Wr[2] - E[2]]), o.s === 'r' ? r : -r); if (y) rot(norm(m(g.h, g.sd)), y); if (x) rot(norm(m(g.h, g.p)), x);
+    }
+  }
   // remember which way the elbow pointed
   const nx = Wr[0] - o.sh[0], ny = Wr[1] - o.sh[1], nz = Wr[2] - o.sh[2], nl = Math.hypot(nx, ny, nz) || 1; k = ((E[0] - o.sh[0]) * nx + (E[1] - o.sh[1]) * ny + (E[2] - o.sh[2]) * nz) / nl / nl;
   const e = [E[0] - o.sh[0] - nx * k, E[1] - o.sh[1] - ny * k, E[2] - o.sh[2] - nz * k], m = Math.hypot(e[0], e[1], e[2]); if (m > 0.004) st.po = [e[0] / m, e[1] / m, e[2] / m];
   return st;
 }
+// Away from the ball the joints have the last word (o.give: how much): what they cannot do, the racket gives way. st.g: hand and racket after that.
+const HARD = { ext: [-1.1, 1.2], dev: [-0.42, 0.70], roll: [-1.6, 1.6] }, past = (v, L) => v > L[1] ? v - L[1] : v < L[0] ? v - L[0] : 0, bent = () => cl((Math.sin(inf.flex) - 0.12) / 0.3, 0, 1);
+function spin(v, a, t) { const c = Math.cos(t), s = Math.sin(t), k = (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) * (1 - c), x = a[1] * v[2] - a[2] * v[1], y = a[2] * v[0] - a[0] * v[2], z = a[0] * v[1] - a[1] * v[0]; v[0] = v[0] * c + x * s + a[0] * k; v[1] = v[1] * c + y * s + a[1] * k; v[2] = v[2] * c + z * s + a[2] * k; }
 const STEP = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
