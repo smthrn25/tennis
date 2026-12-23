@@ -988,3 +988,27 @@ tennis-duel/
 - 素材：
   - 動作：The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. BVH 轉檔 B. Hahne（cgspeed），取自 [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)。
   - 音樂（都是 CC0）：[Funked Up](https://opengameart.org/content/funked-up)（Joth）、[Raspberry Jam](https://opengameart.org/content/raspberry-jam)（congusbongus）、[Chill lofi inspired](https://opengameart.org/content/chill-lofi-inspired)（omfgdude）、開場與頒獎 [basementfunk](https://freesound.org/s/628649/)（Marcker）。各剪成循環，放克和 Lo-fi 的低音略減，音量調成在手機喇叭上差不多大。
+
+## 12/23 新觀眾、離開 App 的「滋」（v105）
+- **觀眾全部重做**（`js/fans.js`、`js/crowd.js`，人物版）：約 1,650 人，8 種身形、髮型和穿著（T 恤、外套、襯衫、短褲、裙子、帽子），動作來自真人動作資料。
+  - **分兩邊**：你的支持者固定坐在你畫面的右邊，近一半穿你的球衣顏色；左邊是對手的，也有只是來看球的人。你得分時你那邊先站起來歡呼，對手那邊抱頭、攤手；中立的人兩邊都鼓掌。
+  - **會看球**：頭跟著球轉。平常會聊天、喝水、交叉腿、抱胸；拍數越多越往前坐、越緊張。
+  - **每個人有自己的時間**：掌聲像真的一樣慢慢傳開、慢慢停（參考 [Mann 等人 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC4043176) 的量測），不會整排同時動。
+  - 挑戰鷹眼時一起打拍子等結果；炫耀、摔拍、雙發失誤、關鍵分、開場介紹、拿下比賽各有不同反應；拿冠軍時人浪繞場一圈。
+  - 得分特寫會切到贏的那邊的觀眾，光打在臉上，不再是一片色塊。
+- **觀眾的聲音全部重做**：都是真的現場錄音，剪成 35 段再依比賽情況疊起來。
+  - 照網球的規矩：發球前安靜下來、來回時不出聲，精彩的救球才「喔——」一聲（[Tennis Australia 的觀賽禮儀](https://www.tennis.com.au/vic/files/2023/12/Tennis-Etiquette.pdf)）。
+  - 聲音有左右：贏的那邊歡呼、輸的那邊嘆氣。致勝球、失誤、雙發失誤、長來回、賽末點的大小和長短都不同。
+  - 疊再多也不會破音（加了限幅器；實錄最高 0.97，沒有任何一格削波）。
+- **離開 App 時的「滋」**：v104 沒修好。查了 WebKit 原始碼：遊戲的聲音是「跟著靜音鍵」的類型時，iOS 會在通知網頁之前就先把聲音切掉，[緩衝區裡剩的聲音可能被重複播出](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/GPUProcess/media/RemoteAudioDestinationManager.cpp)（推論，手機上還沒證實）。
+  - 新設定「手機靜音時：有聲／安靜」（設定 → 聲音），iPhone 第一次開啟時會問一次。選「有聲」，iOS 就會等遊戲自己把聲音收完；代價是手機開靜音時遊戲還是有聲音，而且[會暫停其他 App 正在播的音樂](https://developer.mozilla.org/docs/Web/API/AudioSession/type)。選「安靜」和以前一樣，可能還會「滋」。
+  - 從 App 切換畫面直接把遊戲滑掉時，網頁收不到任何通知，這種情況沒辦法處理。
+  - 選單和轉場的音效也重做，拿掉雜訊成分。
+- 選單音樂維持放克。
+- 效能（電腦上用軟體繪圖量，不是手機）：和 v104 輪流量，每格運算中位數 2.4 對 2.3 毫秒、95 % 在 5.7 對 5.4 毫秒以內，差別在誤差範圍內。人物的姿勢由繪圖晶片查表，平常不佔運算。
+- 比賽結束後的歡呼約 12 秒會自己收到背景音量，結算畫面不會一直吵。
+- 貓咪版的觀眾、聲音和畫面不變（離開 App 的處理一樣有）。
+- 工具：`tools/crowd/`（`people.py` 人物 → `moves.py` 動作 → `pack.py` 打包成 `models/crowd.bin`）、`tools/crowd_audio.py`（剪錄音）。
+- 素材：
+  - 動作：The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. BVH 轉檔 B. Hahne（cgspeed），取自 [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)。
+  - 觀眾錄音（Freesound，都是 CC0）：[tennis match](https://freesound.org/s/114052/)（huubjeroen）、[TENNIS VOLLEY and CROWD CHEER](https://freesound.org/s/490341/)（muse88）、[Golf Crowd Applauds](https://freesound.org/s/479967/)（craigsmith）、[Small crowd reactions](https://freesound.org/s/488472/)（IENBA）、[Crowd, large outrage](https://freesound.org/s/577098/)（TRP）、[Ovation](https://freesound.org/s/698265/)（Globofonia），以及 ShangusBurger 的現場人聲：[763915](https://freesound.org/s/763915/)、[764255](https://freesound.org/s/764255/)、[764257](https://freesound.org/s/764257/)、[764259](https://freesound.org/s/764259/)、[764263](https://freesound.org/s/764263/)、[764271](https://freesound.org/s/764271/)、[764272](https://freesound.org/s/764272/)、[764273](https://freesound.org/s/764273/)、[764274](https://freesound.org/s/764274/)、[764301](https://freesound.org/s/764301/)、[764309](https://freesound.org/s/764309/)、[764311](https://freesound.org/s/764311/)、[764312](https://freesound.org/s/764312/)、[764313](https://freesound.org/s/764313/)、[764314](https://freesound.org/s/764314/)、[764315](https://freesound.org/s/764315/)、[764319](https://freesound.org/s/764319/)、[764320](https://freesound.org/s/764320/)、[764321](https://freesound.org/s/764321/)、[764324](https://freesound.org/s/764324/)、[764325](https://freesound.org/s/764325/)、[764326](https://freesound.org/s/764326/)、[764327](https://freesound.org/s/764327/)、[764328](https://freesound.org/s/764328/)、[764345](https://freesound.org/s/764345/)、[764346](https://freesound.org/s/764346/)。

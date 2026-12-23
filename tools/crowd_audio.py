@@ -1,6 +1,6 @@
 # audio/crowd_*.mp3 (the audience of the human edition): python3 -I tools/crowd_audio.py <folder with the Freesound previews, <id>.mp3> <out folder>
 # Every piece is cut out of real recordings (all CC0, see README), made as loud as the others, thickened to a bigger crowd where one take was
-# recorded by a few dozen people, and laid into two files with silence in between. Prints the table CUT for js/fans.js: [file, start, length].
+# recorded by a few dozen people, and laid into two files with silence in between. Prints the table CUT for js/crowd.js: [file, start, length].
 import sys,subprocess,json,numpy as np
 from scipy import signal
 from scipy.io import wavfile

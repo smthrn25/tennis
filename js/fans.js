@@ -2,7 +2,7 @@
 // One picture holds every pose of every movement (tools/crowd: real people sitting and getting up, the arms solved on top);
 // the graphics chip looks the pose up for each person, so nobody costs anything here except when they change their mind.
 import * as THREE from 'three';
-import { inStand } from './stage.js?v=104';
+import { inStand } from './stage.js?v=105';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, STRIDE = 24;
 export const KIND = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4'];
@@ -73,7 +73,8 @@ function material() {
             // the mouth: a line, a smile, wide open, round
             float o = ms < 1.0 ? 0.0 : ms < 2.0 ? (ms - 1.0) * 0.55 : ms < 3.0 ? mix(1.0, 0.72, ms - 2.0) : mix(0.72, 0.18, ms - 3.0), cv = ms < 2.0 ? min(ms, 1.0) * 10.0 : ms < 3.0 ? mix(10.0, 0.0, ms - 2.0) : -6.0 * (ms - 3.0), ww = ms < 2.0 ? 0.021 : ms < 3.0 ? mix(0.023, 0.013, ms - 2.0) : mix(0.013, 0.020, ms - 3.0), talk = 0.75 + 0.25 * sin(uNow * 9.0 + vK.z * 50.0); vec2 q = vec2(p.x, vR.y - f.z - cv * p.x * p.x + 0.010 * o); vec2 r = vec2(ww, 0.0024 + 0.0165 * o * talk);
             c = mix(c, c * vec3(0.72, 0.42, 0.40), el(q, r + vec2(0.004, 0.0036), a) * fr); float md = el(q, r, a) * fr; c = mix(c, mix(vec3(0.16, 0.035, 0.035), vec3(0.09, 0.012, 0.016), o), md); if (o > 0.3) c = mix(c, vec3(0.82, 0.80, 0.76), md * smoothstep(0.35, 0.5, q.y / r.y) * (ms < 2.6 ? 1.0 : 0.3)); }
-          float bd = step(0.62, fract(vK.z * 5.1)) * step(vF.z, 0.5); if (bd > 0.5) { float j = smoothstep(0.004, 0.012, f.z + 0.026 - vR.y - ax * 0.10) + smoothstep(0.030, 0.038, ax) * smoothstep(0.0, 0.02, f.y - 0.012 - vR.y) * 0.0; j = max(j, el(vec2(ax, vR.y - f.z - 0.0145), vec2(0.026, 0.0046), a)); j *= smoothstep(f.z - 0.080, f.z - 0.058, vR.y) * smoothstep(f.w - 0.10, f.w - 0.05, vR.z) * (1.0 - el(vec2(p.x, vR.y - f.z + 0.004), vec2(0.022, 0.011), 0.003)); c = mix(c, hr * 0.8, 0.82 * clamp(j, 0.0, 1.0)); }
+          float bd = step(0.62, fract(vK.z * 5.1)) * step(vF.z, 0.5); if (bd > 0.5) { float eg = f.z + 0.012 - 0.022 * smoothstep(0.028, 0.048, ax) + 0.066 * smoothstep(0.050, 0.080, ax), j = smoothstep(-0.007, 0.009, eg - vR.y); j = max(j, 0.9 * el(vec2(ax, vR.y - f.z - 0.0145), vec2(0.026, 0.0046), a));      // along the jaw, up to the ears
+            j *= smoothstep(f.z - 0.080, f.z - 0.058, vR.y) * smoothstep(f.w - 0.13, f.w - 0.07, vR.z) * (1.0 - el(vec2(p.x, vR.y - f.z + 0.004), vec2(0.022, 0.011), 0.003)); c = mix(c, hr * 0.8, (0.38 + 0.44 * fract(vK.z * 31.0)) * clamp(j, 0.0, 1.0)); }
         } else if (pc > 1.5 && pc < 2.5) c *= 0.82 + 0.36 * smoothstep(-0.2, 0.9, vF.w + 0.4 * sin(vR.x * 190.0 + vR.y * 60.0) * (1.0 - smoothstep(0.004, 0.012, w)));
         return c * vK.w; }
       ` + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = person();');
@@ -88,8 +89,9 @@ const SKIN = ['#f0c8a6', '#e3b088', '#c98f66', '#8d5d3f', '#f2c29e', '#d9a27a'],
 export function createFans({ seats, cloth, night, density = 1, rnd = Math.random }) {
   const n = seats.length, M = new Float32Array(n * STRIDE), pick = a => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + (b - a) * rnd(), group = new THREE.Group(), K = D.clip, U = fansU;
   const P = { n, seats, type: new Uint8Array(n), side: new Int8Array(n), e: new Float32Array(n), lag: new Float32Array(n), base: new Uint8Array(n), at: new Float32Array(n), plan: Array.from({ length: n }, () => []), busy: new Float32Array(n), up: new Uint8Array(n), M };
-  const cnt = new Int32Array(8);
-  for (let i = 0; i < n; i++) { const s = seats[i], o = i * STRIDE, t = s[5] ?? Math.floor(rnd() * 8), f = t > 3 ? 1 : 0; P.type[i] = t; cnt[t]++; P.e[i] = rnd(); P.lag[i] = cl(0.42 * Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.75), 0.14, 1.4);
+  // (hats and caps are for the sun: few of them at night)
+  const cnt = new Int32Array(8), W = night ? [1, 1, 0.3, 1, 1.1, 0.4, 1, 0.12] : [1, 0.9, 0.7, 0.9, 1, 0.7, 0.9, 0.5], sum = W.reduce((a, b) => a + b, 0), kind = () => { let r = rnd() * sum, k = 0; while (k < 7 && (r -= W[k]) > 0) k++; return k; };
+  for (let i = 0; i < n; i++) { const s = seats[i], o = i * STRIDE, t = s[5] ?? kind(), f = t > 3 ? 1 : 0; P.type[i] = t; cnt[t]++; P.e[i] = rnd(); P.lag[i] = cl(0.42 * Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.75), 0.14, 1.4);
     M[o] = s[0]; M[o + 1] = s[1]; M[o + 2] = s[2]; M[o + 3] = s[3] + rr(-0.10, 0.10); M[o + 4] = pack(pick(cloth)); M[o + 5] = pack(pick(SKIN)); M[o + 6] = pack(pick(HAIR)); M[o + 7] = pack(pick(LEGS));
     const long = t === 1 || t === 3 || t === 6; M[o + 8] = pack(pick(cloth)); M[o + 9] = long && rnd() < 0.6 ? 4 : rnd() < 0.42 ? 0 : 1 + Math.floor(rnd() * 5.99) % 6; if (M[o + 9] === 4 && !long) M[o + 9] = 0; M[o + 10] = night ? rr(0.72, 0.95) : rr(0.86, 1.04); M[o + 11] = rr(0.94, 1.05);
     M[o + 20] = rnd(); M[o + 21] = f; M[o + 22] = rnd() < 0.18 ? rr(-0.7, 0.7) : rr(-0.12, 0.12); M[o + 23] = rnd(); base(i, true); }

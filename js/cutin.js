@@ -2,7 +2,7 @@
 // taken once, at the start of a match while nothing can be seen, from the figures of the match: same hair, same clothes,
 // same light. (People only; the cats have no such thing.)
 import * as THREE from 'three';
-import { outE, FACE, BIG, Y, HOT, grain } from './bold.js?v=104';
+import { outE, FACE, BIG, Y, HOT, grain } from './bold.js?v=105';
 
 const PW = 1000, PH = 360, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

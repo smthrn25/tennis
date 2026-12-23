@@ -3,7 +3,7 @@
 // the stands that is for the winner is up first and the other half holds its head; those who only came for the tennis clap for both.
 // Nobody starts or stops at the same moment: applause spreads and dies away along an S-curve (Mann et al., J. R. Soc. Interface, 2013).
 // All the sounds are recordings of real audiences, cut up by tools/crowd_audio.py.
-import { fansU, pack } from './fans.js?v=104';
+import { fansU, pack } from './fans.js?v=105';
 
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), STRIDE = 24;
 // [file, where it starts, how long it is]
@@ -12,11 +12,12 @@ const CUT = { c0: ['a', 0.3, 5.37], c1: ['a', 5.89, 7.562], c2: ['a', 13.672, 5.
   w0: ['b', 0.3, 3.583], e0: ['b', 4.103, 8.205], e1: ['b', 12.528, 10.62], e2: ['b', 23.368, 8.121], r0: ['b', 31.709, 12.6], q0: ['b', 44.529, 3.65], q1: ['b', 48.399, 4.3], u0: ['b', 52.919, 3.05], g0: ['b', 56.189, 6.58] };
 // polite applause; real applause; the long one; a short gasp; "oh!"; "ohhh..."; "yes!"; "woah!"; joy; a stadium; whistles; voices going up; talk after a scare; one clap of all hands
 const SET = { soft: ['c0', 'c1', 'c2'], hands: ['b0', 'b1', 'b2'], long: ['b3', 'b0'], gasp: ['o0', 'o1', 'o2', 'o3'], ooh: ['o4', 'o5'], aww: ['h0', 'h1', 'h2', 'h3'], yes: ['y0'], woah: ['w0'], joy: ['e0', 'e1', 'e2'], roar: ['r0'], whis: ['q0', 'q1'], rise: ['u0'], talk: ['g0'], one: ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'] };
-const LEV = { c0: 1.75, c1: 1.6, c2: 2, h2: 1.4, q0: 1.4, q1: 1.4, u0: 1.25, g0: 1.25 }, GAIN = 1.45;      // (every piece equally loud, then as loud as the rest of the game)
+const LEV = { c0: 1.75, c1: 1.6, c2: 2, h2: 1.4, q0: 1.4, q1: 1.4, u0: 1.25, g0: 1.25 }, GAIN = 1.05;      // (every piece equally loud, then as loud as the rest of the game)
 
 export class Stands {
   constructor(on) { this.on = on; this.buf = {}; this.got = {}; this.live = new Set(); this.last = {}; this.v = -1; this.ac = null; }
-  start(ac, out) { this.ac = ac; this.out = out; }
+  // (thousands of people at once do not get any louder than this: a limiter; what it adds by itself is taken off again)
+  start(ac, out) { this.ac = ac; const c = this.out = ac.createDynamicsCompressor(), g = ac.createGain(); c.threshold.value = -9; c.knee.value = 9; c.ratio.value = 4; c.attack.value = 0.004; c.release.value = 0.2; g.gain.value = 0.8; c.connect(g); g.connect(out); }
   get(f) { return this.got[f] || (this.got[f] = fetch(`./audio/crowd_${f}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ac.decodeAudioData(b, ok, no))).then(b => { this.buf[f] = b; if (f === 'bed') this.murmur(); }).catch(() => { setTimeout(() => delete this.got[f], 8000); })); }
   load() { return this.get('a').then(() => this.get('bed')).then(() => this.get('b')); }
   // a stadium that is waiting: the same talk from the left and from the right, at different places
@@ -49,7 +50,7 @@ export function createCrowd(snd) {
     if (shirts) teams(shirts); ph = undefined;
   }
   // the colours of the two players in the stands
-  function teams(c) { shirts = c; if (!F) return; for (let i = 0; i < n; i++) { const o = i * STRIDE, a = S.side[i], on = c && a && S.fan[i] < 0.45, q = on ? c[a > 0 ? 0 : 1] : null; P.M[o + 4] = on ? pack(q) : S.sh[i]; P.M[o + 8] = on ? pack('#f4f4f0') : S.sh2[i]; } F.dirty(); }
+  function teams(c) { shirts = c; if (!F) return; for (let i = 0; i < n; i++) { const o = i * STRIDE, a = S.side[i], on = c && a && S.fan[i] < 0.45, q = on ? c[a > 0 ? 0 : 1] : null; P.M[o + 4] = on ? pack(q) : S.sh[i]; P.M[o + 8] = on && S.fan[i] < 0.2 ? pack('#f4f4f0') : S.sh2[i]; } F.dirty(); }
   const isUp = i => { const k = name(i), o = i * STRIDE; if (UP.has(k)) return true; const q = (now - P.M[o + 13]) * P.M[o + 14] / len(k); return k === 'up' ? q > 0.45 : k === 'down' ? q < 0.5 : false; };
   const watching = i => P.e[i] < tens ? (P.e[i] < tens * 0.4 ? 'tense' : 'lean') : N[P.base[i]];
   const put = (i, k, t, fade, sp = 1) => F.go(i, k, t, fade, sp, ONCE.has(k) ? 0 : rnd() * len(k));
@@ -77,7 +78,7 @@ export function createCrowd(snd) {
       if (v > 0.95) { snd.say('joy', q * 0.95, R * 0.35, 0.1); if (v > 1.1) { snd.say('woah', q * 0.6, -R * 0.4, 0.05); snd.say('whis', 0.42, R * 0.6, rr(0.9, 1.6)); } } else if (v > 0.68) snd.say(rnd() < 0.5 ? 'woah' : 'yes', q * 0.85, R * 0.45, 0.08); else snd.say('yes', q * 0.55, R * 0.55, 0.12);
       snd.say(v > 1 ? 'long' : 'hands', q, R * 0.6, 0.2, { dur }); snd.say(v > 0.75 ? 'hands' : 'soft', q * 0.7, -R * 0.6, 0.45, { dur: dur * 0.85 });
     } else {
-      snd.say('aww', dbl ? 0.55 : 0.34 + 0.4 * v, -R * 0.45, 0.05); if (dbl) snd.say('soft', 0.26, R * 0.6, 0.8, { dur: 1.6 });
+      snd.say('aww', dbl ? 0.46 : 0.24 + 0.4 * v, -R * 0.45, 0.05); if (dbl) snd.say('soft', 0.26, R * 0.6, 0.8, { dur: 1.6 });
       else { snd.say('soft', 0.5 + 0.5 * v, R * 0.55, 0.42, { dur: 2 + 2 * v }); if (v > 0.18) snd.say('hands', 0.24 + 0.55 * v, R * 0.35, 0.5, { dur: 1.9 + 2.2 * v }); }
     }
     if (F) for (let i = 0; i < n; i++) {
@@ -99,7 +100,7 @@ export function createCrowd(snd) {
   }
   // the match is over: nobody stays in his seat
   function final(w) {
-    const s = w === 0 ? 1 : -1, R = w === local ? 1 : -1; if (now - lastBig < 3 && party) return; lastBig = now; party = now + 15;
+    const s = w === 0 ? 1 : -1, R = w === local ? 1 : -1; if (now - lastBig < 3 && party) return; lastBig = now; party = now + 12;
     snd.say('roar', 0.95, 0, 0.08); snd.say('joy', 0.9, R * 0.5, 0.15); snd.say('aww', 0.4, -R * 0.65, 0.05); snd.say('long', 0.85, -R * 0.55, 0.5); snd.say('long', 0.8, R * 0.6, 1.3); snd.say('whis', 0.5, R * 0.6, 1.4); snd.say('joy', 0.75, -R * 0.35, 3.2); snd.say('whis', 0.4, -R * 0.4, 4.6); snd.say('hands', 0.8, R * 0.5, 6.2); snd.say('hands', 0.7, -R * 0.5, 6.8);
     if (F) for (let i = 0; i < n; i++) { const a = S.side[i] * s, d = late(i), r = rnd(), joy = () => ['cheer', 'clap4', 'pump', 'clap3'][Math.floor(rnd() * 4)];
       if (a > 0) act(i, d * 0.7, [[r < 0.6 ? 'cheer' : 'pump', rr(1.6, 3)], [joy(), rr(1.5, 3)], ['clap3', rr(2, 4), hand()], [joy(), rr(1.2, 2.5)], ['clap3', rr(2, 5), hand()]]);
@@ -129,7 +130,9 @@ export function createCrowd(snd) {
   function open() { lastBig = now; snd.say('long', 0.7, -0.5, 0.2); snd.say('hands', 0.7, 0.55, 0.35); snd.say('joy', 0.5, 0.1, 0.3); snd.say('whis', 0.4, -0.4, 1.7); if (F) for (let i = 0; i < n; i++) { const e = P.e[i]; act(i, late(i) + 0.2, e < 0.3 ? [['clap3', rr(4, 7), hand()]] : [['clap2', rr(3, 7), hand()]]); } }
   function called(i0, pos) { if (pos) { focus = pos; focusT = now; } const s = i0 === 0 ? 1 : -1, R = i0 === local ? 1 : -1; snd.say('joy', 0.7, R * 0.5, 0.1, { dur: 3 }); snd.say('hands', 0.6, R * 0.6, 0.2, { dur: 2.6 }); snd.say('soft', 0.5, -R * 0.6, 0.4, { dur: 2.4 }); snd.say('whis', 0.36, R * 0.6, 0.9); if (F) for (let i = 0; i < n; i++) { const a = S.side[i] * s, r = rnd(); if (a > 0) act(i, late(i), r < 0.45 ? [[r < 0.3 ? 'cheer' : 'pump', rr(1.2, 2.2)], ['clap3', rr(1, 2), hand()]] : r < 0.65 ? [['yes', 1.5], ['clap2', 1.4, hand()]] : [['clap2', rr(2, 3.4), hand()]]); else if (r < 0.7) act(i, late(i) + 0.2, [['clap1', rr(1.6, 3), hand()]]); } }
   // the prize: everybody again, and with a cup the wave goes round the stadium
-  function prize(w, champ) { const R = w === local ? 1 : -1; if (now - lastBig > 3) final(w); party = now + 26; snd.say('joy', 0.8, R * 0.4, 0.4); snd.say('long', 0.8, -R * 0.5, 0.6); snd.say('long', 0.75, R * 0.55, 2); if (champ) { snd.say('roar', 0.8, 0, 2.6); snd.say('joy', 0.7, -R * 0.4, 5); } if (F && champ) for (let i = 0; i < n; i++) { const a = P.seats[i], k = (Math.atan2(a[0], a[2]) / 6.28318 + 1) % 1, t = 5.5 + k * 5.2; F.clear(i); act(i, late(i), [['clap3', Math.max(0.8, t - 3.2 - late(i)), hand()]]); for (const m of [0, 1]) put(i, 'ola', now + t + m * 5.2, 0.2); put(i, watching(i), now + t + 5.2 + 1.8, 0.4); S.busy[i] = now + t + 7.4; } }
+  function prize(w, champ) { const R = w === local ? 1 : -1; if (now - lastBig > 3) final(w); party = now + 13; snd.say('joy', 0.8, R * 0.4, 0.4); snd.say('long', 0.8, -R * 0.5, 0.6); snd.say('long', 0.75, R * 0.55, 2); if (champ) { snd.say('roar', 0.8, 0, 2.6); snd.say('joy', 0.7, -R * 0.4, 5); } if (F && champ) for (let i = 0; i < n; i++) { const a = P.seats[i], k = (Math.atan2(a[0], a[2]) / 6.28318 + 1) % 1, t = 5.5 + k * 5.2; F.clear(i); act(i, late(i), [['clap3', Math.max(0.8, t - 3.2 - late(i)), hand()]]); for (const m of [0, 1]) put(i, 'ola', now + t + m * 5.2, 0.2); put(i, watching(i), now + t + 5.2 + 1.8, 0.4); S.busy[i] = now + t + 7.4; } }
+  // for a picture between two points: somebody of the happy half, in one of the lower rows, with others around (free(place): nothing stands in the way)
+  function pick(w, free) { if (!F) return null; const s = w === 0 ? 1 : -1; for (let k = 0; k < 90; k++) { const i = Math.floor(rnd() * n), a = P.seats[i]; if (S.side[i] !== s || a[0] * s < 1 || F.hide(a[4]) || a[1] < 1.8 || a[1] > 4.5 || !P.seats[i + 2] || Math.abs(P.seats[i + 2][1] - a[1]) > 0.1 || (S.busy[i] < now + 1 && k < 60) || !free(a)) continue; return a; } return null; }
   function off() { snd.hush(); party = 0; uni = null; tens = 0; ph = undefined; settle(0.4); }
 
   // every frame. st: phase of the match (null: none), ball, live, rally, key (a decisive point), local, who (where the winner / the server is), rest
@@ -154,5 +157,5 @@ export function createCrowd(snd) {
       if (r < (idle ? 0.22 : p === 'serveReady' ? 0.03 : 0.004)) { act(i, 0, [['sip', 3]]); continue; }
       if (idle && r < 0.4) P.base[i] = K[['sit', 'sit', 'sit2', 'lean', 'cross', 'cross', 'fold'][Math.floor(rnd() * 7)]].id; const want = watching(i); if (name(i) !== want) put(i, want, now, rr(0.6, 1), rr(0.8, 1.15)); }
   }
-  return { attach, teams, point, final, ooh, hawk, taunt, racket, clap, open, called, prize, off, settle, tick, get F() { return F; }, get tens() { return tens; }, S, act };
+  return { attach, teams, point, final, ooh, hawk, taunt, racket, clap, open, called, prize, pick, off, settle, tick, get F() { return F; }, get tens() { return tens; }, S, act };
 }
