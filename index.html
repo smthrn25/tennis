@@ -760,7 +760,9 @@ import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShell
 import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=88';
 import { Post } from './js/post.js?v=88';
 import { swingFoot } from './js/gait.js?v=88';
-import { serveJoints, tossU, TOSS_HIT } from './js/serve.js?v=88';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=88';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=88';
+import { solveArm } from './js/arms.js?v=88';
 import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=88';
 import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=88';
 import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=88';
@@ -941,6 +943,7 @@ function placeMates() {
 }
 const MATE_D = { reach: 1.5, speed: 5.4 };
 function mateUpdate(m, dt) {
+  m.cpu = true;
   const b = S.ball, main = S.players[m.i], gt = S.cfg.gt && m.i === 1 ? STAGES[S.cfg.gt.st].lv : null, MV = gt == null ? MATE_D.speed : 4.7 + 1.1 * gt; S.aiM = m.i ? 1 : 2;      // 2: a computer partner of your own
   if (S.phase !== 'inPlay') { stepMove(m, 0, 0, dt); return; }
   // home: in the net zone of the half the main player is not covering, shading toward the ball
@@ -1614,6 +1617,33 @@ function predictContact(p, maxT, top = 2.95) {
   }
   return best;
 }
+/* When and where this player's racket will meet the ball. Only for drawing: the stroke is timed by it, and the body is
+   drawn where the arm can swing naturally (meetShift). A human's shot is taken where the ball comes closest; the
+   computer's as soon as the ball is within its reach. */
+function meetOf(p, maxT = 1.7) {
+  const w = p.sw, b = S.ball;
+  if (w && !w.hit && w.local) {
+    if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i) return null;
+    const t = Math.max(0, w.tc - w.t), o = cloneBall(); for (let q = t; q > 1e-4; q -= 1 / 120) simStep(o, Math.min(q, 1 / 120));
+    const x = p.x + (p.mvx || 0) * t, z = p.z + (p.mvz || 0) * t, d = Math.hypot(o.x - x, o.z - z);
+    return d < reachOf(p) + 1.3 ? { t, d, x: o.x, y: o.y, z: o.z, bounces: b.bounces, px: x, pz: z } : null;
+  }
+  if (p.cpu || (S.cfg.coop && p.i === 1)) {
+    if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
+    const o = cloneBall(), pl = p.plan, near = Math.abs(p.z) < 7, fast = near && b.bounces === 0 && Math.hypot(b.vx, b.vz) > 22, R = (p.mate ? MATE_D.reach : fast ? 1.25 : 1.45) + (partyOf().reach || 0), v = (p.mate ? 3 : aiD().speed) * 0.62, dt = 1 / 60;
+    let bn = b.bounces, sv = b.serve, x = p.x, z = p.z;
+    for (let t = 0; t <= maxT; t += dt) {
+      if (t > 0 && simStep(o, dt) && o.z * p.s > 0) { if (sv) { sv = false; bn = 1; } else bn++; }
+      if (bn > 1) break;
+      if (pl && t > 0) { const dx = pl.x - x, dz = pl.z - z, m = Math.hypot(dx, dz); if (m > 0.03) { const k = Math.min(v, m * 4) * dt / m; x += dx * k; z += dz * k; } }
+      const d = Math.hypot(o.x - x, o.z - z), ok = bn >= 1 ? o.y > 0.25 && o.y < 1.9 : (near || p.mate || o.y > 2) && o.y > 0.1 && o.y < (p.jp ? JUMP_TOP : 2.8);
+      if (!sv && ok && d < R) return { t, d, x: o.x, y: o.y, z: o.z, bounces: bn, px: x, pz: z };
+    }
+  }
+  const c = predictContact(p, maxT); if (c) { const k = Math.min(c.t, 0.2) * 0.7; c.px = p.x + (p.mvx || 0) * k; c.pz = p.z + (p.mvz || 0) * k; } return c;
+}
+// how long until then (null: no ball to meet)
+function ttHit(p) { const v = p.vs; return v && v.pc ? Math.max(0, v.pc.t - (S.time - v.pcT)) : null; }
 function predictLanding() {
   const o = cloneBall(); const dt = 1 / 60;
   for (let t = 0; t < 4; t += dt) { if (simStep(o, dt)) return { x: o.x, z: o.z, t }; }
@@ -1705,14 +1735,14 @@ function updateSwing(p, dt) {
   if (w.ai && !w.hit && w.t > w.tc + 0.55) { p.sw = null; return; }
   if (w.hit && w.t - w.th > 0.34 * 1.6 + 0.25) p.sw = null;
 }
-function swingU(w) {
+function swingU(w, tt) {
   if (!w.hit) {
     // the forward swing speeds up into the ball
-    const k = Math.min(w.ai ? 0.93 : 1, Math.pow(clamp(w.t / Math.max(0.01, w.tc), 0, 1), 1.5));
+    const k = Math.min(w.ai && tt == null ? 0.93 : 1, Math.pow(clamp(w.t / Math.max(0.01, tt == null ? w.tc : w.t + tt), 0, 1), 1.5));
     return w.u0 != null ? w.u0 + (1 - w.u0) * k : k;
   }
   // after contact: fast through to the finish (~0.26 s), hold it for a beat, then a relaxed recovery
-  const x = Math.max(0, w.t - w.th);
+  const x = Math.max(0, w.t - w.th - (w.ai ? 1 / 60 : 0));      // (the computer's racket is seen on the ball for a frame)
   if (x < 0.26) return 1 + (1 - Math.pow(1 - x / 0.26, 1.6));
   if (x < 0.38) return 2 + 0.08 * (x - 0.26) / 0.12;
   return 2.08 + 0.52 * ease(Math.min(1, (x - 0.38) / 0.36));
@@ -1841,7 +1871,7 @@ function localRelease(side, auto) {
   }
   const kind = jump ? 'js' : high ? 'oh' : tween ? 'tw' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   if (jump) startJump(p);
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, 0.7), pen, timing, c, amp: AMP[type] || 1, local: true, sup, off: pc ? pc.t - SWING_T - timingBias() : 0 };
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, isStroke(kind) ? (vol ? 0.6 : 0.82) : kind === 'tw' ? 0.7 : 0.86), pen, timing, c, amp: AMP[type] || 1, local: true, sup, off: pc ? pc.t - SWING_T - timingBias() : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -2173,7 +2203,7 @@ function visState(p, dt, inst) {
   let tg = 0, want = v.pk || 'fh', opn = 0;
   const b = S.ball;
   if (!L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== p.i && !p.down && !p.dv && !p.emo) {
-    if (v.pcT == null || Math.abs(S.time - v.pcT) > 0.06) { v.pc = predictContact(p, 1.7); v.pcT = S.time; }
+    if (v.pcT == null || !v.pc || Math.abs(S.time - v.pcT) > (v.pc.t < 0.3 ? 0.001 : 0.06)) { v.pc = meetOf(p); v.pcT = S.time; }
     const pc = v.pc;
     if (pc) {
       const rel = (pc.x - p.x) * rightSign(p);
@@ -2187,7 +2217,12 @@ function visState(p, dt, inst) {
     }
   } else v.pc = null;
   if (want !== v.pk) { tg = 0; if ((v.prep || 0) < 0.06) v.pk = want; }   // switching sides: unwind first
-  v.prep = Math.max(0, Math.min(1, (v.prep || 0) + Math.sign(tg - (v.prep || 0)) * dt * (tg ? 2.7 : 4.5)));
+  const tt = ttHit(p);
+  v.prep = Math.max(0, Math.min(1, (v.prep || 0) + Math.sign(tg - (v.prep || 0)) * dt * (tg ? Math.max(3.2, tt != null ? 1.6 / Math.max(tt, 0.16) : 0) : 4.5)));
+  // how far into the stroke: by the clock of the incoming ball. Waiting for the button, the racket stays back; with it held (or a
+  // computer's swing on its way) it goes on down into the slot, and the last part is the swing itself
+  { const ai = p.sw && p.sw.ai && !p.sw.hit, vol = v.pk && v.pk[0] === 'v', cap = ai ? 1 : p.cpu && !p.letGo ? 0.8 : p.chg ? (vol ? 0.6 : 0.8) : 0.5, u = ease(v.prep) * (tt == null ? 0.3 : Math.min(cap, preU(tt, vol)));
+    v.u = clamp(u, (v.u || 0) - 4 * dt, (v.u || 0) + (ai && tt < 0.13 ? 12 : 6.5) * dt); if (tg === 0 && v.prep === 0) v.u = 0; }
   if (!(p.sw && p.sw.hit)) v.open = lerp(v.open || 0, opn, Math.min(1, dt * 5));
   p.prep = v.prep; p.prepK = v.pk; p.open = v.open;
   const over = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault' || S.phase === 'hawk');
@@ -2302,6 +2337,7 @@ function updateLocal(dt) {
 
 /* ---------------- AI ---------------- */
 function aiUpdate(p, dt) {
+  p.cpu = true;
   S.aiM = p.mate ? 1 : 0;
   const D = aiD(), ST = aiStyle(), b = S.ball;
   if (p.rkG) {
@@ -2553,6 +2589,7 @@ function recFrame(dt) {
   L.recT = 0; const b = S.ball;
   const fr = [b.x, b.y, b.z, b.act && !b.virt ? 1 : 0];
   for (const p of S.players) { const ps = poseOf(p); fr.push(p.x, p.z, kenc(ps), ps.u, ps.a, p.toss, ...bodyArr(p)); }
+  for (const p of S.players) { const o = p.vo, c = p._cr; fr.push(o ? o.x : 0, o ? o.z : 0, c ? c.x : 99, c ? c.y : 0, c ? c.d : 0); }      // where the body is drawn, and where the ball is met
   L.rec.push(fr); if (L.rec.length > 330) L.rec.shift();
 }
 function tick(dt) {
@@ -2761,8 +2798,8 @@ function syncScore(gameEnd) {
 }
 
 /* ================= POSE / SKELETON ================= */
-const K = (tw, rh, lh, two, dir, cr, lean) => ({ tw, rh, lh, two, dir, cr, lean });
-const READY = K(0, [0.12, 1.03, 0.37], [0, 1, 0.38], 1, [0.0, 0.6, 0.8], 0.035, 0.08);
+const K = (tw, rh, lh, two, dir, cr, lean, lo = 0.19) => ({ tw, rh, lh, two, dir, cr, lean, lo });
+const READY = RDY;      // (ground strokes and volleys: js/strokes.js)
 const RELAX = K(0.07, [0.31, 0.87, 0.15], [-0.285, 0.85, 0.06], 0, [-0.1, -0.3, 0.95], 0.02, 0.02);
 // trophy: knees at their deepest, tossing arm straight up, racket head up behind the head, elbow at shoulder height
 const SV1 = K(0.9, [0.34, 1.62, -0.12], [-0.04, 2.12, 0.3], 0, [0.12, 0.72, -0.68], 0.2, -0.04);
@@ -2772,32 +2809,6 @@ const SV2 = K(0.0, [0.14, 2.25, 0.32], [-0.15, 1.35, 0.12], 0, [0.05, 0.95, 0.25
 const SV3 = K(-0.6, [-0.22, 1.05, 0.42], [-0.25, 1.2, 0.05], 0, [-0.55, -0.55, 0.4], 0.13, 0.16);
 const SV4 = K(-0.7, [-0.35, 0.9, 0.12], [-0.25, 1.1, -0.05], 0, [-0.3, -0.8, -0.35], 0.08, 0.08);
 const KEYS = {
-  fh: [[0, READY],
-    [0.55, K(1.5, [0.44, 1.3, -0.38], [0.36, 1.3, 0.54], 0, [0.15, 0.75, -0.6], 0.12, 0.06)],
-    [0.85, K(1.12, [0.54, 0.88, -0.26], [0.14, 1.24, 0.42], 0, [0.25, -0.55, -0.8], 0.15, 0.08)],
-    [1.0, K(0.05, [0.42, 0.98, 0.42], [-0.12, 1.2, 0.34], 0, [0.93, 0.12, 0.35], 0.09, 0.12)],
-    [1.35, K(-0.55, [0.0, 1.3, 0.5], [-0.28, 1.15, 0.24], 0, [-0.5, 0.82, 0.12], 0.08, 0.12)],
-    [2.0, K(-1.1, [-0.36, 1.36, 0.22], [-0.3, 1.26, 0.14], 0.3, [-0.2, -0.15, -0.97], 0.08, 0.08)],
-    [2.3, K(-0.45, [-0.1, 1.12, 0.32], [-0.1, 1.1, 0.3], 0.85, [-0.2, 0.55, 0.6], 0.1, 0.07)],
-    [2.6, READY]],
-  bh: [[0, READY],
-    [0.55, K(-1.5, [-0.5, 1.16, -0.16], [0, 0, 0], 1, [-0.15, 0.72, -0.65], 0.12, 0.06)],
-    [0.85, K(-1.05, [-0.58, 0.88, 0.0], [0, 0, 0], 1, [-0.3, -0.55, -0.78], 0.12, 0.08)],
-    [1.0, K(-0.05, [-0.38, 0.98, 0.45], [0, 0, 0], 1, [-0.93, 0.12, 0.35], 0.11, 0.12)],
-    [1.35, K(0.55, [0.04, 1.3, 0.5], [0, 0, 0], 1, [0.5, 0.8, 0.12], 0.09, 0.12)],
-    [2.0, K(1.05, [0.34, 1.36, 0.36], [0, 0, 0], 1, [0.2, -0.15, -0.97], 0.08, 0.08)],
-    [2.3, K(0.4, [0.12, 1.12, 0.4], [0, 0, 0], 1, [0.2, 0.55, 0.6], 0.1, 0.07)],
-    [2.6, READY]],
-  vfh: [[0, READY],
-    [0.55, K(0.45, [0.42, 1.25, 0.05], [-0.1, 1.2, 0.36], 0, [0.3, 0.85, 0.2], 0.17, 0.1)],
-    [1.0, K(0.1, [0.38, 1.15, 0.5], [-0.14, 1.2, 0.38], 0, [0.55, 0.6, 0.5], 0.13, 0.16)],
-    [1.5, K(0.0, [0.3, 1.1, 0.45], [-0.18, 1.16, 0.34], 0, [0.45, 0.7, 0.45], 0.12, 0.14)],
-    [2.0, READY], [2.6, READY]],
-  vbh: [[0, READY],
-    [0.55, K(-0.7, [-0.4, 1.16, 0.14], [-0.28, 1.2, 0.24], 0.55, [-0.35, 0.85, 0.25], 0.17, 0.1)],
-    [1.0, K(-0.1, [-0.36, 1.12, 0.5], [-0.62, 1.12, -0.08], 0, [-0.6, 0.6, 0.5], 0.13, 0.16)],
-    [1.5, K(-0.05, [-0.3, 1.1, 0.45], [-0.6, 1.1, -0.06], 0, [-0.5, 0.7, 0.45], 0.12, 0.14)],
-    [2.0, READY], [2.6, READY]],
   sv: [[0, K(0.7, [0.28, 1.0, 0.12], [-0.05, 1.05, 0.38], 0, [0.1, -0.25, 0.95], 0.04, 0.04)],
     [0.8, SV1], [0.9, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
   oh: [[0, READY], [0.6, SV1], [0.85, SVD], [1.0, SV2], [1.4, SV3], [2.0, SV4], [2.6, READY]],
@@ -2854,7 +2865,7 @@ const KEYS = {
 function lerpArr(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
 function lerpK(A, B, t) {
   return { tw: lerp(A.tw, B.tw, t), rh: lerpArr(A.rh, B.rh, t), lh: lerpArr(A.lh, B.lh, t), two: lerp(A.two, B.two, t),
-    dir: lerpArr(A.dir, B.dir, t), cr: lerp(A.cr, B.cr, t), lean: lerp(A.lean, B.lean, t) };
+    dir: lerpArr(A.dir, B.dir, t), cr: lerp(A.cr, B.cr, t), lean: lerp(A.lean, B.lean, t), lo: lerp(A.lo ?? 0.19, B.lo ?? 0.19, t) };
 }
 // weighted sum of poses (used by the spline below)
 function combK(list) {
@@ -2870,7 +2881,7 @@ function combK(list) {
 // easing stopped the racket dead at every key - contact included. Now it keeps its speed through
 // contact and only settles at the start and end of the stroke.
 function sampleKeys(kind, u, amp) {
-  const ks = KEYS[kind] || KEYS.fh, n = ks.length;
+  const ks = KEYS[kind] || KEYS.pick, n = ks.length;
   u = clamp(u, 0, 2.6);
   const at = i => { const [ui, ki] = ks[clamp(i, 0, n - 1)]; return [ui, (ui > 0 && ui < 1 && amp < 1) ? lerpK(READY, ki, amp) : ki]; };
   let i = 0; while (i < n - 2 && u > ks[i + 1][0]) i++;
@@ -2890,8 +2901,6 @@ function oneHanded(p) {
   return !!(lk && lk.bh === '1');
 }
 const bump = (u, a, b, c, d) => u <= a || u >= d ? 0 : u < b ? ease((u - a) / (b - a)) : u <= c ? 1 : 1 - ease((u - c) / (d - c));
-// each shot gets its own racket path: topspin brushes low-to-high, flat drives through,
-// slice and drop cut high-to-low with an open face, lob lifts. Offsets are in body space.
 // how this player moves (named opponents only): ready stance, take-back, finish, serve stance (js/rivals.js MOVES)
 function moveOf(p) { return S && S.cfg.gt && p.i === 1 && !CAT_ED ? MOVES[gtRival(p.mate ? 1 : 0).id] || null : S && S.cfg.rival && p.i === 1 && !p.mate && !CAT_ED ? MOVES[S.cfg.rival.id] || null : L.demoMove && p.demo ? MOVES[L.demoMove] : null; }
 function readyOf(M) { const R = M && M.rdy; return R ? M._r || (M._r = K(READY.tw, READY.rh.map((v, i) => v + R[i]), READY.lh, 1, [READY.dir[0] + (R[4] || 0), READY.dir[1] + (R[5] || 0), READY.dir[2]], READY.cr + (R[3] || 0), READY.lean + (R[3] || 0) * 0.5)) : READY; }
@@ -2913,53 +2922,16 @@ function moveSwing(o, k, u, t, M) {
   }
   o.cr += (M.cr || 0) * (1 - fin * 0.5); return o;
 }
-function shapeSwing(Kf, ps, oneH) {
-  const k = ps.k, u = ps.u, t = ps.t || 'drive';
-  const ground = k === 'fh' || k === 'bh', back = bump(u, 0.25, 0.6, 0.9, 1.0), fin = bump(u, 1.02, 1.3, 2.0, 2.55);
-  let rh = Kf.rh.slice(), lh = Kf.lh.slice(), dir = Kf.dir.slice(), tw = Kf.tw, two = Kf.two, lean = Kf.lean;
-  const sx = k === 'bh' || k === 'vbh' ? -1 : 1;
-  if (ground) {
-    if (t === 'drive') {
-      rh[1] -= 0.14 * back;
-      if (k === 'fh') {   // modern topspin forehand: the forearm turns over after contact - a "windshield wiper" finish beside the body
-        const wip = bump(u, 1.05, 1.4, 2.0, 2.5);
-        const rnd = bump(u, 1.3, 1.85, 2.0, 2.5);
-        rh = [lerp(rh[0], -0.3, 0.8 * wip), lerp(rh[1], 1.3, 0.8 * wip), lerp(rh[2], 0.32, 0.8 * wip)];
-        dir = [lerp(dir[0], -0.85, wip), lerp(dir[1], 0.1, wip), lerp(dir[2], lerp(0.5, -0.35, rnd), wip)];
-      } else { rh[1] += 0.08 * fin; dir[1] += 0.2 * fin; }
-    }
-    if (k === 'fh' && t !== 'slice' && t !== 'drop') { const c = bump(u, 1.4, 1.8, 2.05, 2.5), m = Math.hypot(...dir) || 1; lh = lh.map((v, j) => lerp(v, rh[j] + dir[j] / m * 0.22 + (j === 2 ? 0.05 : 0), c)); }
-    if (t === 'flat') { rh[1] += 0.05 * back; rh[1] -= 0.12 * fin; rh[2] += 0.2 * fin; tw *= 1 - 0.15 * fin; }
-    else if (t === 'slice' || t === 'drop') { const k2 = t === 'drop' ? 0.7 : 1;
-      rh[1] += 0.3 * back * k2; rh[1] -= 0.34 * fin * k2; rh[2] += 0.22 * fin * k2; dir[1] += 0.45 * back - 0.2 * fin; tw *= 1 - 0.35 * fin; lean += 0.04 * fin; }
-    else if (t === 'lob') { rh[1] -= 0.2 * back; rh[1] += 0.28 * fin; rh[2] += 0.1 * fin; dir[1] += 0.6 * fin; }
-  }
-  if (k === 'bh' || k === 'vbh') {
-    // one-hander (or any slice/drop backhand): off hand cradles the throat, lets go at contact, then opens back for balance
-    const rel = oneH || t === 'slice' || t === 'drop';
-    if (rel) {
-      if (!lh[0] && !lh[1] && !lh[2]) lh = [-0.15, 1.05, 0.25];
-      const let_go = ease(clamp((u - 0.88) / 0.14, 0, 1)) * (1 - ease(clamp((u - 2.1) / 0.45, 0, 1)));
-      two = two * (1 - let_go);
-      const open = bump(u, 0.95, 1.25, 2.0, 2.5);
-      lh = [lerp(lh[0], -0.66, open), lerp(lh[1], 1.15, open), lerp(lh[2], -0.22, open)];
-      if (oneH) {
-        tw = lerp(tw, -1.25, back * 0.6); tw = lerp(tw, 0.15, fin * 0.7);
-        if (t !== 'slice' && t !== 'drop') { rh = [lerp(rh[0], 0.22, fin * 0.7), lerp(rh[1], 1.58, fin * 0.6), lerp(rh[2], 0.42, fin * 0.7)]; dir = [lerp(dir[0], 0.2, fin * 0.6), lerp(dir[1], 0.9, fin * 0.6), lerp(dir[2], 0.1, fin * 0.6)]; }
-      }
-    }
-  }
-  return { tw, rh, lh, two, dir, cr: Kf.cr, lean };
-}
-function prepU(p) { return p.prep > 0 ? ease(p.prep) * (p.prepK && p.prepK[0] === 'v' ? 0.4 : 0.5) : 0; }
+function prepU(p) { return p.prep > 0 ? (isStroke(p.prepK) ? (p.vs && p.vs.u) || 0 : ease(p.prep) * 0.5) : 0; }
 function poseOf(p) {
   if (p.remote && p.rp) return p.rp;
   if (p.emo) return { k: p.emo.k === 'tnt' ? TKIND[p.emo.v || 0] : p.emo.k, t: 'drive', u: emoU(p.emo), a: 1 };
   if (p.pick) return { k: 'pick', t: 'drive', u: clamp(p.pick.t / 0.55, 0, 1) * 1.3, a: 1 };
   const pu = prepU(p);
-  if (p.chg && p.chg.hi && !p.chg.over) { const c = chargeOf(p.chg); return { k: 'js', t: 'drive', u: 0.62 * ease(Math.min(1, p.chg.t / 0.3)), a: 1, c }; }   // high ball: trophy position, knees loaded
-  if (p.chg) { const c = chargeOf(p.chg); return { k: p.chg.side, t: p.chg.type, u: Math.max(p.prepK === p.chg.side ? pu : 0, 0.58 * ease(Math.min(1, p.chg.t / 0.22))) + 0.05 * c, a: p.chg.type === 'drop' ? 0.45 : p.chg.type === 'lob' ? 0.8 : 1, c }; }
-  if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: swingU(p.sw), a: p.sw.amp || 1 };
+  if (p.chg && p.chg.hi && !p.chg.over) { const c = chargeOf(p.chg); const tt = ttHit(p), e = ease(Math.min(1, p.chg.t / 0.3)); return { k: 'js', t: 'drive', u: 0.62 * e + (tt == null ? 0 : e * clamp(smashU(tt) - 0.62, 0, 0.23)), a: 1, c }; }   // high ball: trophy position, knees loaded; the racket drops behind the back as the ball comes down
+  if (p.chg) { const c = chargeOf(p.chg), vk = 'v' + p.chg.side, k = p.prepK === vk && !p.chg.sup && GROUND_TYPES.includes(p.chg.type) ? vk : p.chg.side; return { k, t: p.chg.type, u: Math.max(p.prepK === k ? pu : 0, (k === vk ? 0.45 : 0.5) * ease(Math.min(1, p.chg.t / 0.25))), a: p.chg.type === 'drop' ? 0.75 : 1, c }; }
+  if (p.sw && p.sw.ai && !p.sw.hit && (p.sw.kind === 'oh' || p.sw.kind === 'js') && p.vs && p.vs.pc) { const u0 = p.sw.u0 || 0; return { k: p.sw.kind, t: p.sw.type, u: lerp(u0, Math.max(u0, smashU(ttHit(p))), ease(clamp(p.sw.t / 0.1, 0, 1))), a: 1 }; }
+  if (p.sw) return { k: p.sw.kind, t: p.sw.type, u: p.sw.ai && !p.sw.hit && p.sw.kind === p.prepK && isStroke(p.sw.kind) ? pu : swingU(p.sw, p.sw.ai ? ttHit(p) : null), a: isStroke(p.sw.kind) ? (p.sw.type === 'drop' ? 0.75 : 1) : p.sw.amp || 1 };
   // toss: reach the trophy position, then the racket starts to drop behind the back as the ball peaks
   if (p.toss > 0) return { k: 'sv', u: tossU(Math.min(1, p.toss)), a: 1 };
   if (pu > 0.01 && p.prepK) return { k: p.prepK, t: 'drive', u: pu, a: 1, prep: p.prep };
@@ -2996,15 +2968,22 @@ function skeleton(p, tNow) {
   // kinetic chain: in a real stroke the hips turn first, then the shoulders, then the arm, and the racket
   // comes last and whips through. Each segment reads the same keys a little earlier or later; at contact
   // they all line up again. After contact the body settles first while the arm and racket keep going.
-  let Kf, hipLead = 0; const mvS = moveOf(p);
+  let Kf, hipLead = 0; const mvS = moveOf(p), stk = isStroke(ps.k), newK = stk || ps.k === 'ready';
+  const fem = typeof S !== 'undefined' && S ? !!(S.pals && S.pals[p.mi ?? p.i] && S.pals[p.mi ?? p.i].fig === 'f') : !!p.figF, D = bodyDims(fem), shW = D.shW;
+  // hand targets in the keys are made for the built-in figure; a body with other proportions reaches the same
+  // places relative to its shoulders
+  const armK = (D.upper + D.fore) / 0.59, shRest = D.hipY + D.shUp;
+  const adjH = t => [t[0] * armK, shRest + (t[1] - 1.47) * armK, t[2] * armK];
+  // where the ball is met, seen from the body (worked out by meetShift), in the keys' own measure
+  const Cb = stk && p._cr ? p._cr : null, kC = Cb ? { x: Cb.x / armK, y: (Cb.y - jyB - shRest) / armK + 1.47, d: Cb.d / armK, r: 0.47 / armK } : null;
   if (ps.k === 'ready') Kf = readyOf(mvS);
   else {
     const u = ps.u, oneH = oneHanded(p);
     const pre = u < 1 ? Math.sin(Math.PI * clamp((u - 0.45) / 0.55, 0, 1)) : 0;
     const post = u > 1 ? Math.sin(Math.PI * clamp((u - 1) / 1.4, 0, 1)) : 0;
-    const at = uu => mvS ? moveSwing(shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH), ps.k, uu, ps.t || 'drive', mvS) : shapeSwing(sampleKeys(ps.k, uu, ps.a), Object.assign({}, ps, { u: uu }), oneH);
-    const KT = at(u + 0.07 * pre + 0.14 * post), KH = at(u + 0.17 * pre + 0.24 * post), KA = at(u - 0.05 * pre), KR = at(u - 0.11 * pre);
-    Kf = { tw: KT.tw, cr: KT.cr, lean: KT.lean, rh: KA.rh, lh: KA.lh, two: KA.two, dir: KR.dir };
+    const ty = ps.t || 'drive', at = stk ? uu => { const o = strokeAt(ps.k, ty, oneH, uu, ps.a, kC); return mvS ? moveSwing(o, ps.k, uu, ty, mvS) : o; } : uu => sampleKeys(ps.k, uu, ps.a);
+    const KT = at(u + 0.07 * pre + 0.14 * post), KH = at(u + 0.17 * pre + 0.24 * post), KA = at(stk ? u : u - 0.05 * pre), KR = stk ? KA : at(u - 0.11 * pre);
+    Kf = { tw: KT.tw, cr: KT.cr, lean: KT.lean, rh: KA.rh, lh: KA.lh, two: KA.two, dir: KR.dir, lo: KA.lo ?? 0.19 };
     hipLead = KH.tw - KT.tw;
   }
   const spd = p.mv, runAmt = clamp(spd / 4, 0, 1);
@@ -3027,8 +3006,8 @@ function skeleton(p, tNow) {
     // lets go and the arms swing (a hand half on the grip had ended up on the hip)
     // (measured from people running: each hand is furthest forward when the other side's foot lands)
     const cs = Math.cos(ph + 0.5), ry = 0.5 * hy, cy = Math.cos(ry), sy = Math.sin(ry), T = a => [a[0] * cy + a[2] * sy, a[1], a[2] * cy - a[0] * sy];
-    const SPR = K(ry, T([0.27, 1.04 + 0.03 * cs, 0.27 + 0.09 * cs]), T([-0.25, 1.1 + 0.05 * cs, 0.12 - (0.17 + 0.08 * sprint) * cs]), 0, T([0.12, 0.62, 0.78]), 0.05 + 0.03 * sprint, 0.05);
-    const CARRY = K(ry, T([0.14, 1.02, 0.38]), T([0, 1, 0.38]), 1, T([0.05, 0.6, 0.8]), 0.07, 0.07);
+    const SPR = K(ry, T([0.27, 1.06 + 0.03 * cs, 0.3 + 0.09 * cs]), T([-0.25, 1.1 + 0.05 * cs, 0.12 - (0.17 + 0.08 * sprint) * cs]), 0, T([0.12, 0.62, 0.78]), 0.05 + 0.03 * sprint, 0.05);
+    const CARRY = K(ry, T(READY.rh), T(READY.lh), 1, T([-0.06, 0.62, 0.78]), 0.07, 0.07);
     const go = clamp((spd - 2.6) / 1.4, 0, 1), RUN = go <= 0 ? CARRY : go >= 1 ? SPR : Object.assign(lerpK(CARRY, SPR, go), { two: go < 0.5 ? 1 : 0 });
     Kf = lerpK(Kf, RUN, runW);
   }
@@ -3058,16 +3037,11 @@ function skeleton(p, tNow) {
   else if (dv) Kf = lerpK(K(0, [0.12, 1.6, 0.3], [-0.12, 1.5, 0.22], 0, [0.2, 0.8, 0.3], 0.05, 0.1), READY, ease((dv.t - 1.25) / 0.35));
   if (la > 0) Kf = Object.assign({}, Kf, { cr: Kf.cr + 0.2 * la, rh: [Kf.rh[0] + ls * 0.14 * la, Kf.rh[1], Kf.rh[2]], lh: [Kf.lh[0] + ls * 0.1 * la, Kf.lh[1], Kf.lh[2]] });
   const sx0 = ls * 0.22 * la;
-  const fem = typeof S !== 'undefined' && S ? !!(S.pals && S.pals[p.mi ?? p.i] && S.pals[p.mi ?? p.i].fig === 'f') : !!p.figF, D = bodyDims(fem), shW = D.shW;
-  // hand targets in the keys are made for the built-in figure; a body with other proportions reaches the same
-  // places relative to its shoulders
-  const armK = (D.upper + D.fore) / 0.59, shRest = D.hipY + D.shUp;
-  const adjH = t => [t[0] * armK, shRest + (t[1] - 1.47) * armK, t[2] * armK];
   const ground = ps.k === 'fh' || ps.k === 'bh' || ps.k === 'vfh' || ps.k === 'vbh';
   // weight transfer: load the back leg on the backswing, drive onto the front foot through contact, recover
   const wt = ground ? ease(clamp((ps.u - 0.72) / 0.38, 0, 1)) * (1 - ease(clamp((ps.u - 1.7) / 0.7, 0, 1))) : 0;
   const load = ground ? bump(ps.u, 0.35, 0.7, 0.95, 1.2) : 0;
-  const shD = 0.075 * wt * (ps.k[0] === 'v' ? 1.3 : 1);
+  const shD = 0.03 * wt * (ps.k[0] === 'v' ? 1.3 : 1);
   // the trunk side-bends: hitting shoulder dips under the ball on the way in and rises through the finish;
   // the hips keep turning through to face the net and beyond, dragging the back foot round
   const gfh = ps.k === 'fh' || ps.k === 'vfh', hitSide = gfh || ps.k === 'sv' || ps.k === 'oh' ? 1 : -1;
@@ -3080,7 +3054,9 @@ function skeleton(p, tNow) {
   // a racket reach, so around contact the body leans/steps toward the ball and the hand is pulled so the
   // strings arrive at it (purely visual: where the ball goes is decided elsewhere)
   let cA = 0, cX = 0, cY = 0, cD = 0, oX = 0, oD = 0, crX = 0;
-  if ((ground || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
+  if (Cb && !dv) {      // what the body could not get to by stepping: lean
+    const q = idealContact(ps.k, ps.t || 'drive', oneHanded(p), Cb.y - jyB), w = bump(ps.u, 0.66, 0.96, 1.02, 1.5); let x = Cb.x - q[0], d = Cb.d - q[1]; const m = Math.hypot(x, d), k = w * Math.min(1, 0.5 / Math.max(m, 1e-3)); oX = x * k; oD = d * k;
+  } else if ((ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw') && !dv && typeof S !== 'undefined' && S && ps.u > 0.6 && ps.u < 1.5) {
     let C = null;
     if (ps.u < 1) { if (p._cpT == null || Math.abs(S.time - p._cpT) > 0.04) { p._cp = predictContact(p, 0.45); p._cpT = S.time; } C = p._cp; }
     else if (p.cHit && S.time - p.cHit.t < 0.6) C = p.cHit;
@@ -3115,7 +3091,7 @@ function skeleton(p, tNow) {
   const op = (ps.k === 'fh' || ps.k === 'bh') ? (p.open || 0) : 0, osx = ps.k === 'bh' ? -1 : 1;
   const gStr = ps.k === 'fh' || ps.k === 'bh', drv = gStr ? bump(ps.u, 0.88, 1.06, 1.1, 1.5) * (ps.t === 'slice' || ps.t === 'drop' ? 0.2 : 1) : 0;   // the legs push up through the ball
   const hipY = D.hipY + 0.045 * drv - (gStr ? 0.05 * bump(ps.u, 0.25, 0.6, 0.8, 1.0) : 0) - 0.07 * brake - Kf.cr * (ground ? 0.8 : 1) - idleBob - runBob * (1 - 0.6 * relaxK) + ssLift - 0.035 * load - crX + jmp - 0.06 * land - 0.025 * op * load;
-  const twS = Kf.tw - lerp(0.14, 0.34, spr) * Math.cos(ph) * ctr, hyW = clamp(Math.abs(hy) / 0.7, 0, 1), lean = Kf.lean + 0.05 * wt;
+  const twS = Kf.tw - lerp(0.14, 0.34, spr) * Math.cos(ph) * ctr, hyW = clamp(Math.abs(hy) / 0.7, 0, 1), lean = Kf.lean + 0.02 * wt;
   const twH = clamp((Kf.tw * (0.45 - 0.12 * op + 0.15 * thru + (gStr ? 0.26 * bump(ps.u, 0.1, 0.5, 0.7, 1.0) : 0)) + 0.6 * hipLead) * (1 - hyW) + hy, Kf.tw - 1.15 - 2 * (1 - hyW), Kf.tw + 1.15 + 2 * (1 - hyW)) + lerp(0.08, 0.2, spr) * Math.cos(ph) * ctr;
   // waiting: some rock from foot to foot, some stand still
   const swX = mvS && mvS.sway && ps.k === 'ready' && !dv && !bs.lg && inGame && S.phase === 'serveReady' && S.server !== p.i ? mvS.sway[0] * Math.sin(tNow * mvS.sway[1]) * (1 - clamp(runAmt * 5, 0, 1)) * (1 - relaxK) : 0;
@@ -3137,6 +3113,9 @@ function skeleton(p, tNow) {
   const highElbow = (ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && ps.u > 0.35 && ps.u < 1.1;
   const rPole = highElbow ? V(0.9, 0.5, -0.6) : V(0.75, -1, -0.25);
   const rhA = adjH(Kf.rh), lhA = adjH(Kf.lh);
+  // the hands ride along with the shoulders, except at the moment of contact: then the racket has to be where the ball is
+  const wC = stk ? bump(ps.u, 0.8, 0.98, 1.02, 1.3) : 0, rdY = newK ? shY - (shRest - 0.8 * Kf.cr) : -(Kf.cr - 0.11) * 0.6, rdX = newK ? sxU : 0, rdD = newK ? lean + shU - Kf.lean : 0;
+  for (const [a, k] of [[rhA, Cb ? 1 - wC : 1], [lhA, 1]]) { a[0] += rdX * k; a[1] += rdY * k; a[2] += rdD * k; }
   // Anatomical limits for a hand target (checked by sweeping every pose): the free hand stays in front of the
   // chest - in the chest's own frame, which turns with the shoulders (the keys are written facing the net, so
   // once the shoulders turn 60-70 deg a "forward" target ended up beside or behind the back); no hand inside the
@@ -3184,7 +3163,7 @@ function skeleton(p, tNow) {
     return ik(sh, T, D.upper, D.fore, vnorm(V(a.x * c + b.x * z, a.y * c + b.y * z, a.d * c + b.d * z)));
   };
   const rMinR = 0.2 + 0.1 * clamp(Kf.two, 0, 1);
-  const rT0 = safeHand(V(rhA[0], rhA[1] - (Kf.cr - 0.11) * 0.6, rhA[2]), shR, false, true, rMinR);
+  const gT = V(rhA[0], rhA[1], rhA[2]), rT0 = stk ? gT : safeHand(gT, shR, false, true, rMinR);
   // a hanging arm folds with the elbow behind it, not out to the side
   const hangPole = (base, T, sd) => { const k = relaxK * clamp((shY - T.y - 0.3) / 0.15, 0, 1); return k > 0 ? vnorm(V(lerp(base.x, sd * 0.34, k), lerp(base.y, -0.3, k), lerp(base.d, -1, k))) : base; };
   let R = armIK(shR, rT0, highElbow ? rPole : hangPole(crossPole(rT0, true, rPole), rT0, 1));
@@ -3194,9 +3173,10 @@ function skeleton(p, tNow) {
     const rT = safeHand(V(R.h.x + (cX - Hd.x) * cA, R.h.y + (cY - Hd.y) * cA, R.h.d + (cD - Hd.d) * cA), shR, false, true, rMinR);
     R = armIK(shR, rT, highElbow ? rPole : crossPole(rT, true, rPole));
   }
-  const grip = R.h;
-  const attach = vadd(grip, dir, 0.11);
-  const lhT = V(lerp(lhA[0], attach.x, Kf.two), lerp(lhA[1] - (Kf.cr - 0.11) * 0.6, attach.y, Kf.two), lerp(lhA[2], attach.d, Kf.two));
+  // the middle of the handle, in the palm. (The keys of the strokes give it directly; the older ones give the wrist.)
+  const inPalm = (h, e) => vadd(h, vnorm(vadd(vnorm(vsub(h, e)), dir, -0.25)), 0.062), grip = newK ? (stk ? gT : rT0) : inPalm(R.h, R.e);
+  const attach = vadd(grip, dir, Kf.lo ?? 0.19);
+  const lhT = V(lerp(lhA[0], attach.x, Kf.two), lerp(lhA[1], attach.y, Kf.two), lerp(lhA[2], attach.d, Kf.two));
   // on the grip (two-handed) the left hand goes wherever the racket is; only a free hand gets the limits
   const lT = Kf.two > 0.5 ? lhT : safeHand(lhT, shL, true, false);
   // a free arm hangs from the shoulder: the elbow points down (and only a little out), never sticking out sideways
@@ -3347,13 +3327,15 @@ function skeleton(p, tNow) {
   const kp = s => V(s * 0.1 + Math.sin(twH) * 0.6, 0, Math.cos(twH));
   const fyR0 = gfh ? fyO : fyI, fyL0 = gfh ? fyI : fyO, kq = (s, y) => { const a = kp(s); return fyG > 0 ? V(lerp(a.x, s * 0.1 + Math.sin(lerp(y, twH, 0.4)), fyG), 0, lerp(a.d, Math.cos(lerp(y, twH, 0.4)), fyG)) : a; };
   const LL = ik(hipL, fL, D.thigh, D.shin, kq(-1, fyL0)), LR = ik(hipR, fR, D.thigh, D.shin, kq(1, fyR0));
-  const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps,
+  const out = { hipL, hipR, pel, shL, shR, neck, head, elR: R.e, hR: R.h, elL: Lf.e, hL: Lf.h, knL: LL.e, anL: LL.h, knR: LR.e, anR: LR.h, dir, grip, ps, lo: Kf.lo ?? 0.19, we: 0, phi: gripOf(ps.k, ps.t || 'drive'), nf: null, wf: 0,
     fyL: fyL0, fyR: fyR0, fyW: fyG, two: Kf.two, ptL, ptR, twH: lerp(twH, twH / 0.55, hyW), brake,      // while running the feet point where the hips do
     // strings face the target through contact; otherwise the face is held side-on, as a real grip holds it
     face: ps.k === 'ready' || prep ? 0 : bump(ps.u, 0.72, 0.92, 1.12, 1.45) };
+  if (stk) { const f = faceOf(ps.k, ps.t || 'drive'); out.nf = vnorm(V(f[0], f[1], f[2])); out.wf = 3 * bump(ps.u, 0.86, 0.98, 1.04, 1.22); }
+  else if (ps.k !== 'ready' && !CHEER[ps.k] && ps.k !== 'pick') { out.nf = ps.k === 'tw' ? V(0, 0, -1) : V(0, ps.k === 'us' ? 0.3 : -0.1, 1); out.wf = 2.5 * out.face; }
   // serve and smash: the whole body follows a real serve (js/serve.js); on a smash only the upper body does
-  if ((ps.k === 'sv' || ps.k === 'oh') && !dv && ps.u < 2.56) {
-    const sm = ps.k === 'oh', q = serveJoints(ps.u, D, sm), w = (sm ? ease(clamp((ps.u - 0.05) / 0.45, 0, 1)) : ease(clamp(ps.u / 0.3, 0, 1))) * (1 - ease(clamp((ps.u - 2.04) / 0.5, 0, 1)));
+  if ((ps.k === 'sv' || ps.k === 'oh' || ps.k === 'js') && !dv && ps.u < 2.56) {
+    const sm = ps.k !== 'sv', q = serveJoints(ps.u, D, sm), w = (sm ? ease(clamp((ps.u - 0.05) / 0.45, 0, 1)) : ease(clamp(ps.u / 0.3, 0, 1))) * (1 - ease(clamp((ps.u - 2.04) / 0.5, 0, 1)));
     if (sm) { const mx = pel.x - q.pel.x, my = pel.y - q.pel.y, md = pel.d - q.pel.d; for (const k of ['shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL']) q[k] = V(q[k].x + mx, q[k].y + my, q[k].d + md); }
     if (!sm && mvS) {   // platform or pinpoint stance, and how deep the knees go
       const pp = mvS.sv === 'pin' ? bump(ps.u, 0.3, 0.62, 0.95, 1.12) : 0, kb = (mvS.svc || 0) * bump(ps.u, 0.35, 0.72, 0.82, 0.96);
@@ -3361,17 +3343,27 @@ function skeleton(p, tNow) {
       if (kb) for (const k of ['pel', 'hipL', 'hipR', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL']) q[k] = V(q[k].x, q[k].y - kb, q[k].d);
     }
     // the strings meet the ball where it really is
-    const hitK = bump(ps.u, 0.93, 1.0, 1.0, 1.25);
+    const hitK = sm ? bump(ps.u, 0.78, 1.0, 1.0, 1.5) : bump(ps.u, 0.93, 1.0, 1.0, 1.25);
     if (hitK > 0) {
       const kS = inGame ? farK(S.local === 1 ? -p.z : p.z) : 1, B = sm ? (cA > 0 ? V(cX, cY, cD) : null) : V(SV_BALL[0] / kS, SV_BALL[1] / kS, SV_BALL[2] / kS - (ps.u > 1 ? 0.3 * (ps.u - 1) : 0));
+      if (B && sm) {
+        const z = D._ohA || (D._ohA = (() => { const c = serveJoints(1, D, true), h = vadd(vadd(c.hR, vnorm(vsub(c.hR, c.elR)), 0.055), c.dir, 0.47); return vnorm(vsub(h, c.shR)); })());
+        const b0 = vnorm(vsub(B, q.shR)), cr = V(z.y * b0.d - z.d * b0.y, z.d * b0.x - z.x * b0.d, z.x * b0.y - z.y * b0.x), sn = Math.hypot(cr.x, cr.y, cr.d);
+        if (sn > 1e-3) {
+          const ax = V(cr.x / sn, cr.y / sn, cr.d / sn), an = Math.min(1.1, Math.atan2(sn, vdot(z, b0))) * hitK, ca = Math.cos(an), sa = Math.sin(an);
+          const turn = v => { const k = vdot(ax, v) * (1 - ca); return V(v.x * ca + (ax.y * v.d - ax.d * v.y) * sa + ax.x * k, v.y * ca + (ax.d * v.x - ax.x * v.d) * sa + ax.y * k, v.d * ca + (ax.x * v.y - ax.y * v.x) * sa + ax.d * k); };
+          q.elR = vadd(q.shR, turn(vsub(q.elR, q.shR))); q.hR = vadd(q.shR, turn(vsub(q.hR, q.shR))); q.dir = turn(q.dir);
+        }
+      }
       if (B) {
-        const H = vadd(vadd(q.hR, vnorm(vsub(q.hR, q.elR)), 0.055), q.dir, 0.47), g = vsub(B, H), gl = vlen(g), m = hitK * Math.min(1, (sm ? 0.6 : 0.3) / Math.max(gl, 1e-3));
+        const hitK = sm ? bump(ps.u, 0.93, 1.0, 1.0, 1.25) : bump(ps.u, 0.93, 1.0, 1.0, 1.25), H = vadd(vadd(q.hR, vnorm(vsub(q.hR, q.elR)), 0.055), q.dir, 0.47), g = vsub(B, H), gl = vlen(g), m = hitK * Math.min(1, (sm ? 0.6 : 0.3) / Math.max(gl, 1e-3));
         const a = ik(q.shR, vadd(q.hR, g, m), D.upper, D.fore, vnorm(vsub(q.elR, vadd(q.shR, vsub(q.hR, q.shR), 0.5)))); q.elR = a.e; q.hR = a.h;
       }
     }
     const mixP = (k, v) => { out[k] = V(lerp(out[k].x, v.x, w), lerp(out[k].y, v.y, w), lerp(out[k].d, v.d, w)); };
     for (const k of ['shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL']) mixP(k, q[k]);
-    out.grip = out.hR; out.dir = vnorm(V(lerp(dir.x, q.dir.x, w), lerp(dir.y, q.dir.y, w), lerp(dir.d, q.dir.d, w))); out.two = out.two * (1 - w);
+    out.dir = vnorm(V(lerp(dir.x, q.dir.x, w), lerp(dir.y, q.dir.y, w), lerp(dir.d, q.dir.d, w))); out.two = out.two * (1 - w); out.we = w;
+    { const g = vadd(q.hR, vnorm(vsub(q.hR, q.elR)), 0.055); out.grip = V(lerp(grip.x, g.x, w), lerp(grip.y, g.y, w), lerp(grip.d, g.d, w)); }
     if (!sm) {
       for (const k of ['pel', 'hipL', 'hipR']) mixP(k, q[k]);
       for (const [a, h, kn, an, po, pt, fy, f] of [['L', 'hipL', 'knL', 'anL', 'poL', 'ptL', 'fyL', fL], ['R', 'hipR', 'knR', 'anR', 'poR', 'ptR', 'fyR', fR]]) {
@@ -3384,7 +3376,7 @@ function skeleton(p, tNow) {
   if (yawB > 1e-3 || jyB > 1e-4) {
     const rot = v => V(v.x * cyB + v.d * syB, v.y + jyB, -v.x * syB + v.d * cyB);
     for (const k of ['hipL', 'hipR', 'pel', 'shL', 'shR', 'neck', 'head', 'elR', 'hR', 'elL', 'hL', 'knL', 'anL', 'knR', 'anR', 'grip']) out[k] = rot(out[k]);
-    out.dir = V(dir.x * cyB + dir.d * syB, dir.y, -dir.x * syB + dir.d * cyB);
+    out.dir = V(dir.x * cyB + dir.d * syB, dir.y, -dir.x * syB + dir.d * cyB); if (out.nf) { const f = out.nf; out.nf = V(f.x * cyB + f.d * syB, f.y, -f.x * syB + f.d * cyB); }
     out.twH = twH + yawB / 0.55;      // feet turn with the body
   }
   if (dv) {
@@ -3407,7 +3399,7 @@ function skeleton(p, tNow) {
   // celebrations: from the button (part of the pose, so the other phone sees it too), or after a won point
   { let ck = CHEER[ps.k], ct = ps.u / 2.6 * EMO_T.tnt, cw = 1; if (!ck && vs && vs.cf > 0 && ps.k === 'ready') { ck = vs.cl; ct = vs.ct; cw = ease(vs.cf); if (ck === 'won' && ct > 0.68) ct = ct < 0.68 + WON_HOLD ? 0.52 + 0.16 * Math.cos((ct - 0.68) / WON_HOLD * Math.PI * 4) : ct - WON_HOLD; }
     const catP = inGame && S.pals && (S.pals[p.mi ?? p.i] || {}).fig === 'cat'; if (catP && (ck === 'won' || ck === 'up')) ck = ck === 'won' ? 'b1' : 'b0';      // (the cat's mouth is where the racket hand is: it must stay low, or the cat is pulled long)
-    if (ck && !dv && !p.down) { cw *= cheerW(ck, ct); if (cw > 0.001) { const q = cheerAt(ck, ct); if (fem) { q.fr[1] = Math.min(q.fr[1], 0.19); q.fr[2] = Math.min(q.fr[2], 0.12); } if (catP) { q.ra = [0.25, -0.96, 0.05]; q.rb = [0.1, -0.55, 0.83]; } applyCheer(out, q, cw, cw * clamp((0.65 - spd) / 0.5, 0, 1), D, ik); p.gz = { y: -q.hw * cw, p: (q.hp + 0.7 * q.ln + 0.08) * cw }; out.cf = { s: CLIPS[ck].shout * cw, g: CLIPS[ck].smile * cw }; p.rlx *= 1 - cw; return out; } } }
+    if (ck && !dv && !p.down) { cw *= cheerW(ck, ct); if (cw > 0.001) { const q = cheerAt(ck, ct); if (fem) { q.fr[1] = Math.min(q.fr[1], 0.19); q.fr[2] = Math.min(q.fr[2], 0.12); } if (catP) { q.ra = [0.25, -0.96, 0.05]; q.rb = [0.1, -0.55, 0.83]; } { const g0 = out.grip; applyCheer(out, q, cw, cw * clamp((0.65 - spd) / 0.5, 0, 1), D, ik); const g = vadd(out.hR, vnorm(vsub(out.hR, out.elR)), 0.06); out.grip = V(lerp(g0.x, g.x, cw), lerp(g0.y, g.y, cw), lerp(g0.d, g.d, cw)); out.we = cw; } p.gz = { y: -q.hw * cw, p: (q.hp + 0.7 * q.ln + 0.08) * cw }; out.cf = { s: CLIPS[ck].shout * cw, g: CLIPS[ck].smile * cw }; p.rlx *= 1 - cw; return out; } } }
   if (spd >= 0.6 || dv || (vs && vs.mk > 0.3)) return out;
   // waiting for a serve is not frozen either, only quieter than between the points (and the eyes stay on the ball)
   const lk = Math.max(relaxK, idleK && !swinging ? 0.5 : 0) * (1 - spd / 0.6); if (lk > 0.02) { idleLife(p, out, tNow, lk); if (relaxK < 0.5) p.gz = null; } return out;
@@ -4099,7 +4091,7 @@ function saveClip(tag) {
     ball: (b => ({ x: q(b.x), y: q(b.y), z: q(b.z), vx: q(b.vx), vy: q(b.vy), vz: q(b.vz), lh: b.lh, bounces: b.bounces, typ: b.typ, act: b.act, dead: b.dead }))(S.ball),
     lastCall: S.lastCall ? { hitter: S.lastCall.hitter, actualIn: S.lastCall.actualIn, x: q(S.lastCall.x), z: q(S.lastCall.z) } : null,
     shots: cur ? cur.shots.slice(-14) : [], points: cur ? cur.pl.slice(-3) : [], input: (L.inLog || []).slice(-40),
-    ms: LG.frameTimes(330), view: [innerWidth, innerHeight, devicePixelRatio || 1], hz: 30, frames: L.rec.slice(-330).map(f => f.map(q)) };
+    ms: LG.frameTimes(330), view: [innerWidth, innerHeight, devicePixelRatio || 1], hz: 30, frames: L.rec.slice(-330).map(f => f.slice(0, 26).map(q)) };
   const a = clipsGet(); a.push(c); while (a.length > CLIP_MAX) a.shift();
   return clipsSet(a) ? a.length : 0;
 }
@@ -4241,7 +4233,7 @@ function fitGrip(rest, flex, s) {
       if (e < be) { be = e; fist.thumb = v; } }
     fist.err = be;
   }
-  return { hd, side, pn, fist, off: off.clone(), fits, base: basisQ(hd, side, new THREE.Quaternion()).invert() };
+  return { hd, side, pn, fist, off: off.clone(), A: len * 0.86, B: 0.012 + GRIP_R, fits, base: basisQ(hd, side, new THREE.Quaternion()).invert() };
 }
 const GRIP_J = ['index', 'middle', 'ring', 'pinky', 'thumb'];
 function gripFit(H, th) {
@@ -4497,56 +4489,45 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     setW(n, Q);
     return d;
   };
-  // arms: the racket hand first (it decides where the handle is), then the other one, which may join it on the handle
-  let gripC = null; const two = p.rkG ? 0 : sk.two || 0;
+  // Arms. The racket is where the stroke wants it; js/arms.js finds the hand, wrist and elbow that can hold it there the way a
+  // person's would. The racket hand first (it decides where the handle is), then the other one, which may join it on the handle.
+  let gripC = null; const two = p.rkG ? 0 : sk.two || 0, D = R.dims, AR = RP.arm || (RP.arm = { r: {}, l: {} }), va = v => [v.x, v.y, v.z], V3a = a => new THREE.Vector3(a[0], a[1], a[2]);
+  const chX = new THREE.Vector3(1, 0, 0).applyQuaternion(qChest), chC = J.shL.clone().add(J.shR).multiplyScalar(0.5).addScaledVector(up, -0.14), aX = va(chX), aU = va(up), aF = va(chestF), aC = va(chC), dA = va(dirL), grL = L(sk.grip), we = sk.we || 0;
+  const nfL = sk.nf && sk.wf > 0 ? va(L(sk.nf).normalize()) : null, rateA = lerp(sk.fast ? 34 : 15, 70, sk.near || 0), limH = [0.6 * we, lerp(-1.3, -1.5, we), lerp(1.45, 2.9, we)];
   for (const [s, S2] of [['r', 'R'], ['l', 'L']]) {
-    const sh = J['sh' + S2], el = J['el' + S2], hd = J['h' + S2], H = R.hand[s];
-    const on = s === 'r' ? (p.rkG ? 0 : 1) : ease(clamp((two - 0.35) / 0.6, 0, 1));       // how much this hand holds the racket (nothing while it lies on the court)
-    let df = hd.clone().sub(el).normalize(), th = 1, Qg = null;
-    if (on > 0) {
-      const solve = () => {
-        // the handle's direction is given; the hand turns about it to stay in line with the forearm, and the wrist takes up the rest
-        th = clamp(Math.acos(clamp(df.dot(dirL), -1, 1)), GRIP_A[0], GRIP_A[3]);
-        const pr = df.clone().addScaledVector(dirL, -df.dot(dirL)); if (pr.lengthSq() < 1e-4) pr.copy(chestF).addScaledVector(dirL, -chestF.dot(dirL)); pr.normalize();
-        const h = dirL.clone().multiplyScalar(Math.cos(th)).addScaledVector(pr, Math.sin(th)), sd = dirL.clone().addScaledVector(h, -Math.cos(th)).normalize();
-        Qg = basisQ(h, sd, new THREE.Quaternion()).multiply(H.base);
-      };
-      solve();
-      // the racket stays where the stroke wants it (the strings must meet the ball): the wrist goes to where the palm
-      // meets the handle, and the elbow bends to suit
-      const at = s === 'l' ? gripC.clone().addScaledVector(dirL, 0.098) : hd.clone().addScaledVector(df.clone().addScaledVector(dirL, -0.25).normalize(), rest.middle_01_r.lp.length() * 0.55);
-      {
-        // a folded arm turns a lot when its wrist moves a little, so step half-way and stop once the wrist fits
-        const D = R.dims, h0 = hd.clone(), e0 = el.clone(), out = sh.clone().sub(J['sh' + (s === 'l' ? 'R' : 'L')]).normalize(),
-          // when the arm was nearly straight its bend says nothing about where the elbow belongs: then it hangs down and out
-          pref = out.multiplyScalar(0.7).add(chestF.clone().multiplyScalar(0.3)).addScaledVector(up, -1).multiplyScalar(s === 'l' ? 0.1 : 0.02), min = Math.abs(D.upper - D.fore) + 0.05;
-        for (let it = 0; it < 10; it++) {
-          const w = at.clone().sub(H.off.clone().applyQuaternion(Qg)), miss = w.distanceTo(hd); if (it && miss < 0.004) break;
-          if (it) w.lerp(hd, 0.45); const pole = e0.clone().sub(sh).add(pref), v = w.clone().sub(sh), dd = clamp(v.length(), min, (D.upper + D.fore) * 0.998), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd);
-          pole.addScaledVector(n, -pole.dot(n)); if (pole.lengthSq() < 1e-6) pole.set(0, -1, 0).addScaledVector(n, n.y); pole.normalize();
-          hd.copy(sh).addScaledVector(n, dd); el.copy(sh).addScaledVector(n, x).addScaledVector(pole, Math.sqrt(Math.max(0, D.upper * D.upper - x * x)));
-          df.copy(hd).sub(el).normalize(); solve();
-        }
-        if (on < 1) { hd.lerpVectors(h0, hd, on); el.lerpVectors(e0, el, on); df.copy(hd).sub(el).normalize(); solve(); }
-      }
+    const sh = J['sh' + S2], H = R.hand[s], on = s === 'r' ? (p.rkG ? 0 : 1) : ease(clamp((two - 0.35) / 0.6, 0, 1)), st = AR[s];       // on: how much this hand holds the racket (nothing while it lies on the court)
+    const tgt = s === 'r' ? (on ? grL : J.hR) : on > 0.5 ? gripC : J.hL;
+    { // the shoulder blade goes along with a reach: forward, across, up
+      const v = tgt.clone().sub(sh), m = v.length() || 1, e = clamp((m / (D.upper + D.fore) - 0.7) / 0.35, 0, 1); v.divideScalar(m);
+      sh.addScaledVector(v, 0.03 * e).addScaledVector(up, 0.024 * clamp(v.dot(up) + 0.15, 0, 1)); }
+    aimB('clavicle_' + s, sh, chestF); sh.copy(wp['clavicle_' + s]).add(rest['upperarm_' + s].lp.clone().applyQuaternion(wq['clavicle_' + s]));
+    const el = new THREE.Vector3(), hd = new THREE.Vector3(), bend = (T, pole) => {
+      const v = T.clone().sub(sh), dd = clamp(v.length(), Math.abs(D.upper - D.fore) + 0.06, (D.upper + D.fore) * 0.997), n = v.normalize(), x = (dd * dd + D.upper * D.upper - D.fore * D.fore) / (2 * dd), q = pole.clone().addScaledVector(n, -pole.dot(n));
+      if (q.lengthSq() < 1e-6) q.set(0, -1, 0).addScaledVector(n, n.y); q.normalize(); el.copy(sh).addScaledVector(n, x).addScaledVector(q, Math.sqrt(Math.max(0, D.upper * D.upper - x * x))); hd.copy(sh).addScaledVector(n, dd); };
+    // the bend of the elbow as a frame: g (perpendicular to the forearm, toward the crease), and where the palm faces with the thumb there
+    const crease = () => { const u = el.clone().sub(sh).normalize(), f = hd.clone().sub(el).normalize(), c = u.dot(f), g = f.clone().multiplyScalar(c).sub(u), k = clamp((g.length() - 0.1) / 0.3, 0, 1), q = chestF.clone().addScaledVector(up, 0.25); q.addScaledVector(f, -q.dot(f)).normalize();
+      g.normalize().multiplyScalar(k).addScaledVector(q, 1 - k).normalize(); return { u, f, g, b: s === 'r' ? g.clone().cross(f) : f.clone().cross(g), k }; };
+    let Qg = null, th = 1, Qf = null, sd = null;
+    if (on < 1) {      // a free hand: loosely open, the palm turned down a little, the wrist slightly back - or whatever a celebration says
+      bend(s === 'r' ? J.hR : J.hL, J['el' + S2].clone().sub(J['sh' + S2])); const c = crease(), fh = s === 'l' ? sk.fh : null, w = fh ? fh.w : 0, ro = lerp(0.62, 0.28, Math.max(p.rlx || 0, clamp((p.mv || 0) / 3, 0, 1))), ex = lerp(0.2, fh ? -fh.b : 0, w);
+      const t = c.g.clone().multiplyScalar(Math.cos(ro)).addScaledVector(c.b, Math.sin(ro)); if (w > 0) t.lerp(L(fh.t), w).addScaledVector(c.f, -t.dot(c.f)).normalize();
+      const pn = s === 'r' ? t.clone().cross(c.f) : c.f.clone().cross(t); sd = t; Qf = basisQ(c.f.clone().multiplyScalar(Math.cos(ex)).addScaledVector(pn, -Math.sin(ex)), t, new THREE.Quaternion()).multiply(H.base);
     }
-    aimB('clavicle_' + s, sh, chestF);
-    const du = el.clone().sub(sh).normalize();
-    const elbF = hd.clone().sub(el); elbF.addScaledVector(du, -elbF.dot(du));      // the elbow bends toward the forearm
-    aimB('upperarm_' + s, el, elbF.lengthSq() > 1e-4 ? elbF : chestF);
-    const fh = s === 'l' && on < 0.5 ? sk.fh : null, fw2 = fh ? fh.w * (1 - on) : 0;      // a free hand that has something to say: a fist, an open palm
-    const free = chestF.clone().add(up.clone().multiplyScalar(-0.3)).addScaledVector(J['sh' + (s === 'l' ? 'R' : 'L')].clone().sub(sh).normalize(), 0.75 * (p.rlx || 0)),   // hanging loose, the palms turn a little to the back
-      thumb = Qg ? free.clone().normalize().lerp(H.side.clone().applyQuaternion(Qg), on) : free;
-    const fwd = thumb.clone().add(elbF.lengthSq() > 1e-4 ? elbF.clone().normalize().multiplyScalar(0.4) : chestF);
-    if (fw2 > 0) fwd.normalize().lerp(L(fh.m), fw2);
-    df = aimB('lowerarm_' + s, hd, fwd);
-    if (fw2 > 0) {      // the forearm turns half-way, the hand all the way; the wrist bends toward the palm
-      const t = free.clone().normalize().lerp(L(fh.t), fw2).addScaledVector(df, -free.clone().normalize().lerp(L(fh.t), fw2).dot(df)).normalize(), pn = df.clone().cross(t), b = fh.b * fw2;
-      aimB('hand_' + s, df.clone().multiplyScalar(Math.cos(b)).addScaledVector(pn, Math.sin(b)), t, true);
-    } else aimB('hand_' + s, df, free, true);
-    if (on > 0) setW('hand_' + s, wq['hand_' + s].clone().slerp(relQ(Qg, 'hand_' + s), on));
+    if (on > 0) {
+      const e0 = J['el' + S2], h0 = on < 1 ? hd.clone() : null, p0 = on < 1 ? el.clone().sub(sh) : null, G0 = s === 'r' ? grL : gripC.clone().addScaledVector(dirL, sk.lo || 0.19);
+      solveArm({ s, sh: va(sh), a: D.upper, b: D.fore, G: va(G0), d: dA, A: H.A, B: H.B, X: aX, U: aU, F: aF, C: aC, nf: s === 'r' ? nfL : null, wf: s === 'r' && nfL ? sk.wf : 0, phi: sk.phi || 0, two: false, e0: va(e0), we: s === 'r' ? 14 * we : 0, hum: s === 'r' ? limH : undefined }, st, clamp(dt, 0, 0.1), on > 0.05 && st.on ? rateA : 1e3);
+      th = st.th; Qg = basisQ(V3a(st.h), V3a(st.sd), new THREE.Quaternion()).multiply(H.base);
+      if (on < 1) { hd.copy(h0).lerp(V3a(st.w), on); bend(hd, p0.lerp(V3a(st.e).sub(sh), on)); Qg = Qf.clone().slerp(Qg, on); sd = sd.clone().lerp(V3a(st.sd), on); }
+      else { el.fromArray(st.e); hd.fromArray(st.w); sd = V3a(st.sd); }
+    } else { Qg = Qf; st.ok = false; st.p = st.po = null; }
+    st.on = on > 0;
+    // bones: the upper arm bends toward the crease; the forearm takes half of the hand's turn, so the skin twists evenly
+    const c = crease(), eb = c.f.clone().addScaledVector(c.u, -c.f.dot(c.u)); eb.lengthSq() > 1e-6 && eb.normalize(); const ro = Math.atan2(sd.dot(c.b), sd.dot(c.g)) * 0.5; if (AR.dbg) AR.dbg[s] = { ro: ro * 2, on, i: st.i };
+    aimB('upperarm_' + s, el, eb.multiplyScalar(c.k).addScaledVector(c.g, 1 - c.k));
+    aimB('lowerarm_' + s, hd, c.g.clone().multiplyScalar(Math.cos(ro)).addScaledVector(c.b, Math.sin(ro)));
+    setW('hand_' + s, relQ(Qg, 'hand_' + s));
     // fingers: wrapped round the handle, a fist, or loosely curled
-    const fk2 = fw2 > 0 ? fh.k * fw2 : 0, G2 = on > 0 ? gripFit(H, th) : null, FS = H.fist;
+    const fh = s === 'l' && on < 0.5 ? sk.fh : null, fw2 = fh ? fh.w * (1 - on) : 0, fk2 = fw2 > 0 ? fh.k * fw2 : 0, G2 = on > 0 ? gripFit(H, th) : null, FS = H.fist;
     for (const f of FINGERS) for (const j of [1, 2, 3]) {
       const n = `${f}_0${j}_${s}`; if (!B[n]) continue;
       let lo = f === 'thumb' ? [0.4, 0.35, 0.3][j - 1] : [0.42, 0.62, 0.35][j - 1] * ({ index: 0.72, middle: 0.95, ring: 1.1, pinky: 1.2 })[f], ad = THUMB_ADD;
@@ -4578,7 +4559,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   // racket in the palm
   const gp = G(gripC);
   const dirW = V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize();
-  P.gripW = gp.clone();
+  P.gripW = gp.clone(); P.nW = AR.r.n && !p.rkG ? V3(-AR.r.n[0], AR.r.n[1], AR.r.n[2]) : null;      // the strings face where the hand turns them
   placeRacket(P, p, sk, kb, gp, dirW, dt);
   P.headTop = G(wp.head).add(V3(0, 0.25 * kb, 0));
   updateFace(P, p, sk, dt);
@@ -5010,6 +4991,7 @@ function throwRacket(P, p, kb, dt) {
 function placeRacket(P, p, sk, kb, gp, dirW, dt = 1 / 60) {
   const rs = rightSign(p), fw = fwdSign(p);
   const fc = sk.face || 0, nRef = V3(rs * (1 - fc), -0.12 * fc, fw * fc);   // face normal: sideways at rest, to the target at contact
+  if (P.nW) { const w = clamp((sk.wf || 0) / 3, 0, 1) * 0.6; if (sk.nf && w > 0) { const f = V3(sk.nf.x * rs, sk.nf.y, sk.nf.d * fw); if (f.dot(P.nW) > 0.3) P.nW.lerp(f.normalize(), w); } nRef.copy(P.nW); }
   const n = nRef.addScaledVector(dirW, -nRef.dot(dirW));
   if (n.lengthSq() < 0.02) n.set(dirW.z, 0, -dirW.x).cross(dirW);
   n.normalize(); if (p.twirl) n.applyAxisAngle(dirW, p.twirl); const ac = V3().crossVectors(dirW, n).normalize();
@@ -5341,17 +5323,29 @@ function startReplay(auto) {
 function applyReplayFrame() {
   const R = L.replay, n = R.frames.length;
   const fi = Math.min(n - 1, Math.floor(R.t * 30 * R.speed));
-  const f = R.frames[fi];
+  const f = mixFrames(R.frames[fi], R.frames[Math.min(n - 1, fi + 1)], R.t * 30 * R.speed - fi);
   const b = S.ball; b.x = f[0]; b.y = f[1]; b.z = f[2]; b.act = !!f[3]; b.dead = false;
   for (let i = 0; i < 2; i++) {
     const o = 4 + i * 11, p = S.players[i];
     p.x = f[o]; p.z = f[o + 1]; p.remote = true; p.rp = Object.assign(kdec(f[o + 2]), { u: f[o + 3], a: f[o + 4] }); p.toss = f[o + 5]; p.rbd = f.slice(o + 6, o + 11);
+    const v = 26 + i * 5; if (f.length > v + 4) { p.vo = { x: f[v], z: f[v + 1], vx: 0, vz: 0 }; p._cr = f[v + 2] < 90 ? { x: f[v + 2], y: f[v + 3], d: f[v + 4] } : null; }
   }
   if (fi >= n - 1) endReplay();
 }
+// a replay is recorded 30 times a second: what lies between two frames
+function mixFrames(a, b, t) {
+  if (a === b || !(t > 0)) return a; const m = a.slice(), mix = (i, lim) => { if (Math.abs(b[i] - a[i]) < lim) m[i] = a[i] + (b[i] - a[i]) * t; };
+  if (a[3] && b[3] && Math.abs(b[2] - a[2]) < 3) { mix(0, 3); mix(1, 3); mix(2, 3); }
+  for (let i = 0; i < 2; i++) {
+    const o = 4 + i * 11; mix(o, 1); mix(o + 1, 1); if (a[o + 2] === b[o + 2] && b[o + 3] > a[o + 3]) mix(o + 3, 0.7); mix(o + 5, 0.3);
+    for (const j of [6, 8, 10]) if (a[o + j] >= 0 && b[o + j] >= 0) mix(o + j, 0.3);
+    const v = 26 + i * 5; if (a.length > v + 4) { mix(v, 0.6); mix(v + 1, 0.6); if (a[v + 2] < 90 && b[v + 2] < 90) for (const j of [2, 3, 4]) mix(v + j, 0.5); }
+  }
+  return m;
+}
 function endReplay() {
   const R = L.replay; if (!R) return;
-  R.saved.players.forEach((s, i) => Object.assign(S.players[i], s));
+  R.saved.players.forEach((s, i) => Object.assign(S.players[i], s, { vo: null, _cr: null }));
   Object.assign(S.ball, R.saved.ball);
   L.replay = null; L.trail = [];
   S.timer = Math.max(S.timer, 1.0);
@@ -5439,8 +5433,8 @@ function updateCamera(dt) {
 // low-pass the skeleton so pose switches, remote updates and blends never pop;
 // fast phases (swing through contact, dives, split-steps, running legs) stay nearly raw
 // [joint, parent, filter rate] in parent-first order
-const SK_TREE = (t, a, l) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'pel', t], ['shR', 'pel', t], ['neck', 'pel', t], ['head', 'neck', t],
-  ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'hR', a], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
+const SK_TREE = (t, a, l, g) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL', 'pel', t], ['shR', 'pel', t], ['neck', 'pel', t], ['head', 'neck', t],
+  ['elR', 'shR', a], ['hR', 'elR', a], ['grip', 'pel', g], ['elL', 'shL', a], ['hL', 'elL', a], ['knL', 'hipL', l], ['anL', 'knL', l], ['knR', 'hipR', l], ['anR', 'knR', l]];
 function ps0(p) { return (p._sk && p._sk.ps) || { k: 'ready', u: 0 }; }
 // Standing still is never still: the weight drifts from foot to foot (hip up on the loaded side, that shoulder down,
 // the other knee loose), the arms follow a little later, and now and then the racket is spun in the hand.
@@ -5451,7 +5445,7 @@ function idleLife(p, o, t, k) {
   for (const a of ['shL', 'shR', 'neck', 'head']) mv(a, sx * 0.55, a === 'shR' ? -sd : a === 'shL' ? sd : 0, 0);
   mv('knR', sx * 0.5 + 0.012 * Math.max(0, -w), 0, 0.035 * Math.max(0, -w)); mv('knL', sx * 0.5 - 0.012 * Math.max(0, w), 0, 0.035 * Math.max(0, w));
   const sw = 0.55 * 0.034 * w1, a1 = 0.012 * Math.sin(q * 1.13) * k, a2 = 0.014 * Math.sin(q * 0.89 + 2) * k;
-  mv('elR', sw, -sd, a1 * 0.3); mv('hR', sw, -sd, a1); mv('elL', sw, sd, a2 * 0.3); mv('hL', sw, sd, a2); if (o.grip) o.grip = o.hR;
+  mv('elR', sw, -sd, a1 * 0.3); mv('hR', sw, -sd, a1); mv('elL', sw, sd, a2 * 0.3); mv('hL', sw, sd, a2); mv('grip', sw, -sd, a1);
   o.dir = vnorm(V(o.dir.x + 0.05 * Math.sin(q * 0.7) * k, o.dir.y + 0.05 * Math.sin(q * 0.53 + 1) * k, o.dir.d));
   p.gz = { y: k * clamp(0.5 * Math.sin(q * 0.31) + 0.35 * Math.sin(q * 0.77 + 2), -0.6, 0.6) * (p.stg ? 0.5 : 1), p: k * 0.06 * Math.sin(q * 0.47) };
   const c = q % 7.3, sp = c < 0.55 ? ease(c / 0.55) : 0; p.twirl = k > 0.8 ? sp * Math.PI * 2 : 0;
@@ -5476,15 +5470,18 @@ function smoothSk(p, raw, dt) {
   const rq = sm.root;
   if (!rq || !sm.ok) sm.root = { x: raw.pel.x, y: raw.pel.y, d: raw.pel.d }; else { rq.x += (raw.pel.x - rq.x) * aRoot; rq.y += (raw.pel.y - rq.y) * aRoot; rq.d += (raw.pel.d - rq.d) * aRoot; }
   out.pel = { x: sm.root.x, y: sm.root.y, d: sm.root.d };
-  for (const [k, par, a] of SK_TREE(aTor, aArm, aLeg)) {
+  // the racket (grip and direction) must be on time: hardly any lag through the hit
+  const near = isStroke(ps.k) ? bump(ps.u, 0.62, 0.85, 1.25, 1.7) : 0, aGr = Math.max(aArm, 1 - Math.exp(-(blend ? 12 : isStroke(ps.k) ? 40 + 100 * near : 13) * h));
+  for (const [k, par, a] of SK_TREE(aTor, aArm, aLeg, aGr)) {
     const r = raw[k], rp = raw[par], tx = r.x - rp.x, ty = r.y - rp.y, td = r.d - rp.d, q = sm.rel[k];
     if (!q || !sm.ok) sm.rel[k] = { x: tx, y: ty, d: td }; else { q.x += (tx - q.x) * a; q.y += (ty - q.y) * a; q.d += (td - q.d) * a; }
     const o = out[par], v = sm.rel[k]; out[k] = { x: o.x + v.x, y: o.y + v.y, d: o.d + v.d };
   }
   const d = raw.dir, q = sm.dir;
-  if (!q || !sm.ok) sm.dir = { x: d.x, y: d.y, d: d.d }; else { q.x += (d.x - q.x) * aArm; q.y += (d.y - q.y) * aArm; q.d += (d.d - q.d) * aArm; }
-  out.dir = vnorm(sm.dir);
-  for (const k of ['two', 'ptL', 'ptR', 'twH', 'face', 'brake', 'fyL', 'fyR', 'fyW']) { const r = raw[k] || 0; sm[k] = sm.ok && sm[k] != null ? sm[k] + (r - sm[k]) * aLeg : r; out[k] = sm[k]; }
+  if (!q || !sm.ok) sm.dir = { x: d.x, y: d.y, d: d.d }; else { q.x += (d.x - q.x) * aGr; q.y += (d.y - q.y) * aGr; q.d += (d.d - q.d) * aGr; }
+  out.dir = vnorm(sm.dir); out.nf = raw.nf; out.wf = raw.wf; sm.phi = sm.ok && sm.phi != null ? sm.phi + clamp(raw.phi - sm.phi, -7 * h, 7 * h) : raw.phi; out.phi = sm.phi;      // (changing the grip takes a moment)
+  out.near = near; out.fast = swingFast || body;
+  for (const k of ['two', 'lo', 'we', 'ptL', 'ptR', 'twH', 'face', 'brake', 'fyL', 'fyR', 'fyW']) { const r = raw[k] || 0; sm[k] = sm.ok && sm[k] != null ? sm[k] + (r - sm[k]) * aLeg : r; out[k] = sm[k]; }
   sm.ok = true;
   return out;
 }
@@ -5497,7 +5494,7 @@ function update3D(dt) {
     const inst = dt > 0 ? Math.hypot(ddx, ddz) / dt : 0;
     p.mv = lerp(p.mv, Math.min(inst, 9), Math.min(1, dt * 10));
     if (inst > 0.2) { const bx = ddx * rightSign(p), bd = ddz * fwdSign(p), m = Math.hypot(bx, bd); p.vbx = lerp(p.vbx, bx / m, 0.3); p.vbd = lerp(p.vbd, bd / m, 0.3); }
-    p.run += dt * Math.PI * runCadence(p.mv) * clamp(p.mv / 0.6, 0, 1); p.px = p.x; p.pz = p.z;
+    p.px = p.x; p.pz = p.z;
     // smoothed acceleration in body space (for leaning into starts and stops)
     if (dt > 0) {
       const kv = Math.min(1, dt * 14), vx = ddx / dt, vz = ddz / dt;
@@ -5507,6 +5504,14 @@ function update3D(dt) {
     }
     p.vibT = Math.max(0, (p.vibT || 0) - dt);
     visState(p, dt, inst);
+    // from here on the player is where it is drawn (meetShift), and its feet work for that
+    const vo = meetShift(p, L.paused ? 0 : dt), g0 = [p.x, p.z, p.mv, p.vbx, p.vbd];
+    p.x += vo.x; p.z += vo.z;
+    { const wx = p.x - (p.wx ?? p.x), wz = p.z - (p.wz ?? p.z), wi = dt > 0 ? Math.hypot(wx, wz) / dt : 0; p.wx = p.x; p.wz = p.z;
+      p.wmv = lerp(p.wmv ?? p.mv, Math.min(wi, 9), Math.min(1, dt * 10));
+      if (wi > 0.2) { const bx = wx * rightSign(p), bd = wz * fwdSign(p), m = Math.hypot(bx, bd); p.wbx = lerp(p.wbx || 0, bx / m, 0.3); p.wbd = lerp(p.wbd || 0, bd / m, 0.3); }
+      p.mv = p.wmv; p.vbx = p.wbx || 0; p.vbd = p.wbd || 0; p.run += dt * Math.PI * runCadence(p.mv) * clamp(p.mv / 0.6, 0, 1); }
+    try {
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
     p.sqT = Math.max(0, (p.sqT || 0) - dt);
     const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && p.lg.t < 0.05);
@@ -5515,7 +5520,7 @@ function update3D(dt) {
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
     if (P.cat) poseCat(P, p, dt);
-    { const cd = contactDecals[p.mi ?? p.i], gp = P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
+    { const cd = contactDecals[p.mi ?? p.i], gp = P.real ? { x: p.x, y: jumpOf(p), z: p.z } : P.g.position, up = Math.max(0, gp.y); cd.visible = GFX.contact; cd.position.set(gp.x, 0.012, gp.z);
       const sc = (0.95 + up * 0.6) * (P.g.scale.x || 1); cd.scale.set(sc, sc * 0.8, 1); cd.material.opacity = clamp(1 - up / 1.1, 0, 1); }
     if (P.real) { updateTails(P, dt); swingTail(P, dt, farK(vz)); heroTick(P, p.sweat, L.paused ? 0 : dt, farK(vz)); }
     // racket smash: once it has hit the court the frame is bent until a new racket comes out of the bag
@@ -5525,6 +5530,7 @@ function update3D(dt) {
     const tr = L.rtrail[p.mi ?? p.i] || (L.rtrail[p.mi] = []), ps = p._sk.ps, fast = ps.k !== 'ready' && ps.u > 0.7 && ps.u < 1.6;
     if (!L.paused) updateSwoosh(p.mi ?? p.i, P, fast, dt);
     if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
+    } finally { [p.x, p.z, p.mv, p.vbx, p.vbd] = g0; }
   }
   // ball
   const bp = ballPos();
@@ -5577,6 +5583,30 @@ function update3D(dt) {
   // net, crowd, umpire, marks
   netWobble(dt); syncMarks();
   if (L.celebrate) L.celebrate.t += dt;
+}
+/* Where the body is drawn. The game lets you hit a ball up to 1.85 m away, level with your body or a metre in front of it;
+   a person moves the feet so that the ball is met beside and in front of them, where the arm can swing. So during the last
+   steps the figure is drawn moving to that place (up to about a metre from where the game has the player), stays there
+   through the stroke, and comes back while recovering. Nothing in the game itself depends on it. */
+function meetShift(p, dt) {
+  const o = p.vo || (p.vo = { x: 0, z: 0, vx: 0, vz: 0 }), ps = poseOf(p), stk = isStroke(ps.k), oh = ps.k === 'oh' || ps.k === 'js', jx = p.x - (p.pgx ?? p.x), jz = p.z - (p.pgz ?? p.z), jm = Math.hypot(jx, jz); p.pgx = p.x; p.pgz = p.z;
+  if (!(dt > 0) || L.replay) return o;
+  if (jm > 1.6 || S.phase === 'serveReady' && !p.sw) { o.x = o.z = o.vx = o.vz = 0; p._cr = null; if (jm > 1.6) return o; }      // set down somewhere else: a new point
+  else if (jm / dt > 14) { o.x -= jx; o.z -= jz; }      // a lunge or dive moves the player at once: the figure gets there on its own feet
+  const kb = farK(S.local === 1 ? -p.z : p.z), rs = rightSign(p), fw = fwdSign(p), rel = (c, x, z) => ({ x: (c.x - x) * rs / kb, y: c.y / kb, d: (c.z - z) * fw / kb });
+  const hs = p.cHit && S.time >= p.cHit.t && S.time - p.cHit.t < 0.7 ? p.cHit : null, m = p.vs && p.vs.pc, tt = ttHit(p);
+  let vx = 0, vz = 0, acc = 34;
+  if (hs && (stk || oh) && ps.u >= 1) {      // through the ball: feet stay
+    if (o.hs !== hs.t) { o.hs = hs.t; p._cr = rel(hs, p.x + o.x, p.z + o.z); }
+    if (ps.u > 1.9) { vx = -o.x * 2.4; vz = -o.z * 2.4; }
+  } else if (m && (stk || oh) && ps.u < 1.02 && !p.dv && tt < 0.85 && !(ps.k === 'tw')) {
+    const oneH = oneHanded(p), bh = ps.k === 'bh' || ps.k === 'vbh', q = oh ? smashSpot(m.y / kb - (ps.k === 'js' && (p.jp || !p.chg) ? 0.3 : 0)) : idealContact(ps.k, ps.t || 'drive', oneH, m.y / kb), ls = p.lg ? 0.2 : 0;
+    let x = m.x - (q[0] + (bh ? -ls : ls)) * rs * kb - m.px, z = m.z - q[1] * fw * kb - m.pz; const l = Math.hypot(x, z), lim = 1.35; if (l > lim) { x *= lim / l; z *= lim / l; }
+    { const az = (m.pz + z) * p.s; if (az < 0.8) z += (0.8 - az) * p.s; }      // not into the net
+    const k = 2 / Math.max(tt, 0.045); vx = (x - o.x) * k; vz = (z - o.z) * k; const v = Math.hypot(vx, vz), vm = 5.2; if (v > vm) { vx *= vm / v; vz *= vm / v; } acc = tt < 0.25 ? 90 : 34;
+    const a = rel(m, p.x + o.x, p.z + o.z), f = rel(m, m.px + x, m.pz + z), w = clamp(tt / 0.14, 0, 1); p._cr = { x: lerp(a.x, f.x, w), y: f.y, d: lerp(a.d, f.d, w) };
+  } else { const v = Math.hypot(o.x, o.z) * 2.6, k = v > 2.3 ? 2.6 * 2.3 / v : 2.6; vx = -o.x * k; vz = -o.z * k; acc = 16; if (!stk || ps.u > 1.6 || ps.u < 0.2) p._cr = null; }
+  const dx = vx - o.vx, dz = vz - o.vz, da = Math.hypot(dx, dz), ka = da > acc * dt ? acc * dt / da : 1; o.vx += dx * ka; o.vz += dz * ka; o.x += o.vx * dt; o.z += o.vz * dt; return o;
 }
 function drawNameTags(c) {
   for (const p of S.cfg.coop ? [S.mates[0]] : S.players) {

@@ -6,7 +6,7 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', 
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=88', './js/venues.js?v=88', './js/post.js?v=88', './js/serve.js?v=88', './js/cheer.js?v=88', './js/gait.js?v=88', './js/rivals.js?v=88', './js/gauntlet.js?v=88', './js/career.js?v=88', './js/drills.js?v=88', './js/gear.js?v=88', './js/audio.js?v=88', './js/show.js?v=88',
+  './js/hero.js?v=88', './js/venues.js?v=88', './js/post.js?v=88', './js/serve.js?v=88', './js/arms.js?v=88', './js/strokes.js?v=88', './js/cheer.js?v=88', './js/gait.js?v=88', './js/rivals.js?v=88', './js/gauntlet.js?v=88', './js/career.js?v=88', './js/drills.js?v=88', './js/gear.js?v=88', './js/audio.js?v=88', './js/show.js?v=88',
   './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',

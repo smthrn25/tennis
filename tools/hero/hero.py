@@ -46,7 +46,8 @@ def bone(n): return A.bones[n].head_local.copy()
 
 # ---------------------------------------------------------------- proportions
 # leaner than the superhero (a tennis player's build), a slightly larger head and hands: reads better from far away
-HEAD_K = 1.13 if M else 1.12; HAND_K = 1.10 if M else 1.08; FOOT_K = 1.06
+HEAD_K = 1.13 if M else 1.12; HAND_K = 1.01 if M else 1.03; FOOT_K = 1.06
+ARM_LU, ARM_LF = (1.17, 1.07) if M else (1.16, 1.02)      # the pack's arms are short (upper arm 18% under a real one of that height): upper arm, forearm
 TOR_K = 0.92 if M else 0.93; ARM_R = 0.88 if M else 0.92; LEG_R = 0.92 if M else 0.92
 B0 = {b.name: b.head_local.copy() for b in A.bones}
 shx = B0['upperarm_l'].x * (1 - TOR_K)
@@ -57,11 +58,12 @@ def deform(name, p):
     elif name == 'neck_01': nk = 0.92 if M else 0.86; q.x *= nk; q.y = B0['neck_01'].y + (p.y - B0['neck_01'].y) * nk
     elif name == 'head': q = B0['head'] + (p - B0['head']) * HEAD_K
     elif name.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')):
-        ax = B0['upperarm_l']; w = B0['hand_l']
+        ax = B0['upperarm_l']; w = B0['hand_l']; L1 = B0['lowerarm_l'].x - ax.x; L2 = w.x - B0['lowerarm_l'].x
         if name.startswith(('upperarm', 'lowerarm')):
-            q.y = ax.y + (p.y - ax.y) * ARM_R; q.z = ax.z + (p.z - ax.z) * ARM_R
+            q.y = ax.y + (p.y - ax.y) * ARM_R; q.z = ax.z + (p.z - ax.z) * ARM_R; d = abs(p.x) - ax.x
+            if d > 0: q.x = s * (ax.x + min(d, L1) * ARM_LU + max(0.0, min(d - L1, L2)) * ARM_LF + max(0.0, d - L1 - L2))
         else:
-            h = Vector((w.x * s, w.y, w.z)); q = h + (p - h) * HAND_K
+            h = Vector((w.x * s, w.y, w.z)); q = h + (p - h) * HAND_K; q.x += s * (L1 * (ARM_LU - 1) + L2 * (ARM_LF - 1))
         q.x -= s * shx
     elif name.startswith(('thigh', 'calf')):
         t = B0['thigh_l']; q.x = s * t.x + (p.x - s * t.x) * LEG_R; q.y = t.y + (p.y - t.y) * LEG_R
