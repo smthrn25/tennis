@@ -1,13 +1,13 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v103';
+const VERSION = 'tennis-duel-v104';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=103', './js/venues.js?v=103', './js/post.js?v=103', './js/stage.js?v=103', './js/gloss.js?v=103', './js/serve.js?v=103', './js/arms.js?v=103', './js/reach.js?v=103', './js/kid.js?v=103', './js/strokes.js?v=103', './js/cheer.js?v=103', './js/tones.js?v=103', './js/bold.js?v=103', './js/paint.js?v=103', './js/cutin.js?v=103', './js/cap.js?v=103', './js/foley.js?v=103', './js/toon.js?v=103', './js/spark.js?v=103', './js/fx.js?v=103', './js/gait.js?v=103', './js/rivals.js?v=103', './js/gauntlet.js?v=103', './js/career.js?v=103', './js/drills.js?v=103', './js/gear.js?v=103', './js/audio.js?v=103', './js/show.js?v=103',
-  './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/menu.mp3', './audio/show.mp3',
+  './js/hero.js?v=104', './js/venues.js?v=104', './js/post.js?v=104', './js/stage.js?v=104', './js/gloss.js?v=104', './js/serve.js?v=104', './js/arms.js?v=104', './js/reach.js?v=104', './js/kid.js?v=104', './js/strokes.js?v=104', './js/cheer.js?v=104', './js/tones.js?v=104', './js/bold.js?v=104', './js/paint.js?v=104', './js/cutin.js?v=104', './js/cap.js?v=104', './js/foley.js?v=104', './js/toon.js?v=104', './js/spark.js?v=104', './js/fx.js?v=104', './js/gait.js?v=104', './js/rivals.js?v=104', './js/gauntlet.js?v=104', './js/career.js?v=104', './js/drills.js?v=104', './js/gear.js?v=104', './js/audio.js?v=104', './js/show.js?v=104', './js/react.js?v=104',
+  './audio/cheer.mp3', './audio/roar.mp3', './audio/clap.mp3', './audio/clap_s.mp3', './audio/gasp.mp3', './audio/murmur.mp3', './audio/m_funk.mp3', './audio/m_show.mp3',      // (the other kinds of music and those of the cats are kept once they have been played)
   './fonts/duel.woff2', './fonts/duel-tc.woff2', './fonts/paint.woff2', './img/gear.webp', './img/rivals.webp',
   './img/cover.webp', './img/cover-tall.webp', './img/court.webp', './img/clay.webp', './img/grass.webp', './img/shade.webp', './img/wear.png', './img/spray.webp', './img/ball.webp', './img/title.webp',
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/cat.glb',

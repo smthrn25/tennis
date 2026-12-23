@@ -40,8 +40,8 @@ export function createShow(G) {
     // both winners start with their arms up, then each goes their own way
     let n = 0, m = 0; const cheer = () => { p.emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; };
     begin({ kind: 'outro', done: o.done, p, tick: dt => { p.x = 0; p.z = p.s * 4.6; if (!p.emo) cheer(); if (mate) { mate.x = (o.champ ? -1.6 : -1.05) * f; mate.z = p.s * (o.champ ? 4.6 : 5);      // the cup stands between the two
-      if (mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null; if (!mate.emo) mate.emo = { k: 'tnt', t: m ? 0 : -0.12, hit: false, v: G.moves[(m++ ? m : 0) % G.moves.length] }; } }, shots: [
-      { T: o.champ ? 3.4 : 2.6, who: o.w, go() { cheer(); text(low, o.title, o.sub, o.tag); low.className = 'on win'; if (G.won) G.won(o, p); }, cam: (w, u) => { const a = (-0.42 + u * 0.5) * f; w.pos.set(p.x + Math.sin(a) * 4.7, 1.05 + u * 0.25, p.z + f * Math.cos(a) * 4.7); w.tgt.set(p.x + (o.champ ? 0.3 : 0.55) * f, 1.14, p.z); w.fov = 34; } },
+      if (mate.emo && (mate.emo.t += dt) > G.emoT(mate.emo)) mate.emo = null; if (!mate.emo) mate.emo = { k: 'tnt', t: m ? 0 : -0.12, hit: false, v: G.moves[(m++ ? m : 0) % G.moves.length] }; } }, shots: [
+      { T: o.champ ? 3.4 : 2.6, who: o.w, go() { n = 0; cheer(); text(low, o.title, o.sub, o.tag); low.className = 'on win'; if (G.won) G.won(o, p); }, cam: (w, u) => { const a = (-0.42 + u * 0.5) * f; w.pos.set(p.x + Math.sin(a) * 4.7, 1.05 + u * 0.25, p.z + f * Math.cos(a) * 4.7); w.tgt.set(p.x + (o.champ ? 0.3 : 0.55) * f, 1.14, p.z); w.fov = 34; } },
       { T: o.champ ? 3.6 : 1.9, who: o.w, go() {}, cam: (w, u) => { const a = (0.5 - u * 0.35) * f; w.pos.set(p.x + Math.sin(a) * (7 + u * 3), 1.7 + u * 2.6, p.z + f * Math.cos(a) * (7 + u * 3)); w.tgt.set(p.x + 0.8 * f, 1.7, p.z); w.fov = 40; } }
     ] });
     if (o.champ) { trophy(); const [mc, me] = METAL[o.metal] || METAL.gold; cup.metal.color.set(mc); cup.metal.emissive.set(me); cup.position.set(p.x - 0.8 * f, 0, p.z + f * 0.35); cup.visible = true; }
@@ -58,7 +58,7 @@ export function createShow(G) {
     put(); if (G.hold) G.hold(p);
     on = { kind: 'after', t: 0, n: -1, bye: () => { for (const q of two) { q.eye = null; q.joy = 0; } }, tick: dt => {
       put(); see(dt); if (o.happy && (fall -= dt) < 0) { fall = 1.5; if (G.flakes) G.flakes(p.z); }
-      if (mate && mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null;
+      if (mate && mate.emo && (mate.emo.t += dt) > G.emoT(mate.emo)) mate.emo = null;
       if (!p.emo && !(mate && mate.emo) && (wait -= dt) < 0) { wait = 3.5 + Math.random() * 4; (mate && m++ % 2 ? mate : p).emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; }
     }, shots: [{ T: 1e9, who: o.w, go() {}, cam: w => {
       const y = (mate ? 0.12 : 0.34) + 0.17 * Math.sin(on.t * 0.32), fx = Math.sin(y) * f, fz = f * Math.cos(y), sh = d * 0.268 * o.asp() * (mate ? 0.58 : 0.63), h = mate ? 1.08 : 1.19; w.pos.set(fx * d, h + 0.05, p.z + fz * d); w.tgt.set(-fz * sh, h, p.z + fx * sh); w.fov = 30; eye.x = w.pos.x; eye.y = w.pos.y; eye.z = w.pos.z; } }] };

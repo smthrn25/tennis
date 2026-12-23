@@ -972,3 +972,19 @@ tennis-duel/
 - 圖示要重新加到主畫面才會換（iOS 不會自己更新），但**刪掉舊圖示可能連進度一起刪掉**，還沒有證實，先不要刪。
 - 工具：`tools/paint.py`（地面、磨損、影子、標題、噴漆圖案、封面和圖示）、`tools/stencils.js`（拍球員）、`tools/blender/cover.py`（封面和絨毛球）。
 - 貓咪版的畫面不變。
+
+## 12/23 新音樂、離開不再「茲」、真人慶祝動作（v104）
+- **音樂全部換掉**：選單改成三種可選（設定 → 聲音 → 音樂），放克（預設，真的貝斯、電鋼琴和鼓）、街頭（90 年代 New Jack Swing）、Lo-fi，或關掉。循環從 30 秒拉長到 60～97 秒，接縫照小節對齊；只下載和載入選到的那一首。開場和頒獎換成同一路線的放克。
+- **離開時的「茲」**：兩個來源都處理。
+  - 離開比賽的轉場聲原本是一段從 300 往 6800 Hz 衝的雜訊，換成低沉的滾球聲；離場時還在響的歡呼會很快淡掉。離場後 0.1～2.5 秒內 2.5 kHz 以上的音量，從 0.038～0.118 降到 0.001～0.010。
+  - 切出 App 時聲音以前是直接切斷。現在所有聲音先經過一個總音量，約 0.05 秒內收到零才停，回來再淡入（切斷前最後 3 毫秒的振幅：0.053 → 0）。打開 App 切換畫面時也先靜音。
+  - 以上是在電腦瀏覽器錄下輸出量的；iPhone 上是不是同一個原因還沒證實。
+- **慶祝和懊惱動作改成真人動作**（`js/react.js`，由 `tools/moves/` 從動作捕捉資料產生）：握拳、舉拍怒吼、雙拳下壓、張開雙臂、邊跑邊握拳、轉身、揮手，輸球時叉腰、低頭走開、攤手，共 25 種。手指、手腕、眼神和喊叫跟著動作；腳會一步一步踩，不再滑。
+  - 做完動作會轉身走回去，不再面向網子平移；自己的球員背對鏡頭時會轉過來。
+  - 特寫播完直接切到下一分；沒有特寫時，離位置太遠會多等一下（最多約 4 秒），不再瞬間移動。
+  - 觀眾特寫會真的跳起來，也不會被球員擋住。電影鏡頭關掉時，得分後鏡頭不再飛過頭頂。
+  - 連線時兩支手機看到同一個動作。選單、開場、頒獎、炫耀鍵、雙打隊友也都換了。
+- 貓咪版的動作、音樂和畫面不變（離開 App 的淡出一樣有）。
+- 素材：
+  - 動作：The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. BVH 轉檔 B. Hahne（cgspeed），取自 [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)。
+  - 音樂（都是 CC0）：[Funked Up](https://opengameart.org/content/funked-up)（Joth）、[Raspberry Jam](https://opengameart.org/content/raspberry-jam)（congusbongus）、[Chill lofi inspired](https://opengameart.org/content/chill-lofi-inspired)（omfgdude）、開場與頒獎 [basementfunk](https://freesound.org/s/628649/)（Marcker）。各剪成循環，放克和 Lo-fi 的低音略減，音量調成在手機喇叭上差不多大。
