@@ -920,25 +920,27 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=93';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=93';
-import { Post } from './js/post.js?v=93';
-import { swingFoot } from './js/gait.js?v=93';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=93';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=93';
-import { solveArm } from './js/arms.js?v=93';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=93';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=93';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=93';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=93';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=93';
-import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=93';
-import { createCareer } from './js/career.js?v=93';
-import { createDrills, COACH } from './js/drills.js?v=93';
-import { Sound } from './js/audio.js?v=93';
-import { createShow } from './js/show.js?v=93';
-import { createFx } from './js/fx.js?v=93';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=93';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=94';
+import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=94';
+import { Post } from './js/post.js?v=94';
+import { swingFoot } from './js/gait.js?v=94';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=94';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=94';
+import { solveArm } from './js/arms.js?v=94';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=94';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=94';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=94';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=94';
+import { slab, flare, punch, outE } from './js/bold.js?v=94';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=94';
+import { RIVALS, MOVES, rivalById, WEAK, levelD, weakOf, Brain } from './js/rivals.js?v=94';
+import { createCareer } from './js/career.js?v=94';
+import { createDrills, COACH } from './js/drills.js?v=94';
+import { Sound } from './js/audio.js?v=94';
+import { createShow } from './js/show.js?v=94';
+import { createFx } from './js/fx.js?v=94';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=94';
+const CAT_ED = !!window.CAT_ED;
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
 const PEER_PREFIX = 'tennisduel-nchu-';
@@ -2212,7 +2214,7 @@ function hurtRacket(p) {
 const EMO_T = { tnt: 1.6, brk: 1.9, thr: 2.2 };
 // the celebrations on the button (js/cheer.js): a low double fist pump, an uppercut with the knee coming up, and both
 // arms lifting the noise out of the stands; the fourth, both arms in the air, is for the winner of the match
-const TAUNTS = ['好耶！', '嘿嘿～', '大家好！'], TKIND = ['tnt', 'tn2', 'tn3', 'tn4'], CHEER = { tnt: 'h0', tn2: 'h1', tn3: 'h2', tn4: 'h3' };
+const TAUNTS = CAT_ED ? ['好耶！', '嘿嘿～', '大家好！'] : ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3', 'tn4'], CHEER = CAT_ED ? { tnt: 'h0', tn2: 'h1', tn3: 'h2', tn4: 'h3' } : { tnt: 'b0', tn2: 'b1', tn3: 'up', tn4: 'won' };
 function emoU(e) { return clamp(e.t / EMO_T[e.k], 0, 1) * 2.6; }
 function canEmote(p, k) { return !!S && !S.cfg.coop && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(noRk(p) && k !== 'tnt'); }
 function startEmote(p, k, n) {
@@ -2315,7 +2317,7 @@ function updateKids(dt) {
           { const F = KF[s], P = playerMeshes[p.mi ?? p.i]; if (P) { P.rkM0 = F && F.gm ? F.gm : null; P.rkT = 0; } }
           p.rkG = null; p.rkT = 0; sfx.catchBall(); if (p.i === S.local) vibrate(15); addPop(p, K.job.fresh ? '新球拍！' : '拍子回來了', !K.job.fresh && p.rkD ? '還是歪的' : '', '#9fd3ff', true); renderScoreboard();
           if (S.phase === 'serveReady' && srvP() === p) p.goHome = true;
-          sign(p, 'note', 0.35); toon.sign('k' + s, 'heart', 0.15); K.hop = 0; K.wv0 = 0;
+          sign(p, 'note', 0.35); if (CAT_ED) { toon.sign('k' + s, 'heart', 0.15); K.hop = 0; } K.wv0 = 0;
         } } });
     p.take = K.st === 'give' || K.gt < TAKE_T ? K.gt : null;
     if (back) { delete S.kids[s]; p.take = null; }
@@ -2406,12 +2408,12 @@ function bounceY(u) { return u < 0.4 ? 0.95 - 0.91 * (u / 0.4) ** 2 : 0.04 + 0.9
 // has a favourite), both arms up for the match
 // what floats over the head after a point (js/toon.js)
 function pointSign(p, v) {
-  const beat = L.celebrate && L.celebrate.w !== p.i; if (beat) { sign(p, 'bang'); p.wowT = 0.55; }
+  if (!CAT_ED) return; const beat = L.celebrate && L.celebrate.w !== p.i; if (beat) { sign(p, 'bang'); p.wowT = 0.55; }
   sign(p, v.ms > 0 ? pick1(v.big ? ['star', 'heart', 'star'] : ['note', 'note', 'heart', 'star']) : { d0: 'gloom', d1: 'anger', l0: 'sweat' }[v.cl] || 'dots', beat ? 0.75 : 0.3);
 }
 function startCheer(p, how, t = 0) {
   const v = p.vs; if (!v || p.emo) return; const cel = p.i !== S.local && moveOf(p) ? moveOf(p).cel : null, one = a => { const b = a.filter(k => k !== v.cp); return b[Math.floor(Math.random() * b.length)]; };
-  v.cl = v.cp = how === 'won' ? 'yay' : how === 'big' ? (cel != null && Math.random() < 0.6 ? ['h4', 'h5', 'h3'][cel] : one(['h3', 'h4', 'h5', 'b0'])) : how === 'lost' ? one(['d0', 'd0', 'd1', 'l0']) : one(['h0', 'h0', 'h1', 'h1', 'h2', 's0']); v.ct = t;
+  v.cl = v.cp = !CAT_ED ? (how === 'won' ? 'won' : how === 'big' ? (cel != null && Math.random() < 0.7 ? ['b0', 'b1', 'up'][cel] : one(['b0', 'b1', 'up'])) : how === 'lost' ? one(['l0', 'l1']) : one(['s0', 's0', 's1', 's2'])) : how === 'won' ? 'yay' : how === 'big' ? (cel != null && Math.random() < 0.6 ? ['h4', 'h5', 'h3'][cel] : one(['h3', 'h4', 'h5', 'b0'])) : how === 'lost' ? one(['d0', 'd0', 'd1', 'l0']) : one(['h0', 'h0', 'h1', 'h1', 'h2', 's0']); v.ct = t;
 }
 function visState(p, dt, inst) {
   const v = p.vs || (p.vs = { hs: S.hitSeq, ss: -1, relax: 0, mk: 0, ms: 0, moodT: 0, big: false, bnc: -1, slide: 0, slCd: 0, slX: 0, slD: 1, ph: S.phase, phT: 0 });
@@ -4364,8 +4366,8 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v93';
-const CAT_ED = !!window.CAT_ED;
+const VERSION_TAG = 'v94';
+
 if (CAT_ED) {
   document.body.classList.add('cated');
   $('#scMenu .kicker').textContent = 'CAT TENNIS'; $('#scMenu h1').firstChild.textContent = '貓咪網球';
@@ -4727,7 +4729,7 @@ function updateFace(P, p, sk, dt) {
     frown: vs.ms < 0 ? (vs.mk || 0) * 1.3 : k === 'brk' ? bump(u, 0.2, 0.6, 2.0, 2.5) * 0.7 : k === 'thr' ? bump(u, 1.0, 1.4, 2.2, 2.5) * 0.8 : 0,
   };
   const happy = Math.max(vs.ms > 0 && !CHEER[k] ? vs.mk || 0 : 0, sk.cf ? sk.cf.g : 0); p.wowT = Math.max(0, (p.wowT || 0) - dt);
-  tgt.smile = Math.max(happy * (tgt.shout > 0.3 ? 1 : 1.2), (p.stg ? 0.8 : 0.42) * (1 - tgt.effort) * (1 - Math.min(1, tgt.frown * 1.4)) * (p.wowT > 0 ? 0 : 1)); tgt.wide = p.wowT > 0 ? 1.3 : Math.max(happy, p.stg ? 0.35 : 0);
+  tgt.smile = Math.max(happy * (tgt.shout > 0.3 ? 1 : 1.2), (CAT_ED ? (p.stg ? 0.8 : 0.42) : p.stg ? 0.22 : 0.04) * (1 - tgt.effort) * (1 - Math.min(1, tgt.frown * 1.4)) * (p.wowT > 0 ? 0 : 1)); tgt.wide = p.wowT > 0 ? (CAT_ED ? 1.3 : 0.5) : Math.max(happy * (CAT_ED ? 1 : 0.3), p.stg && CAT_ED ? 0.35 : 0);
   const a = 1 - Math.exp(-14 * Math.min(dt, 0.1));
   for (const e in tgt) F[e] = (F[e] || 0) + (tgt[e] - (F[e] || 0)) * a;
   for (const m of P.real.morph) {
@@ -5180,7 +5182,7 @@ function isInRacket(o, rk) { for (let q = o; q; q = q.parent) if (q === rk) retu
 const jlM = new THREE.Matrix4(), jlA = new THREE.Matrix4();
 function toonBody(P, p, sk, kb, dt, base) {
   const ps = sk.ps || {}, v = p.vs || {}, ball = p.toss > 0 || v.bnc >= 0 ? 0 : 1, st = ps.k === 'sv' ? 1 - bump(ps.u, 0, 0.05, 1.35, 1.6) : isStroke(ps.k) || ps.k === 'oh' || ps.k === 'js' || ps.k === 'tw' ? 1 - bump(ps.u, 0.4, 0.72, 1.12, 1.4) : 1;
-  const hop = (p.hop || 0) * kb, q = jelly(P, sk.pel.y + (p.hop || 0), dt, p.jk || 0, ball * st, kb > 1.25 ? 1.35 : 1), sy = 1 + q, sx = 1 / Math.sqrt(sy); p.jk = 0;
+  const hop = (p.hop || 0) * kb, q = jelly(P, sk.pel.y + (p.hop || 0), dt, p.jk || 0, ball * st, CAT_ED ? (kb > 1.25 ? 1.35 : 1) : 0), sy = 1 + q, sx = 1 / Math.sqrt(sy); p.jk = 0;
   jlM.makeTranslation(-p.x, 0, -p.z); if (p.spin) jlM.premultiply(jlA.makeRotationY(p.spin * (p.i ? -1 : 1)));
   jlM.premultiply(jlA.makeScale(sx, sy, sx)).premultiply(jlA.makeTranslation(p.x, hop, p.z)); if (base) jlM.premultiply(base);
   for (const g of P.cat ? [P.g, P.cat.g] : [P.g]) { g.matrixAutoUpdate = false; g.matrix.copy(jlM); g.matrixWorldNeedsUpdate = true; }
@@ -5407,7 +5409,7 @@ function fxHit(b, cls, type, big, mine, p) {
   fxEv(() => { L.fxB = o; pfx.hit(o); });
   if (pfx.P.q > 0) return;      // the drawn ones are for when the particles are turned off
   L.impacts.push({ x: b.x, y: b.y, z: b.z, t: 0, k: (big ? 1.7 : cls === 'perfect' ? 1.3 : 0.9) * (mine ? 1 : 0.85), col: big ? '#ff7a3a' : cls === 'perfect' ? '#ffd23a' : '#dfeaff' });
-  if (big || cls === 'perfect') addStars(b.x, b.y, b.z, big ? 9 : 5, big ? 1.35 : 1);
+  if (CAT_ED && (big || cls === 'perfect')) addStars(b.x, b.y, b.z, big ? 9 : 5, big ? 1.35 : 1);
 }
 function fxBounce(x, z, vx, vz, sup) { const surf = S.cfg.surface, sp = Math.hypot(vx, vz), id = sup ? tintOf(S.ball.lh) : ''; fxEv(() => pfx.bounce(surf, x, z, vx, vz, sp, sup, id)); }
 // the direction a player is moving in, and the ground it throws up
@@ -5837,7 +5839,7 @@ function drawKids(dt) {
     const loc = c => { const x = c.x - X, z = c.z - Z; return { x: q.x + x * cs - z * sn, y: c.y, z: q.z + x * sn + z * cs }; };
     q.eye = K.eye ? loc(K.eye) : null; { const t = K.tw ? loc(K.tw) : null; K.tl = t ? [t.x, t.y, t.z] : null; }
     q._sk = smoothSk(q, skeleton(q, S.time), dt);
-    if (K.hop0 !== K.job) { K.hop0 = K.job; K.hop = 0; toon.sign('k' + s, 'bang'); } if (K.hop != null && (K.hop += L.paused ? 0 : dt) > 0.3) K.hop = null; q.hop = K.hop != null ? 0.17 * Math.sin(K.hop / 0.3 * Math.PI) : 0;
+    if (K.hop0 !== K.job) { K.hop0 = K.job; if (CAT_ED) { K.hop = 0; toon.sign('k' + s, 'bang'); } } if (K.hop != null && (K.hop += L.paused ? 0 : dt) > 0.3) K.hop = null; q.hop = K.hop != null ? 0.17 * Math.sin(K.hop / 0.3 * Math.PI) : 0;
     if (K.wv0 != null) { K.wv0 += L.paused ? 0 : dt; const u = K.wv0 - 0.25; K.wv = u > 0 ? ease(clamp(u / 0.16, 0, 1)) * (1 - ease(clamp((u - 0.95) / 0.25, 0, 1))) : 0; if (u > 1.3) { K.wv0 = null; K.wv = 0; } }
     kidB.makeTranslation(-q.x, 0, -q.z).premultiply(kidMat.makeRotationY(K.h)).premultiply(kidMat.makeTranslation(X, 0, Z));
     updatePlayerMesh(P, q, q._sk, q.kb0, dt); toonBody(P, q, q._sk, q.kb0, L.paused ? 0 : dt, kidB); if (P.real) heroTick(P, 0, L.paused ? 0 : dt, q.kb0);
@@ -6026,13 +6028,13 @@ function headAt(i) {
   if (!S) { const P = i ? stage.P2 : stage.P, h = P && P.headTop; return h ? proj(h.x, h.y, h.z) : null; }
   if (i[0] === 'k') { const F = KF[i.slice(1)], h = F && F.P.g.visible && F.P.headTop; return h && !show3.on ? proj(h.x, h.y, h.z) : null; }
   const p = allP().find(q => (q.mi ?? q.i) === i), P = playerMeshes[i]; if (!p || !P || !P.g.visible || show3.on) return null; const h = P.headTop, g = h && !P.cat ? proj(h.x, h.y, h.z) : proj(p.x, P.cat ? 1.25 : 1.95, p.z); return g.Z < 0.6 || g.x < -40 || g.x > W + 40 ? null : g; }
-function sign(p, k, d) { if (p) toon.sign(p.mi ?? p.i, k, d); }
+function sign(p, k, d) { if (p && CAT_ED) toon.sign(p.mi ?? p.i, k, d); }
 const pick1 = a => a[Math.floor(Math.random() * a.length)];
 function drawFX(c, dt) {
   for (let i = L.impacts.length - 1; i >= 0; i--) {
     const f = L.impacts[i]; f.t += dt;
     if (f.t > 0.17) { L.impacts.splice(i, 1); continue; }
-    const p = proj(f.x, f.y, f.z); if (p.Z > 1.2) burst(c, p.x, p.y, Math.max(9, p.s * 0.17) * f.k, f.t / 0.17, f.x, f.col); c.globalAlpha = 1;
+    const p = proj(f.x, f.y, f.z); if (p.Z > 1.2) (CAT_ED ? burst : flare)(c, p.x, p.y, Math.max(9, p.s * 0.17) * f.k, f.t / 0.17, CAT_ED ? f.x : f.col, f.col); c.globalAlpha = 1;
   }
   for (let i = L.flashes.length - 1; i >= 0; i--) {
     const f = L.flashes[i]; f.t += dt; const k = f.t / 0.28;
@@ -6071,8 +6073,8 @@ function drawFX(c, dt) {
     const y = y0 - rise * ease(k);
     if (L.msg && !q.side && y > H * 0.17 && y < H * 0.46 && Math.abs(x - W / 2) < W * 0.3) continue;      // the banner is there
     c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.textAlign = 'center';
-    c.font = `900 ${fs}px system-ui,sans-serif`; c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = 'rgba(16,22,58,.82)';
-    c.save(); c.translate(x, y - fs * 0.35); c.rotate(Math.sin(q.t * 21) * 0.09 * Math.exp(-5 * q.t)); c.scale(sc * sq, sc * (2 - sq)); c.strokeText(q.a, 0, fs * 0.35); c.fillStyle = q.col; c.fillText(q.a, 0, fs * 0.35); c.restore();
+    c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = 'rgba(16,22,58,.82)';
+    if (!CAT_ED) { const a = c.globalAlpha; punch(c, q, x, y, fs * 1.08, a); c.globalAlpha = a; } else { c.font = `900 ${fs}px system-ui,sans-serif`; c.save(); c.translate(x, y - fs * 0.35); c.rotate(Math.sin(q.t * 21) * 0.09 * Math.exp(-5 * q.t)); c.scale(sc * sq, sc * (2 - sq)); c.strokeText(q.a, 0, fs * 0.35); c.fillStyle = q.col; c.fillText(q.a, 0, fs * 0.35); c.restore(); }
     if (q.b) { c.font = `700 ${sub}px system-ui,sans-serif`; c.lineWidth = 3; c.strokeText(q.b, x, y + sub + 4); c.fillStyle = '#fff'; c.fillText(q.b, x, y + sub + 4); }
     c.globalAlpha = 1;
   }
@@ -6212,7 +6214,7 @@ function drawOverlay(c, dt) {
     L.msg.t -= dt;
     if (L.msg.t <= 0 || L.rz) L.msg = null;
     else {
-      banner(c, L.msg, W, H);
+      if (CAT_ED) banner(c, L.msg, W, H); else slab(c, L.msg, W, H, S.lastW == null || S.lastW === S.local ? '#d8ef3a' : '#ff5b45');
       c.globalAlpha = 1;
     }
   }
@@ -7105,14 +7107,14 @@ function updateStage(dt) {
   } else if (stage.P2) { disposePlayerMesh(stage.P2); stage.P2 = null; stage.key2 = ''; contactDecals[1].visible = false; }
   stage.t += dt; stageAct(stage.p, 0, dt); if (stage.P2) stageAct(stage.p2, 1, dt); stagePose(stage.P, stage.p, 0, 0, dt);
 }
-const ACTS = ['h2', 'h1', 'h0', 'h5', 'h3', 'h2', 'h4'];
+const ACTS = CAT_ED ? ['h2', 'h1', 'h0', 'h5', 'h3', 'h2', 'h4'] : ['s0', 's2', 'b1', 's1', 'up', 'b0'];
 function stageAct(p, i, dt) {
   const v = p.vs; if (v.cl) { v.ct += dt; if (v.ct > cheerLen(v.cl)) v.cl = null; } v.cf = clamp((v.cf || 0) + dt * (v.cl ? 7 : -5), 0, 1);
   if (stage.hold) { stage.hold = Math.max(0, stage.hold - dt); return; }
   p.nx = (p.nx ?? (i ? 1.1 : 0.35)) - dt; if (v.cl || p.nx > 0 || !['scMenu', 'scVs'].includes(stage.scr)) return;
-  stageDo(p, i, p.did ? pick1(ACTS.filter(k => k !== v.cp)) : 'h2');
+  stageDo(p, i, p.did ? pick1(ACTS.filter(k => k !== v.cp)) : ACTS[0]);
 }
-function stageDo(p, i, k) { const v = p.vs; v.cl = v.cp = k; v.ct = 0; p.did = true; p.nx = 7 + Math.random() * 6; toon.sign(i, pick1(['note', 'heart', 'star', 'note']), 0.2); }
+function stageDo(p, i, k) { const v = p.vs; v.cl = v.cp = k; v.ct = 0; p.did = true; p.nx = 7 + Math.random() * 6; if (CAT_ED) toon.sign(i, pick1(['note', 'heart', 'star', 'note']), 0.2); }
 // a tap on the figure
 addEventListener('pointerup', e => {
   if (S || !tapAt || !['scMenu', 'scVs', 'scLook', 'scGear', 'scCareer'].includes(stage.scr) || Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) > 12 || (e.target.closest && e.target.closest('button,.card,.sheet,input,a'))) return;
@@ -7605,7 +7607,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

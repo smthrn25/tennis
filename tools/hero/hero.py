@@ -45,8 +45,8 @@ for o in (body, eyes, brows):
 def bone(n): return A.bones[n].head_local.copy()
 
 # ---------------------------------------------------------------- proportions
-# leaner than the superhero (a tennis player's build), a slightly larger head and hands: reads better from far away
-HEAD_K = 1.13 if M else 1.12; HAND_K = 1.01 if M else 1.03; FOOT_K = 1.06
+# leaner than the superhero (a tennis player's build); the head about 7.5 times into the height, as in a grown-up
+HEAD_K = 1.045 if M else 1.045; HAND_K = 1.01 if M else 1.03; FOOT_K = 1.06
 ARM_LU, ARM_LF = (1.17, 1.07) if M else (1.16, 1.02)      # the pack's arms are short (upper arm 18% under a real one of that height): upper arm, forearm
 TOR_K = 0.92 if M else 0.93; ARM_R = 0.88 if M else 0.92; LEG_R = 0.92 if M else 0.92
 B0 = {b.name: b.head_local.copy() for b in A.bones}
@@ -225,8 +225,15 @@ def ao(o, others, n=24, dist=0.22, lo=0.45, pw=1.0):
     for _ in range(3): col = [(c + sum(col[j] for j in adj[i]) / max(1, len(adj[i]))) / 2 for i, c in enumerate(col)]
     for i, c in enumerate(col): ca.data[i].color = (c, c, c, 1)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shape.py')).read())
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drape.py')).read())
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clothes.py')).read())
+LAB = os.environ.get('HERO_LAB')      # HERO_LAB=1: head and hair only, to try out faces quickly
+if LAB:
+    parts = []; bandM = mat('band', rough=0.95)
+    def undercut():
+        ca = body.data.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
+        for i in range(len(body.data.vertices)): ca.data[i].color = (0, 1, 1, 1)
+else:
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'drape.py')).read())
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clothes.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hairs.py')).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face.py')).read())
 if len(sys.argv) > 5:                # extras: crowd, umpire, ball kids... (see extras.py)

@@ -14,9 +14,11 @@ def morph(o, n, f):
 front = lambda c: c.y < HP.y - 0.02 and c.z > HP.z - 0.03
 def f_blink(c):
     if not front(c): return Vector()
-    dx = abs(c.x) - EX; dz = c.z - EZ; lat = sm(1.35 - abs(dx) / (0.0175 * HK * EYE_K[0])); zc = EZ - 0.0064 * HK * EYE_K[1] - (0.02 if M else 0.10) * dx * 0.5
+    dx = abs(c.x) - EX; dz = c.z - EZ; lat = 1 - sm((abs(dx) - 0.0135 * HK) / (0.0060 * HK)); zc = EZ - 0.0066 * HK * EYE_K[1] + TILT * dx
     KZ = HK * EYE_K[1]
-    if lat <= 0 or dz < -0.0055 * KZ or dz > 0.026 * KZ: return Vector()
+    if lat <= 0 or dz < -0.012 * KZ or dz > 0.026 * KZ: return Vector()
+    if dz < -0.0045 * KZ:             # the lower lid comes up to meet it
+        w = lat * sm((dz + 0.012 * KZ) / (0.0055 * KZ)); r = eyeb.ray_cast(Vector((c.x, -0.6, c.z + 0.0013 * HK * w)), Vector((0, 1, 0))); return Vector((0, (min(c.y, r[0].y - 0.0014) - c.y) * w if r[0] is not None else 0, 0.0013 * HK * w))
     w = lat * (1 - sm((dz - 0.0125 * KZ) / (0.0125 * KZ))); nz = c.z + (zc - c.z) * w; r = eyeb.ray_cast(Vector((c.x, -0.6, nz)), Vector((0, 1, 0))); y = c.y
     if r[0] is not None and w > 0.05: y = min(c.y, r[0].y - 0.0016)
     return Vector((0, (y - c.y) * min(1, w * 1.6), nz - c.z))
@@ -36,13 +38,34 @@ def f_shout(c):
     if not front(c): return Vector()
     t = sm((MZ + 0.001 - c.z) / (0.010 * HK)) * sm(1.5 - abs(c.x) / (0.045 * HK)) * sm((c.z - (MZ - 0.075 * HK)) / (0.030 * HK)); up = g2(c.x, c.z - (MZ + 0.005 * HK), MW, 0.007 * HK); q = g2(abs(c.x) - MW, c.z - MZ, 0.012 * HK, 0.014 * HK)
     return Vector((-0.004 * HK * q * (1 if c.x > 0 else -1), 0.004 * t, -0.0165 * HK * t + 0.0030 * HK * up))
-# at rest: a friendlier mouth (corners slightly up) and a clear, open look
-bs_, bl_ = (0.18, 0.05) if M else (0.24, 0.12)
+# at rest: calm and sure of themselves
+bs_, bl_ = (0.02, 0.0) if M else (0.10, 0.0)
 for v in body.data.vertices: v.co = v.co + f_smile(v.co) * bs_ - f_blink(v.co) * bl_
-if not M:                             # softer brows: the inner ends a little higher
-    for i, v in enumerate(brows.data.vertices):
-        if i not in lash: v.co = v.co + Vector((0, 0, 0.0011 * HK * (1 - sm((abs(v.co.x) - 0.010 * HK) / (0.026 * HK)))))
 for i in lash: v = brows.data.vertices[i]; v.co = v.co - Vector((0, 0, f_blink(v.co).z * bl_))
+# vertex colour of the skin, read by the game's shader: green = how open a point lies (eye sockets, nostrils, ears, between
+# the fingers: less), blue = 0 where the lips meet and behind them
+ca = body.data.color_attributes['Color']; tl = bvh(body); hid = set(); seam = set()
+for i, v in enumerate(body.data.vertices):
+    c = v.co
+    if c.y < HP.y and abs(c.x) < 0.034 * HK and abs(c.z - MZ) < 0.013 * HK:
+        r = tl.ray_cast(Vector((c.x, -0.6, c.z)), Vector((0, 1, 0)))
+        if r[0] is not None and c.y - r[0].y > 0.0004: hid.add(i)
+for e in body.data.edges:
+    p, q = e.vertices
+    if (p in hid) != (q in hid): seam.add(q if p in hid else p)
+body.data.update(); dirs = []; nr = [v.normal.copy() for v in body.data.vertices]; op = []
+for i in range(26): z = 1 - (i + 0.5) / 26; r = math.sqrt(1 - z * z); a = i * 2.399963; dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
+for v, n in zip(body.data.vertices, nr):
+    q = Vector((0, 0, 1)).rotation_difference(n); hit = tot = 0.0; p = v.co + n * 0.0012
+    for d in dirs:
+        w = d.z + 0.1; tot += w; r = tl.ray_cast(p, q @ d, 0.045)
+        if r[0] is not None: hit += w * (1 - r[3] / 0.045) ** 0.6
+    op.append(1 - hit / tot)
+adj = [[] for _ in op]
+for e in body.data.edges: p, q = e.vertices; adj[p].append(q); adj[q].append(p)
+for _ in range(2): op = [(c * 2 + sum(op[j] for j in adj[i]) / max(1, len(adj[i]))) / 3 for i, c in enumerate(op)]
+for i, c in enumerate(op): k = ca.data[i].color; ca.data[i].color = (k[0], max(0.0, min(1.0, (c - 0.12) / 0.80)), 0.0 if i in hid or i in seam else 1.0, 1)
+print('LIPS', len(hid), len(seam), 'OPEN', round(min(op), 2), round(sum(op) / len(op), 2))
 for n, f in (('blink', f_blink), ('smile', f_smile), ('frown', f_frown), ('effort', f_effort), ('shout', f_shout)): morph(body, n, f)
 k = key(brows, 'blink')               # the lashes go down with the lid
 for i, v in enumerate(brows.data.vertices):

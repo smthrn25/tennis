@@ -67,7 +67,7 @@ export function heroTick(P, sweat, dt, kb = 1) {
 }
 
 const V_HEAD = `attribute vec3 aR; varying vec3 vR, vRn; uniform vec3 uSh, uEl, uHp, uKn, uHem, uLag; uniform float uSpin, uT, uSweat;\n`;
-const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
+const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
 vec2 ruv(float k) { return vec2(vR.x + vR.z * 0.83, vR.y + vR.z * 0.31) * k; }
 float bl(vec2 d, float s) { return exp(-dot(d, d) / (s * s)); }\n`;
 const F_FN = `float RDG(float x) { return pow(0.5 + 0.5 * sin(x), 2.2); }
@@ -76,7 +76,7 @@ vec3 bumpH(vec3 N, float h) { vec3 P = -vViewPosition, dx = dFdx(P), dy = dFdy(P
 vec3 microN(vec3 N, vec2 m, float k) { vec3 t = normalize(cross(N, vec3(0.13, 0.97, 0.2))), b = cross(N, t); return normalize(N + (t * m.x + b * m.y) * k); }\n`;
 const RIM = k => `#include <emissivemap_fragment>
 { float fr = 1.0 - saturate(dot(normal, normalize(vViewPosition))); float up = 0.35 + 0.65 * saturate(normal.y * 0.8 + 0.45);
-  totalEmissiveRadiance += uRimC * (uRimK * ${k} * fr * fr * fr * up) * (0.35 + diffuseColor.rgb); }`;
+  totalEmissiveRadiance += uRimC * (uRimK * ${k} * (1.0 - gLip) * gOpen * gOpen * fr * fr * fr * up) * (0.35 + diffuseColor.rgb); }`;
 // light wraps round the form: through skin mostly the red part gets round, cloth just softens
 const WRAP = (w, k) => `
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) { float nl = dot(normal, directionalLights[i].direction); vec3 w = vec3(${w});
@@ -84,8 +84,9 @@ const WRAP = (w, k) => `
 const LIGHTS = c => `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0${c}\n#endif`;
 
 const SKIN_COL = `
+  gLip = pow(1.0 - vColor.b, 3.0); gOpen = vColor.g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.26, 0.08, 0.07), gLip) * mix(vec3(0.46, 0.27, 0.23), vec3(1.0), gOpen);      // where the lips meet; hollows are darker and warmer
   { float ax = abs(vR.x), fr = smoothstep(0.1, 0.6, vRn.z), n = texture2D(tN, ruv(5.0)).r - 0.5, n2 = texture2D(tN, ruv(17.0)).g - 0.5; float hd = smoothstep(uMth.y - 0.09, uMth.y - 0.05, vR.y);
-    float red = 0.75 * bl(vec2(ax - uEye.x * 1.42, vR.y - uEye.y + 0.036), 0.021) * fr + 0.8 * bl(vec2(vR.x, vR.y - uEye.y + 0.040), 0.013) * fr + 0.7 * smoothstep(uEye.x + 0.036, uEye.x + 0.046, ax) * hd * step(vR.y, uEye.y + 0.03) + 0.35 * bl(vec2(vR.x, vR.y - uMth.y + 0.030), 0.016) * fr;
+    float red = 0.40 * bl(vec2(ax - uEye.x * 1.42, vR.y - uEye.y + 0.036), 0.021) * fr + 0.42 * bl(vec2(vR.x, vR.y - uEye.y + 0.040), 0.013) * fr + 0.7 * smoothstep(uEye.x + 0.036, uEye.x + 0.046, ax) * hd * step(vR.y, uEye.y + 0.03) + 0.35 * bl(vec2(vR.x, vR.y - uMth.y + 0.030), 0.016) * fr;
     vec3 q = vec3(ax, vR.yz); red += 0.55 * smoothstep(0.055, 0.12, distance(q, uHd)) * step(uHd.x - 0.02, ax) * step(vR.y, uSh.y) + 0.45 * bl(vec2(distance(q, uEl + vec3(0.0, 0.0, -0.035)), 0.0), 0.045) + 0.45 * bl(vec2(distance(q, uKn + vec3(0.0, 0.0, 0.05)), 0.0), 0.055) + 0.3 * bl(vec2(distance(q, uSh + vec3(0.0, 0.03, 0.0)), 0.0), 0.08);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.10, 0.80, 0.76), saturate(red + n * 0.5 * (1.0 + hd * 0.2)) * 0.62); diffuseColor.rgb *= 1.0 + n * 0.12 + n2 * 0.055;
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.93, 0.88, 0.92), 0.40 * uMale * bl(vec2((ax - uEye.x) * 0.7, vR.y - uEye.y + 0.015), 0.009) * fr);                       // under the eyes
@@ -94,7 +95,7 @@ const SKIN_COL = `
     gSweat = uSweat * smoothstep(0.30, 0.62, texture2D(tN, ruv(3.1) + 0.3).r + uSweat * 0.35); gFade = 1.0 - smoothstep(0.0012, 0.006, fwidth(vR.x) + fwidth(vR.y) + fwidth(vR.z)); }`;
 const SKIN_ROU = `#include <roughnessmap_fragment>
   { float fr = smoothstep(0.1, 0.6, vRn.z), oil = bl(vec2(vR.x, (vR.y - uEye.y - 0.035) * 0.8), 0.036) * fr + bl(vec2(vR.x * 1.6, (vR.y - uEye.y + 0.02) * 0.6), 0.02) * fr + 0.5 * bl(vec2(abs(vR.x) - uEye.x * 1.5, vR.y - uEye.y + 0.022), 0.014) * fr;
-    roughnessFactor = mix(0.60, 0.44, saturate(oil)) + (texture2D(tN, ruv(23.0)).g - 0.5) * 0.10; roughnessFactor = mix(roughnessFactor, 0.27, gSweat * 0.85); }`;
+    roughnessFactor = mix(0.60, 0.44, saturate(oil)) + (texture2D(tN, ruv(23.0)).g - 0.5) * 0.10; roughnessFactor = mix(mix(roughnessFactor, 0.27, gSweat * 0.85), 1.0, max(gLip, (1.0 - gOpen) * 0.8)); }`;
 const SKIN_NRM = `#include <normal_fragment_maps>
   if (gFade > 0.01) { vec2 m = texture2D(tM, ruv(19.0)).rg * 2.0 - 1.0; normal = microN(normal, m, 0.20 * gFade); float bead = texture2D(tN, ruv(9.0)).a; if (gSweat > 0.02) normal = bumpH(normal, bead * 0.0011 * gFade * smoothstep(0.35, 0.8, gSweat)); }`;
 
@@ -146,23 +147,27 @@ const HAIR_LIT = `
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 L = directionalLights[i].direction, V = normalize(vViewPosition), H = normalize(L + V), N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0); float wr = saturate((dot(N, L) + 0.35) / 1.35);
     vec3 T1 = normalize(gT + N * (0.10 + (gStr - 0.5) * 0.7)), T2 = normalize(gT - N * (0.16 - (gStr - 0.5) * 0.7)); float a = dot(T1, H), b = dot(T2, H), s1 = pow(max(0.0, 1.0 - a * a), 70.0), s2 = pow(max(0.0, 1.0 - b * b), 16.0);
     reflectedLight.directSpecular += directionalLights[i].color * wr * (s1 * 0.014 * vec3(1.0) + s2 * 0.20 * diffuseColor.rgb * (0.4 + gStr * 1.2)); }`;
-const EYE_LIT = `#include <emissivemap_fragment>
-  { float ax = abs(vR.x), up = smoothstep(0.0005, 0.0085, vR.y - uEye.y); diffuseColor.rgb *= mix(1.0, 0.42, up) * mix(1.0, 0.80, smoothstep(0.007, 0.014, abs(ax - uEye.x)));
-    vec2 c = vec2(ax - uEye.x, vR.y - uEye.y); float s = vR.x > 0.0 ? 1.0 : -1.0; float k = smoothstep(0.0021, 0.0011, length(vec2(c.x * s + 0.0024, c.y - 0.0026))) + 0.45 * smoothstep(0.0013, 0.0006, length(vec2(c.x * s - 0.0024, c.y + 0.0024)));
-    totalEmissiveRadiance += (vec3(0.75) + uRimC * 0.35) * k; }`;
+// the eye picture holds brightness, "is iris" and the distance from the pupil; colour, depth and the one highlight come from here
+const EYE_COL = `
+  { vec3 e = texture2D(map, vMapUv).rgb; float br = pow(e.r, 0.4545), ir = smoothstep(0.35, 0.65, e.g), r = pow(e.b, 0.4545); vec2 c = vec2(vR.x - sign(vR.x) * uEye.x, vR.y - uEye.y);
+    vec3 white = vec3(0.80, 0.77, 0.74) * br, col = uIris * (0.30 + 1.25 * br * br) * (0.62 + 0.75 * smoothstep(0.004, -0.005, c.y) * smoothstep(0.38, 0.6, r)) + vec3(0.004); col *= smoothstep(0.36, 0.44, r);
+    white *= mix(vec3(1.0), vec3(0.86, 0.68, 0.64), smoothstep(0.008, 0.0145, abs(c.x))); diffuseColor.rgb = mix(white, col, ir) * mix(1.0, 0.30, smoothstep(0.0000, 0.0075, c.y)); }`;
+const EYE_LIT = `
+  { vec2 c = vec2(vR.x - sign(vR.x) * uEye.x, vR.y - uEye.y); float k = smoothstep(0.00165, 0.00095, length((c + vec2(0.0019, -0.0021)) * vec2(1.0, 0.85))); totalEmissiveRadiance = (vec3(0.62) + uRimC * 0.3) * k; }`;
 
 const BROW_COL = `
-  { float up = smoothstep(uEye.y + 0.012, uEye.y + 0.014, vR.y), ax = abs(vR.x); vec2 d = normalize(mix(vec2(0.35, 0.94), vec2(0.97, 0.25), smoothstep(0.05, 0.55, aB_.y))); vec2 q = vec2(ax, vR.y - uEye.y); float n = texture2D(tN, vec2(dot(q, vec2(d.y, -d.x)) * 11.0, dot(q, d) * 22.0)).b;
-    float cov = 1.28 - 0.95 * pow(abs(aB_.x), 2.4) - 0.45 * smoothstep(0.75, 1.0, aB_.y) - 0.30 * smoothstep(0.14, 0.0, aB_.y), al = mix(smoothstep(0.85, 0.45, aB_.x * 0.5 + 0.5 + 0.35 * smoothstep(0.75, 1.0, aB_.y)), smoothstep(-0.10, 0.12, cov - (1.0 - smoothstep(0.2, 0.8, n))), up);
+  { float up = step(0.5, aB_.z), ax = abs(vR.x); vec2 d = normalize(mix(vec2(0.35, 0.94), vec2(0.97, 0.25), smoothstep(0.05, 0.55, aB_.y))); vec2 q = vec2(ax, vR.y - uEye.y); float n = texture2D(tN, vec2(dot(q, vec2(d.y, -d.x)) * 27.0, dot(q, d) * 14.0)).b;
+    float cov = 1.28 - 0.95 * pow(abs(aB_.x), 2.4) - 0.45 * smoothstep(0.75, 1.0, aB_.y) - 0.30 * smoothstep(0.14, 0.0, aB_.y), al = mix(smoothstep(0.85, 0.45, aB_.x * 0.5 + 0.5 + 0.35 * smoothstep(0.75, 1.0, aB_.y)), smoothstep(-0.05, 0.42, cov - 0.75 * (1.0 - smoothstep(0.25, 0.75, n))), up);
     diffuseColor.a = al; if (al < 0.08) discard; diffuseColor.rgb = mix(vec3(0.030, 0.018, 0.014), diffuseColor.rgb * (0.75 + 0.6 * n) + vec3(0.016, 0.010, 0.007), up); }`;
-// where on the brow each point lies: across (-1 .. 1) and along (0 at the nose .. 1)
+// where on the brow each point lies: across (-1 .. 1) and along (0 at the nose .. 1); and is it a brow (1) or a row of lashes (0)
 export function browAttr(o) {
-  const g = o.geometry, R = g.attributes.aR; if (!R || g.attributes.aB) return; const n = R.count, a = new Float32Array(n * 2), X = i => Math.abs(R.getX(i)), Y = i => R.getY(i); let x0 = 9, x1 = 0, ym = 0; for (let i = 0; i < n; i++) ym += Y(i) / n; const isl = new Int32Array(n).fill(-1), ix = g.index, par = Int32Array.from({ length: n }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const g = o.geometry, R = g.attributes.aR; if (!R || g.attributes.aB) return; const n = R.count, a = new Float32Array(n * 3), X = i => Math.abs(R.getX(i)), Y = i => R.getY(i); let x0 = 9, x1 = 0, ym = 0; for (let i = 0; i < n; i++) ym += Y(i) / n; const isl = new Int32Array(n).fill(-1), ix = g.index, par = Int32Array.from({ length: n }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
   const seen = new Map(); for (let i = 0; i < n; i++) { const k = [R.getX(i), Y(i), R.getZ(i)].map(v => Math.round(v * 1e4)).join(); if (seen.has(k)) par[f(i)] = f(seen.get(k)); else seen.set(k, i); }
   for (let i = 0; i < ix.count; i += 3) { par[f(ix.getX(i))] = f(ix.getX(i + 1)); par[f(ix.getX(i + 1))] = f(ix.getX(i + 2)); } for (let i = 0; i < n; i++) isl[i] = f(i);
   const box = {}; for (let i = 0; i < n; i++) { const b = box[isl[i]] || (box[isl[i]] = [9, 0]); b[0] = Math.min(b[0], X(i)); b[1] = Math.max(b[1], X(i)); }
-  for (let i = 0; i < n; i++) { let lo = 9, hi = -9; for (let j = 0; j < n; j++) if (isl[j] === isl[i] && Math.abs(X(j) - X(i)) < 0.003) { lo = Math.min(lo, Y(j)); hi = Math.max(hi, Y(j)); } const b = box[isl[i]]; a[i * 2] = hi - lo > 1e-4 ? (Y(i) - lo) / (hi - lo) * 2 - 1 : 0; a[i * 2 + 1] = (X(i) - b[0]) / Math.max(1e-4, b[1] - b[0]); }
-  g.setAttribute('aB', new THREE.BufferAttribute(a, 2));
+  const my = {}; for (let i = 0; i < n; i++) { const m = my[isl[i]] || (my[isl[i]] = [0, 0]); m[0] += Y(i); m[1]++; } const ys = Object.values(my).map(m => m[0] / m[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), cut = y1 - y0 > 0.006 ? (y0 + y1) / 2 : -9;
+  for (let i = 0; i < n; i++) { let lo = 9, hi = -9; for (let j = 0; j < n; j++) if (isl[j] === isl[i] && Math.abs(X(j) - X(i)) < 0.003) { lo = Math.min(lo, Y(j)); hi = Math.max(hi, Y(j)); } const b = box[isl[i]]; a[i * 3] = hi - lo > 1e-4 ? (Y(i) - lo) / (hi - lo) * 2 - 1 : 0; a[i * 3 + 1] = (X(i) - b[0]) / Math.max(1e-4, b[1] - b[0]); a[i * 3 + 2] = my[isl[i]][0] / my[isl[i]][1] > cut ? 1 : 0; }
+  g.setAttribute('aB', new THREE.BufferAttribute(a, 3));
 }
 
 function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = null } = {}) {
@@ -172,13 +177,13 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
     let f = sh.fragmentShader, v = sh.vertexShader; const F = (a, b) => { if (!f.includes(a)) console.warn('hero shader: no ' + a); f = f.replace(a, b); }, col = c => F('#include <color_fragment>', (uH ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vColor.r);' : kind === 'hair' || kind === 'brow' ? '' : '#include <color_fragment>') + c);
     if (kind === 'skin') { col(SKIN_COL); F('#include <roughnessmap_fragment>', SKIN_ROU); F('#include <normal_fragment_maps>', SKIN_NRM); F('#include <emissivemap_fragment>', RIM('0.8')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.55, 0.20, 0.12', '0.9'))); }
     else if (kind === 'hair') { col('#include <color_fragment>\n' + HAIR_COL); F('#include <normal_fragment_maps>', HAIR_NRM); F('#include <emissivemap_fragment>', RIM('0.25')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.35', '0.6') + HAIR_LIT)); }
-    else if (kind === 'eyes') { F('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EYE_LIT.replace('#include <emissivemap_fragment>', '')); }
+    else if (kind === 'eyes') { sh.uniforms.uIris = { value: m.userData.iris }; F('#include <color_fragment>', EYE_COL); F('#include <emissivemap_fragment>', EYE_LIT); }
     else if (kind === 'cloth') { col(CLOTH_COL(reg) + '\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.34;');      // looking into a sleeve or under a hem: in its own shade
       F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM('1.0')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
     else if (kind === 'brow') { col('#include <color_fragment>\n' + BROW_COL); }
     else { F('#include <emissivemap_fragment>', RIM('1.0')); }
-    sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec2 aB_;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
-    v = V_HEAD + (kind === 'brow' ? 'attribute vec2 aB; varying vec2 aB_;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : ''));
+    sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec3 aB_;\n' : '') + (kind === 'eyes' ? 'uniform vec3 uIris;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
+    v = V_HEAD + (kind === 'brow' ? 'attribute vec3 aB; varying vec3 aB_;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : ''));
     if (kind === 'cloth' && reg !== 'other') v = v.replace('#include <skinning_vertex>', CLOTH_VTX(reg)); if (shell) v = v.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * uShell.x;');
     // cloth counts as a few cm nearer than it is, so a lifted thigh cannot show through it
     // cloth is drawn a little nearer than it is, so that no skin shows through; the waist of a skirt is not, it lies under the shirt
@@ -196,6 +201,9 @@ export function hairShells(o, pal, fx) {
 const css = c => '#' + new THREE.Color(c).getHexString();
 const lumOf = c => { const k = new THREE.Color(c); const o = {}; k.getRGB(o, THREE.SRGBColorSpace); return 0.299 * o.r + 0.587 * o.g + 0.114 * o.b; };
 const mixc = (a, b, k) => css(new THREE.Color(a).lerp(new THREE.Color(b), k));
+// the colour of the eyes goes with hair and skin, and differs from player to player
+const IRIS = { dark: ['#5a3418', '#432410', '#6b4420', '#3a2a20'], mid: ['#6b4420', '#59602f', '#7a5626', '#54351c', '#6a5a30'], fair: ['#3f6485', '#4a6f60', '#64757f', '#59602f', '#345a80'] };
+export function irisOf(pal) { if (pal.iris) return pal.iris; const l = lumOf(pal.skin), h = lumOf(pal.hair), L = IRIS[l < 0.62 ? 'dark' : h > 0.32 || l > 0.82 ? 'fair' : 'mid']; let k = 0; for (const c of String(pal.hair) + pal.skin + (pal.hs || '') + (pal.shirt || '')) k = (k * 31 + c.charCodeAt(0)) >>> 0; return L[k % L.length]; }
 export function trimOf(pal) { return pal.trim || (lumOf(pal.shirt) > 0.8 ? (lumOf(pal.shorts) < 0.7 ? pal.shorts : pal.sole) : '#f7f5ef'); }
 
 export function printIcon(pat) { const t = kitTex({ shirt: '#2f6fd8', shorts: '#ffffff', trim: '#ffd23a', sole: '#fff', pat }), c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').drawImage(t.image, 130, 170, 252, 252, 0, 0, 96, 96); t.dispose(); return c.toDataURL('image/png'); }
@@ -276,7 +284,7 @@ export function heroMat(src, part, pal, fx, shell) {
   else if (n === 'band') S(pal.acc, 0.95);
   else if (n.startsWith('hair') || n === 'beard') { { const c = new THREE.Color(pal.hair); m.color.copy(c.multiplyScalar(lumOf(pal.hair) > 0.45 ? 1.0 : 1.35)); } m.roughness = 0.82; m.metalness = 0; m.vertexColors = true; m.side = shell ? THREE.FrontSide : THREE.DoubleSide; if (shell) { m.alphaToCoverage = true; m.transparent = false; } painted(m, 'hair', fx, { shell }); }
   else if (n === 'brows') { S(new THREE.Color(pal.hair).multiplyScalar(0.8), 0.9, 'brow'); m.alphaToCoverage = true; }
-  else if (n === 'eyes') { m.color.setScalar(1.1); m.roughness = 0.10; m.metalness = 0; m.emissive = new THREE.Color('#141210'); m.emissiveMap = m.map; painted(m, 'eyes', fx); }
+  else if (n === 'eyes') { m.color.setScalar(1); m.roughness = 0.12; m.metalness = 0; m.userData.iris = new THREE.Color(irisOf(pal)); painted(m, 'eyes', fx); }
   else if (n === 'mouth') { m.color.set('#3a0d10'); m.roughness = 0.7; } else if (n === 'teeth') { m.color.set('#f2eee4'); m.roughness = 0.3; }
   return m;
 }
