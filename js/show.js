@@ -47,6 +47,20 @@ export function createShow(G) {
     if (o.champ) { trophy(); const [mc, me] = METAL[o.metal] || METAL.gold; cup.metal.color.set(mc); cup.metal.emissive.set(me); cup.position.set(p.x - 0.8 * f, 0, p.z + f * 0.35); cup.visible = true; }
     if (o.champ || o.happy) G.party(p.x, p.z, p.s, o);
   }
+  // The end screen: the winner (in doubles both) stays in the picture, in the part the numbers leave free, and cheers now and then.
+  // Not a show (kind 'after'): no bars, nothing to skip, no end of its own - it goes when the next match starts or the court is left.
+  function after(o) {      // o: w (winner), happy, asp: how wide the picture is
+    stop(true); const S = G.S(), p = S.players[o.w], f = -p.s, mate = S.mates && S.mates[o.w], gap = mate ? 0.46 : 0, two = mate ? [p, mate] : [p], d = mate ? 4.4 : 3.05; let n = 1, m = 0, wait = 0.6, fall = 0;
+    p.sw = null; p.chg = null; p.mvx = p.mvy = 0; if ('vx' in p) p.vx = p.vz = 0; if (mate) mate.emo = null;
+    const put = () => { p.x = gap * f; p.z = p.s * 4.6; if (mate) { mate.x = -gap * f; mate.z = p.s * 4.75; } for (const q of [...S.players, ...(S.mates || [])]) if (!two.includes(q)) q.x = q.s * 44; S.ball.act = false; };
+    put(); if (G.hold) G.hold(p);
+    on = { kind: 'after', t: 0, n: -1, tick: dt => {
+      put(); if (o.happy && (fall -= dt) < 0) { fall = 1.5; if (G.flakes) G.flakes(p.z); }
+      if (mate && mate.emo && (mate.emo.t += dt) > 1.6) mate.emo = null;
+      if (!p.emo && !(mate && mate.emo) && (wait -= dt) < 0) { wait = 3.5 + Math.random() * 4; (mate && m++ % 2 ? mate : p).emo = { k: 'tnt', t: 0, hit: false, v: G.moves[n++ % G.moves.length] }; }
+    }, shots: [{ T: 1e9, who: o.w, go() {}, cam: w => {
+      const y = (mate ? 0.12 : 0.34) + 0.17 * Math.sin(on.t * 0.32), fx = Math.sin(y) * f, fz = f * Math.cos(y), sh = d * 0.268 * o.asp() * (mate ? 0.58 : 0.63), h = mate ? 1.08 : 1.19; w.pos.set(fx * d, h + 0.05, p.z + fz * d); w.tgt.set(-fz * sh, h, p.z + fx * sh); w.fov = 30; } }] };
+  }
   const METAL = { gold: ['#f2c14a', '#7a4a00'], silver: ['#dfe6ee', '#3a4450'], bronze: ['#c9793a', '#4a1e00'] };
   function trophy() {
     if (cup) return; cup = new THREE.Group(); const L = (pts, m) => { const q = new THREE.Mesh(new THREE.LatheGeometry(pts.map(a => new THREE.Vector2(...a)), 36), m); q.castShadow = true; cup.add(q); return q; };
@@ -58,7 +72,7 @@ export function createShow(G) {
   }
   return {
     get on() { return on; }, get star() { return on && on.n >= 0 ? on.shots[on.n].who : null; },      // (star: whom the camera is on)
-    get cupAt() { return on && cup && cup.visible ? cup.position : null; }, intro, outro, stop,
+    get cupAt() { return on && cup && cup.visible ? cup.position : null; }, intro, outro, after, stop,
     tick(dt) {
       if (!on) return; if (!G.S()) { stop(true); return; } on.t += dt; if (on.tick) on.tick(dt);
       let t = on.t, i = 0; while (i < on.shots.length && t >= on.shots[i].T) t -= on.shots[i++].T;
