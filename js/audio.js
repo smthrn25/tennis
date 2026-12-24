@@ -1,4 +1,4 @@
-import { Stands } from './crowd.js?v=107';
+import { Stands } from './crowd.js?v=108';
 // Recorded sound: crowd recordings and music loops (all CC0, credits in README). (The crowd of the human edition is in js/crowd.js.) Everything here is optional:
 // until a file has loaded (or if it cannot), the caller falls back to the synthesised sounds.
 const FILES = { cheer: 'cheer', roar: 'roar', clap: 'clap', claps: 'clap_s', gasp: 'gasp', murmur: 'murmur' };
@@ -29,7 +29,7 @@ export class Sound {
   // one crowd reaction; false when the recording is not there yet
   one(k, vol, rate = 1, at = 0, delay = 0) {
     const b = this.buf[k]; if (!b) return false; const t = this.ac.currentTime; if (t - (this.last[k] ?? -9) < 0.3) return true; this.last[k] = t;
-    const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(this.crowd); s.start(t + delay, at); const q = { s, g }; this.live.add(q); s.onended = () => this.live.delete(q); return true;
+    const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(this.crowd); s.start(t + delay, at); const q = { s, g }; this.live.add(q); s.onended = () => { this.live.delete(q); g.disconnect(); }; return true;
   }
   // leaving the court: the stands are left behind, they do not clap on in the menu
   hush() { if (!this.ac) return; if (this.stands) this.stands.hush(); const t = this.ac.currentTime; for (const { s, g } of this.live) { g.gain.setTargetAtTime(0, t, 0.09); try { s.stop(t + 0.7); } catch (e) {} } this.live.clear(); }
@@ -50,6 +50,6 @@ export class Sound {
     if (!on) return; if (!this.buf[on]) { if (t - (this.no ?? -9) > 5) this.load(on); return; }
     for (const k in this.M) if (k !== 'show' && k !== on && on !== 'show' && this.buf[k]) { delete this.buf[k]; delete this.got[k]; }      // (one kind at a time in memory)
     const s = this.ac.createBufferSource(), g = this.ac.createGain(), sh = on === 'show'; s.buffer = this.buf[on]; s.loop = true; s.loopStart = 0.1; s.loopEnd = this.M[on][1]; g.gain.setValueAtTime(sh ? V : 0.0001, t); if (!sh) g.gain.setTargetAtTime(V, t, 0.5);
-    s.connect(g); g.connect(this.mus); s.start(t, 0.1); this.cur = { k: on, s, g };
+    s.connect(g); g.connect(this.mus); s.onended = () => g.disconnect(); s.start(t, 0.1); this.cur = { k: on, s, g };
   }
 }

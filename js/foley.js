@@ -5,15 +5,20 @@ const R = Math.random, CURVE = (() => { const c = new Float32Array(513); for (le
 const BELL = [1, 2.01, 3.02, 5.43], STEEL = [1, 1.504, 2.247, 3.779, 5.43];
 
 export class Foley {
-  constructor() { this.ac = null; this.nx = null; this.dr = null; }
+  constructor() { this.ac = null; this.nx = null; this.dr = null; this.old = []; this.k = 0; }
+  // A sound that is over is taken out of the graph by hand. Left to the browser the finished ones pile up, some twenty a second, and WebKit
+  // walks through all of them for every 2.7 ms of sound (its bug 222098: after two thousand or so it starts to crackle). t: when the nodes n
+  // are done; to: the place (out()) they play into, which is needed until the last one is.
+  over(t, to, ...n) { if (to && to._all && to._all.t < t) to._all.t = t; this.old.push({ t, n }); if (++this.k % 10 === 0) this.tidy(); }
+  tidy() { const t = this.ac.currentTime - 0.15; this.old = this.old.filter(q => { if (q.t > t) return true; for (const x of q.n) x.disconnect(); return false; }); }
   start(ac, nb, dest = ac.destination) {
     this.ac = ac; this.nb = nb; const bus = this.bus = ac.createGain(), cp = ac.createDynamicsCompressor(), out = ac.createGain();
     // a big moment is loud, but it never clips
     cp.threshold.value = -8; cp.knee.value = 6; cp.ratio.value = 4; cp.attack.value = 0.002; cp.release.value = 0.13; out.gain.value = 0.8; bus.connect(cp); cp.connect(out); out.connect(dest);
     // the echo of a stadium: first the stands, one after the other, then a tail that gets darker
-    const sr = ac.sampleRate, n = Math.floor(sr * 1.4), ir = ac.createBuffer(2, n, sr);
+    const sr = ac.sampleRate, n = Math.floor(sr * 1.05), ir = ac.createBuffer(2, n, sr);
     for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / sr; y += (0.75 * Math.exp(-3.2 * t) + 0.03) * (R() * 2 - 1 - y); d[i] = t < 0.028 ? 0 : y * Math.exp(-4.6 * t) * Math.min(1, (t - 0.028) / 0.05); }
+      const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / sr; y += (0.75 * Math.exp(-3.2 * t) + 0.03) * (R() * 2 - 1 - y); d[i] = t < 0.028 ? 0 : y * Math.exp(-4.6 * t) * Math.min(1, (t - 0.028) / 0.05, (1.05 - t) / 0.2); }
       for (const [t, g] of [[0.043, 0.5], [0.067, 0.38], [0.094, 0.34], [0.131, 0.25], [0.178, 0.2]]) { const i = Math.floor(sr * (t + c * 0.006)); for (let j = 0; j < 60; j++) d[i + j] += g * (R() * 2 - 1) * (1 - j / 60); }
     }
     const cv = ac.createConvolver(), wet = ac.createGain(), hall = this.hall = ac.createGain(); cv.buffer = ir; wet.gain.value = 0.5; hall.connect(cv); cv.connect(wet); wet.connect(bus);
@@ -21,27 +26,27 @@ export class Foley {
   // where the next sound comes from: pan -1 .. 1, far 0 .. 1, how much of the room is heard 0 .. 1
   at(pan, far = 0, echo = 0.2) { this.nx = [pan, far, echo]; return this; }
   out(echo = 0.1) {
-    const [pan, far, e] = this.nx || [0, 0, echo], ac = this.ac, g = ac.createGain(); this.nx = null; let o = g;
-    if (far > 0.02) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 17000 * Math.pow(0.24, far); g.gain.value = 1 - 0.4 * far; o.connect(f); o = f; }
-    if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; o.connect(p); o = p; }
-    o.connect(this.bus); if (e > 0) { const s = ac.createGain(); s.gain.value = e * (1 + 0.8 * far); o.connect(s); s.connect(this.hall); } return g;
+    const [pan, far, e] = this.nx || [0, 0, echo], ac = this.ac, g = ac.createGain(), all = g._all = { t: ac.currentTime + 0.5, n: [g] }; this.old.push(all); this.nx = null; let o = g;
+    if (far > 0.02) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 17000 * Math.pow(0.24, far); g.gain.value = 1 - 0.4 * far; o.connect(f); all.n.push(o = f); }
+    if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; o.connect(p); all.n.push(o = p); }
+    o.connect(this.bus); if (e > 0) { const s = ac.createGain(); s.gain.value = e * (1 + 0.8 * far); o.connect(s); s.connect(this.hall); all.n.push(s); } return g;
   }
-  sweep(a, b, T, echo = 0.2) { const ac = this.ac, to = this.out(echo); if (!ac.createStereoPanner) return to; const p = ac.createStereoPanner(), t = ac.currentTime; p.pan.setValueAtTime(a, t); p.pan.linearRampToValueAtTime(b, t + T); p.connect(to); return p; }
+  sweep(a, b, T, echo = 0.2) { const ac = this.ac, to = this.out(echo); if (!ac.createStereoPanner) return to; const p = ac.createStereoPanner(), t = ac.currentTime; p.pan.setValueAtTime(a, t); p.pan.linearRampToValueAtTime(b, t + T); p.connect(to); p._all = to._all; p._all.n.push(p); return p; }
   env(g, t, a, dur, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
   // noise through a filter that moves from f0 to f1
   ns(to, f0, f1, q, dur, v, { type = 'bandpass', t = 0, a = 0.002 } = {}) {
     const ac = this.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), T = ac.currentTime + t; s.buffer = this.nb; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, T); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, T + dur);
-    this.env(g, T, a, dur, v); s.connect(f); f.connect(g); g.connect(to); s.start(T, R() * 1.5); s.stop(T + dur + 0.03);
+    this.env(g, T, a, dur, v); s.connect(f); f.connect(g); g.connect(to); s.start(T, R() * 1.5); s.stop(T + dur + 0.03); this.over(T + dur + 0.03, to, s, f, g);
   }
   os(to, type, f0, f1, dur, v, { t = 0, a = 0.002, gl = dur } = {}) {
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), T = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f0, T); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, T + gl);
-    this.env(g, T, a, dur, v); o.connect(g); g.connect(to); o.start(T); o.stop(T + dur + 0.03);
+    this.env(g, T, a, dur, v); o.connect(g); g.connect(to); o.start(T); o.stop(T + dur + 0.03); this.over(T + dur + 0.03, to, o, g);
   }
   metal(to, f, dur, v, { t = 0, p = STEEL } = {}) { p.forEach((k, i) => this.os(to, 'sine', f * k * (1 + (R() - 0.5) * 0.006), f * k, dur / (1 + i * 0.5), v / (1 + i * 0.45), { t, a: 0.0015 })); }
   // the deep one: falls from f0 to f1 at once, then dies away. v: the note itself, ov: how much of its overtones
   sub(to, f0, f1, dur, v, { t = 0, gl = 0.07, ov = 0.6 } = {}) {
     const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), k = ac.createGain(), s = ac.createWaveShaper(), h = ac.createBiquadFilter(), w = ac.createGain(), T = ac.currentTime + t; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + gl); o.frequency.exponentialRampToValueAtTime(f1 * 0.62, T + dur);
-    this.env(g, T, 0.002, dur, 1); o.connect(g); k.gain.value = v * 0.8; g.connect(k); k.connect(to); s.curve = CURVE; h.type = 'highpass'; h.frequency.value = 230; w.gain.value = v * ov; g.connect(s); s.connect(h); h.connect(w); w.connect(to); o.start(T); o.stop(T + dur + 0.03);
+    this.env(g, T, 0.002, dur, 1); o.connect(g); k.gain.value = v * 0.8; g.connect(k); k.connect(to); s.curve = CURVE; h.type = 'highpass'; h.frequency.value = 230; w.gain.value = v * ov; g.connect(s); s.connect(h); h.connect(w); w.connect(to); o.start(T); o.stop(T + dur + 0.03); this.over(T + dur + 0.03, to, o, g, k, s, h, w);
   }
   /* ---- menus: the ball and the strings. Never a noise longer than a tick: the small loudspeaker of a phone turns that into a buzz ---- */
   // a ball that is set down: the touch of the felt, then its note, which falls a little, and the wood under it
@@ -78,6 +83,6 @@ export class Foley {
   drone(v) {
     const ac = this.ac; if (!ac) return; const t = ac.currentTime;
     if (v > 0 && !this.dr) { const g = ac.createGain(), f = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(), os = [110, 110.7, 164.8, 55].map((q, i) => { const o = ac.createOscillator(); o.type = i === 3 ? 'square' : 'sawtooth'; o.frequency.value = q; o.connect(f); o.start(); return o; }); f.type = 'lowpass'; f.frequency.value = 330; f.Q.value = 2; l.frequency.value = 0.42; lg.gain.value = 130; l.connect(lg); lg.connect(f.frequency); l.start(); g.gain.value = 0; f.connect(g); g.connect(this.bus); this.dr = { g, os: os.concat(l) }; }
-    if (!this.dr) return; if (v > 0) this.dr.g.gain.setTargetAtTime(0.034 * v, t, 0.7); else { const d = this.dr; this.dr = null; d.g.gain.setTargetAtTime(0, t, 0.25); d.os.forEach(o => o.stop(t + 1.6)); }
+    if (!this.dr) return; if (v > 0) this.dr.g.gain.setTargetAtTime(0.034 * v, t, 0.7); else { const d = this.dr; this.dr = null; d.g.gain.setTargetAtTime(0, t, 0.25); d.os.forEach(o => o.stop(t + 1.6)); this.over(t + 1.6, null, d.g, ...d.os); }
   }
 }

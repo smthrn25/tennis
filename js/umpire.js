@@ -21,7 +21,7 @@ export class Umpire {
     this.load().then(p => p && this.clip(p, k)).then(b => {
       if (!b || my !== this.n || document.hidden || this.ac.currentTime - asked > 2.5) return; const t = this.ac.currentTime, left = this.end - t; let at = t + 0.02;
       if (left > 0) { if (left < 0.9) at = this.end + 0.12; else this.stop(0.06); }
-      const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.connect(g); g.connect(this.bus); s.start(at); this.cur = { s, g }; this.end = at + Math.max(0.2, b.duration - 0.28); if (this.duck) this.duck(0.5, at - t + b.duration - 0.25, 0.1, 0.45);      // (the stands get softer, not cut off)
+      const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.connect(g); g.connect(this.bus); s.onended = () => g.disconnect(); s.start(at); this.cur = { s, g }; this.end = at + Math.max(0.2, b.duration - 0.28); if (this.duck) this.duck(0.5, at - t + b.duration - 0.25, 0.1, 0.45);      // (the stands get softer, not cut off)
     });
   }
   stop(d) { const c = this.cur, t = this.ac.currentTime; this.cur = null; this.end = 0; if (c) { c.g.gain.setTargetAtTime(0, t, d / 3); try { c.s.stop(t + d * 2); } catch (e) {} } }
