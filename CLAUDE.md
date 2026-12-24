@@ -13,6 +13,7 @@
 - 改版號用 `tools/bump.sh <n>`（一次改完 `sw.js`、`VERSION_TAG` 和所有 `js/*.js?v=`）；新增檔案要加進 `sw.js` 的 `CORE`。
 - 觀眾：人物版走 `js/fans.js`＋`js/crowd.js`（比賽事件呼叫 `aud.point()`、`aud.hawk()`、`aud.taunt()`…）；舊的觀眾錄音和 `people.glb` 裡的 `crowd_*` 只有貓咪版（或 `crowd.bin` 載入失敗時）用。
 - iPhone 離開 App 的「滋」：`sfx.kind()` 設定 `navigator.audioSession.type`（設定裡的「手機靜音時」），`sfx.sleep()`／`dip()`／`bye()` 先把總音量收掉再停；新的聲音一定要接在 `mas` 後面。
+- 單次音效自己建節點時，要用 `FO.over(結束時間, 目的地, ...節點)` 登記（或在 `onended` 裡 `disconnect()`）；沒拆掉的節點會累積，聲音會越玩越卡（v108 修過）。
 - 測試：用 Playwright 開 `index.html`；`window.__tennis` 有測試用的介面（`S`、`L`、`localPress`、`dbg.computeShot` 等）。
 - README.md 有每一版的修改紀錄。
 

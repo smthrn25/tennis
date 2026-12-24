@@ -3,7 +3,7 @@
 // the stands that is for the winner is up first and the other half holds its head; those who only came for the tennis clap for both.
 // Nobody starts or stops at the same moment: applause spreads and dies away along an S-curve (Mann et al., J. R. Soc. Interface, 2013).
 // All the sounds are recordings of real audiences, cut up by tools/crowd_audio.py.
-import { fansU, pack } from './fans.js?v=107';
+import { fansU, pack } from './fans.js?v=108';
 
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), STRIDE = 24;
 // [file, where it starts, how long it is]
@@ -138,11 +138,11 @@ export function createCrowd(snd) {
   // every frame. st: phase of the match (null: none), ball, live, rally, key (a decisive point), local, who (where the winner / the server is), rest
   function tick(dt, st) {
     now = U.uNow.value += dt; local = st.local || 0; const p = st.phase;
-    if (p !== ph) { if (p === 'serveReady' && !party && ph != null) { settle(1.1); snd.quiet(0.35); } ph = p; phT = now; if (p === 'inPlay') rise = 0; } if (party && now > party) party = 0;
+    if (p !== ph) { if (p === 'serveReady' && !party && ph != null) { settle(1.1); snd.quiet(0.7); } ph = p; phT = now; if (p === 'inPlay') rise = 0; } if (party && now > party) party = 0;
     const live = p === 'inPlay' && st.live, t = now - phT; tens += ((p === 'inPlay' ? cl((st.rally - 4) * 0.055, 0, 0.5) + (st.key ? 0.28 : 0.04) : p === 'serveReady' ? (st.key ? 0.34 : 0.07) : 0.03) - tens) * Math.min(1, dt * 1.5);
     // a rally that goes on and on: the voices go up
     if (live && st.rally >= 9 && st.rally - rise >= 4) { rise = st.rally; snd.say('rise', cl(0.16 + 0.028 * st.rally, 0, 0.62), rr(-0.4, 0.4), 0.05, { fade: 0.4 }); }
-    snd.level(p == null ? 0 : p === 'inPlay' ? (st.key ? 0.02 : 0.045 + cl((st.rally - 4) * 0.022, 0, 0.26)) : p === 'serveReady' ? (st.key ? 0.03 : 0.10) * (t < 0.2 ? 1.5 : 1) : p === 'hawk' ? 0.34 : p === 'fault' ? 0.17 : 0.5, p === 'serveReady' ? 0.55 : p === 'inPlay' ? 0.3 : 0.9);
+    snd.level(p == null ? 0 : p === 'inPlay' ? (st.key ? 0.045 : 0.085 + cl((st.rally - 4) * 0.02, 0, 0.23)) : p === 'serveReady' ? (st.key ? 0.06 : 0.14) : p === 'hawk' ? 0.32 : p === 'fault' ? 0.2 : 0.42, p === 'serveReady' ? 0.9 : p === 'inPlay' ? 0.7 : 0.8);      // (a stadium gets quiet, it is never cut off)
     // all hands together
     if (uni) { const a = now - uni.t, H = uni.H; let j = 0; while (j < H.length - 1 && a >= H[j]) j++; const t0 = j ? H[j - 1] : H[0] - 0.4, t1 = H[j]; U.uUni.value = cl((a - t0) / (t1 - t0), 0, 0.999); if (a >= H[H.length - 1]) { const f = uni.then; uni = null; if (f) f(); } }
     if (!F) return;
