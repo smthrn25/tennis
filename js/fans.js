@@ -2,7 +2,7 @@
 // One picture holds every pose of every movement (tools/crowd: real people sitting and getting up, the arms solved on top);
 // the graphics chip looks the pose up for each person, so nobody costs anything here except when they change their mind.
 import * as THREE from 'three';
-import { inStand } from './stage.js?v=106';
+import { inStand } from './stage.js?v=107';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, STRIDE = 24;
 export const KIND = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4'];

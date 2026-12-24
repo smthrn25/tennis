@@ -1,4 +1,4 @@
-import { Stands } from './crowd.js?v=106';
+import { Stands } from './crowd.js?v=107';
 // Recorded sound: crowd recordings and music loops (all CC0, credits in README). (The crowd of the human edition is in js/crowd.js.) Everything here is optional:
 // until a file has loaded (or if it cannot), the caller falls back to the synthesised sounds.
 const FILES = { cheer: 'cheer', roar: 'roar', clap: 'clap', claps: 'clap_s', gasp: 'gasp', murmur: 'murmur' };
@@ -23,7 +23,7 @@ export class Sound {
   // which piece that is: the menus play the kind that was chosen
   kind(k) { return this.s.music === '0' || !k ? null : k !== 'menu' || this.cat ? k : this.M[this.s.music] ? this.s.music : 'funk'; }
   // everything behind it steps back for a moment, so that a big blow has the room to itself
-  duck(to = 0.25, hold = 0.25) { if (!this.ac) return; const t = this.ac.currentTime; for (const n of [this.crowd, this.mus]) { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(to, t, 0.012); n.gain.setTargetAtTime(1, t + hold, 0.28); } }
+  duck(to = 0.25, hold = 0.25, down = 0.012, up = 0.28) { if (!this.ac) return; const t = this.ac.currentTime; for (const n of [this.crowd, this.mus]) { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(to, t, down); n.gain.setTargetAtTime(1, t + hold, up); } }
   bed() { const g = this.amb = this.ac.createGain(), s = this.ac.createBufferSource(); g.gain.value = 0; s.buffer = this.buf.murmur; s.loop = true; s.loopStart = 0.05; s.loopEnd = Math.max(1, s.buffer.duration - 0.08); s.connect(g); g.connect(this.crowd); s.start(0, Math.random() * 10); }
   ambient(v) { if (this.stands) return true; if (!this.amb) return false; this.amb.gain.setTargetAtTime(this.s.sfx === '1' ? v : 0, this.ac.currentTime, 0.45); return true; }
   // one crowd reaction; false when the recording is not there yet
