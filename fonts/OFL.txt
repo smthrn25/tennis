@@ -1,12 +1,14 @@
 duel.woff2 (letters and figures) is made from Big Shoulders:
 Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
 
-duel-tc.woff2 (Chinese) and the letters of the title inside index.html are made from WDXL Lubrifont TC:
-Copyright 2025 The WDXL Lubrifont Project Authors (https://github.com/NightFurySL2001/WD-XL-font)
-Copyright 2018-2020 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)
+sans-200.woff2, sans-500.woff2 (Chinese) and the letters of the title inside index.html are made from Noto Sans TC:
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
-All are modified versions: one weight only, only the characters used in this game, and renamed to "Duel" and "Duel Han"
-(see tools/fonts.py). They stay under the same licence:
+jost-300.woff2, jost-500.woff2 (letters and figures) are made from Jost:
+Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+
+All are modified versions: one weight each, only the characters used in this game, and renamed (see tools/fonts.py).
+They stay under the same licence:
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

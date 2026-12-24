@@ -75,6 +75,24 @@ export class Foley {
   rise(T = 0.45) { const o = this.out(0.35); this.ns(o, 320, 5600, 1.3, T, 0.42, { a: T * 0.94 }); for (const d of [1, 1.013]) this.os(o, 'sawtooth', 98 * d, 392 * d, T, 0.075, { a: T * 0.9 }); this.metal(o, 1480, 0.6, 0.07, { t: T * 0.98 }); this.ns(o, 7200, 9800, 0.7, 0.3, 0.1, { t: T * 0.96, a: 0.02 }); }
   boom(k = 1) { const o = this.out(0.8); this.ns(o, 1600, 1600, 0.7, 0.024, 1.1 * k, { type: 'highpass', a: 0.001 }); this.sub(o, 230, 66, 0.8, 0.6 * k, { gl: 0.08, ov: 0.7 }); this.ns(o, 1500, 230, 0.7, 0.34, 1.0 * k); this.metal(o, 392, 0.6, 0.06 * k); this.ns(o, 4200, 7000, 0.6, 0.8, 0.07 * k, { t: 0.02, a: 0.02 }); }
   // clean contact: a trace of glass on top of the pop
+  // what comes with the blow: the voice of its element (0 fire, 1 earth, 2 wind, 3 water)
+  force(el, k = 1) {
+    const D = 0.05;
+    if (el === 0) {      // gas that catches light, then the fire behind the ball
+      const o = this.out(0.6); this.ns(o, 240, 1500, 0.6, 0.30, 0.85 * k, { t: D, a: 0.09, type: 'lowpass' }); this.ns(o, 1300, 260, 0.5, 1.25, 0.62 * k, { t: D + 0.10, a: 0.13, type: 'lowpass' }); this.ns(o, 3400, 1500, 0.5, 0.9, 0.10 * k, { t: D + 0.12, a: 0.12 });
+      for (let i = 0; i < 13; i++) { const t = D + 0.22 + 1.0 * Math.pow(R(), 1.3); this.ns(o, 2400 + R() * 2600, 1700, 2.2, 0.012 + R() * 0.018, (0.26 - 0.14 * (t - D)) * k * (0.5 + R()), { t, a: 0.001 }); }
+    } else if (el === 1) {      // the ground breaks: cracks running away, stones, and the rumble underneath
+      const o = this.out(0.5); this.sub(o, 118, 47, 1.25, 0.30 * k, { t: D, gl: 0.12, ov: 1.0 }); this.ns(o, 210, 120, 0.8, 1.2, 0.55 * k, { t: D, a: 0.05 });
+      [0, 0.055, 0.13, 0.19, 0.31].forEach((t, i) => { this.ns(o, 1500 - i * 170, 520 - i * 50, 1.1, 0.075, (0.62 - i * 0.09) * k, { t: D + t + R() * 0.012, a: 0.001 }); this.os(o, 'triangle', 330 - i * 30, 150 - i * 10, 0.06, (0.22 - i * 0.03) * k, { t: D + t, gl: 0.03 }); });
+      for (let i = 0; i < 12; i++) { const t = D + 0.28 + 0.75 * R(); this.ns(o, 900 + R() * 1500, 700, 2.5, 0.018 + R() * 0.02, 0.17 * k * (1.3 - t) * (0.4 + R()), { t, a: 0.001 }); }
+    } else if (el === 2) {      // a gust that goes past, with a whistle in it
+      const o = this.sweep(-0.75, 0.75, 1.05, 0.55); this.ns(o, 420, 2300, 1.1, 0.42, 0.75 * k, { t: D, a: 0.30 }); this.ns(o, 2300, 380, 0.9, 0.80, 0.70 * k, { t: D + 0.34, a: 0.05 }); this.ns(o, 900, 2050, 14, 0.5, 0.85 * k, { t: D + 0.05, a: 0.33 }); this.ns(o, 2050, 760, 12, 0.6, 0.65 * k, { t: D + 0.44, a: 0.04 });
+      this.ns(o, 5200, 8200, 0.6, 0.8, 0.07 * k, { t: D + 0.08, a: 0.3 });
+    } else if (el === 3) {      // a wave that breaks, and the drops after it
+      const o = this.out(0.65); this.ns(o, 300, 900, 0.6, 0.34, 0.75 * k, { t: D, a: 0.16, type: 'lowpass' }); this.ns(o, 2600, 900, 0.5, 0.75, 0.42 * k, { t: D + 0.17, a: 0.02 }); this.ns(o, 5600, 3000, 0.5, 1.0, 0.13 * k, { t: D + 0.18, a: 0.03, type: 'highpass' });
+      for (let i = 0; i < 11; i++) { const t = D + 0.26 + 0.85 * Math.pow(R(), 1.2), f = 420 + R() * 900; this.os(o, 'sine', f, f * (1.5 + R() * 0.6), 0.05 + R() * 0.05, 0.13 * k * (1.3 - t), { t, a: 0.004 }); }
+    }
+  }
   glass(n = 0) { const p = Math.pow(2, Math.min(n, 9) / 12), o = this.out(0.3); this.metal(o, 1976 * p, 0.3, 0.035, { p: BELL }); this.ns(o, 8200, 9800, 0.7, 0.12, 0.05, { a: 0.004 }); }
   win(big) { const o = this.out(0.9); this.boom(0.8); this.metal(o, 196, 1.6, 0.09); this.metal(o, 294, 1.4, 0.07, { t: 0.02 }); [0, 0.09, 0.18, 0.3].forEach((t, i) => this.metal(o, [587, 740, 880, 1175][i], big ? 1.1 : 0.6, 0.06, { t: 0.12 + t, p: BELL })); }
   lose() { const o = this.out(0.7); this.sub(o, 130, 52, 0.7, 0.32); this.ns(o, 900, 200, 0.7, 0.4, 0.35); [0, 0.14].forEach((t, i) => this.metal(o, [294, 233][i], 0.9, 0.06, { t: 0.05 + t, p: BELL })); }

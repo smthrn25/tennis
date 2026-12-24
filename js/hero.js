@@ -9,7 +9,7 @@ export const HERO_OPTS = {
   wrist: { band: '護腕', sleeve: '護臂', none: '無' }
 };
 // shared by every character: the rim light follows the venue (set by the game)
-export const heroLight = { rim: { value: new THREE.Color('#9fc4ff') }, rimK: { value: 0.5 } };
+export const heroLight = { rim: { value: new THREE.Color('#9fc4ff') }, rimK: { value: 0.5 }, dim: { value: 1 } };      // (dim: how much of the light is left on them, js/elem.js)
 
 /* ---- close-up detail. Everything is worked out from where a point sits on the character at rest (aR, in metres), so it
    needs no extra textures per outfit: skin gets blood, pores and sweat; cloth gets a weave, folds that come and go with the
@@ -68,7 +68,7 @@ export function heroTick(P, sweat, dt, kb = 1) {
 }
 
 const V_HEAD = `attribute vec3 aR; varying vec3 vR, vRn; uniform vec3 uSh, uEl, uHp, uKn, uHem, uLag; uniform float uSpin, uT, uSweat;\n`;
-const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uSweat, uT, uMale; float gLip = 0.0, gLp = 0.0, gInn = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
+const F_HEAD = `varying vec3 vR, vRn; uniform sampler2D tN, tM; uniform vec3 uRimC, uEye, uMth, uSh, uEl, uHd, uHp, uKn, uCr, uHem, uTw, uArm, uHip; uniform float uRimK, uDim, uSweat, uT, uMale; float gLip = 0.0, gLp = 0.0, gInn = 0.0, gOpen = 1.0, gSweat = 0.0, gFade = 1.0, gStr = 0.5; vec3 gFold = vec3(0.5, 0.5, 1.0); vec3 gT = vec3(0.0, 1.0, 0.0);
 vec2 ruv(float k) { return vec2(vR.x + vR.z * 0.83, vR.y + vR.z * 0.31) * k; }
 float bl(vec2 d, float s) { return exp(-dot(d, d) / (s * s)); }\n`;
 const F_FN = `float RDG(float x) { return pow(0.5 + 0.5 * sin(x), 2.2); }
@@ -190,7 +190,7 @@ export function browAttr(o) {
 function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = null, fold = false } = {}) {
   const uH = hair ? { value: new THREE.Color(hair) } : null; fx = fx || heroFx();
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, fx, { tN: { value: noiseTex() }, tM: { value: microTex() }, uRimC: heroLight.rim, uRimK: heroLight.rimK }); if (uH) sh.uniforms.uHair = uH; if (shell) sh.uniforms.uShell = { value: new THREE.Vector2(...shell) };
+    Object.assign(sh.uniforms, fx, { tN: { value: noiseTex() }, tM: { value: microTex() }, uRimC: heroLight.rim, uRimK: heroLight.rimK, uDim: heroLight.dim }); if (uH) sh.uniforms.uHair = uH; if (shell) sh.uniforms.uShell = { value: new THREE.Vector2(...shell) };
     let f = sh.fragmentShader, v = sh.vertexShader; const F = (a, b) => { if (!f.includes(a)) console.warn('hero shader: no ' + a); f = f.replace(a, b); }, col = c => F('#include <color_fragment>', (uH ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uHair, vColor.r);' : kind === 'hair' || kind === 'brow' ? '' : '#include <color_fragment>') + c);
     if (kind === 'skin') { col(SKIN_COL); F('#include <roughnessmap_fragment>', SKIN_ROU); F('#include <normal_fragment_maps>', SKIN_NRM); F('#include <emissivemap_fragment>', RIM_SKIN); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.55, 0.20, 0.12', '0.9'))); }
     else if (kind === 'hair') { col('#include <color_fragment>\n' + HAIR_COL); F('#include <normal_fragment_maps>', HAIR_NRM); F('#include <emissivemap_fragment>', RIM('0.25')); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.35', '0.6') + HAIR_LIT)); }
@@ -199,6 +199,7 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
       F('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.50, gSweat);'); F('#include <normal_fragment_maps>', CLOTH_NRM(reg)); F('#include <emissivemap_fragment>', RIM_CLOTH); F('#include <lights_fragment_end>', LIGHTS(WRAP('0.28', '0.8'))); }
     else if (kind === 'brow') { col('#include <color_fragment>\n' + BROW_COL); }
     else { F('#include <emissivemap_fragment>', RIM('1.0')); }
+    F('#include <opaque_fragment>', 'outgoingLight = totalEmissiveRadiance + (outgoingLight - totalEmissiveRadiance) * uDim;\n#include <opaque_fragment>');
     sh.fragmentShader = (shell ? '#define SHELL\nuniform vec2 uShell;\n' : '') + (kind === 'brow' ? 'varying vec3 aB_;\n' : '') + (kind === 'skin' ? 'varying float vOpn;\n' : '') + (kind === 'eyes' ? 'uniform vec3 uIris; uniform vec2 uGz;\n' : '') + (uH ? 'uniform vec3 uHair;\n' : '') + f.replace('#include <common>', '#include <common>\n' + F_HEAD).replace('void main() {', F_FN + (kind === 'cloth' ? FOLD[reg === 'skirt' ? 'other' : reg] + '\n' : '') + 'void main() {');
     v = V_HEAD + (kind === 'brow' ? 'attribute vec3 aB; varying vec3 aB_;\n' : '') + (kind === 'skin' ? 'varying float vOpn;\n' : '') + (shell ? 'uniform vec2 uShell;\n' : '') + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vRn = normal;' + (kind === 'brow' ? ' aB_ = aB;' : kind === 'skin' ? '\nvOpn = 0.0;\n#if defined(USE_MORPHTARGETS) && MORPHTARGETS_COUNT > 5\nvOpn = min(1.0, morphTargetInfluences[3] + morphTargetInfluences[4] * 2.0 + morphTargetInfluences[5] * 1.4);\n#endif' : ''));      // (vOpn: how far the mouth is open: effort, shout, grin; the order in the files is blink, smile, frown, effort, shout, grin)
     if (kind === 'cloth' && reg !== 'other') v = v.replace('#include <skinning_vertex>', CLOTH_VTX(reg)); if (shell) v = v.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * uShell.x;');
@@ -207,7 +208,7 @@ function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = n
     if (front) v = v.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${reg === 'skirt' ? `0.008 + ${front.toFixed(3)} * (1.0 - smoothstep(uHem.x - 0.06, uHem.x + 0.01, aR.y))` : front.toFixed(3) + (fold ? ' * smoothstep(0.42, 0.66, 1.0 - uv.y)' : '')}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`);
     sh.vertexShader = v;
   };
-  m.customProgramCacheKey = () => ['h102', kind, reg, uH ? 'h' : '', front, shell ? 's' : '', fold ? 'f' : ''].join('-');
+  m.customProgramCacheKey = () => ['h110', kind, reg, uH ? 'h' : '', front, shell ? 's' : '', fold ? 'f' : ''].join('-');
   return m;
 }
 // a few thin outer layers of loose strands: the outline of the hair is soft instead of cut from plastic
