@@ -1047,3 +1047,24 @@ tennis-duel/
   - 灰泥材質：[Clay Plaster](https://polyhaven.com/a/clay_plaster)、[Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall)（Amal Kumar，Poly Haven，CC0）。
   - 字體：[WDXL Lubrifont TC](https://github.com/NightFurySL2001/WD-XL-font)、[Big Shoulders](https://github.com/xotypeco/big_shoulders)（都是 SIL OFL 1.1，見 `fonts/OFL.txt`）。
   - 房子、球場、植物、封面是自己用 Blender 做的。
+
+## 12/24 夜場、星座、守護獸（v110）
+- **方向重做**（v109 的「光影」不是使用者要的）：真實為主，特效奇幻。畫面、字體、顏色、大招都是先看樣張選出來的：實景大畫面、字很少、深藍夜色加白、細長的字。v109 只留下得分的演出（影子掃過球場、字噴在地上）。
+- **你的星座**：第一次打開會問生日，自動算出星座，也可以自己改。生日只存在這支手機；連線時對方只收到星座。
+  - 星座的日期照一般占星的分法（[例](https://miniwebtool.com/zh-tw/%E6%88%91%E7%9A%84%E6%98%9F%E5%BA%A7%E6%98%AF%E4%BB%80%E9%BA%BC/)），交界那天各家會差一天。元素照占星傳統（[火土風水](https://www.thenewslens.com/article/159941)）。
+- **守護獸**：十二星座各有一個立體的守護獸，照星座原本的樣子（公羊、公牛、雙子、巨蟹、獅子、女神、天秤、天蠍、射手、魔羯、倒水的人、雙魚）。電腦對手也有自己的星座。
+- **超級重擊**：鏡頭不切、沒有橫幅，球一直看得到。全場燈光變暗，守護獸的星光出現在對面看台上空，腳下的球場裂開、結霧、起浪或燒起來，看板和觀眾一起反應。用它得分後，有一段從正面看的慢動作重播。
+  - 四種元素打起來不一樣：**火**球更快、**土**球更重（對手回球變軟）、**風**球會轉彎、**水**落地後彈得很低。照樣一定在界內（8400 顆模擬全部在內）。用電腦對電腦各打幾百分，四種的得分率都在 55～57% 上下。
+  - 每種元素有自己的聲音（合成的，不是錄音）。
+- **平常擊球**：氣勢越高，球後面的火、岩石、風、水越明顯。
+- **三座新球場**：真實的大球場，硬地、紅土、草地，日場和夜場。看板會顯示比分和這一球打了幾拍。
+- **介面**：選單就在真的球場裡，每一頁只有一個白色按鈕，選中的字變亮加底線。計分板、按鍵、發球條、鷹眼、暫停、結算、練習、生涯、收藏全部換過。換頁時燈光熄掉，你的星座一顆一顆連起來，再亮燈。
+- **封面**：「壓線」重畫，載入時星座從球上長出來。圖示和啟動圖一起換。（已經加到主畫面的圖示不會自己換圖。）
+- 對手換成自然的髮色和不刺眼的球衣，照片重拍。
+- **效能**（電腦上用軟體繪圖量，不是手機）：每格運算中位數 3.0 毫秒，v109 是 2.9，差別在誤差範圍內。離線檔案從 15.9 MB 變成 14.1 MB。
+- 音樂、手感、生涯進度沒有改。貓咪版不變。
+- 工具：`tools/blender/stadium.py`（球場）、`tools/guard/`（守護獸、徽章、星圖）、`tools/elem_tex.py`（元素貼圖）、`tools/launch.js`（啟動圖）。灰泥房子（`js/villa.js`、`js/bold.js` 和它們的圖）已移除。
+- 素材：
+  - 守護獸用到的掃描模型（Poly Haven，CC0）：[Lion Head](https://polyhaven.com/a/lion_head)、[Bull Head](https://polyhaven.com/a/bull_head)（Tina）、[Horse Statue 01](https://polyhaven.com/a/horse_statue_01)、[Marble Bust 01](https://polyhaven.com/a/marble_bust_01)（Rico Cilliers）、[Gothic Statue](https://polyhaven.com/a/gothic_statue)（Benny Weimer）。其他的是自己做的。
+  - 星圖：[d3-celestial](https://github.com/ofrohn/d3-celestial)，Copyright (c) 2015, Olaf Frohn（BSD-3-Clause，授權全文在 `tools/guard/d3-celestial-LICENSE.txt`）。
+  - 字體：[Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、[Jost](https://github.com/indestructible-type/Jost)；噴在地上的字是 [WDXL Lubrifont TC](https://github.com/NightFurySL2001/WD-XL-font)（都是 SIL OFL 1.1，見 `fonts/OFL.txt`）。

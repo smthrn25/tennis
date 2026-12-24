@@ -245,7 +245,7 @@ export function createCareer(G) {
   function play() { if (!C.ev || C.ev.out || C.ev.champ) { G.show('scCareer'); return; } const T = TIERS[C.ev.t]; preview(matchCfg(who(oppId()), { kind: 'ev', surf: C.ev.surf, night: C.ev.night, len: C.ev.rd === T.rounds - 1 && T.id >= 3 ? 'one' : T.len })); }
   return {
     open(t) { if (t) tab = t; render(); }, play, after,
-    menu() { const e = C && (C.ev || weekEvents().find(e => rank() <= TIERS[e.t].rank)); return C ? { next: e ? `本週 ${e.name}・${SURF_NAME[e.surf]}` : '', rank: rank(), week: `第 ${C.yr} 季・第 ${C.wk} 週`, line: C.ev && !C.ev.out && !C.ev.champ ? `${C.ev.name}進行中` : '打到世界第一' } : { next: '從社區公開賽開始', rank: 800, week: '第 1 季・第 1 週', line: '打到世界第一' }; },
+    menu() { const e = C && (C.ev || weekEvents().find(e => rank() <= TIERS[e.t].rank)); return C ? { next: e ? `本週 ${e.name}・${SURF_NAME[e.surf]}` : '', rank: rank(), week: `第 ${C.yr} 季・第 ${C.wk} 週`, line: C.ev && !C.ev.out && !C.ev.champ ? G.cat ? `${C.ev.name}進行中` : `下一場　對 ${who(oppId()).name}` : '打到世界第一' } : { next: '從社區公開賽開始', rank: 800, week: '第 1 季・第 1 週', line: '打到世界第一' }; },
     tile() { return C ? `世界第 ${rank()} · 第 ${C.yr} 季第 ${C.wk} 週${C.ev && !C.ev.out && !C.ev.champ ? ` · ${C.ev.name}進行中` : ''}` : '從世界第 800 名開始，打到世界第一'; },
     get data() { return C; }, coins, addCoins, train(xp) { if (!C) return 0; C.xp += xp; let u = 0; while (C.xp >= xpNeed(C.lv)) { C.xp -= xpNeed(C.lv); C.lv++; C.sp += 2; u++; } save(); return u; }, startLast() { return last; }, set(c) { C = c; save(); }
   };

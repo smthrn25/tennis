@@ -25,12 +25,12 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out, 
     // the part of a body model in the pose it was made in, as a plain mesh
     const part = (P, re, mat) => { const o = new THREE.Group(); P.g.traverse(m => { if (!m.isSkinnedMesh || !re.test(m.userData.part || '')) return; H.restAttr(m); const geo = m.geometry.clone(); geo.setAttribute('position', geo.attributes.aR.clone()); geo.boundingBox = geo.boundingSphere = null; smooth(geo); const a = mat ? mat(m) : m.material, f = m.material.name === 'shoe_c' ? 0.35 : m.material.name === 'shoe_b' ? 0.5 : 0.3, k = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: a.color, map: a.map, vertexColors: a.vertexColors, normalMap: mat ? a.normalMap : null, roughness: mat ? 0.8 : f, clearcoat: mat ? 0 : 0.5, clearcoatRoughness: 0.25, sheen: mat ? 0.6 : 0, sheenRoughness: 0.5, side: THREE.DoubleSide }));      // (the game's own cloth and leather need a living body)
       k.name = m.material.name; o.add(k); }); return o; };
-    const RV = T.rivals.map(x => [x.id, x]).concat([['coach', { name: '教練', look: { shirt: '#1d2436', shorts: '#1d2436', skin: '#d9a07a', hair: '#9a9ca2', head: 'none', fig: 'm', hs: 'beard', top: 'polo', pat: 'plain', trim: '#d8ef3a', build: 'std', wrist: 'none' } }]]), RM = new Map(RV);
+    const RV = T.rivals.map(x => [x.id, x]).concat([['coach', { name: '教練', look: { shirt: '#25405e', shorts: '#1c2433', skin: '#d9a07a', hair: '#9a9ca2', head: 'none', fig: 'm', hs: 'beard', top: 'polo', pat: 'plain', trim: '#e4e6ea', build: 'std', wrist: 'none' } }]]), RM = new Map(RV);
     // a portrait: the figure of the title screen in the studio of the cut-in (js/cutin.js), eyes on the camera, with the look the player is known for
     const CI = await import(new URL('js/cutin.js' + q, location.href)), RJ = await import(new URL('js/rivals.js' + q, location.href));
     const port = async id => {
       const q = RM.get(id), old = stage.P; stage.alt = { look: q.look, name: q.name }; for (let i = 0; i < 80 && (stage.P === old || !stage.P || !stage.P.real); i++) await wait(40); await wait(400);
-      const c = new THREE.Color(q.look.shirt), l = {}; c.getHSL(l); c.setHSL(l.h, Math.min(1, l.s * 1.1), Math.max(0.55, l.l)); if (l.s < 0.15) c.set(q.look.trim && new THREE.Color(q.look.trim).getHSL({}).s > 0.2 ? q.look.trim : '#9fc4ff');      // (the light from behind in the player's colour)
+      const c = new THREE.Color(Number.isInteger(q.look.sg) ? T.ELS[T.SIGNS[q.look.sg].el].ui : '#9fc4ff');      // (the light from behind in the colour of the sign's element)
       const f = RJ.FACES[id] || {}, m = { smile: f.smile || 0, frown: f.frown || 0, effort: f.effort || 0, grin: Math.min(1, Math.max(0, ((f.smile || 0) - 0.42) / 0.5)), blink: f.lid || 0 };
       T.scene.updateMatrixWorld(true); return T.cut.shoot(stage.P, -1, '#' + c.getHexString(), T.studio, CI.BUST, m).toDataURL('image/png');
     };
@@ -38,7 +38,7 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out, 
       if (kind === 'riv') return port(id); stage.alt = null;
       g.clear(); r.toneMappingExposure = 1.05; cam.fov = 20; key.intensity = 2.4; st.environmentIntensity = 1; r.setClearColor(0, 0);
       if (kind === 'rk') {
-        const P = await dress({ shirt: '#d8352f', rk: id }), k = P.racket.clone(); k.visible = true; k.matrixAutoUpdate = true; k.position.set(0, -0.30, 0); k.quaternion.identity(); k.scale.set(1, 1, 1); k.traverse(o => { if (o.isMesh) { plain(o.material); o.castShadow = false; } });
+        const P = await dress({ rk: id }), k = P.racket.clone(); k.visible = true; k.matrixAutoUpdate = true; k.position.set(0, -0.30, 0); k.quaternion.identity(); k.scale.set(1, 1, 1); k.traverse(o => { if (o.isMesh) { plain(o.material); o.castShadow = false; } });
         const a = new THREE.Group(); a.add(k); a.rotation.set(0.16, -0.50, -1.02, 'ZYX'); g.add(a); cam.position.set(0.045, 0.035, 1.26); cam.lookAt(0.045, 0.035, 0); cam.updateProjectionMatrix(); st.environmentIntensity = 0.85; return shoot();
       }
       if (kind === 'sho') {

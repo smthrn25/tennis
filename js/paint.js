@@ -30,22 +30,23 @@ export class Paint {
   // the words of a match, drawn and on the graphics chip before they are needed (when the letters have arrived)
   warm(r) { for (const k of ['pt', 'ace', 'brk', 'game', 'set', 'match']) r.initTexture(this.sheet(WORDS[k]).tx); r.initTexture(U.uNz.value); }
   // x, z: where it starts; side: the end of the court the picture is taken from (-1, 1); k: how big (1 a point .. 3 the match); col, dark: the two colours; word: '' for none; zones: seconds the boxes play before the word is there
-  event({ x = 0, z = 0, side = -1, k = 1, col = '#fff1d8', dark = '#0e1f66', ink = '#fff4e0', me = true, word = '', s = 1, hold = 1.05 + k * 0.45, boxes = false }) {
-    this.e = { t: 0, x, z, side, k, s, me, hold: hold + (boxes ? 0.45 : 0), boxes, q: null }; this.head = null; U.uWv.value.set(x, z, 0, -2); U.uWvC.value.set(col); U.uWvD.value.set(dark); U.uWdC.value.set(ink); U.uWdK.value.z = 0;
+  event({ x = 0, z = 0, side = -1, k = 1, col = '#fff1d8', dark = '#0e1f66', ink = '#f6f9ff', me = true, word = '', s = 1, hold = 1.05 + k * 0.45, boxes = false }) {
+    this.e = { t: 0, x, z, side, k, s, me, ink, hold: hold + (boxes ? 0.45 : 0), boxes, q: null }; this.head = null; U.uWv.value.set(x, z, 0, -2); U.uWvC.value.set(col); U.uWvD.value.set(dark); U.uWdC.value.set(ink); U.uWdK.value.z = 0;
     if (word) { const q = this.e.q = this.sheet(word); U.uWdT.value = q.tx; U.uWdP.value.set(0, side * (q.n > 3 ? 5.3 : 5.6), q.w, q.h); U.uWdK.value.set(side, 0, 0, q.n); }
   }
   // light along the lines from x, z: k how bright, r how far (m), v how fast (m/s)
   line(x, z, k, r = 7, v = 26) { const p = this.p; if (p && p.k * (1 - p.t / p.T) > k * 1.6) return; this.p = { t: 0, T: r / v, k, v }; U.uLp.value.set(x, z, 0, k); }
   // the second splash, now
   end() { const e = this.e; if (e && e.t < e.hold) e.t = e.hold; }
-  clear() { this.e = this.p = this.head = null; U.uGsK.value.z = 1; U.uWvK.value.set(0, 0, 0, -1); U.uWdK.value.z = 0; U.uLp.value.w = 0; }
+  clear() { this.e = this.p = this.head = null; U.uGsK.value.z = 1; U.uSwK.value = 0; U.uWvK.value.set(0, 0, 0, -1); U.uWdK.value.z = 0; U.uLp.value.w = 0; }
   // q: how much of all this there is (0 none, 0.3 for those who asked for calm, 1). this.head: where the can is just now, this.n: how many words have been begun
   frame(dt, q = 1) {
     const p = this.p; if (p) { p.t += dt; const u = p.t / p.T; if (u >= 1) { this.p = null; U.uLp.value.w = 0; } else { U.uLp.value.z = p.t * p.v; U.uLp.value.w = p.k * q * (1 - u) * (1 - u); } }
-    this.head = null; const e = this.e; if (!e) return; const t0 = e.t; e.t += dt; const t = e.t, v = U.uWv.value, K = U.uWvK.value, u = (t - e.hold) / 0.75;
-    if (u >= 1 || q <= 0) { this.e = null; U.uGsK.value.z = 1; K.set(0, 0, 0, -1); U.uWdK.value.z = 0; return; }
+    this.head = null; const e = this.e; if (!e) return; if (e.dim !== this.dim) { e.dim = this.dim; U.uWdC.value.set(e.ink).multiplyScalar(this.dim || 1); } const t0 = e.t;      // (dim: seen from close by in the winner's film, white paint would glare)
+    e.t += dt; const t = e.t, v = U.uWv.value, K = U.uWvK.value, u = (t - e.hold) / 0.75;
+    if (u >= 1 || q <= 0) { this.e = null; U.uGsK.value.z = 1; U.uSwK.value = 0; K.set(0, 0, 0, -1); U.uWdK.value.z = 0; return; }
     // the sun answers: for the one who has won, the shadows shoot across the court and are gone - noon; for the one who has lost it becomes evening
-    { const a = 0.20, big = 2.6 + e.k * 0.8, w = es(cl(u)), z = e.me ? (t < a ? 1 + (big - 1) * out(t / a) : Math.exp(Math.log(big) + (Math.log(0.05) - Math.log(big)) * es(cl((t - a) / 0.5)))) : 1 + (3.4 + e.k * 0.7) * out(t / 0.8); U.uGsK.value.z = q < 1 ? 1 : Math.exp(Math.log(z) * (1 - w)); }
+    { const a = 0.20, big = 2.6 + e.k * 0.8, w = es(cl(u)), z = e.me ? (t < a ? 1 + (big - 1) * out(t / a) : Math.exp(Math.log(big) + (Math.log(0.05) - Math.log(big)) * es(cl((t - a) / 0.5)))) : 1 + (3.4 + e.k * 0.7) * out(t / 0.8); U.uGsK.value.z = q < 1 ? 1 : z; U.uSwK.value = q < 1 ? 0 : e.me ? cl(t / a) * (1 - es(cl((t - a - 0.42) / 0.3))) : out(t / 0.45) * (1 - w) * 0.85; }
     v.z = FAR * out(t / 0.95); v.w = u > 0 ? FAR * es(u) * 1.05 : -2; K.x = 1 - es(cl(u * 1.15)); K.y = e.me ? e.s * (0.40 + 0.22 * e.k) * q : 0; K.z = (1.1 - 0.6 * cl(t / 0.95)) * q * Math.min(1, e.s * 1.2); K.w = e.boxes ? t : -1;
     if (e.q) { const n = e.q.n, w = e.boxes ? 0.36 : 0.12, T = 0.16 + 0.10 * n, a = cl((t - w) / T); U.uWdK.value.y = a * (1 + 0.5 / n); U.uWdK.value.z = 1 + Math.max(0, t - w - T); if (t0 < w && t >= w) this.n++;      // (z: 1 and the seconds since it was finished: it dries)
      

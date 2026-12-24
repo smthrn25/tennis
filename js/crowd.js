@@ -112,6 +112,11 @@ export function createCrowd(snd) {
     if (now - lastOoh < (v > 0.85 ? 0.5 : 1.3)) return; lastOoh = now; snd.say(v > 0.75 ? 'ooh' : 'gasp', 0.32 + 0.4 * v, rr(-0.5, 0.5), late0 + 0.02); if (v > 0.55) snd.say('gasp', 0.2 + 0.35 * v, rr(-0.6, 0.6), late0 + rr(0.03, 0.12));
     if (F) for (let i = 0; i < n; i++) { if (S.busy[i] > now) continue; const r = rnd(); if (r < 0.05 + 0.15 * v) act(i, late0 + P.lag[i] * 0.4, [['gasp', rr(1.6, 2.1)]]); else if (r < 0.12 + 0.28 * v) act(i, late0 + P.lag[i] * 0.6, [['lean', rr(1.2, 3)]]); }
   }
+  // the lights go out for a super shot: they jump up, hold their breath, hold their phones up
+  function awe() {
+    if (now - lastOoh < 0.6) return; lastOoh = now; snd.say('ooh', 0.72, rr(-0.3, 0.3), 0.04); snd.say('gasp', 0.55, rr(-0.6, 0.6), 0.10); snd.say('yes', 0.40, rr(-0.6, 0.6), 0.22);
+    if (F) for (let i = 0; i < n; i++) { const r = rnd(), d = P.lag[i] * 0.45; if (r < 0.34) act(i, d, [['cheer', rr(0.9, 1.7)]]); else if (r < 0.52) act(i, d, [['gasp', rr(1.4, 2.0)]]); else if (r < 0.70) act(i, d, [['pump', rr(0.8, 1.4)]]); else if (r < 0.84) act(i, d, [['lean', rr(1.2, 2.2)]]); }
+  }
   // the hawk-eye: all of them clap together, faster and faster, until the picture shows it (sec), and then one half is happy
   function hawk({ by, good, sec = 1.6 }) {
     const H = [0.42, 0.80, 1.12, 1.38, sec]; uni = { t: now, H }; snd.quiet(0.12); for (let j = 0; j < H.length - 1; j++) for (const p of [-0.6, 0.6]) snd.say('one', 0.55 + 0.13 * j, p, H[j] - 0.02);
@@ -157,5 +162,5 @@ export function createCrowd(snd) {
       if (r < (idle ? 0.22 : p === 'serveReady' ? 0.03 : 0.004)) { act(i, 0, [['sip', 3]]); continue; }
       if (idle && r < 0.4) P.base[i] = K[['sit', 'sit', 'sit2', 'lean', 'cross', 'cross', 'fold'][Math.floor(rnd() * 7)]].id; const want = watching(i); if (name(i) !== want) put(i, want, now, rr(0.6, 1), rr(0.8, 1.15)); }
   }
-  return { attach, teams, point, final, ooh, hawk, taunt, racket, clap, open, called, prize, pick, off, settle, tick, get F() { return F; }, get tens() { return tens; }, S, act };
+  return { attach, teams, point, final, ooh, awe, hawk, taunt, racket, clap, open, called, prize, pick, off, settle, tick, get F() { return F; }, get tens() { return tens; }, S, act };
 }
