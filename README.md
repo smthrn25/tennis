@@ -1067,4 +1067,4 @@ tennis-duel/
 - 素材：
   - 守護獸用到的掃描模型（Poly Haven，CC0）：[Lion Head](https://polyhaven.com/a/lion_head)、[Bull Head](https://polyhaven.com/a/bull_head)（Tina）、[Horse Statue 01](https://polyhaven.com/a/horse_statue_01)、[Marble Bust 01](https://polyhaven.com/a/marble_bust_01)（Rico Cilliers）、[Gothic Statue](https://polyhaven.com/a/gothic_statue)（Benny Weimer）。其他的是自己做的。
   - 星圖：[d3-celestial](https://github.com/ofrohn/d3-celestial)，Copyright (c) 2015, Olaf Frohn（BSD-3-Clause，授權全文在 `tools/guard/d3-celestial-LICENSE.txt`）。
-  - 字體：[Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、[Jost](https://github.com/indestructible-type/Jost)；噴在地上的字是 [WDXL Lubrifont TC](https://github.com/NightFurySL2001/WD-XL-font)（都是 SIL OFL 1.1，見 `fonts/OFL.txt`）。
+  - 字體：[Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、[Jost](https://github.com/indestructible-type/Jost)（都是 SIL OFL 1.1，見 `fonts/OFL.txt`）。

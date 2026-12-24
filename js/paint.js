@@ -7,7 +7,7 @@ import { U } from './stage.js?v=110';
 
 export const WORDS = { pt: '得分', ace: 'ACE', brk: '破發', game: '拿下這局', set: '拿下這盤', match: '勝利', line: '壓線', gt: '過關', cup: '冠軍' };
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, out = t => 1 - Math.pow(1 - cl(t), 3), es = t => { t = cl(t); return t * t * (3 - 2 * t); }, FAR = 36, SW = 768, SH = 384, MX = 0.84, MY = 0.78;
-const FONT = 'Duel,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+const FONT = '500 300px Game,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';      // (the letters of the interface: a heavier one grows together on the ground)
 
 // what makes paint look like paint. r: single drops, g: blots, b: soft clouds, a: the streaks of a roller; every channel spread evenly over 0..1, it repeats
 function grit(n = 256) {
@@ -22,8 +22,8 @@ export class Paint {
   // a word on a sheet: red the letters, green a hand's breadth softer, blue much softer (that is where the drops fly). The letters fill it but for a margin; it lies on the ground 2 w x 2 h metres large
   sheet(w) {
     if (this.sheets[w]) return this.sheets[w]; const L = [...w], n = L.reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : 0.72), 0), mk = (a, b) => { const c = document.createElement('canvas'); c.width = a; c.height = b; return c; }, cv = mk(SW, SH), g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, SW, SH);
-    g.font = `900 300px ${FONT}`; const m = g.measureText(w), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, kx = SW * MX / Math.max(1, l + r), ky = SH * MY / Math.max(1, a + d);
-    ['#f00', '#0f0', '#00f'].forEach((col, i) => { const q = [1, 4, 32][i]; let c = mk(SW / q, SH / q), x = c.getContext('2d'); x.font = `900 300px ${FONT}`; x.fillStyle = col; x.setTransform(kx / q, 0, 0, ky / q, (SW / 2 - (r - l) / 2 * kx) / q, (SH / 2 + (a - d) / 2 * ky) / q); x.fillText(w, 0, 0);
+    g.font = FONT; const m = g.measureText(w), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, kx = SW * MX / Math.max(1, l + r), ky = SH * MY / Math.max(1, a + d);
+    ['#f00', '#0f0', '#00f'].forEach((col, i) => { const q = [1, 4, 32][i]; let c = mk(SW / q, SH / q), x = c.getContext('2d'); x.font = FONT; x.fillStyle = col; x.setTransform(kx / q, 0, 0, ky / q, (SW / 2 - (r - l) / 2 * kx) / q, (SH / 2 + (a - d) / 2 * ky) / q); x.fillText(w, 0, 0);
       while (c.width < SW) { const b = mk(c.width * 2, c.height * 2), y = b.getContext('2d'); y.imageSmoothingEnabled = true; y.drawImage(c, 0, 0, b.width, b.height); c = b; } g.globalCompositeOperation = 'lighter'; g.drawImage(c, 0, 0); });
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; return this.sheets[w] = { tx, n: L.length, w: Math.min(5.1, 1.7 + n * 0.98) / MX, h: (n > 3 ? 2.9 : 3.3) / MY };
   }

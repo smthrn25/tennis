@@ -1,10 +1,6 @@
 duel.woff2 (letters and figures) is made from Big Shoulders:
 Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
 
-duel-tc.woff2 (Chinese, what is sprayed on the court) is made from WDXL Lubrifont TC:
-Copyright 2025 The WDXL Lubrifont Project Authors (https://github.com/NightFurySL2001/WD-XL-font)
-Copyright 2018-2020 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)
-
 sans-200.woff2, sans-500.woff2 (Chinese) and the letters of the title inside index.html are made from Noto Sans TC:
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
