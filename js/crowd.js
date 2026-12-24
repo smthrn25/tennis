@@ -3,7 +3,7 @@
 // the stands that is for the winner is up first and the other half holds its head; those who only came for the tennis clap for both.
 // Nobody starts or stops at the same moment: applause spreads and dies away along an S-curve (Mann et al., J. R. Soc. Interface, 2013).
 // All the sounds are recordings of real audiences, cut up by tools/crowd_audio.py.
-import { fansU, pack } from './fans.js?v=108';
+import { fansU, pack } from './fans.js?v=109';
 
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), STRIDE = 24;
 // [file, where it starts, how long it is]
@@ -50,7 +50,7 @@ export function createCrowd(snd) {
     if (shirts) teams(shirts); ph = undefined;
   }
   // the colours of the two players in the stands
-  function teams(c) { shirts = c; if (!F) return; for (let i = 0; i < n; i++) { const o = i * STRIDE, a = S.side[i], on = c && a && S.fan[i] < 0.45, q = on ? c[a > 0 ? 0 : 1] : null; P.M[o + 4] = on ? pack(q) : S.sh[i]; P.M[o + 8] = on && S.fan[i] < 0.2 ? pack('#f4f4f0') : S.sh2[i]; } F.dirty(); }
+  function teams(c) { shirts = c; if (!F) return; for (let i = 0; i < n; i++) { const o = i * STRIDE, a = S.side[i], on = c && a && S.fan[i] < (F.lit ? 0 : 0.45), q = on ? c[a > 0 ? 0 : 1] : null; P.M[o + 4] = on ? F.wear(i, q) : S.sh[i]; P.M[o + 8] = on && S.fan[i] < 0.2 ? F.wear(i, '#f4f4f0') : S.sh2[i]; } F.dirty(); }
   const isUp = i => { const k = name(i), o = i * STRIDE; if (UP.has(k)) return true; const q = (now - P.M[o + 13]) * P.M[o + 14] / len(k); return k === 'up' ? q > 0.45 : k === 'down' ? q < 0.5 : false; };
   const watching = i => P.e[i] < tens ? (P.e[i] < tens * 0.4 ? 'tense' : 'lean') : N[P.base[i]];
   const put = (i, k, t, fade, sp = 1) => F.go(i, k, t, fade, sp, ONCE.has(k) ? 0 : rnd() * len(k));

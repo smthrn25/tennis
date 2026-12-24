@@ -1,14 +1,13 @@
-// What happens in a match is sprayed on the court itself (human edition). A splash of colour runs out from where the ball came down - over the floor, the boards, the
-// stands -: the court yellow, the ground dark, the lines white, all of it paint, with the grain of the ground in it; and on it, stroke by stroke, the word for what has
-// happened, the right way up for whoever is looking. After a game the boxes of the court light up one after the other first. A second splash puts everything back. And light
-// runs along the white lines: a little with every bounce, a lot when a ball has landed on one. The shaders are in js/stage.js (onFloor, inStand, led); this is the clock,
-// the words (sheets like cut-outs: how close a point is to a letter) and the drops.
+// What happens in a match is written on the court itself (human edition). The shadows of an arcade shoot across it: after a point of mine they give way to noon and the word is
+// sprayed on the ground, stroke by stroke, the right way up for whoever is looking; after one of the other side it is evening. After a game the boxes of the court light up one
+// after the other first. And light runs along the white lines: a little with every bounce, a lot when a ball has landed on one. The shaders are in js/stage.js (onFloor,
+// inStand, led); this is the clock, the words (sheets like cut-outs: how close a point is to a letter) and the drops.
 import * as THREE from 'three';
-import { U } from './stage.js?v=108';
+import { U } from './stage.js?v=109';
 
 export const WORDS = { pt: '得分', ace: 'ACE', brk: '破發', game: '拿下這局', set: '拿下這盤', match: '勝利', line: '壓線', gt: '過關', cup: '冠軍' };
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, out = t => 1 - Math.pow(1 - cl(t), 3), es = t => { t = cl(t); return t * t * (3 - 2 * t); }, FAR = 36, SW = 768, SH = 384, MX = 0.84, MY = 0.78;
-const FONT = 'Paint,Duel,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+const FONT = 'Duel,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 
 // what makes paint look like paint. r: single drops, g: blots, b: soft clouds, a: the streaks of a roller; every channel spread evenly over 0..1, it repeats
 function grit(n = 256) {
@@ -31,21 +30,23 @@ export class Paint {
   // the words of a match, drawn and on the graphics chip before they are needed (when the letters have arrived)
   warm(r) { for (const k of ['pt', 'ace', 'brk', 'game', 'set', 'match']) r.initTexture(this.sheet(WORDS[k]).tx); r.initTexture(U.uNz.value); }
   // x, z: where it starts; side: the end of the court the picture is taken from (-1, 1); k: how big (1 a point .. 3 the match); col, dark: the two colours; word: '' for none; zones: seconds the boxes play before the word is there
-  event({ x = 0, z = 0, side = -1, k = 1, col = '#e3f73c', dark = '#0e1f66', word = '', s = 1, hold = 1.05 + k * 0.45, boxes = false }) {
-    this.e = { t: 0, x, z, side, k, s, hold: hold + (boxes ? 0.45 : 0), boxes, q: null }; this.head = null; U.uWv.value.set(x, z, 0, -2); U.uWvC.value.set(col); U.uWvD.value.set(dark); U.uWdC.value.set(dark); U.uWdK.value.z = 0;
+  event({ x = 0, z = 0, side = -1, k = 1, col = '#fff1d8', dark = '#0e1f66', ink = '#fff4e0', me = true, word = '', s = 1, hold = 1.05 + k * 0.45, boxes = false }) {
+    this.e = { t: 0, x, z, side, k, s, me, hold: hold + (boxes ? 0.45 : 0), boxes, q: null }; this.head = null; U.uWv.value.set(x, z, 0, -2); U.uWvC.value.set(col); U.uWvD.value.set(dark); U.uWdC.value.set(ink); U.uWdK.value.z = 0;
     if (word) { const q = this.e.q = this.sheet(word); U.uWdT.value = q.tx; U.uWdP.value.set(0, side * (q.n > 3 ? 5.3 : 5.6), q.w, q.h); U.uWdK.value.set(side, 0, 0, q.n); }
   }
   // light along the lines from x, z: k how bright, r how far (m), v how fast (m/s)
   line(x, z, k, r = 7, v = 26) { const p = this.p; if (p && p.k * (1 - p.t / p.T) > k * 1.6) return; this.p = { t: 0, T: r / v, k, v }; U.uLp.value.set(x, z, 0, k); }
   // the second splash, now
   end() { const e = this.e; if (e && e.t < e.hold) e.t = e.hold; }
-  clear() { this.e = this.p = this.head = null; U.uWvK.value.set(0, 0, 0, -1); U.uWdK.value.z = 0; U.uLp.value.w = 0; }
+  clear() { this.e = this.p = this.head = null; U.uGsK.value.z = 1; U.uWvK.value.set(0, 0, 0, -1); U.uWdK.value.z = 0; U.uLp.value.w = 0; }
   // q: how much of all this there is (0 none, 0.3 for those who asked for calm, 1). this.head: where the can is just now, this.n: how many words have been begun
   frame(dt, q = 1) {
     const p = this.p; if (p) { p.t += dt; const u = p.t / p.T; if (u >= 1) { this.p = null; U.uLp.value.w = 0; } else { U.uLp.value.z = p.t * p.v; U.uLp.value.w = p.k * q * (1 - u) * (1 - u); } }
     this.head = null; const e = this.e; if (!e) return; const t0 = e.t; e.t += dt; const t = e.t, v = U.uWv.value, K = U.uWvK.value, u = (t - e.hold) / 0.75;
-    if (u >= 1 || q <= 0) { this.e = null; K.set(0, 0, 0, -1); U.uWdK.value.z = 0; return; }
-    v.z = FAR * out(t / 0.95); v.w = u > 0 ? FAR * es(u) * 1.05 : -2; K.x = Math.min(1, e.s) * (q < 1 ? q : 1); K.y = e.s * (0.55 + 0.25 * e.k) * q; K.z = (1.1 - 0.6 * cl(t / 0.95)) * q * Math.min(1, e.s * 1.2); K.w = e.boxes ? t : -1;
+    if (u >= 1 || q <= 0) { this.e = null; U.uGsK.value.z = 1; K.set(0, 0, 0, -1); U.uWdK.value.z = 0; return; }
+    // the sun answers: for the one who has won, the shadows shoot across the court and are gone - noon; for the one who has lost it becomes evening
+    { const a = 0.20, big = 2.6 + e.k * 0.8, w = es(cl(u)), z = e.me ? (t < a ? 1 + (big - 1) * out(t / a) : Math.exp(Math.log(big) + (Math.log(0.05) - Math.log(big)) * es(cl((t - a) / 0.5)))) : 1 + (3.4 + e.k * 0.7) * out(t / 0.8); U.uGsK.value.z = q < 1 ? 1 : Math.exp(Math.log(z) * (1 - w)); }
+    v.z = FAR * out(t / 0.95); v.w = u > 0 ? FAR * es(u) * 1.05 : -2; K.x = 1 - es(cl(u * 1.15)); K.y = e.me ? e.s * (0.40 + 0.22 * e.k) * q : 0; K.z = (1.1 - 0.6 * cl(t / 0.95)) * q * Math.min(1, e.s * 1.2); K.w = e.boxes ? t : -1;
     if (e.q) { const n = e.q.n, w = e.boxes ? 0.36 : 0.12, T = 0.16 + 0.10 * n, a = cl((t - w) / T); U.uWdK.value.y = a * (1 + 0.5 / n); U.uWdK.value.z = 1 + Math.max(0, t - w - T); if (t0 < w && t >= w) this.n++;      // (z: 1 and the seconds since it was finished: it dries)
      
       if (a > 0 && a < 1) { const i = Math.floor(a * n), y = Math.floor(a * n * 4 - i * 4), f = a * n * 4 - i * 4 - y, P = U.uWdP.value, qx = ((i + (y & 1 ? 1 - f : f)) / n * 2 - 1) * MX, qy = (1 - (y + 0.5) / 2) * MY; this.head = { x: P.x - qx * P.z * e.side, z: P.y - qy * P.w * e.side }; } }

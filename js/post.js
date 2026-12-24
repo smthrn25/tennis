@@ -70,7 +70,7 @@ export class Post {
     for (const [m, from, to] of [[this.disc, a, b], [this.fill, b, a]]) { m.uniforms.t.value = from.texture; m.uniforms.px.value.set(1 / w, 1 / h); m.uniforms.R.value = R; this.pass(m, to); }
     u.dt.value = a.texture; u.dz.value = z; u.dx.value.set(1 / this.w, 1 / this.h); u.dq.value.set(this.dofD, camera.near, camera.far, R * 2 / 1.6);
   }
-  setLook(k) { const u = this.comp.uniforms; u.ex.value = k.exp; u.sat.value = k.grade.sat; u.con.value = k.grade.con; u.lift.value.set(...k.grade.lift); u.gain.value.set(...k.grade.gain); this.bright.uniforms.th.value = k.bloom[0]; u.bk.value = this.bk = k.bloom[1]; }
+  setLook(k) { const u = this.comp.uniforms; u.ex.value = k.exp; u.sat.value = k.grade.sat; u.con.value = k.grade.con; u.lift.value.set(...k.grade.lift); u.gain.value.set(...k.grade.gain); this.bright.uniforms.th.value = k.bloom[0]; u.bk.value = this.bk = k.bloom[1]; u.vig.value = k.vig ?? 0.32; }
   setLevel(n) { n = Math.max(0, Math.min(LEVELS.length - 1, n)); if (n === this.level) return; this.level = n; this.w = 0; if (this.onLevel) this.onLevel(n); }
   size(w, h) {
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; const L = LEVELS[this.level]; if (this.rt) this.rt.dispose(); (this.mips || []).forEach(m => m.dispose()); (this.half || []).forEach(m => m.dispose()); this.half = null; if (this.lens === undefined) this.lensTest();

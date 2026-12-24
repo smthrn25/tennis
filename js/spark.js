@@ -7,7 +7,7 @@ import * as THREE from 'three';
 const MAX = 2600, LONG = 800, ST = 24, NONE = 1e6, FLOOR = 0.025;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), rn = () => (Math.random() + Math.random() + Math.random()) * 2 / 1.5 - 2;      // rn: about -2..2, mostly near 0
 // what a particle looks like: cells of one 4 x 4 picture, drawn here from formulas (16 and 17 are drawn in the shader)
-const GLOW = 0, STREAK = 1, TWINKLE = 2, CLOUD = 3, SMOKE = 4, PAPER = 5, PETAL = 6, SHARD = 7, BOLT = 8, FLAKE = 9, STAR = 10, HEART = 11, FLAME = 12, BUBBLE = 13, BLADE = 14, PAW = 15, RING = 16, RAYS = 17, FLAT = 32;
+const GLOW = 0, STREAK = 1, TWINKLE = 2, CLOUD = 3, SMOKE = 4, PAPER = 5, PETAL = 6, SHARD = 7, BOLT = 8, FLAKE = 9, STAR = 10, HEART = 11, FLAME = 12, BUBBLE = 13, BLADE = 14, PAW = 15, RING = 16, RAYS = 17, BURST = 18, HOOP = 19, FLAT = 32;
 
 function picture() {
   const S = 128, N = 4, cv = document.createElement('canvas'); cv.width = cv.height = S * N; const c = cv.getContext('2d'), im = c.createImageData(S * N, S * N), D = im.data;
@@ -45,7 +45,7 @@ function picture() {
 }
 
 const VS = `
-attribute vec4 aP, aV, aC, aD, aS, aM; uniform float uT, uH, uB; uniform vec3 uA[4]; varying vec2 vU; varying vec4 vC; varying vec3 vS;
+attribute vec4 aP, aV, aC, aD, aS, aM; uniform float uT, uH, uB, uMt; uniform vec3 uA[4]; varying vec2 vU; varying vec4 vC; varying vec3 vS;
 vec3 turn(vec3 v, vec3 n, float a) { float s = sin(a), c = cos(a); return v * c + cross(n, v) * s + n * dot(n, v) * (1.0 - c); }
 void main() {
   float t = uT - aP.w, L = aV.w, k = t / L; if (t < 0.0 || k >= 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
@@ -79,7 +79,7 @@ void main() {
   float mt = floor(aD.w) * 0.25, h = fract(aD.w), al = 1.0 - smoothstep(h, 1.0, k); al *= mix(1.0, smoothstep(0.0, 0.07, k), step(0.9, mt)) * smoothstep(0.7, 2.2, z) * mix(sm, 1.0, fl);
   if (K > 1.5 && K < 2.5) al *= 0.5 + 0.5 * sin(t * (22.0 + r * 26.0) + r * 40.0); if (K > 11.5 && K < 12.5) al *= 0.75 + 0.25 * sin(t * 60.0 + r * 40.0);
   if (tf < -0.5 && tf > -9.5) al = smoothstep(0.0, 0.3, k) * (0.35 + 0.65 * k);
-  vC = vec4(mix(aC.rgb, aD.rgb, smoothstep(0.0, 1.0, k)) * al * li * mix(uB, 1.0, mt), al * mt); vS = vec3(K, k, r);
+  vC = vec4(mix(aC.rgb, aD.rgb, smoothstep(0.0, 1.0, k)) * al * li * mix(uB, uMt, mt), al * mt); vS = vec3(K, k, r);
   vec2 uv = vec2(q.x + 0.5, 0.5 - q.y); vU = K > 15.5 ? uv : (vec2(mod(K, 4.0), floor(K * 0.25)) + uv) * 0.25;
 }`;
 const FS = `
@@ -88,7 +88,9 @@ void main() {
   vec3 m = vec3(0.0);
   if (vS.x > 15.5) {
     vec2 q = vU * 2.0 - 1.0; float r = length(q), a = atan(q.y, q.x + 1e-5);
-    if (vS.x < 16.5) { float w = mix(0.36, 0.06, vS.y), n = 0.7 + 0.3 * sin(a * 5.0 + vS.z * 20.0) * sin(a * 11.0 - vS.z * 31.0 + vS.y * 5.0), d = (r - 0.97 + w * 0.5) / w; m.r = (exp(-d * d * 7.0) * n + 0.10 * smoothstep(1.0, 0.0, r)) * smoothstep(1.0, 0.95, r); m.g = exp(-d * d * 40.0) * n * 0.6; }
+    if (vS.x > 17.5) {      // cut out of paper: a star with long and short points that opens from the middle; a thin hoop
+      float e; if (vS.x < 18.5) { float f = (a + 3.14159 + vS.z * 6.0) * 1.7507, i = floor(f), n = fract(sin(mod(i, 11.0) * 12.99 + vS.z * 78.2) * 43758.5), d = abs(fract(f) - 0.5) * 2.0, o = mix(0.34, 0.60 + 0.38 * n, pow(1.0 - d, 1.25)); e = min(o - r, r - 1.05 * smoothstep(0.30, 1.0, vS.y)); } else e = min(0.98 - r, r - 0.98 + mix(0.20, 0.015, vS.y)); m.r = smoothstep(-0.6, 0.6, e / max(fwidth(r), 0.0005)); }
+    else if (vS.x < 16.5) { float w = mix(0.36, 0.06, vS.y), n = 0.7 + 0.3 * sin(a * 5.0 + vS.z * 20.0) * sin(a * 11.0 - vS.z * 31.0 + vS.y * 5.0), d = (r - 0.97 + w * 0.5) / w; m.r = (exp(-d * d * 7.0) * n + 0.10 * smoothstep(1.0, 0.0, r)) * smoothstep(1.0, 0.95, r); m.g = exp(-d * d * 40.0) * n * 0.6; }
     else { float f = (a + 3.14159) * 5.093, i = floor(f), n = fract(sin(i * 12.99 + vS.z * 78.2) * 43758.5), d = abs(fract(f) - 0.5) * 2.0, e = 0.35 + 0.65 * n; m.r = smoothstep(1.0, 0.2, d + r / e * 0.55) * smoothstep(e, e * 0.35, r) * smoothstep(0.02 + 0.5 * vS.y, 0.12 + 0.6 * vS.y, r); m.g = m.r * m.r * 0.7; }
   } else m = texture2D(map, vU).rgb;
   if (m.r < 0.004) { gl_FragColor = vec4(0.0); return; }
@@ -104,7 +106,7 @@ export function createSparks(scene) {
   // two rings: what lives for seconds (paper, petals, motes) keeps its own places, or a few fountains would write over the confetti while it is still in the air
   const RING_L = { o: 0, n: LONG, at: 0, first: -1, count: 0 }, RING_S = { o: LONG, n: MAX - LONG, at: 0, first: -1, count: 0 }, RINGS = [RING_L, RING_S]; let all = false;
   buf.onUpload(() => { all = false; for (const r of RINGS) { r.first = -1; r.count = 0; } });      // (a picture that was not drawn leaves it for the next one)
-  const U = { uT: { value: 0 }, uH: { value: 800 }, uB: { value: 1 }, map: { value: picture() }, uA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, -5, 0)) } };
+  const U = { uT: { value: 0 }, uH: { value: 800 }, uB: { value: 1 }, uMt: { value: 1 }, map: { value: picture() }, uA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, -5, 0)) } };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
   mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.name = 'sparks'; mesh.visible = false; mesh.layers.enable(1); scene.add(mesh);
   mesh.onBeforeRender = (r, s, cam) => { const t = r.getRenderTarget(); U.uH.value = cam.projectionMatrix.elements[5] * (t ? t.height : r.domElement.height) * 0.5; };
@@ -132,7 +134,7 @@ export function createSparks(scene) {
   const out = (q, m, x, y, z, sp, up, k = 1) => { for (let i = n(m); i > 0; i--) { const a = rnd() * 6.283, v = sp * (0.5 + 0.6 * rnd()); put(q, x + Math.cos(a) * 0.05, y, z + Math.sin(a) * 0.05, Math.cos(a) * v, up * (0.4 + 0.8 * rnd()), Math.sin(a) * v, k); } };
 
   return {
-    mesh, U, K: { GLOW, STREAK, TWINKLE, CLOUD, SMOKE, PAPER, PETAL, SHARD, BOLT, FLAKE, STAR, HEART, FLAME, BUBBLE, BLADE, PAW, RING, RAYS }, sty, put, flat, cone, ball, out, n, lin,
+    mesh, U, K: { GLOW, STREAK, TWINKLE, CLOUD, SMOKE, PAPER, PETAL, SHARD, BOLT, FLAKE, STAR, HEART, FLAME, BUBBLE, BLADE, PAW, RING, RAYS, BURST, HOOP }, sty, put, flat, cone, ball, out, n, lin,
     get q() { return Q; }, set q(v) { if (v !== Q) Z = v > 0 && v < 1 ? v ** -0.25 : 1; Q = v; }, get t() { return T; }, get live() { let k = 0; for (let i = 0; i < MAX; i++) if (A[i * ST + 3] + A[i * ST + 7] > T && A[i * ST + 3] <= T) k++; return k; },
     anchor(i, x, y, z) { U.uA.value[i].set(x, y, z); },
     // f(dt, age) is called every frame for a while: fountains, rockets

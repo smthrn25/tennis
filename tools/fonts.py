@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """The display type of the game (human edition): python3 tools/fonts.py
-Everything stands upright. Chinese: Noto Sans TC Black. Latin and figures: Archivo Black, a little wide. What is painted on the court, and the name of
-the game: Dela Gothic One. All three come from Google Fonts (SIL OFL 1.1) and hold only the characters that occur in the game, so run this again when
-new words are written (words for the court: PAINT below, or WORDS in js/paint.js).
-Writes fonts/duel-tc.woff2 (Chinese), fonts/duel.woff2 (Latin), fonts/paint.woff2 (the paint), and the letters of the title into index.html (they have
-to be there at once)."""
+The letters of a sign painter: tall, narrow, upright. Chinese, and whatever is painted on walls and courts: WDXL Lubrifont TC. Latin and figures: Big
+Shoulders Black. Both come from Google Fonts (SIL OFL 1.1) and hold only the characters that occur in the game, so run this again when new words are
+written (words for the court: PAINT below, or WORDS in js/paint.js).
+Writes fonts/duel-tc.woff2 (Chinese), fonts/duel.woff2 (Latin), and the letters of the title into index.html (they have to be there at once)."""
 import base64, glob, io, os, re, subprocess, tempfile, urllib.parse
 from fontTools import merge, subset
 from fontTools.ttLib import TTFont
@@ -32,12 +31,11 @@ def han(family, zh, d, tag):
     f = merge.Merger(merge.Options(drop_tables=['GSUB', 'GPOS', 'GDEF', 'BASE', 'VORG', 'vhea', 'vmtx', 'STAT', 'gasp', 'DSIG'])).merge(parts) if len(parts) > 1 else TTFont(parts[0])
     have = set(f.getBestCmap()); print(tag, len(zh), 'characters, missing:', ''.join(c for c in zh if ord(c) not in have)); f.save(f'{d}/{tag}.ttf'); return f'{d}/{tag}.ttf'
 def main():
-    zh, d = chinese(), tempfile.mkdtemp(); f = TTFont(han('Noto+Sans+TC:wght@900', zh, d, 'zh')); name(f, 'Duel Han'); f.save(d + '/zh.ttf')
-    latin = ''.join(map(chr, range(0x20, 0x7f))) + '·×–—…‘’“”°±→←↑↓▲▼▶◀●○★☆'; open(d + '/la.ttf', 'wb').write(google('Archivo:wdth,wght@118,900', latin)); la = TTFont(d + '/la.ttf'); name(la, 'Duel'); la.save(d + '/la.ttf')
-    w = open(ROOT + '/js/paint.js', encoding='utf8').read() if os.path.exists(ROOT + '/js/paint.js') else ''; w = re.search(r'WORDS = \{.*?\}', w, re.S); pt = ''.join(sorted(set(PAINT) | {c for c in (w[0] if w else '') if '\u4e00' <= c <= '\u9fff'}))
-    f = TTFont(han('Dela+Gothic+One', pt, d, 'pt')); name(f, 'Duel Paint'); f.save(d + '/pt.ttf')
-    save(cut(TTFont(d + '/zh.ttf'), zh, []), 'fonts/duel-tc.woff2'); save(cut(TTFont(d + '/la.ttf'), latin, ['kern', 'tnum']), 'fonts/duel.woff2'); save(cut(TTFont(d + '/pt.ttf'), pt, []), 'fonts/paint.woff2')
-    a = save(cut(TTFont(d + '/pt.ttf'), TITLE, []), None); b = save(cut(TTFont(d + '/la.ttf'), EN + '0123456789% ', ['tnum']), None)
+    zh, d = chinese(), tempfile.mkdtemp(); w = open(ROOT + '/js/paint.js', encoding='utf8').read() if os.path.exists(ROOT + '/js/paint.js') else ''; w = re.search(r'WORDS = \{.*?\}', w, re.S); zh = ''.join(sorted(set(zh) | set(PAINT) | {c for c in (w[0] if w else '') if '\u4e00' <= c <= '\u9fff'}))
+    f = TTFont(han('WDXL+Lubrifont+TC', zh, d, 'zh')); name(f, 'Duel Han'); f.save(d + '/zh.ttf')
+    latin = ''.join(map(chr, range(0x20, 0x7f))) + '·×–—…‘’“”°±→←↑↓▲▼▶◀●○★☆'; open(d + '/la.ttf', 'wb').write(google('Big+Shoulders+Display:wght@900', latin)); la = TTFont(d + '/la.ttf'); name(la, 'Duel'); la.save(d + '/la.ttf')
+    save(cut(TTFont(d + '/zh.ttf'), zh, []), 'fonts/duel-tc.woff2'); save(cut(TTFont(d + '/la.ttf'), latin, ['kern', 'tnum']), 'fonts/duel.woff2')
+    a = save(cut(TTFont(d + '/zh.ttf'), TITLE, []), None); b = save(cut(TTFont(d + '/la.ttf'), EN + '0123456789% ', ['tnum']), None)
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf8').read(); uri = lambda b: 'data:font/woff2;base64,' + base64.b64encode(b).decode()
     s, n = re.subn(r"/\*T1\*/.*?/\*T2\*/", lambda m: f"/*T1*/@font-face{{font-family:DuelT;font-weight:900;src:url({uri(a)}) format('woff2');unicode-range:U+3000-9FFF}}@font-face{{font-family:DuelT;font-weight:900;src:url({uri(b)}) format('woff2');unicode-range:U+20-7E}}/*T2*/", s, flags=re.S); print('title letters put into index.html:', n)
     if n: open(p, 'w', encoding='utf8').write(s)
