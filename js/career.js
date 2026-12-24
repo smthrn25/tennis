@@ -1,6 +1,6 @@
 // Career: a season of twelve weeks on three surfaces, a ranking to climb, skills to train, rivals who remember you.
 // All state lives on this phone (store key "career"). The game passes in what it needs through `G`.
-import { RIVALS, rivalById, WEAK } from './rivals.js?v=108';
+import { RIVALS, rivalById, WEAK } from './rivals.js?v=109';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -134,7 +134,7 @@ export function createCareer(G) {
     const r = cfg.rival, h = C.h2h[r.id] || { w: 0, l: 0 }, sc = C.scout[r.id] || 0;
     return { me: { name: G.settings.name, rank: rank(), sub: `Lv.${C.lv}` }, op: { name: r.name, en: r.en, rank: r.fill ? r.rank : rivalRank(r), sub: r.s.name }, h2h: h, line: r.lines.hi,
       title: cfg.career.kind === 'ev' ? `${C.ev.name} · ${ROUND(TIERS[C.ev.t].rounds - C.ev.rd)}` : '友誼賽', sub: `${SURF_NAME[cfg.surface]} · ${cfg.light === 'night' ? '夜場' : '日場'} · ${G.FORMATS[cfg.format].name}${r.home === cfg.surface ? ` · ${r.name}的主場` : ''}`,
-      weak: sc >= 3 ? `弱點：${WEAK[r.weak].name}（${WEAK[r.weak].tip}）` : `弱點：還沒看出來（得分時抓到 ${sc}/3 次）`, goals: cfg.career.goals.map(g => goalById[g.id].t(g.n)) };
+      weak: sc >= 3 ? `弱點：${WEAK[r.weak].name}\n${WEAK[r.weak].tip}` : `弱點：還沒看出來\n得分時抓到 ${sc}/3 次`, goals: cfg.career.goals.map(g => goalById[g.id].t(g.n)) };
   }
 
   /* ---- after a match ---- */

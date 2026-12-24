@@ -2,9 +2,9 @@
 // One picture holds every pose of every movement (tools/crowd: real people sitting and getting up, the arms solved on top);
 // the graphics chip looks the pose up for each person, so nobody costs anything here except when they change their mind.
 import * as THREE from 'three';
-import { inStand } from './stage.js?v=108';
+import { inStand } from './stage.js?v=109';
 
-const C = c => new THREE.Color(c), TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, STRIDE = 24;
+const C = c => new THREE.Color(c), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, STRIDE = 24;
 export const KIND = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4'];
 // for each movement: how much of the look at the ball is left, the face (0 calm, 1 smile, 2 shouting for joy, 3 oh!, 4 sour)
 const HOW = { sit: [1, 0], sit2: [1, 0], lean: [1, 0], tense: [1, 0.2], cross: [1, 0], fold: [1, 0], clap1: [0.8, 1], clap2: [0.7, 1.4], clap3: [0.7, 1.6], clap4: [0.4, 2], slow: [0.6, 1], cheer: [0.4, 2], pump: [0.6, 2], up: [0.8, 1.4], down: [0.7, 1], gasp: [0.9, 3], head: [0.5, 4], palm: [0, 4], yes: [0.5, 2], what: [0.8, 3.6], sip: [0.3, 0], talk: [0, 1], talk2: [0, 1], ola: [0.3, 2] };
@@ -36,7 +36,7 @@ function material() {
     Object.assign(sh.uniforms, fansU);
     sh.vertexShader = `#define SIP ${D.clip.sip.id}.0
       attribute vec4 aP, aS, i0, i1, i2, i3, i4, i5; uniform highp sampler2D uBones; uniform highp float uNow, uUni, uGaze; uniform vec4 uClip[${NC}], uFc[2]; uniform vec2 uHow[${NC}]; uniform vec3 uSee, uSee2, uHd[2];
-      varying vec3 vR, vC1, vC2; varying vec4 vK; varying vec4 vF;      // rest place; colours; part, style, chance, light; mouth, face, body, front
+      varying vec3 vR, vC1, vC2; varying vec4 vK; varying vec4 vF; varying float vSun;      // rest place; colours; part, style, chance, light; mouth, face, body, front
       vec3 unp(float f) { return pow(vec3(mod(f, 256.0), mod(floor(f / 256.0), 256.0), floor(f / 65536.0)) / 255.0, vec3(2.2)); }
       highp float rowOf(float c, highp float t0, float sp) { vec4 k = uClip[int(c + 0.5)]; highp float f = (uNow - t0) * sp * k.z; f = k.w > 1.5 ? fract(uUni) * k.y : k.w > 0.5 ? mod(f, k.y) : clamp(f, 0.0, k.y - 1.0); return (k.x + f + 0.5) / ${D.rows}.0; }
       void bone(float j, highp float r, out vec4 a, out vec4 b, out vec4 c) { highp float x = (j * 3.0 + 0.5) / ${D.W}.0, d = 1.0 / ${D.W}.0; a = textureLod(uBones, vec2(x, r), 0.0); b = textureLod(uBones, vec2(x + d, r), 0.0); c = textureLod(uBones, vec2(x + 2.0 * d, r), 0.0); }
@@ -54,8 +54,8 @@ function material() {
           yw *= hw; pt *= hw; float cy = cos(yw), sy = sin(yw), cp = cos(pt), sp = sin(pt); P -= pv; P.yz = vec2(cp * P.y - sp * P.z, sp * P.y + cp * P.z); P.xz = vec2(cy * P.x + sy * P.z, -sy * P.x + cy * P.z); P += pv; objectNormal.yz = vec2(cp * objectNormal.y - sp * objectNormal.z, sp * objectNormal.y + cp * objectNormal.z); objectNormal.xz = vec2(cy * objectNormal.x + sy * objectNormal.z, -sy * objectNormal.x + cy * objectNormal.z); }
         float cw = cos(i0.w), sw = sin(i0.w); P *= i2.w; P = i0.xyz + vec3(cw * P.x + sw * P.z, P.y, -sw * P.x + cw * P.z); objectNormal = vec3(cw * objectNormal.x + sw * objectNormal.z, objectNormal.y, -sw * objectNormal.x + cw * objectNormal.z);`)
       .replace('#include <begin_vertex>', `float pc = aP.w; if (pc > 7.5 && abs(i3.x - SIP) > 0.5 && abs(i4.x - SIP) > 0.5) P = i0.xyz; vec3 transformed = P; vR = rp.xyz; vC2 = unp(i2.x); vC1 = pc < 0.5 ? unp(i1.x) : pc < 1.5 ? unp(i1.y) : pc < 2.5 ? unp(i1.z) : pc < 3.5 ? unp(i1.w) : pc < 4.5 ? mix(vec3(0.82), vec3(0.06, 0.06, 0.08), step(0.6, fract(i5.x * 7.3))) : pc < 5.5 ? vec3(0.02) : pc < 6.5 ? vec3(0.8) : pc < 7.5 ? vC2 : mix(vec3(0.85), vC2, step(0.5, i5.x));
-        if (pc > 0.5 && pc < 1.5) vC2 = unp(i1.z); vK = vec4(pc, i2.y, i5.x, (0.32 + 0.68 * aS.w / 255.0) * i2.z); vF = vec4(how.y, hw, bd, normal.z);`);
-    sh.fragmentShader = `varying vec3 vR, vC1, vC2; varying vec4 vK, vF; uniform vec4 uFc[2]; uniform highp float uNow;
+        if (pc > 0.5 && pc < 1.5) vC2 = unp(i1.z); float lk = floor(i2.z / 4.0); vSun = lk < 0.5 ? -1.0 : lk - 1.0; vK = vec4(pc, i2.y, i5.x, (0.32 + 0.68 * aS.w / 255.0) * mod(i2.z, 4.0)); vF = vec4(how.y, hw, bd, normal.z);`);
+    sh.fragmentShader = `varying float vSun; varying vec3 vR, vC1, vC2; varying vec4 vK, vF; uniform vec4 uFc[2]; uniform highp float uNow;
       float el(vec2 p, vec2 r, float w) { return 1.0 - smoothstep(1.0 - w / r.y, 1.0 + w / r.y, length(p / r)); }
       vec3 person() { vec3 c = vC1; float pc = vK.x, st = vK.y, ax = abs(vR.x), w = fwidth(vR.y) + fwidth(vR.x);
         if (pc < 0.5) {      // a top: plain, stripes, a band, other sleeves, an open jacket, a print
@@ -77,30 +77,34 @@ function material() {
             j *= smoothstep(f.z - 0.080, f.z - 0.058, vR.y) * smoothstep(f.w - 0.13, f.w - 0.07, vR.z) * (1.0 - el(vec2(p.x, vR.y - f.z + 0.004), vec2(0.022, 0.011), 0.003)); c = mix(c, hr * 0.8, (0.38 + 0.44 * fract(vK.z * 31.0)) * clamp(j, 0.0, 1.0)); }
         } else if (pc > 1.5 && pc < 2.5) c *= 0.82 + 0.36 * smoothstep(-0.2, 0.9, vF.w + 0.4 * sin(vR.x * 190.0 + vR.y * 60.0) * (1.0 - smoothstep(0.004, 0.012, w)));
         return c * vK.w; }
-      ` + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = person();');
+      ` + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = person();').replace('#include <opaque_fragment>', 'if (vSun > -0.5) outgoingLight = vSun > 0.5 ? outgoingLight : diffuseColor.rgb * (0.86 + 0.34 * inverseTransformDirection(normal, viewMatrix).y);\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'fans'; return mat = inStand(m);
 }
 
-export const pack = c => { const q = C(c); return Math.round(Math.pow(q.r, 1 / 2.2) * 255) + Math.round(Math.pow(q.g, 1 / 2.2) * 255) * 256 + Math.round(Math.pow(q.b, 1 / 2.2) * 255) * 65536; };
+const tint = (v, t) => { const f = [v % 256, Math.floor(v / 256) % 256, Math.floor(v / 65536)].map((q, i) => Math.min(255, Math.round(q * Math.pow(t[i], 1 / 2.2)))); return f[0] + f[1] * 256 + f[2] * 65536; };
+export const pack = c => { const q = C(c), f = v => Math.round(Math.pow(cl(v), 1 / 2.2) * 255); return f(q.r) + f(q.g) * 256 + f(q.b) * 65536; };
 const SKIN = ['#f0c8a6', '#e3b088', '#c98f66', '#8d5d3f', '#f2c29e', '#d9a27a'], HAIR = ['#17120f', '#1e1612', '#2b1d14', '#3d291b', '#5a3a22', '#8a5a30', '#b98d4e', '#8d8d92', '#7a2f1c'], LEGS = ['#2b3350', '#33415f', '#4a4a52', '#7a6a58', '#25252b', '#b9a88a', '#5d6b7d'];
 
-// seats: [x, y of the floor, z, facing, section, kind (or any)]
+// seats: [x, y of the floor, z, facing, section, kind (or any), colour of the top (or any), light: red, green, blue and how much of it is the sun (or: as everything else)]
 export function createFans({ seats, cloth, night, density = 1, rnd = Math.random }) {
   const n = seats.length, M = new Float32Array(n * STRIDE), pick = a => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + (b - a) * rnd(), group = new THREE.Group(), K = D.clip, U = fansU;
-  const P = { n, seats, type: new Uint8Array(n), side: new Int8Array(n), e: new Float32Array(n), lag: new Float32Array(n), base: new Uint8Array(n), at: new Float32Array(n), plan: Array.from({ length: n }, () => []), busy: new Float32Array(n), up: new Uint8Array(n), M };
+  const P = { n, seats, type: new Uint8Array(n), side: new Int8Array(n), e: new Float32Array(n), lag: new Float32Array(n), base: new Uint8Array(n), at: new Float32Array(n), plan: Array.from({ length: n }, () => []), busy: new Float32Array(n), up: new Uint8Array(n), tint: [], M };
   // (hats and caps are for the sun: few of them at night)
   const cnt = new Int32Array(8), W = night ? [1, 1, 0.3, 1, 1.1, 0.4, 1, 0.12] : [1, 0.9, 0.7, 0.9, 1, 0.7, 0.9, 0.5], sum = W.reduce((a, b) => a + b, 0), kind = () => { let r = rnd() * sum, k = 0; while (k < 7 && (r -= W[k]) > 0) k++; return k; };
   for (let i = 0; i < n; i++) { const s = seats[i], o = i * STRIDE, t = s[5] ?? kind(), f = t > 3 ? 1 : 0; P.type[i] = t; cnt[t]++; P.e[i] = rnd(); P.lag[i] = cl(0.42 * Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.75), 0.14, 1.4);
     M[o] = s[0]; M[o + 1] = s[1]; M[o + 2] = s[2]; M[o + 3] = s[3] + rr(-0.10, 0.10); M[o + 4] = pack(pick(cloth)); M[o + 5] = pack(pick(SKIN)); M[o + 6] = pack(pick(HAIR)); M[o + 7] = pack(pick(LEGS));
-    const long = t === 1 || t === 3 || t === 6; M[o + 8] = pack(pick(cloth)); M[o + 9] = long && rnd() < 0.6 ? 4 : rnd() < 0.42 ? 0 : 1 + Math.floor(rnd() * 5.99) % 6; if (M[o + 9] === 4 && !long) M[o + 9] = 0; M[o + 10] = night ? rr(0.72, 0.95) : rr(0.86, 1.04); M[o + 11] = rr(0.94, 1.05);
+    const long = t === 1 || t === 3 || t === 6; M[o + 8] = pack(pick(cloth)); M[o + 9] = long && rnd() < 0.6 ? 4 : rnd() < 0.42 ? 0 : 1 + Math.floor(rnd() * 5.99) % 6; if (M[o + 9] === 4 && !long) M[o + 9] = 0; M[o + 10] = night ? rr(0.72, 0.95) : rr(0.86, 1.04);
+    if (s[6]) M[o + 4] = pack(s[6]), M[o + 8] = pack(s[6].clone().lerp(C(rnd() < 0.6 ? '#fff4e0' : '#1c1230'), 0.35 + 0.4 * rnd())), M[o + 7] = pack(s[6].clone().lerp(C(rnd() < 0.55 ? '#fbe6d0' : '#4a3050'), 0.30 + 0.3 * rnd())), M[o + 6] = pack(C(pick(HAIR)).lerp(C('#8a5648'), 0.30));
+    // (the light of an arena is known for every seat: in the shade what is left of it lies in the colours, in the sun the sun itself does it)
+    if (s[7]) { const [r, g, b, sn] = s[7], l = 0.3 * r + 0.6 * g + 0.1 * b, u = sn > 0.5 ? 1 : 0, k = u ? 1 : cl(l * (night ? 0.95 : 1.15), night ? 0.09 : 0.24, night ? 0.62 : 3), t = u ? [1, 1, 1] : [r / l, g / l, b / l].map(v => 1 + cl((v - 1) * 0.45, -0.28, 0.24)); P.tint[i] = t; if (l > 0) for (const q of [4, 5, 6, 7, 8]) M[o + q] = tint(M[o + q], t); M[o + 10] = Math.min(3.9, k * rr(0.92, 1.06)) + 4 * (1 + u); } M[o + 11] = rr(0.94, 1.05);
     M[o + 20] = rnd(); M[o + 21] = f; M[o + 22] = rnd() < 0.18 ? rr(-0.7, 0.7) : rr(-0.12, 0.12); M[o + 23] = rnd(); base(i, true); }
   function base(i, now) { const r = rnd(), b = r < 0.34 ? 'sit' : r < 0.56 ? 'sit2' : r < 0.72 ? 'lean' : r < 0.88 ? 'cross' : 'fold'; P.base[i] = K[b].id; if (now) { const o = i * STRIDE, c = K[b], q = -rnd() * c.len; for (const e of [12, 16]) { M[o + e] = c.id; M[o + e + 1] = q; M[o + e + 2] = 1; } M[o + 15] = -9; M[o + 19] = 0.1; M[o + 14] = M[o + 18] = rr(0.8, 1.15); } }
   // two meshes for each kind: near and far
   const mk = (t, lod, cap) => { const g0 = D.G[KIND[t] + '_' + lod], g = new THREE.InstancedBufferGeometry(); for (const k of ['aP', 'normal', 'aS']) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); const b = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE); b.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < 6; i++) g.setAttribute('i' + i, new THREE.InterleavedBufferAttribute(b, 4, i * 4)); g.instanceCount = 0; const m = new THREE.Mesh(g, material()); m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; group.add(m); return { m, g, b, a: b.array, cap, n: 0 }; };
   const NEAR = 40, L0 = KIND.map((_, t) => mk(t, 0, NEAR)), L1 = KIND.map((_, t) => mk(t, 1, Math.max(1, cnt[t]))), VP = new THREE.Matrix4(); let dirty = true, fr = 0, share = 1; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3();
   const F = {
-    P, group, K, dirty() { dirty = true; }, get share() { return share; }, set share(v) { share = v; dirty = true; }, hide: () => false,
+    P, group, K, dirty() { dirty = true; }, lit: seats.length > 0 && !!seats[0][7], wear: (i, c) => P.tint[i] ? tint(pack(c), P.tint[i]) : pack(c),      // (lit: in an arena; wear: a colour as it looks in the light of that seat) get share() { return share; }, set share(v) { share = v; dirty = true; }, hide: () => false,
     // from now on (or at a time to come) somebody does something else
     go(i, name, at = 0, fade = 0.3, sp = 1, off = 0) { P.plan[i].push([at || U.uNow.value, K[name].id, fade, sp, off]); },
     clear(i) { P.plan[i].length = 0; },

@@ -1,14 +1,15 @@
-# The cover of the game (human edition, v103): a ball on the line, chalk in the air; also the ball on the buttons. Own work, nothing taken from anywhere.
-#   python3 tools/blender/cover.py line wide.png 1704 786 160        (landscape loading screen; 1024 2220: portrait; 820 820: the icon)
-#   python3 tools/blender/cover.py ball ball.png 640 640 160         (the ball alone, nothing behind it)       then: python3 tools/paint.py cover wide.png tall.png icon.png ball.png
-# needs bpy (Blender as a Python module, 5.x). An optional last word is the tone: blue, clay, green, ink
-import bpy, numpy as np, sys, math
-from mathutils import Vector
-kind, out, W, H, spp = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]); tone = sys.argv[6] if len(sys.argv) > 6 else 'blue'
-rng = np.random.default_rng(7); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
-sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 6; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
+# The cover of the game (human edition, v109): a ball on the line in front of an open arch, plaster in the sun; also the ball on the buttons. Own work.
+#   python3 tools/blender/cover.py wide wide.png 1704 786 128       (landscape loading screen)      tall tall.png 1024 2220 96: portrait      icon icon.png 1024 1024 160: the icon
+#   python3 tools/blender/cover.py ball ball.png 640 640 160        (the ball alone, nothing behind it)       then: python3 tools/paint.py cover wide.png tall.png icon.png ball.png
+# needs bpy (Blender as a Python module, 5.x) and plaster.py next to it
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plaster import *
+kind, out, W, H, spp = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
+rng = np.random.default_rng(7); lin3 = lin
+lin = lambda h: tuple(lin3(h)) + (1,)
+sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 7; c.use_adaptive_sampling = True; c.adaptive_threshold = .02
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.view_settings.view_transform = 'Khronos PBR Neutral'
-def lin(h): c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(((x + .055) / 1.055) ** 2.4 if x > .04045 else x / 12.92 for x in c) + (1,)
 def mat(name): m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; return m, n, n.nodes, n.links
 def obj(name, data): o = bpy.data.objects.new(name, data); col.objects.link(o); return o
 def area(loc, size, power, colour, look=(0, 0, .8), sy=None):
@@ -33,47 +34,34 @@ def ball(R, squash=1., n=520000, z=None, see=(0, -1, 0)):
     m, nt, no, li = mat('felt'); p = no['Principled BSDF']; ci = no.new('ShaderNodeHairInfo'); mx = no.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = lin('#e0f010'); mx.inputs[7].default_value = lin('#fdff5c'); li.new(ci.outputs['Random'], mx.inputs[0]); li.new(mx.outputs[2], p.inputs['Base Color']); p.inputs['Roughness'].default_value = .85; tr = no.new('ShaderNodeBsdfTranslucent'); li.new(mx.outputs[2], tr.inputs[0]); ms = no.new('ShaderNodeMixShader'); ms.inputs[0].default_value = .3; li.new(p.outputs[0], ms.inputs[1]); li.new(tr.outputs[0], ms.inputs[2]); li.new(ms.outputs[0], no['Material Output'].inputs[0]); h.materials.append(m)
     if z is not None: o.location.z = f.location.z = z
     return o, f
-# ---------------- the ground, with its white line(s)
-TONES = {'blue': ('#1746c8', '#0c2f9a'), 'clay': ('#c4521f', '#96370f'), 'green': ('#1f7a45', '#11552d'), 'ink': ('#101a38', '#0a1026')}
-def ground(lines, haze=None):      # lines: [(axis, centre, half width, from, to)]
-    me = bpy.data.meshes.new('g'); s = 160; me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)]); o = obj('g', me); m, nt, no, li = mat('g'); p = no['Principled BSDF']; tc = no.new('ShaderNodeTexCoord'); sx = no.new('ShaderNodeSeparateXYZ'); li.new(tc.outputs['Object'], sx.inputs[0])
-    def M(op, a, b=0., clamp=False):
-        q = no.new('ShaderNodeMath'); q.operation = op; q.use_clamp = clamp
-        for i, v in enumerate((a, b)): (li.new(v, q.inputs[i]) if hasattr(v, 'is_linked') or hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v))
-        return q.outputs[0]
-    def noise(scale, detail=6., rough=.6): q = no.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = scale; q.inputs['Detail'].default_value = detail; q.inputs['Roughness'].default_value = rough; li.new(tc.outputs['Object'], q.inputs['Vector']); return q.outputs[0]
-    big, fine, grain = noise(.9), noise(14.), noise(60., 3., .7); mask = 0.
-    for ax, ce, hw, fr, to in lines:
-        u, v = (sx.outputs[0], sx.outputs[1]) if ax == 'y' else (sx.outputs[1], sx.outputs[0]); e = M('ADD', M('ABSOLUTE', M('SUBTRACT', u, ce)), M('MULTIPLY', M('SUBTRACT', fine, .5), .07)); k = M('MULTIPLY', M('SUBTRACT', hw, e), 40., True)
-        if fr is not None: k = M('MULTIPLY', k, M('GREATER_THAN', v, fr))
-        if to is not None: k = M('MULTIPLY', k, M('LESS_THAN', v, to))
-        mask = k if isinstance(mask, float) else M('MAXIMUM', mask, k)
-    mask = M('MULTIPLY', mask, M('ADD', .8, M('MULTIPLY', M('GREATER_THAN', grain, .36), .2))); q = no.new('ShaderNodeMix'); q.data_type = 'RGBA'; q.inputs[6].default_value = lin(TONES[tone][1]); q.inputs[7].default_value = lin(TONES[tone][0]); li.new(M('ADD', M('MULTIPLY', big, .7), M('MULTIPLY', grain, .5)), q.inputs[0]); q2 = no.new('ShaderNodeMix'); q2.data_type = 'RGBA'; li.new(mask, q2.inputs[0]); li.new(q.outputs[2], q2.inputs[6]); q2.inputs[7].default_value = lin('#f6f5ee'); li.new(q2.outputs[2], p.inputs['Base Color'])
-    p.inputs['Roughness'].default_value = .8; p.inputs['Specular IOR Level'].default_value = .12; bp = no.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .035; li.new(M('ADD', M('MULTIPLY', grain, 1.), M('ADD', M('MULTIPLY', fine, .5), M('MULTIPLY', mask, .35))), bp.inputs['Height']); li.new(bp.outputs[0], p.inputs['Normal'])
-    if haze: cam = no.new('ShaderNodeCameraData'); e = no.new('ShaderNodeEmission'); e.inputs[0].default_value = lin(haze); e.inputs[1].default_value = 1.; ms = no.new('ShaderNodeMixShader'); li.new(M('DIVIDE', M('SUBTRACT', cam.outputs['View Distance'], 8.), 20., True), ms.inputs[0]); li.new(p.outputs[0], ms.inputs[1]); li.new(e.outputs[0], ms.inputs[2]); li.new(ms.outputs[0], no['Material Output'].inputs[0])
-    me.materials.append(m)
-def world(top, hor, k=1.):
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; no, li = w.node_tree.nodes, w.node_tree.links; tc = no.new('ShaderNodeTexCoord'); s = no.new('ShaderNodeSeparateXYZ'); r = no.new('ShaderNodeValToRGB'); li.new(tc.outputs['Generated'], s.inputs[0]); li.new(s.outputs[2], r.inputs[0]); r.color_ramp.elements[0].position = 0.; r.color_ramp.elements[0].color = lin(hor); r.color_ramp.elements[1].position = .42; r.color_ramp.elements[1].color = lin(top); li.new(r.outputs[0], no['Background'].inputs[0]); no['Background'].inputs[1].default_value = k
-def glow(loc, r, colour, k):      # a lamp far away: out of focus it is a disc of light
-    me = bpy.data.meshes.new('l'); n = 24; me.from_pydata([(loc[0] + r * math.cos(i / n * 2 * math.pi), loc[1], loc[2] + r * math.sin(i / n * 2 * math.pi)) for i in range(n)], [], [tuple(range(n))]); o = obj('l', me); m, nt, no, li = mat('l'); e = no.new('ShaderNodeEmission'); e.inputs[0].default_value = lin(colour); e.inputs[1].default_value = k; li.new(e.outputs[0], no['Material Output'].inputs[0]); me.materials.append(m); o.visible_diffuse = o.visible_shadow = False
-def camera(loc, look, lens, focus=None, fstop=2.8, ortho=None):
-    cd = bpy.data.cameras.new('c'); o = obj('c', cd); o.location = loc; o.rotation_euler = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens; cd.sensor_width = 36
-    if ortho: cd.type = 'ORTHO'; cd.ortho_scale = ortho
+def camera(loc, look, lens, shift=(0, 0), focus=None, fstop=2.8):
+    cd = bpy.data.cameras.new('c'); o = obj('c', cd); o.location = B(*loc); o.rotation_euler = (Vector(B(*look)) - Vector(B(*loc))).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens; cd.sensor_width = 36; cd.sensor_fit = 'HORIZONTAL'; cd.shift_x, cd.shift_y = shift; cd.clip_end = 900
     if focus: cd.dof.use_dof = True; cd.dof.focus_distance = focus; cd.dof.aperture_fstop = fstop
     sc.camera = o; return o
-def chips(n, colour):      # what the line throws up
-    b = rng.random(n) * 2 * np.pi; s = np.abs(rng.normal(size=n)); r = .75 + .95 * s; z = .05 + (rng.random(n) ** 1.7) * (.75 * s + .12); V, F = [], []; g_ = (1 + 5 ** .5) / 2; tet = np.array([(-1, g_, 0), (1, g_, 0), (-1, -g_, 0), (1, -g_, 0), (0, -1, g_), (0, 1, g_), (0, -1, -g_), (0, 1, -g_), (g_, 0, -1), (g_, 0, 1), (-g_, 0, -1), (-g_, 0, 1)]) / 1.9; ICO = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
-    for i in range(n):
-        q = rng.normal(size=(3, 3)); q, _ = np.linalg.qr(q); k = .005 + .024 * rng.random() ** 3; P = (tet * (.65 + .6 * rng.random((12, 1)))) @ q * k * (1, 1, .7) + (r[i] * math.cos(b[i]) * 1.25, r[i] * math.sin(b[i]) * .8, z[i]); j = len(V); V += P.tolist(); F += [(j + x, j + y, j + w) for x, y, w in ICO]
-    me = bpy.data.meshes.new('ch'); me.from_pydata(V, [], F); o = obj('ch', me); m, nt, no, li = mat('ch'); p = no['Principled BSDF']; p.inputs['Base Color'].default_value = lin(colour); p.inputs['Roughness'].default_value = 1.; me.materials.append(m)
-if kind == 'line':
-    NIGHT = tone in ('blue', 'ink'); HZ = {'blue': '#1f4fe0', 'ink': '#1b2f78', 'clay': '#f3b27a', 'green': '#cfe8b0'}[tone]; ground([('y', 0., 1.22, None, None)], HZ); ball(rot(math.pi / 2, .42, .22), .955, z=.955); wide = W > H * 1.3; world('#040822' if NIGHT else '#5d8fe0', HZ, 1.); chips(2400, '#ffffff' if tone != 'clay' else '#ffc9a0')
-    area((0, 7, 6.5), 7, 2900 if NIGHT else 3000, '#dfe9ff' if NIGHT else '#ffe0ae', sy=2.5); area((-6, -4, 6), 3.5, 900 if NIGHT else 900, '#fff6e6'); area((3, -8, 2), 3, 90, '#ffffff'); area((6.5, -1.5, 2.6), 3, 420, '#6f9bff' if NIGHT else '#ffd2a0')
-    g = np.random.default_rng(3)
-    for i in range(150 if NIGHT else 60): glow((g.uniform(-34, 34), 60, 3 + 20 * g.random() ** 1.5), .16 + .2 * g.random(), ['#ffffff', '#9fc3ff', '#ffd9f2', '#ffe9b0'][g.integers(4)] if NIGHT else ['#fff6e0', '#ffe2b8', '#ffffff'][g.integers(3)], (2.5 + 9 * g.random() ** 3) if NIGHT else 1.6)
-    if wide: camera((-2.6, -8.2, 1.2), (-2.6, 0, 1.42), 36, 7.3, .4)
-    elif H > W * 1.3: camera((0, -7.6, 1.05), (0, 0, 1.52), 42, 6.7, .4)
-    else: camera((0, -7.6, 1.05), (0, 0, 1.12), 66, 6.7, .4)
 if kind == 'ball':
-    ball(rot(math.pi / 2, .5, .2), 1.); world('#1b3fae', '#5f8dff', .5); sc.render.film_transparent = True; area((-4, -5, 4.5), 3.5, 1150, '#fff6e2', (0, 0, 0)); area((4, 3.5, 3.5), 3.5, 1300, '#cfe0ff', (0, 0, 0)); area((3.5, -6, -2), 3, 330, '#ffffff', (0, 0, 0)); camera((0, -9, 0), (0, 0, 0), 136)
-sc.render.filepath = out; sc.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('done', kind, tone)
+    ball(rot(math.pi / 2, .5, .2), 1.); w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = lin('#ffe9d2'); w.node_tree.nodes['Background'].inputs[1].default_value = .55; sc.render.film_transparent = True
+    area((-4, -5, 4.5), 1.6, 1500, '#fff3dc', (0, 0, 0)); area((4, 3.5, 3.5), 3.5, 500, '#ffd9c8', (0, 0, 0)); area((3.5, -6, -2), 3, 160, '#ffe6da', (0, 0, 0)); camera((0, 0, 9), (0, 0, 0), 136)
+else:
+    X = 0.; Z = -5.2; TH = 1.5; aw = 1.98; top = 4.75 if kind != 'tall' else 5.3      # the wall, how thick it is, half the arch, its height
+    COURT, LINE, WALL, REV = '#2456dc', '#fff2dc', '#dc4a7c', '#f58d72'
+    box(-60, 60, -.5, 0, -160, 40, COURT, 0.); box(-.62, .62, -.1, .012, -160, 40, LINE, 0.)
+    hole = lambda a, t: [(x, y if y > .01 else -.3) for x, y in arch(X - a, X + a, t, n=49)]
+    w = outline(rect(-40, 40, -.6, 30), [hole(aw, top)], Z - TH, Z, WALL, .02); w.visible_shadow = False      # (as high as the picture needs; its shadow is that of a lower wall, or all that lies behind it would be in the dark)
+    w = outline(rect(-40, 40, -.6, top + .75), [hole(aw + .01, top + .01)], Z - TH + .03, Z - .03, WALL, .001); w.visible_camera = w.visible_diffuse = w.visible_glossy = False
+    q = arch(X - aw + .02, X + aw - .02, top - .02, n=49); V = [(x, y, z) for z in (Z - .02, Z - TH) for x, y in q]; n = len(q); done(mesh('rev', V, [(i, i + 1, n + i + 1, n + i) for i in range(1, n - 1)] + [(n - 1, 0, n, 2 * n - 1)]), REV)
+    # far behind it: the next court, steps, a tower, trees
+    box(-30, 30, 0, .9, Z - 24, Z - 22, '#e8577f', .02); box(3.4, 6.4, 0, 4.4, Z - 30, Z - 26, '#f2a987', .02); [box(1.2 + i * .56, 1.76 + i * .56, 0, .9 + .6 * i, Z - 28, Z - 25.6, '#f6bd9c', .02) for i in range(5)]
+    for x, h in ((-3.3, 5.2), (-4.6, 3.8), (-.35, 6.4), (.75, 4.4)): lathe([(.05, 0), (.42, .5), (.50, h * .35), (.30, h * .75), (.02, h)], (x, 0, Z - 21), '#1f5a3c', 20)
+    # a palm outside the picture: only its shadow is seen on the wall
+    if kind != 'icon':
+        pal = (-13.0, 9.7, 1.6) if kind == 'wide' else (-7.2, 12.4, 1.4); tube([(pal[0] - .8, -1, pal[2]), (pal[0] - .3, 6, pal[2]), pal], .17, '#8a6a4a', 1., 8); [frond(pal, a + .3, 3.4 + .5 * (i % 3), 1.5, 3.3 + .4 * (i % 2)) for i, a in enumerate(np.linspace(0, 2 * math.pi, 13, endpoint=False))]
+    bpy.context.view_layer.update(); m = plaster('p'); bp = next(q for q in m.node_tree.nodes if q.type == 'BUMP'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .05; [o.data.materials.append(m) for o in parts]
+    ball(rot(math.pi / 2, .42, .22), .965, z=.965); world(.92); sunlamp(5.6)
+    # the sky that is seen: deeper than the one that gives the light
+    me = bpy.data.meshes.new('sky'); me.from_pydata([B(x, y, Z - 60) for x, y in ((-70, -2), (70, -2), (70, 30), (-70, 30))], [], [(0, 1, 2, 3)]); o = obj('sky', me); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    m, nt, N, L = mat('sky'); me.materials.append(m); e = N.new('ShaderNodeEmission'); r = N.new('ShaderNodeValToRGB'); s = N.new('ShaderNodeSeparateXYZ'); g = N.new('ShaderNodeTexCoord'); L.new(g.outputs['Generated'], s.inputs[0]); L.new(s.outputs[2], r.inputs[0]); L.new(r.outputs[0], e.inputs[0]); L.new(e.outputs[0], N['Material Output'].inputs[0])
+    q = r.color_ramp.elements; q[0].position = .06; q[0].color = lin('#ffd9b4'); q[1].position = .74; q[1].color = lin('#2f7fd6'); k = q.new(.24); k.color = lin('#a4d0ec')
+    if kind == 'wide': camera((-2.35, 1.34, 9.2), (-2.35, 1.34, 0), 35.5, (0, .012))
+    elif kind == 'tall': camera((-.12, 1.5, 7.), (-.12, 1.5, 0), 43., (0, .5625))
+    else: camera((0, 1.22, 9.4), (0, 1.22, 0), 78., (0, .088))
+sc.render.filepath = out; sc.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('done', kind)
