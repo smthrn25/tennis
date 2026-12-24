@@ -1017,3 +1017,10 @@ tennis-duel/
 - v105 造成的：iPhone 上選「有聲」後，遊戲聲音是獨占類型；裁判報分用的是系統語音，每報一次就把遊戲的聲音整個打斷。WebKit 已發佈的版本都會這樣（到 7626 分支為止），[開發版才改成獨立、可混音的音訊](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/cocoa/PlatformSpeechSynthesizerCocoa.mm)；[別的遊戲也遇過](https://github.com/kl534/SchoolGames/pull/17)。
 - 選「有聲」時不再使用系統語音（裁判暫時不出聲，下一版換成錄音）。選「安靜」時照舊。
 - 聲音被系統拿走時（來電、鬧鐘、Siri）會自己接回來，不用等下一次點擊。
+
+## 12/24 裁判換成錄音（v107）
+- 裁判和司線員改用遊戲自己的錄音（`js/umpire.js`），不再用手機的系統語音，所以報分時觀眾、擊球和音樂都不會斷；選「有聲」或「安靜」都有裁判。
+- 中、英文各約 170 句，整句錄製（不是拆字拼接）：所有比分、占先、搶七到 15 分、局盤賽、擦網（會說第幾發）、挑戰、改判、摔拍警告。對巡迴賽對手會叫名字（英文叫姓），玩家自己取的名字念不出來，改說「發球方／接球方」。
+- 聲音經過場館喇叭的處理，加上回音；報分時觀眾會小聲一點。「Out!」「Fault!」由另一位司線員喊。上一句快講完時會等它講完，不再被切斷；報分改成得分後約 1 秒，不會和第一波歡呼撞在一起。
+- 檔案每種語言約 1.3～1.6 MB，用到哪句才解開哪句，不佔記憶體；離線也能用（英文預先下載，中文第一次用時下載）。
+- 聲音是合成的，不是真人：[Kokoro](https://github.com/hexgrad/kokoro)（模型 Apache 2.0），英文用 [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) 1.0 版，中文用 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 的 `kokoro-multi-lang-v1_1`。由 `tools/umpire.py` 產生。
