@@ -25,7 +25,7 @@ export function call(c, m, W, H) {
   c.restore();
 }
 
-// where a ball is struck: a flash of light and one thin ring, gone in a sixth of a second (the matter of the element does the rest: js/matter.js)
+// where a ball is struck: a flash of light and one thin ring, gone in a sixth of a second (only when the particles are turned off)
 export function flare(c, x, y, r, u, col) {
   const k = 1 - u, g = c.createRadialGradient(x, y, 0, x, y, r * 2.1); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * k * 0.9; g.addColorStop(0, '#fff'); g.addColorStop(0.18, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.1, 0, TAU); c.fill();
   c.globalAlpha = k * 0.8; c.strokeStyle = '#fff'; c.lineWidth = 0.6 + 1.6 * k; c.beginPath(); c.arc(x, y, r * (0.5 + 1.5 * outE(u * 1.1)), 0, TAU); c.stroke(); c.restore();

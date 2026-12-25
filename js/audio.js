@@ -1,4 +1,4 @@
-import { Stands } from './crowd.js?v=111';
+import { Stands } from './crowd.js?v=112';
 // Recorded sound: crowd recordings and music loops (all CC0, credits in README). (The crowd of the human edition is in js/crowd.js.) Everything here is optional:
 // until a file has loaded (or if it cannot), the caller falls back to the synthesised sounds.
 const FILES = { cheer: 'cheer', roar: 'roar', clap: 'clap', claps: 'clap_s', gasp: 'gasp', murmur: 'murmur' };
