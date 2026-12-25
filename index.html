@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=110' : 'img/cover.webp?v=110', 'fonts/sans-200.woff2?v=110', 'fonts/sans-500.woff2?v=110', 'fonts/jost-300.woff2?v=110', 'fonts/jost-500.woff2?v=110'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=111' : 'img/cover.webp?v=111', 'fonts/sans-200.woff2?v=111', 'fonts/sans-500.woff2?v=111', 'fonts/jost-300.woff2?v=111', 'fonts/jost-500.woff2?v=111'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=110) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=110) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=110) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=110) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=110) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=110) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=110) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=111) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=111) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=111) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=111) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=111) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=111) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=111) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -527,7 +527,8 @@ if (CAT_ED) {
   #scSign .card{justify-content:space-between} .sgB{flex:1;min-height:0;display:flex;flex-direction:column} .sgN{position:relative;margin:10px 0 0;min-height:112px} .sgN b{display:block;font:200 54px/1.15 var(--face);letter-spacing:.09em} .sgN span{display:block;margin-top:8px} #sgSky{position:absolute;right:0;top:-18px;width:210px;height:130px} #sgSky svg{width:100%;height:100%;overflow:visible} .sgN span{font:500 14px/1.3 var(--face);letter-spacing:.08em;color:var(--el)} .sgL{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;margin:8px 0 0} .sgL button{position:relative;height:44px;padding:0;border:0;background:none;color:#fff;opacity:.46;font:500 14.5px/1 var(--face);letter-spacing:.06em} .sgL button.on{opacity:1} .sgL button.on::after{content:'';position:absolute;left:0;right:0;bottom:8px;height:1px;background:var(--el)}
   .sgD{display:flex;align-items:center;gap:10px;height:54px;margin-top:10px;font:500 14px/1 var(--face);letter-spacing:.06em;color:var(--d)} .sgD select{appearance:none;-webkit-appearance:none;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none;color:#fff;font:200 30px/1 var(--face);height:44px;width:56px;padding:0;text-align:center;text-align-last:center;outline:0} .sgD select option{color:#111;background:#fff;font-size:16px} .sgD i{margin-right:8px} .sgF{display:none} #scSign.first .sgF{display:flex;align-items:center;gap:16px;color:var(--d);font-size:14px} #scSign.first .sgF .txt{width:190px} #scSign.first :is(.bkb){display:none} #scSign.first .sh h2{left:var(--sl)} #scSign.first .sgN{margin-top:4px} #scSign .sft .hint{padding-right:10px}
   /* ---- the look of the player ---- */
-  #scLook{--fig:clamp(220px,40vw,360px)} #scLook .tab{display:none} #scLook .tab.on{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:86px minmax(0,1fr);align-content:start;padding:6px 14px 18px 0;margin-right:-14px} #scLook .tab>*{margin:0;min-height:50px;box-sizing:border-box} #scLook label.f{display:flex;align-items:center;font-size:13.5px} #scLook .tab .sw,#scLook .tab .seg{padding:3px 0;align-items:center} #scLook .tab .sw{padding:12px 0} #lookLegend{grid-column:1/-1;margin:12px 14px 0 0!important;min-height:0!important;height:46px} #scLook #inName{align-self:center;height:40px;min-height:0;width:180px;margin:5px 0}
+  .fg{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px 6px;padding:2px 0 8px} .fg button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:0;background:url(img/faces.webp?v=111) 0 0/600% 600% no-repeat;opacity:.5;transition:opacity .2s,transform .3s} .fg button.on{opacity:1} .fg button:active{transform:scale(1.06)} .fg button::after{content:'';position:absolute;left:18%;right:18%;bottom:-1px;height:1px;background:#fff;transform:scaleX(0);transition:transform .3s} .fg button.on::after{transform:none} .sw .own{order:-1}
+  #scLook{--fig:clamp(220px,40vw,360px)} #scLook .tab{display:none} #scLook .tab.on{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-auto-rows:max-content;grid-template-columns:86px minmax(0,1fr);align-content:start;padding:6px 14px 18px 0;margin-right:-14px} #scLook .tab>*{margin:0;min-height:50px;box-sizing:border-box} #scLook label.f{display:flex;align-items:center;font-size:13.5px} #scLook .tab .sw,#scLook .tab .seg{padding:3px 0;align-items:center} #scLook .tab .sw{padding:12px 0} #lookLegend{grid-column:1/-1;margin:12px 14px 0 0!important;min-height:0!important;height:46px} #scLook #inName{align-self:center;height:40px;min-height:0;width:180px;margin:5px 0}
   /* ---- career: one number, one list ---- */
   :is(#scCareer,#scGear)::before{background:linear-gradient(270deg,rgba(4,9,20,.92) 0,rgba(4,9,20,.84) 44%,rgba(4,9,20,.56) 63%,rgba(4,9,20,.16) 76%,transparent 87%),linear-gradient(0deg,rgba(4,9,20,.88),rgba(4,9,20,.40) 26%,transparent 48%),linear-gradient(180deg,rgba(4,9,20,.46),transparent 34%)}
   #cHead{position:absolute;left:var(--sl);bottom:var(--sb);width:calc(var(--fig) - var(--sl) - 26px);display:block} #cHead u{text-decoration:none} #sb .nm,.cid>b,#inName{font-family:Name,"PingFang TC","Noto Sans TC",sans-serif} .crk{text-align:left} .crk small{font:500 13px/1 var(--face);letter-spacing:.1em;color:var(--d);display:block} .crk b{font:200 92px/.98 var(--face);letter-spacing:-.01em;color:#fff;display:block;margin:2px 0 0 -4px} .cid>b{display:none} .cid small{color:var(--d);font-size:12.5px;font-weight:500;letter-spacing:.03em;display:block;line-height:1.7;white-space:nowrap} .cid .xpb{margin:8px 0 5px} .xpb{display:block;height:1px;border-radius:0;background:var(--ln);overflow:visible} .xpb i{display:block;height:3px;margin-top:-1px;background:#fff;border-radius:0;transition:width .5s} .cst{display:none}
@@ -536,9 +537,9 @@ if (CAT_ED) {
   .sf,.sf.hard,.sf.clay,.sf.grass{padding:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:inherit;font-weight:500;text-decoration:none} .evh{margin:6px 0 4px;padding:0;font:500 14px/1.3 var(--face);color:var(--d);display:flex;align-items:baseline;gap:14px} .evh b{font:200 28px/1.3 var(--face);letter-spacing:.06em;color:#fff} #cBody .brk{padding:10px 0 12px;gap:14px;margin:0} .bc label{color:var(--d);font-weight:500;font-size:11.5px;letter-spacing:.06em} .bm{border:0;border-radius:0;background:none;border-left:1px solid var(--ln)} .bm.mine{background:none;border-left:1px solid #fff;color:#fff} .bm p{padding:3px 8px;font-size:12.5px;color:var(--d)} .bm.mine p{color:#fff} .bm p+p{border:0} .bm.mine b.me{color:var(--el)} .bm small{opacity:.7} .bm p.x{opacity:.45}
   .csk{display:grid;grid-template-columns:64px 1fr auto 44px;gap:0 14px;align-items:center;padding:0;border-bottom:1px solid var(--ln);min-height:52px} .csk b{font:200 21px/1 var(--face);letter-spacing:.05em} .csk small{color:var(--d);font-size:12.5px;font-weight:500} .csk span{display:flex;gap:5px} .csk i{width:2px;height:16px;border-radius:0;transform:none;background:rgba(255,255,255,.22)} .csk i.on{background:#fff} .csk button{height:44px;border:0;border-radius:0;background:none;color:#fff;font:200 28px/1 var(--face);box-shadow:none} .csk button:disabled{color:#fff;opacity:.25}
   .rcard{border:0;border-radius:0;background:none;color:#fff;margin:0 0 14px;padding:2px 0 16px;border-bottom:1px solid var(--ln)} .rcard p{font-size:13px;line-height:1.6;margin:7px 0;font-weight:500;color:var(--d)} .rh b{font:200 34px/1.2 var(--face);letter-spacing:.08em} .rh small{display:block;color:var(--d);font-weight:500;font-size:12.5px} .rbars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px;margin:10px 0} .rbars span{color:var(--d);font-size:12.5px;font-weight:500;gap:10px} .rbars i{height:1px;overflow:visible;border-radius:0;background:var(--ln)} .rbars u{height:3px;margin-top:-1px;background:#fff} .rcard .btn{height:44px;margin:8px 0 0} .wk b{color:#fff}
-  .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 0 10px} .rgrid .riv{display:block;position:relative;height:138px;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:linear-gradient(180deg,rgba(120,150,210,.16),rgba(8,16,34,.72));color:#fff} .rgrid .av.ph{position:absolute;inset:0;width:100%;height:auto;border:0;border-radius:0;background:none;flex:none} .rgrid .av.ph::before{left:50%;top:auto;bottom:0;width:138px;height:138px;margin:0 0 0 -69px;border-radius:0;background:url(img/rivals.webp?v=110) var(--p)/600% 300%} .av.ph::after{display:none} .rgrid .riv.new .av.ph::before{filter:brightness(0) opacity(.6)}
+  .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 0 10px} .rgrid .riv{display:block;position:relative;height:138px;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:linear-gradient(180deg,rgba(120,150,210,.16),rgba(8,16,34,.72));color:#fff} .rgrid .av.ph{position:absolute;inset:0;width:100%;height:auto;border:0;border-radius:0;background:none;flex:none} .rgrid .av.ph::before{left:50%;top:auto;bottom:0;width:138px;height:138px;margin:0 0 0 -69px;border-radius:0;background:url(img/rivals.webp?v=111) var(--p)/600% 300%} .av.ph::after{display:none} .rgrid .riv.new .av.ph::before{filter:brightness(0) opacity(.6)}
   .rgrid .riv::before{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(4,9,20,.94),transparent);z-index:1} .rgrid .riv.on::after{content:'';position:absolute;inset:0;border:1px solid #fff;z-index:3} .rgrid .riv :is(b,small,i,strong){position:absolute;z-index:2;white-space:nowrap} .rgrid .riv b{left:10px;bottom:23px;font:500 15px/1 var(--face);letter-spacing:.08em} .rgrid .riv small{left:10px;bottom:8px;font-size:11.5px;color:var(--d)} .rgrid .riv i{right:9px;bottom:8px;font:500 12px/1 var(--face);color:#fff;opacity:.8} .rgrid .riv strong{left:10px;top:7px;font:200 24px/1 var(--face);color:#fff;background:none;min-width:0;padding:0}
-  .av{border-radius:0;border:0;background:linear-gradient(180deg,rgba(120,150,210,.20),rgba(8,16,34,.7));overflow:hidden} .av.ph{width:48px;height:54px;flex:0 0 48px} .av.ph::before{left:0;top:auto;bottom:0;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:0;background:url(img/rivals.webp?v=110) var(--p)/600% 300%} .cml{display:flex;padding:12px 0;gap:16px;border-bottom:1px solid var(--ln);align-items:center} .cml b{font:500 14px/1.3 var(--face);letter-spacing:.06em;color:#fff} .cml p{color:rgba(255,255,255,.84);font-size:14px;line-height:1.65;margin:2px 0 0} .cml.new{border-radius:0;background:none} .cml.new b::after{content:'';display:inline-block;width:5px;height:5px;margin:0 0 3px 8px;border-radius:50%;background:var(--el)}
+  .av{border-radius:0;border:0;background:linear-gradient(180deg,rgba(120,150,210,.20),rgba(8,16,34,.7));overflow:hidden} .av.ph{width:48px;height:54px;flex:0 0 48px} .av.ph::before{left:0;top:auto;bottom:0;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:0;background:url(img/rivals.webp?v=111) var(--p)/600% 300%} .cml{display:flex;padding:12px 0;gap:16px;border-bottom:1px solid var(--ln);align-items:center} .cml b{font:500 14px/1.3 var(--face);letter-spacing:.06em;color:#fff} .cml p{color:rgba(255,255,255,.84);font-size:14px;line-height:1.65;margin:2px 0 0} .cml.new{border-radius:0;background:none} .cml.new b::after{content:'';display:inline-block;width:5px;height:5px;margin:0 0 3px 8px;border-radius:50%;background:var(--el)}
   .tro{display:flex;gap:0;margin:2px 0 6px;border:0} .tc{flex:1;border:0;border-radius:0;background:none;padding:8px 0;text-align:left} .tc.no{opacity:.42} .tc i{display:none} .tc b{font:200 46px/1 var(--face);display:block} .tc small{color:var(--d);font-size:12px;font-weight:500} .rs{display:grid;grid-template-columns:1fr auto auto;gap:16px;padding:11px 0;border-bottom:1px solid var(--ln);font-size:14px;font-weight:500} .rs b{font-weight:500} .rs small{color:var(--f)} .rs i{font:500 14px/1.2 var(--face)}
   /* ---- tournament ---- */
   #tourPick{margin:0 0 4px;height:44px;align-items:center} #tourReset{position:absolute;left:calc(var(--sl) - 4px);bottom:calc(var(--sb) + 2px);padding:0 4px!important;height:44px} #scTour .sbd{display:flex;flex-direction:column} #tourBracket{flex:1;display:grid;grid-auto-rows:minmax(46px,1fr);gap:0;margin:0} #tourBracket .tr{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:0;min-height:0;margin:0;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none;font-size:13.5px;font-weight:500;color:var(--d);opacity:1} #tourBracket .tr b{font:200 22px/1 var(--face);letter-spacing:.05em;color:inherit;min-width:0} #tourBracket .tr i{font:500 13.5px/1 var(--face);letter-spacing:.06em} #tourBracket .tr.cur{background:none;border-color:#fff;color:#fff} #tourBracket .tr.win i{color:#fff} #tourBracket .tr.lose{opacity:.5} #tourBracket .tr.lose i{color:inherit}
@@ -548,7 +549,7 @@ if (CAT_ED) {
   .dr.les::after{content:'';display:block!important;width:9px;height:9px;margin-left:auto;margin-right:4px;border:solid #fff;border-width:1.4px 1.4px 0 0;transform:rotate(45deg)} .st3{gap:6px} .st3 i{width:7px;height:7px;clip-path:none;border-radius:50%;background:rgba(255,255,255,.20)} .st3 i.on{background:#fff;box-shadow:0 0 7px rgba(190,215,255,.9)} #deStars .st3{gap:20px;margin:16px 0} #deStars .st3 i{width:18px;height:18px;clip-path:none} #scDrEnd .card{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-content:center;width:min(480px,60%);margin:0 0 0 auto;text-align:left!important} #scDrEnd .card>*{grid-column:1/3} #scDrEnd .card>.btn{grid-column:auto;margin:20px 0 0;height:48px} #deTitle{justify-content:flex-start!important;margin:0} #deScore{font:200 84px/1 var(--face);color:#fff} #deInfo{margin:0;font-size:14px} #deCoin{font:500 15px/1.4 var(--face);color:#fff;margin:6px 0 0}
   /* ---- collection ---- */
   .gtop span{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 2px);height:auto;display:block;font-size:12.5px;font-weight:500;color:var(--d);letter-spacing:.08em} .gtop b{display:block;font:200 40px/1.1 var(--face);color:#fff;margin:0;letter-spacing:0} #gTabs{gap:22px;margin:0 0 6px} #gBody.gg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-auto-rows:max-content;align-content:start;padding-top:4px}
-  .gi,.gi.on,.gi.try{position:relative;min-width:0;border:0!important;border-radius:0;background:linear-gradient(180deg,rgba(130,160,220,.13),rgba(130,160,220,.05));padding:10px 4px 11px;overflow:hidden;text-align:center;color:#fff;box-shadow:none} .gi.on::after,.gi.try::after{content:'';position:absolute;inset:0;border:1px solid #fff} .gi.try::after{border-color:rgba(255,255,255,.55)} .gi b{font:500 13.5px/1.25 var(--face);letter-spacing:.05em;margin-top:6px;display:block} .gi small,.gi.on small{color:var(--d)!important;font-size:11.5px;font-weight:500} .gi.on small{color:#fff} .gi .shot{display:block;width:min(109px,100%);aspect-ratio:1.6;margin:0 auto;background:url(img/gear.webp?v=110) 0 0/600% 600%} .gi.lk .shot{opacity:.62}
+  .gi,.gi.on,.gi.try{position:relative;min-width:0;border:0!important;border-radius:0;background:linear-gradient(180deg,rgba(130,160,220,.13),rgba(130,160,220,.05));padding:10px 4px 11px;overflow:hidden;text-align:center;color:#fff;box-shadow:none} .gi.on::after,.gi.try::after{content:'';position:absolute;inset:0;border:1px solid #fff} .gi.try::after{border-color:rgba(255,255,255,.55)} .gi b{font:500 13.5px/1.25 var(--face);letter-spacing:.05em;margin-top:6px;display:block} .gi small,.gi.on small{color:var(--d)!important;font-size:11.5px;font-weight:500} .gi.on small{color:#fff} .gi .shot{display:block;width:min(109px,100%);aspect-ratio:1.6;margin:0 auto;background:url(img/gear.webp?v=111) 0 0/600% 600%} .gi.lk .shot{opacity:.62}
   #gBody.gl .gi{display:flex;justify-content:space-between;width:100%;padding:0;height:48px;margin:0;align-items:center;background:none;border-bottom:1px solid var(--ln)!important} #gBody.gl .gi::after{display:none} #gBody.gl .gi b{font:200 21px/1 var(--face);margin:0} .ga{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;padding:11px 0;border-bottom:1px solid var(--ln);align-items:center} .ga b{font:500 15px/1.2 var(--face);letter-spacing:.05em} .ga small{color:var(--d);font-size:12.5px;font-weight:500} .ga u{color:#fff;font-weight:500;font-size:12.5px;text-decoration:none} .ga span{grid-column:1/-1;height:1px;border-radius:0;background:var(--ln);margin-top:6px;overflow:visible} .ga i{display:block;height:3px;margin-top:-1px;background:#fff} #gBuy{margin:8px 0 0;flex:none}
   /* ---- online, room, help, data, questions ---- */
   .sheet .cols2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(190px,.62fr) 1.38fr;gap:46px;padding:8px 0 0} .pane{border:0;border-radius:0;background:none;padding:0;display:flex;flex-direction:column;min-height:0;position:relative} .pane h3{padding:0;line-height:44px;margin:0 0 4px} .pane .btn{width:100%;height:48px;flex:none} .codeIn .txt{width:100%;height:62px;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:none;font:200 38px/1 var(--face);letter-spacing:.16em;text-align:left;color:#fff} .codeIn .txt::placeholder{font:200 22px/1 var(--face);letter-spacing:.08em} .pane .more{margin-top:auto} .pane .opt{grid-template-columns:76px minmax(0,1fr);min-height:44px}
@@ -590,7 +591,7 @@ if (CAT_ED) {
   #bFH{width:calc(108px*var(--bs));height:calc(108px*var(--bs));right:calc(2px*var(--bs));bottom:calc(12px*var(--bs));background:radial-gradient(circle,rgba(4,9,20,.16),rgba(4,9,20,.05));color:#fff;text-shadow:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.92)} #bFH .lb{position:absolute;left:0;right:0;top:66%;text-align:center;font:500 calc(12px*var(--bs))/1 var(--face);letter-spacing:.14em;text-indent:.14em;opacity:.9} #bFH small{display:none} #bFH i{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;transition:transform .14s var(--out)} #bFH.down{box-shadow:inset 0 0 0 1.5px #fff;background:rgba(255,255,255,.12)} #bFH.down i{transform:scale(2.1)} #bFH.serve{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.92)}
   @keyframes hold{from{box-shadow:inset 0 0 0 1.5px #fff}to{box-shadow:inset 0 0 0 1.5px #fff,0 0 0 calc(7px*var(--bs)) rgba(255,255,255,.22)}} @keyframes holdJ{from{box-shadow:inset 0 0 0 1.5px #fff}to{box-shadow:inset 0 0 0 1.5px #fff,0 0 0 calc(11px*var(--bs)) rgba(255,255,255,.34)}} @keyframes hot{from{box-shadow:inset 0 0 0 1.5px #fff}to{box-shadow:inset 0 0 0 1.5px #fff,0 0 0 calc(7px*var(--bs)) rgba(255,255,255,.24)}} @keyframes over{from{filter:none}to{filter:brightness(1.12)}} @keyframes supIn{from{transform:scale(.8);opacity:0}}
   /* the sign: its ring fills with the momentum; full enough, the guardian wakes */
-  #bSuper{display:none;left:calc(18px*var(--bs));bottom:calc(20px*var(--bs));width:calc(74px*var(--bs));height:calc(74px*var(--bs));background:none!important;box-shadow:none!important;border:0} #bSuper.sg{display:flex} #bSuper .lb,#bSuper small{display:none} #bSuper::before{inset:0;background:conic-gradient(var(--el) calc(var(--m,0)*360deg),rgba(255,255,255,.26) 0);-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 1.9px),#000 calc(100% - 1.4px));mask:radial-gradient(circle closest-side,transparent calc(100% - 1.9px),#000 calc(100% - 1.4px))} #bSuper i{width:66%;height:66%;display:block;background:#fff;opacity:.34;-webkit-mask:url(img/em.webp?v=110) var(--ep,0% 0%)/400% 300% no-repeat;mask:url(img/em.webp?v=110) var(--ep,0% 0%)/400% 300% no-repeat;transition:opacity .4s,background .4s} #bSuper:not(.live):not(.go),#bSuper{opacity:1;filter:none}
+  #bSuper{display:none;left:calc(18px*var(--bs));bottom:calc(20px*var(--bs));width:calc(74px*var(--bs));height:calc(74px*var(--bs));background:none!important;box-shadow:none!important;border:0} #bSuper.sg{display:flex} #bSuper .lb,#bSuper small{display:none} #bSuper::before{inset:0;background:conic-gradient(var(--el) calc(var(--m,0)*360deg),rgba(255,255,255,.26) 0);-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 1.9px),#000 calc(100% - 1.4px));mask:radial-gradient(circle closest-side,transparent calc(100% - 1.9px),#000 calc(100% - 1.4px))} #bSuper i{width:66%;height:66%;display:block;background:#fff;opacity:.34;-webkit-mask:url(img/em.webp?v=111) var(--ep,0% 0%)/400% 300% no-repeat;mask:url(img/em.webp?v=111) var(--ep,0% 0%)/400% 300% no-repeat;transition:opacity .4s,background .4s} #bSuper:not(.live):not(.go),#bSuper{opacity:1;filter:none}
   #bSuper.on{animation:none;display:flex} #bSuper.on::before{background:var(--el)} #bSuper.on i{opacity:1} #bSuper.on::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--el) 42%,transparent),transparent 70%);animation:wake 1.3s ease-in-out infinite alternate} @keyframes wake{from{opacity:.35}to{opacity:1}} #bSuper.live::after{animation-duration:.28s} #bSuper.go i,#bSuper.down i{background:var(--el);opacity:1} #bSuper.nope,#bFH.nope{animation:nope .26s ease-in-out}
   #bUnder{right:calc(122px*var(--bs));bottom:calc(104px*var(--bs));width:calc(56px*var(--bs));height:calc(56px*var(--bs));background:rgba(4,9,20,.18)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)!important;color:#fff} #bUnder .lb{font:500 calc(13px*var(--bs))/1 var(--face)} #bUnder small{display:none} #bUnder.on{animation:fd .3s}
   #emoBar{left:var(--sl);top:calc(var(--sbB,84px) + 6px);gap:20px} #emoBar .gbtn,#tauntBar .gbtn{width:auto;height:44px;padding:0 2px;border:0;border-radius:0;background:none!important;color:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 0 12px rgba(3,8,20,.8),0 1px 2px rgba(3,8,20,.6)} #emoBar .gbtn::before,#tauntBar .gbtn::before{display:none} #emoBar .gbtn small,#tauntBar .gbtn small{display:none} #emoBar .gbtn .lb,#tauntBar .gbtn .lb{font-size:15px;letter-spacing:.1em} #tauntBar{right:var(--sr);top:max(58px,calc(env(safe-area-inset-top) + 46px));transform:none} #tauntBar.on .gbtn{animation:none} #tauntBar .gbtn .lb{border-bottom:1px solid #fff;padding-bottom:5px}
@@ -654,7 +655,7 @@ if (CAT_ED) {
   /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+3000-9FFF}@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
-  #boot.cov .pic{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,22,.30),transparent 40%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=110) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)} #boot.cov .sky{position:absolute;left:0;top:0;width:100%;height:100%}
+  #boot.cov .pic{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,22,.30),transparent 40%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=111) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)} #boot.cov .sky{position:absolute;left:0;top:0;width:100%;height:100%}
   #boot.cov .ttl{left:var(--bx);right:auto;top:max(12%,calc(env(safe-area-inset-top) + 18px));text-align:left;font-style:normal;animation:none}
   #boot.cov .ttl b{display:block;font:200 clamp(38px,7.2vw,66px)/1.1 SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.20em;white-space:nowrap;color:#fff;text-shadow:none}
   #boot.cov .trk{left:var(--bx);right:var(--bx);top:auto;bottom:var(--by);width:auto;margin:0} #boot.cov .bar{height:1px;border-radius:0;background:rgba(255,255,255,.24);overflow:visible} #boot.cov .bar u{height:1px;border-radius:0;background:#fff;box-shadow:0 0 8px rgba(190,214,255,.9)}
@@ -662,7 +663,7 @@ if (CAT_ED) {
   #boot.cov button{position:absolute;right:0;bottom:64px;border-radius:0;background:#fff;color:#081226;box-shadow:none;margin:0;border:0;padding:12px 30px;font:500 15px/1.3 Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.12em} #boot.cov button:active{opacity:.8;transform:none;box-shadow:none}
   #boot.cov.end .ttl,#boot.cov.end .trk,#boot.cov.end .tip{opacity:0;transition:opacity .24s} #boot.cov.end .pic{transform:scale(1.05)} #boot.cov.out{opacity:0;transition:opacity .52s ease-out}
   @media (prefers-reduced-motion:reduce){#boot.cov .tip span.in{animation:none!important}#boot.cov .pic{transition:none}}
-  @media (orientation:portrait){#boot.cov{--bx:8%} #boot.cov .pic{background-image:linear-gradient(180deg,rgba(5,10,22,.30),transparent 30%),linear-gradient(0deg,rgba(5,10,22,.86),transparent 24%),url(img/cover-tall.webp?v=110);background-position:50% 74%} #boot.cov .ttl{top:max(9%,calc(env(safe-area-inset-top) + 24px))} #boot.cov .ttl b{font-size:14vw} #boot.cov .tip span{font-size:14px}}
+  @media (orientation:portrait){#boot.cov{--bx:8%} #boot.cov .pic{background-image:linear-gradient(180deg,rgba(5,10,22,.30),transparent 30%),linear-gradient(0deg,rgba(5,10,22,.86),transparent 24%),url(img/cover-tall.webp?v=111);background-position:50% 74%} #boot.cov .ttl{top:max(9%,calc(env(safe-area-inset-top) + 24px))} #boot.cov .ttl b{font-size:14vw} #boot.cov .tip span{font-size:14px}}
   #wipe canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 </style>
 </head>
@@ -731,10 +732,10 @@ if (!CAT_ED) window.ballWipe = function (o) {
 window.BOOT = (function () {
   var de = document.documentElement, el = document.getElementById('boot'), cat = window.CAT_ED, $ = function (s) { return el.querySelector(s); }, now = function () { return performance.now(); };
   // what has to arrive, in kB as sent; [part of the address, size]
-  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['hero_m.glb', 1698], ['hero_f.glb', 1601], ['people.glb', 164]].concat(cat ? [['cat.glb', 261]] : [['crowd.bin', 701]]);
+  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=1', 944], ['woman.glb?h=1', 835], ['staff.glb?h=1', 618], ['heads/', 860], ['crowd.bin', 701]]);
   var got = {}, jobs = {}, built = 0, shown = 0, real = 0, t0 = now(), ended = false, live = false, bad = false, tm = 0, sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0);
   var B = { on: true, show: function (v) { ended = true; put(v); }, take: function (u) { var j = jobs[u]; delete jobs[u]; return j || null; }, at: function (k) { live = true; if (k > built) built = k; }, done: done, fail: fail, t0: t0 };
-  var AV = '?v=110';
+  var AV = '?v=111';
   if (window.NO_BOOT) { B.on = false; B.at = B.done = B.fail = function () {}; B.take = function () { return null; }; el.remove(); return B; }
   de.classList.add('booting');
   if (cat) $('.bb').innerHTML = faceBall(cat);
@@ -745,11 +746,11 @@ window.BOOT = (function () {
     LIST.push(['sans-200', 141], ['sans-500', 147], ['arena-' + cs + '.glb', 202]); pics.forEach(function (n, i) { LIST.push([n + '.webp', [145, 23][i]]); if (!window.NO_BOOT) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = im.onerror = function () { got[n + '.webp'] = 1; }; im.src = 'img/' + n + '.webp' + (i ? '' : AV); } }); sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0); }
   if (cat) { $('.ttl small').textContent = 'CAT TENNIS'; var L4 = el.querySelectorAll('.ttl i'); '貓咪網球'.split('').forEach(function (c, i) { L4[i].textContent = c; }); }
   // the models: fetched here, piece by piece
-  LIST.forEach(function (q) { if (!/(glb|bin)$/.test(q[0])) return; var u = 'models/' + q[0] + (/^arena/.test(q[0]) ? AV : ''); jobs[u] = fetch(u).then(function (r) {
+  LIST.forEach(function (q) { if (!/\.(glb|bin)(\?|$)/.test(q[0])) return; var u = 'models/' + q[0] + (/^arena/.test(q[0]) ? AV : ''); jobs[u] = fetch(u).then(function (r) {
     if (!r.ok) throw new Error(u + ' ' + r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer();
     var rd = r.body.getReader(), parts = [], n = 0; return (function next() { return rd.read().then(function (x) { if (x.done) { var a = new Uint8Array(n), p = 0; parts.forEach(function (c) { a.set(c, p); p += c.length; }); return a.buffer; } parts.push(x.value); n += x.value.length; got[q[0]] = Math.min(0.98, n / 1024 / q[1]); return next(); }); })();
   }).then(function (b) { got[q[0]] = 1; return b; }); jobs[u].catch(function () { got[q[0]] = 1; }); });
-  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/(glb|bin)$/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / (cat ? 18 : 33)) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / (cat ? 18 : 34)) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
   // one tip at a time
   var TIPS = ['按住蓄力，指針到綠區就放開', '蓄力時往下滑是切球，滑到底是小球', '對手站在網前？往上滑到底，高吊過去', cat ? '氣勢過半會出現紅色鍵，按下去就是超級重擊' : '守護獸亮起來時按下去，就是超級重擊', '發球按住時往上滑，會跳起來發', cat ? '對手站很後面時，試試藍色的「下手」發球' : '對手站很後面時，試試「下手」發球', '一直打同一邊會被看穿，記得換方向', '丟出去的球拍，球童會跑去撿回來', '歪掉的球拍會亂飛，要斷掉才能換新的', '在紅土和草地跑快一點，會滑步去救球', '贏了一分，可以按「炫耀」逗對手', '球在頭頂時蓄滿再放開，會跳起來殺球'];
   var k = Math.floor(Math.random() * TIPS.length), tip = $('.tip span'); function nextTip() { if (bad) return; tip.textContent = TIPS[k++ % TIPS.length]; tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in'); } nextTip(); var tipT = setInterval(nextTip, 3400);
@@ -1127,39 +1128,39 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=110';
-import { ELS, SIGNS, MONTH, signOf, elOf, figure } from './js/signs.js?v=110';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail } from './js/hero.js?v=110';
-import { VENUES, bakeSky, buildVenue, setPeople, crowdU, detailTex } from './js/venues.js?v=110';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=110';
-import { loadFans } from './js/fans.js?v=110';
-import { createCrowd } from './js/crowd.js?v=110';
-import { Post } from './js/post.js?v=110';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=110';
-import { lacquer } from './js/gloss.js?v=110';
-import { swingFoot } from './js/gait.js?v=110';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=110';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=110';
-import { solveArm } from './js/arms.js?v=110';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=110';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=110';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=110';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, applyReact, FEET } from './js/react.js?v=110';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=110';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=110';
-import { CutIn } from './js/cutin.js?v=110';
-import { makeCap, crestTex } from './js/cap.js?v=110';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=110';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=110';
-import { createCareer } from './js/career.js?v=110';
-import { createDrills, COACH } from './js/drills.js?v=110';
-import { Sound } from './js/audio.js?v=110';
-import { Umpire } from './js/umpire.js?v=110';
-import { Foley } from './js/foley.js?v=110';
-import { createShow } from './js/show.js?v=110';
-import { createFx } from './js/fx.js?v=110';
-import { Paint, WORDS } from './js/paint.js?v=110';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=110';
+import { createElem } from './js/elem.js?v=111';
+import { ELS, SIGNS, MONTH, signOf, elOf, figure } from './js/signs.js?v=111';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=111';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=111';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=111';
+import { loadFans } from './js/fans.js?v=111';
+import { createCrowd } from './js/crowd.js?v=111';
+import { Post } from './js/post.js?v=111';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=111';
+import { lacquer } from './js/gloss.js?v=111';
+import { swingFoot } from './js/gait.js?v=111';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=111';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=111';
+import { solveArm } from './js/arms.js?v=111';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=111';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=111';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=111';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=111';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=111';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=111';
+import { CutIn } from './js/cutin.js?v=111';
+import { makeCap, crestTex } from './js/cap.js?v=111';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=111';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=111';
+import { createCareer } from './js/career.js?v=111';
+import { createDrills, COACH } from './js/drills.js?v=111';
+import { Sound } from './js/audio.js?v=111';
+import { Umpire } from './js/umpire.js?v=111';
+import { Foley } from './js/foley.js?v=111';
+import { createShow } from './js/show.js?v=111';
+import { createFx } from './js/fx.js?v=111';
+import { Paint, WORDS } from './js/paint.js?v=111';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=111';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1195,6 +1196,9 @@ const LOOK_OPTS = {
   hair: ['#1a1410', '#4a3020', '#8a5a34', '#c9a35b', '#f0d9a0', '#a33b20', '#d9d9d9', '#e86aa8', '#3f7fe0', '#38b08a'],
   trim: ['#ffffff', '#1d1d1d', '#ffd23a', '#d7f23c', '#ff6a3a', '#35c8f0', '#ff5fb0', '#7a4fe0']
 };
+if (!CAT_ED) Object.assign(LOOK_OPTS, {      // (the people wear the cloth of real tennis)
+  shirt: ['#f2f2f2', '#1b1c20', '#1d2a4e', '#2a4f8c', '#20666e', '#2b6348', '#57643f', '#b5822e', '#ad5346', '#962b26', '#a8566a', '#4a3e6e'], shorts: ['#f3f3f1', '#1b2742', '#1b1c20', '#2a4f8c', '#5a5f6e', '#2b6348', '#962b26', '#a08a5e'],
+  hair: ['#15110f', '#2c1f16', '#4a3222', '#7c5636', '#a8865c', '#cdb488', '#7c3419', '#8e8880', '#d6d2c8'], trim: ['#eceae6', '#1c1e24', '#dab070', '#cfd08a', '#c96f42', '#6c9fc4', '#c98a9a', '#7d6fb0'] });
 function sanitizeLook(l, def) {
   l = (l && typeof l === 'object') ? l : {};
   const o = {};
@@ -1206,6 +1210,7 @@ function sanitizeLook(l, def) {
   for (const [k, d0] of [['hs', 'short'], ['top', 'tee'], ['pat', 'side'], ['wrist', 'band']]) o[k] = Object.hasOwn(HERO_OPTS[k], l[k] || '') || (k === 'pat' && Object.hasOwn(PRINTS, l[k] || '')) ? l[k] : (def[k] || d0);
   for (const [k, t] of [['rk', RACKETS], ['sho', SHOES], ['fx', TRAILS], ['ttl', TITLES]]) if (l[k] && Object.hasOwn(t, l[k]) && l[k] !== 'std' && l[k] !== 'none') o[k] = l[k];
   if (HEX.test(l.trim || '')) o.trim = l.trim;
+  if (typeof l.hd === 'string' && Object.hasOwn(PEOPLE, l.hd) && (l.hd[0] === 'f') === (o.fig === 'f')) o.hd = l.hd;      // (whose face)
   o.leg = l.leg === '1' ? '1' : undefined;
   o.bot = ['shorts', 'skirt'].includes(l.bot) ? l.bot : (def.bot || 'shorts');
   const sg = Number.isInteger(l.sg) ? l.sg : def.sg; if (Number.isInteger(sg) && sg >= 0 && sg < 12) o.sg = sg;
@@ -1215,7 +1220,7 @@ function sanitizeLook(l, def) {
 function sgOf(l) { if (l && Number.isInteger(l.sg) && l.sg >= 0 && l.sg < 12) return l.sg; let k = 7; for (const c of ((l && l.shirt) || '') + ((l && l.hair) || '') + ((l && l.fig) || '') + ((l && l.hs) || '')) k = (k * 31 + c.charCodeAt(0)) >>> 0; return k % 12; }
 // "legend" archetype - an elegant all-court player with a one-handed backhand, in the spirit of the classic
 // Wimbledon champions: all-white kit, swept hair under a bandana, tall and lean. No real player's face, name or logo.
-const LEGEND_LOOK = { shirt: '#f4f4ef', shorts: '#f4f4ef', skin: '#e6bf9c', hair: '#4a3324', head: 'bandana', bh: '1', build: 'slim', fig: 'm', hs: 'messy', bot: 'shorts', top: 'polo', pat: 'plain', leg: '1' };
+const LEGEND_LOOK = { shirt: '#f4f4ef', shorts: '#f4f4ef', skin: '#e6bf9c', hair: '#4a3324', head: 'bandana', bh: '1', build: 'slim', fig: 'm', hs: 'messy', bot: 'shorts', top: 'polo', pat: 'plain', leg: '1', hd: CAT_ED ? undefined : 'm06' };
 const LOOK_DEF = { shirt: CAT_ED ? '#d63f37' : '#f2f2f2', shorts: CAT_ED ? '#f3f3f1' : '#1b2742', skin: '#d9a07a', hair: '#24180f', head: 'band', bh: '2', build: 'std', fig: 'm', hs: 'short', bot: 'shorts' };
 let myLook = sanitizeLook(store.get('look', null), LOOK_DEF); if (!CAT_ED) { const q = store.get('sign', null), d = new Date(); if (q !== null && !store.get('fig', null)) queueMicrotask(() => store.set('fig', starOf(q))); myLook.sg = Number.isInteger(q) && q >= 0 && q < 12 ? q : signOf(d.getMonth() + 1, d.getDate()); }
 const _sc = {};
@@ -1230,7 +1235,7 @@ function lum(hex) { const [r, g, b] = rgbOf(hex); return (0.299 * r + 0.587 * g 
 function colDist(a, b) { const A = rgbOf(a), B = rgbOf(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
 function palFrom(lk) {
   const dark = lum(lk.shirt) < 0.3, light = lum(lk.shirt) > 0.85;
-  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts', top: lk.top, pat: lk.pat, wrist: lk.wrist, trim: lk.trim, leg: lk.leg === '1',
+  return { shirt: lk.shirt, shirt2: shade(lk.shirt, -0.3), shorts: lk.shorts, skin: lk.skin, hair: lk.hair, head: lk.head, build: lk.build || 'std', fig: lk.fig || 'm', hs: lk.hs || 'short', bot: lk.bot || 'shorts', top: lk.top, pat: lk.pat, wrist: lk.wrist, trim: lk.trim, hd: lk.hd, leg: lk.leg === '1',
     acc: lk.leg === '1' ? '#f2f2ec' : light ? '#2a2a2a' : '#ffffff', shoe: (SHOES[lk.sho] || {}).a || '#f6f6f6', sole: (SHOES[lk.sho] || {}).c || (light ? '#2f6fd8' : lk.shirt), frame: (RACKETS[lk.rk] || {}).frame || (dark ? '#e8e8e8' : '#1d1d1d'), frame2: (RACKETS[lk.rk] || {}).frame2 || (light ? '#2f6fd8' : lk.shirt), rk: RACKETS[lk.rk] || null, fx: lk.fx && TRAILS[lk.fx] || null };
 }
 // the legend as the opponent: in white, unless you are in white too - then a dark kit
@@ -1238,10 +1243,10 @@ function legendOpp(me) { const l = Object.assign({}, LEGEND_LOOK); if (colDist(m
 if (!CAT_ED) { for (const r of RIVALS) Object.assign(r.look, WEAR[r.id]); Object.assign(COACH.look, WEAR.coach); }
 function contrastLook(base) {
   const presets = !CAT_ED ? [
-    { shirt: '#2a4f8c', shorts: '#1c2433', skin: '#c58a62', hair: '#3a2617', head: 'cap', hs: 'short', pat: 'side', trim: '#eceae6' },
-    { shirt: '#962b26', shorts: '#eceae4', skin: '#f1c9a5', hair: '#4a3020', head: 'band', hs: 'messy', pat: 'chest', trim: '#eceae6' },
-    { shirt: '#1b1c20', shorts: '#1b1c20', skin: '#b67c55', hair: '#1a1410', head: 'none', bh: '1', hs: 'buzz', pat: 'side', trim: '#b8934a', top: 'tank' },
-    { shirt: '#2b6348', shorts: '#1c2433', skin: '#d9a07a', hair: '#9c7c4c', head: 'none', hs: 'swept', pat: 'chest', trim: '#dcc68a' }
+    { shirt: '#2a4f8c', shorts: '#1c2433', skin: '#c58a62', hair: '#3a2617', head: 'cap', hd: 'm07', hs: 'short', pat: 'side', trim: '#eceae6' },
+    { shirt: '#962b26', shorts: '#eceae4', skin: '#f1c9a5', hair: '#4a3020', head: 'band', hd: 'm24', hs: 'messy', pat: 'chest', trim: '#eceae6' },
+    { shirt: '#1b1c20', shorts: '#1b1c20', skin: '#b67c55', hair: '#1a1410', head: 'none', bh: '1', hd: 'm35', hs: 'buzz', pat: 'side', trim: '#b8934a', top: 'tank' },
+    { shirt: '#2b6348', shorts: '#1c2433', skin: '#d9a07a', hair: '#9c7c4c', head: 'none', hd: 'm16', hs: 'swept', pat: 'chest', trim: '#dcc68a' }
   ] : [
     { shirt: '#2f6fd8', shorts: '#1b2742', skin: '#c58a62', hair: '#3a2617', head: 'cap', hs: 'short', pat: 'chev', trim: '#ffffff' },
     { shirt: '#d63f37', shorts: '#f3f3f1', skin: '#f1c9a5', hair: '#4a3020', head: 'band', hs: 'messy', pat: 'sash', trim: '#ffffff' },
@@ -1473,6 +1478,11 @@ function homePos(p) {
 // between points: players walk back to their spots instead of teleporting
 function autoWalk(p, dt) {
   const v = p.vs; if (!v || p.down || L.replay) return false;
+  if (!CAT_ED && S.phase === 'pointOver' && !isCat(p)) {
+    if (S.score.done || p.sw || p.dv || p.lg || v.phT < 0.3) return false; const k = v.cl && REACTS[v.cl] && !REACTS[v.cl].up ? v.cl : null; if (k && v.ct > 0 && v.ct < (v.ce ?? reactOut(k))) { v.wp = null; v.wa = false; return false; } if (p.mate) return false;
+    if (k && v.ct <= 0 && !v.wa) return false; if (!v.wp) { v.wa = false; v.wp = homeWay(p); const T = (S.cfg.mode === 'guest' ? (v.te || 2.8) - v.phT : S.timer) - 0.35; v.wp.sp = clamp(v.wp.l / Math.max(0.3, T - 0.35), 1.25, 5); }
+    const x = p.x, z = p.z; followWay(p, v.wp, dt); if (k) { v.ax = (v.ax || 0) + p.x - x; v.az = (v.az || 0) + p.z - z; } return true;
+  }
   const rc = v.cl && REACTS[v.cl], due = (S.phase === 'pointOver' && (rc ? v.ct > (v.ce ?? reactOut(v.cl)) : v.phT > (v.big && CAT_ED ? 1.9 : 1.35)) && !S.score.done) || (S.phase === 'fault' && v.phT > 0.35);
   if (!due) return false;
   const h = homePos(p), dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz);
@@ -1483,7 +1493,7 @@ function autoWalk(p, dt) {
 // The next point: what was left of the last one is over. After a close-up the picture cuts straight to it, so everybody simply stands there.
 function freshStart() {
   const cut = !!L.bc; if (cut) { L.bc = null; CAM.snap = true; } if (CAT_ED) return;
-  for (const p of allP()) { const v = p.vs; if (!v) continue; v.cl = v.pr = v.rt = v.wt = v.ce = v.te = null; if (cut) { v.cf = v.wy = v.wv = 0; v.relax = 1; p._sm = p.fk = p.fo = null; } }
+  for (const p of allP()) { const v = p.vs; if (!v) continue; v.cl = v.pr = v.rt = v.wt = v.ce = v.te = v.wp = null; v.wa = false; if (cut) { v.cf = v.wy = v.wv = 0; v.relax = 1; p._sm = p.fk = p.fo = null; } }
 }
 function setupPoint() {
   if (S) S.ptN = (S.ptN || 0) + 1;
@@ -1790,7 +1800,7 @@ function bcCam(c, want) {
   if (c.k === 'crowd' && c.s.length === 1) {      // (people: a few faces, from the edge of the court)
     const m = c.s[0], fx = Math.sin(m[3]), fz = Math.cos(m[3]), d = 7.6 - c.t * 0.5, sd = L.bc.sd * 1.7; want.tgt.set(m[0], m[1] + 0.98, m[2]); want.pos.set(m[0] + fx * d + fz * sd, m[1] + 1.3, m[2] + fz * d - fx * sd); want.fov = 29; return; }
   if (c.k === 'crowd') { const m = c.s[c.s.length >> 1], l = Math.hypot(m[0], m[2]) || 1, g = l - 2.5 - c.t * 0.5; want.tgt.set(m[0], m[1] + 0.4, m[2]); want.pos.set(m[0] - m[0] / l * g, Math.max(2.2, m[1] * 0.75), m[2] - m[2] / l * g); want.fov = 9 / l * 57; return; }
-  const p = S.players[c.i], fk = farK(S.local === 1 ? -p.z : p.z), f = fwdSign(p) * fk, sd = fk * (c.k === 'win' ? L.bc.sd : -L.bc.sd);
+  const p = S.players[c.i], fk = farK(S.local === 1 ? -p.z : p.z), f = fwdSign(p) * fk, sd = fk * (!CAT_ED ? -rightSign(p) : c.k === 'win' ? L.bc.sd : -L.bc.sd);      // (people: from the side of the free hand, so that the racket is never before the face)
   if (c.k === 'win') { want.pos.set(p.x + (1.5 + 0.35 * c.t) * sd, (1.3 + 0.12 * c.t) * fk, p.z + f * (4.5 - 0.35 * c.t)); want.tgt.set(p.x, 1.28 * fk, p.z); want.fov = 37; }
   else { want.pos.set(p.x + 2.6 * sd, 1.65 * fk, p.z + f * (5.6 - 0.3 * c.t)); want.tgt.set(p.x, 1.15 * fk, p.z); want.fov = 30; }
 }
@@ -1813,7 +1823,7 @@ function awardPoint(w, reason, prefix) {
   if (reason === 'out' || reason === 'net') stl.err++;
   if (reason === 'double') stl.df++;
   S.longest = Math.max(S.longest, S.rally); let ptX = 0;
-  { const x = ptX = (reason === 'winner' ? 0.55 : reason === 'ace' ? 0.5 : 0.1) + Math.min(0.6, Math.max(0, S.rally - 3) * 0.06) + (ev.match ? 0.6 : ev.set ? 0.5 : ev.game ? 0.3 : 0) + (ev.brk ? 0.25 : 0) + (tight ? 0.1 : 0); void lh0;
+  { const x = ptX = (reason === 'winner' ? 0.55 : reason === 'ace' ? 0.5 : 0.1) + Math.min(0.6, Math.max(0, S.rally - 3) * 0.06) + (ev.match ? 0.6 : ev.set ? 0.5 : ev.game ? 0.3 : 0) + (ev.brk ? 0.25 : 0) + (tight ? 0.1 : 0); void lh0; L.ptX = x;
     if (reason !== 'penalty') planShots(w, reason, x, ev.game ? 1.9 : CAT_ED || w !== S.local ? 0.75 : 1.0); if (L.bc) S.timer = Math.max(S.timer, 0.25 - L.bc.t + L.bc.q.reduce((a, c) => a + c.d, 0));
     if (S.cfg.mode === 'host') Net.send({ t: 'pw', w, r: reason || '', x: r3(reason === 'penalty' ? 0 : x), g: evBig(ev) }); }
   if (ev.game) L.statCard = { t: L.bc ? 1.9 : 3.2 };
@@ -2474,7 +2484,7 @@ function hurtRacket(p) {
 const EMO_T = { tnt: 1.6, brk: 1.9, thr: 2.2 };
 // the celebrations on the button (js/cheer.js): a low double fist pump, an uppercut with the knee coming up, and both
 // arms lifting the noise out of the stands; the fourth, both arms in the air, is for the winner of the match
-const TAUNTS = CAT_ED ? ['好耶！', '嘿嘿～', '大家好！'] : ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3', 'tn4'], CHEER = CAT_ED ? { tnt: 'h0', tn2: 'h1', tn3: 'h2', tn4: 'h3' } : { tnt: 'B4', tn2: 'W3', tn3: 'U1', tn4: 'W1' };
+const TAUNTS = CAT_ED ? ['好耶！', '嘿嘿～', '大家好！'] : ["C'mon!", 'Vamos!', '大聲一點！'], TKIND = ['tnt', 'tn2', 'tn3', 'tn4'], CHEER = CAT_ED ? { tnt: 'h0', tn2: 'h1', tn3: 'h2', tn4: 'h3' } : { tnt: 'r1', tn2: 'r4', tn3: 't3', tn4: 'w1' };
 const emoT = (k, v = 0) => k === 'tnt' && !CAT_ED ? reactLen(CHEER[TKIND[v]]) + 0.1 : EMO_T[k];      // (real motion takes the time it takes)
 function emoU(e) { return clamp(e.t / emoT(e.k, e.v), 0, 1) * 2.6; }
 function canEmote(p, k) { return !!S && !S.cfg.coop && !L.ended && !L.replay && !L.hawk && S.phase !== 'hawk' && !S.score.done && !p.emo && !p.down && !p.pick && !(noRk(p) && k !== 'tnt') && !(k === 'tnt' && p.vs && p.vs.tn > S.time); }
@@ -2674,21 +2684,37 @@ function pointSign(p, v) {
 }
 // People: real motion (js/react.js). How somebody reacts goes with who it is (every rival has a favourite), with where the camera is (your
 // own player stands with the back to it, so they turn round), and with where they have to walk next.
-const RCT = { small: ['S1', 'S2', 'S3', 'S4'], smallT: ['T1', 'T3', 'S1'], big: ['B1', 'B2', 'B3', 'B4', 'W4'], bigT: ['R1', 'R2', 'T2', 'B2'], close: ['B1', 'B3', 'B4', 'W3', 'W4', 'W5'], still: ['B4', 'W3', 'W4', 'W5', 'S4'] };
-const isCat = p => !!(S && S.pals && (S.pals[p.mi ?? p.i] || {}).fig === 'cat'), reacting = p => { const v = p.vs; return v && v.cl && REACTS[v.cl] && v.cf > 0 && v.ct < (v.ce ?? reactOut(v.cl)) ? v.cl : null; }, duo = () => S.cfg.mode !== 'ai' && !S.cfg.coop;
+const RCT = { small: ['u1', 'u2', 'u3', 'u3', 'u4'], m: { big: ['r1', 'r2', 'r3', 'r4'], won: ['w1', 'w2', 't3'], lost: ['l1', 'l2', 'l5', 'l4'] }, f: { big: ['r5', 'r1', 'r3', 'r4'], won: ['w1', 'w2'], lost: ['l1', 'l2', 'l6', 'l3'] }, still: ['r2', 'r3', 'r4'] };
+const isCat = p => !!(S && S.pals && (S.pals[p.mi ?? p.i] || {}).fig === 'cat'), reacting = p => { const v = p.vs; return v && v.cl && REACTS[v.cl] && !REACTS[v.cl].up && v.cf > 0 && v.ct > 0 && v.ct < (v.ce ?? reactOut(v.cl)) ? v.cl : null; }, duo = () => S.cfg.mode !== 'ai' && !S.cfg.coop;
 function pickReact(p, how, cut) {
-  const v = p.vs, M = p.i !== S.local && moveOf(p), h = homePos(p), hx = (h.x - p.x) * rightSign(p), one = a => { const b = a.filter(k => k !== v.cp); return b[Math.floor(Math.random() * b.length)]; }, back = p.i === S.local && !cut;
-  if (how === 'won') return 'W1'; if (how === 'lost') return cut ? one(['L3', 'L4', 'L5']) : one([...(Math.abs(hx) > 0.8 ? Array(3).fill(hx > 0 ? 'L1' : 'L6') : []), 'L2', 'L3', 'L4', 'L5']);
-  if (p.mate || (cut && duo())) return one(RCT.still); if (how === 'big' && M && M.cel != null && Math.random() < 0.6) return ['B4', 'B1', 'B3'][M.cel];
-  return one(cut ? RCT.close : RCT[how + (back ? 'T' : '')]);
+  const v = p.vs, M = p.i !== S.local && moveOf(p), own = RCT[(S.pals[p.mi ?? p.i] || {}).fig === 'f' ? 'f' : 'm'], one = a => { const b = a.filter(k => k !== v.cp); return (b.length ? b : a)[Math.floor(Math.random() * (b.length || a.length))]; };
+  if (how === 'won') return one(own.won); if (how === 'lost') return one(cut ? ['l3', 'l4'] : own.lost);
+  if (p.mate || (cut && duo())) return one(RCT.still); if (how === 'big' && M && M.cel != null && Math.random() < 0.6) return own.big[M.cel % own.big.length];
+  return one(cut || how === 'big' ? own.big : RCT.small);
 }
-function react(p, k, t, cut) {
+// Nobody stands about when a point is over: people turn away and walk back to their place - in a small loop if it is close by - and what they feel shows on
+// the way. Only a big point stops them, and then the player in front turns aside first, so that one sees the face. A path: points, its length, how far, how fast
+function pathTo(p, x, z, bow) {
+  const P = [], mx = (p.x + x) / 2, mz = (p.z + z) / 2 + bow * p.s; for (let i = 0; i <= 14; i++) { const u = i / 14, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; P.push([clamp(a * p.x + b * mx + c * x, -8.6, 8.6), clamp((a * p.z + b * mz + c * z) * p.s, 0.8, HL + 5.8) * p.s, 0]); }
+  let l = 0; for (let i = 1; i < P.length; i++) P[i][2] = l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return { P, l, s: 0, v: 0, sp: 1.5 };
+}
+const homeWay = p => { const h = homePos(p), d = Math.hypot(h.x - p.x, h.z - p.z), deep = (p.z - h.z) * p.s, w = p.mate ? null : pathTo(p, h.x, h.z, deep > 0.9 ? 0.2 : d < 2.4 ? 2.6 - 0.5 * d : 1.1); return w; }, wayT = w => w ? w.l / w.sp + 0.45 : 0;
+function followWay(p, w, dt) {
+  const r = w.l - w.s, want = Math.min(w.sp, 0.12 + Math.sqrt(3.4 * Math.max(0, r))); w.v += clamp(want - w.v, -6 * dt, 3.4 * dt); w.s = Math.min(w.l, w.s + w.v * dt); let i = 1; while (i < w.P.length - 1 && w.P[i][2] < w.s) i++; const a = w.P[i - 1], b = w.P[i], k = clamp((w.s - a[2]) / Math.max(1e-6, b[2] - a[2]), 0, 1); p.x = lerp(a[0], b[0], k); p.z = lerp(a[1], b[1], k);
+}
+function react(p, k, t, cut, late) {
   const v = p.vs; v.pr = !cut && v.cl && REACTS[v.cl] && v.cf > 0.3 && v.ct > 0.1 ? { k: v.cl, t: v.ct, y0: v.y0 || 0 } : null;      // (one reaction runs into the next)
-  v.cl = v.cp = k; v.ct = t; v.rt = v.wt = null; v.ax = v.az = 0; v.cx = cut; if (cut) { v.wy = v.wv = 0; v.cf = 1; p._sm = p.fk = p.fo = null; } v.y0 = v.wy || 0;
-  v.ce = null; if (p.mate || S.score.done || cut || S.phase !== 'pointOver') return;
-  // nobody has to run to be back in time: the pause gets longer (te: when it is over), and if that is not enough the reaction is cut short (ce)
-  const h = homePos(p), e = reactOut(k), r = reactRoot(k, e, 0.9), rs = rightSign(p), fw = fwdSign(p), c = Math.cos(v.y0), s = Math.sin(v.y0), d = Math.hypot(h.x - p.x - (r.x * c + r.d * s) * rs, h.z - p.z - (r.d * c - r.x * s) * fw), need = v.phT + e - t + 0.45 + d / 3, g = S.cfg.mode === 'guest', all = Math.max(g ? 2.8 : S.timer + v.phT, Math.min((S.lastW !== p.i ? 3.1 : v.big ? 3.9 : 3.3) + (d > 5 ? 0.4 : 0), need));
-  if (!g) S.timer = all - v.phT; v.te = all; if (need > all + 0.05) v.ce = Math.max(0.75, e - need + all);
+  v.cl = v.cp = k; v.ct = t; v.rt = v.wt = v.wp = null; v.ax = v.az = 0; v.cx = cut; if (cut) { v.wy = v.wv = 0; v.cf = 1; p._sm = p.fk = p.fo = null; } v.y0 = v.wy || 0;
+  v.ce = null; if (p.mate || S.score.done || cut || S.phase !== 'pointOver' || p.remote) { if (late) v.ct = -late; return; }
+  const up = !k || REACTS[k].up, g = S.cfg.mode === 'guest', won = S.lastW === p.i, clip = up ? 0 : reactOut(k); let from = Math.max(v.phT, 0.35);
+  if (!up) {
+    if (p.i === S.local && won && !v.pr) {      // aside, a little towards the camera, to the side where there is more room
+      const h = homePos(p), sd = (Math.abs(p.x) > 1.2 ? -Math.sign(p.x) : Math.sign(h.x - p.x) || 1) * rightSign(p), y = sd * (1.9 + 0.35 * Math.random()), l = 1.15 + 0.3 * Math.random(); v.wp = pathTo(p, p.x + Math.sin(y) * l * rightSign(p), p.z + Math.cos(y) * l * fwdSign(p) * ((p.z * p.s) > HL + 4 ? 0 : 1), 0); v.wp.sp = 1.9; v.ct = -(0.78 + Math.max(0, 0.35 - v.phT)); v.wa = true;
+    }
+    from = v.phT + clip - v.ct;
+  }
+  const w = homeWay(p), all = Math.max(g ? 2.8 : S.timer + v.phT, Math.min((won ? v.big ? 4.1 : 3.3 : 3.2) + (w.l > 5 ? 0.4 : 0), from + wayT(w))); if (!g) S.timer = all - v.phT; v.te = all;
+  const left = all - from - 0.35; if (left < 0.9 && !up) v.ce = Math.max(0.8, clip - (0.9 - left));
 }
 // ... and it moves the player over the court (part of the game's own steps)
 function carry(p, dt) {
@@ -2701,7 +2727,7 @@ function startCheer(p, how, t = 0, cut = false) {
   const v = p.vs; if (!v || p.emo) return;
   if (!CAT_ED && !isCat(p)) {
     if (p.remote && duo() && !cut && v.phT < 0.4) { v.wt = how; return; }      // the other phone says how its player takes it
-    const k = pickReact(p, how, cut); react(p, k, cut ? REACTS[k].h || 0.16 : t, cut); if (!p.remote && duo() && !cut) Net.send({ t: 'rc', k }); return;
+    const k = pickReact(p, how, cut); react(p, k, cut ? REACTS[k].h || 0.16 : t, cut); if (!p.remote && duo() && !cut) Net.send({ t: 'rc', k, d: +Math.max(0, -v.ct).toFixed(2), e: +(v.te || 0).toFixed(2) }); return;
   }
   const cel = p.i !== S.local && moveOf(p) ? moveOf(p).cel : null, one = a => { const b = a.filter(k => k !== v.cp); return b[Math.floor(Math.random() * b.length)]; };
   v.cl = v.cp = !CAT_ED ? (how === 'lost' ? 'l0' : how === 'small' ? 's0' : 'b0') : how === 'won' ? 'yay' : how === 'big' ? (cel != null && Math.random() < 0.6 ? ['h4', 'h5', 'h3'][cel] : one(['h3', 'h4', 'h5', 'b0'])) : how === 'lost' ? one(['d0', 'd0', 'd1', 'l0']) : one(['h0', 'h0', 'h1', 'h1', 'h2', 's0']); v.ct = t;
@@ -2714,7 +2740,7 @@ function walkTurn(p, v, dt) {
   if (k && v.cf > 0.95 && v.ct > REACTS[k].a) { const y = (v.y0 || 0) + reactRoot(k, v.ct, 1).yaw; a += wrapPi(y - a); v.wv = 0; }
   else if (!k || v.cf < 0.5) {
     const between = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault') && !p.sw && !p.down && !p.dv && !p.lg && !p.emo && p.take == null; let q = -a;
-    if (between && p.mv > 0.45) { const h = homePos(p), hx = (h.x - p.x) * rightSign(p); if (Math.hypot(h.x - p.x, h.z - p.z) > 0.6 || p.mv > 2.5) { q = wrapPi(Math.atan2(p.vbx || 0, p.vbd || 0) - a); if (Math.abs(q) > 2.6) q = Math.abs(q) * Math.sign(Math.abs(v.wv || 0) > 0.3 ? v.wv : hx || 1); } }
+    if (between && p.mv > 0.45) { const h = homePos(p), hx = (h.x - p.x) * rightSign(p); if (v.wp && !CAT_ED ? v.wa || v.wp.l - v.wp.s > 0.7 : p.remote && !CAT_ED && v.cl && v.ct < 0 || Math.hypot(h.x - p.x, h.z - p.z) > 0.6 || p.mv > 2.5) { q = wrapPi(Math.atan2(p.vbx || 0, p.vbd || 0) - a); if (Math.abs(q) > 2.6) q = Math.abs(q) * Math.sign(Math.abs(v.wv || 0) > 0.3 ? v.wv : hx || 1); } }
     if (!between) q = wrapPi(q); const K = between ? 30 : 150, h = Math.min(dt, 0.05); v.wv = clamp((v.wv || 0) + (q * K - 2 * Math.sqrt(K) * (v.wv || 0)) * h, -7.5, 7.5); a += v.wv * h; if (Math.abs(a) < 1e-3 && Math.abs(v.wv) < 0.02) a = v.wv = 0;
   }
   if (Math.abs(a) > Math.PI) { const n = 2 * Math.PI * Math.sign(a), m = p._sm; a -= n; if (m) { if (m.fyL != null) m.fyL -= n; if (m.fyR != null) m.fyR -= n; if (m.twH != null) m.twH -= n / 0.55; } }      // (once round is no turn at all)
@@ -2772,18 +2798,18 @@ function visState(p, dt, inst) {
   p.prep = v.prep; p.prepK = v.pk; p.open = v.open;
   const over = !L.replay && (S.phase === 'pointOver' || S.phase === 'fault' || S.phase === 'hawk');
   const tgt = (over && v.phT > 0.12) || show3.on ? 1 : 0;      // (in front of the camera they stand easy: a racket held ready would hide the face)
-  v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9)));
+  v.relax = L.replay ? 0 : lerp(v.relax, tgt, Math.min(1, dt * (tgt ? 6 : 9))); if (!CAT_ED) standEasy(p, dt);
   // celebrate / frustration right after the point
   const moodOn = !L.replay && S.phase === 'pointOver' && S.lastW != null && S.lastW !== undefined;
   if (moodOn && v.phT < 0.05) {
-    v.ms = S.lastW === p.i ? 1 : -1; const big = !!(L.celebrate && L.celebrate.w === p.i) || (S.score.done && S.lastW === p.i);
+    v.ms = S.lastW === p.i ? 1 : -1; const big = !!(L.celebrate && L.celebrate.w === p.i && (CAT_ED || (L.ptX ?? 1) >= 0.6)) || (S.score.done && S.lastW === p.i);
     if (!v.sg) { v.sg = true; v.sgW = true; }
     const nw = big !== v.big; v.big = big; if (v.ms > 0 && (!v.cl || nw)) startCheer(p, S.score.done ? 'won' : big ? 'big' : 'small', -0.15); else if (v.ms < 0 && !v.cl) startCheer(p, 'lost', -0.2); }
   if (!moodOn) v.big = v.sg = false; else if (v.sgW) { v.sgW = false; pointSign(p, v); }
   { const ek = p._sk && p._sk.ps ? p._sk.ps.k : ''; if (ek !== v.ek) { v.ek = ek; const q = { thr: 'anger', brk: 'anger', tnt: 'note', tn2: 'note', tn3: 'heart', tn4: 'star' }[ek]; if (q) sign(p, q, 0.15); } }
   if (S.phase !== 'serveReady' || L.replay) v.zz = 0; else { if (!v.zz && v.phT > 0.3) { v.zz = 1; if ((p.fat || 0) > 0.72) sign(p, 'sweat'); } if (v.zz === 1 && v.phT > 8 && srvP() !== p && !p.kid && !p.rkG) { v.zz = 2; sign(p, 'zzz'); } }
   if (v.wt && moodOn && v.phT > 0.4) { if (!v.cl) startCheer(p, v.wt, -0.02); v.wt = null; } if (!moodOn) v.wt = null;
-  if (v.cl && REACTS[v.cl]) { if (v.ct <= 0 && (p.sw || p.down || p.dv) && moodOn) { if (v.phT > 1.3) v.cl = null; } else v.ct += dt; if (v.ct > reactLen(v.cl || 'S1') || p.emo || L.replay) v.cl = null; }      // (the stroke is finished first)
+  if (v.cl && REACTS[v.cl]) { if (v.ct <= 0 && (p.sw || p.down || p.dv) && moodOn) { if (v.phT > 1.3) v.cl = null; } else { const b = v.ct <= 0; v.ct += dt; if (b && v.ct > 0 && !v.cx) { v.y0 = v.wy || 0; v.ax = v.az = 0; v.rt = null; } } if (v.ct > reactLen(v.cl || 'r1') || p.emo || L.replay) v.cl = null; }      // (the stroke is finished first)
   else if (v.cl) { v.ct += dt; if (v.ct > cheerLen(v.cl) || p.emo || L.replay) v.cl = null; }
   { const off = v.ce != null && v.cl && REACTS[v.cl] && v.ct > v.ce; v.cf = clamp((v.cf || 0) + dt * (off ? -2.8 : v.cl && moodOn && !p.sw && !p.down && !p.dv ? 9 : -6), 0, 1); if (!v.cf && (off || !moodOn)) v.cl = null; }
   if (!CAT_ED) walkTurn(p, v, dt);
@@ -2914,7 +2940,7 @@ function updateLocal(dt) {
     if (!(S.phase === 'serveReady' && iServe())) L.meterOn = false;
     else { L.meterT += dt; p.toss = Math.min(1, L.meterT / METER_T); if (L.meterT >= METER_CATCH) serveCatch(); }
   } else if (!(p.sw && p.sw.serve)) p.toss = 0;
-  if (reacting(p) || Math.hypot(input.mx, input.my) < 0.15 && (p.take != null || autoWalk(p, dt))) return;
+  if (reacting(p) || Math.hypot(input.mx, input.my) < 0.15 && (p.take != null || autoWalk(p, dt))) return; if (p.vs && Math.hypot(input.mx, input.my) >= 0.15) p.vs.wp = null;
   const rv = runVec();
   if (p.goHome) { const h = homePos(p), dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz); if (S.phase !== 'serveReady' || srvP() !== p || d < 0.08 || Math.abs(p.z) > HL + 0.2 && Math.abs(p.z) < HL + 1.6) p.goHome = false; else { const k = Math.min(1, 5 * dt / d); p.x += dx * k; p.z += dz * k; return; } }      // back to the line with the racket, then serve
   if (S.phase === 'serveReady' && srvP() === p) {
@@ -4019,16 +4045,18 @@ function skeleton(p, tNow) {
   }
   p.twirl = 0; p.gz = null; p.hop = p.spin = 0; p.rlx = dv ? 0 : relaxK;
   // celebrations: from the button (part of the pose, so the other phone sees it too), or after a won point
+  const lay = (k, t, w, y0, cut, a = 0) => { if (w < 0.001) return; const q = applyReact(out, k, t, w, D, ik, y0, cut, a * (vs && vs.ax || 0) * rightSign(p), a * (vs && vs.az || 0) * fwdSign(p)), f = reactFace(k, t), g = p.gz || { y: 0, p: 0, r: 0 }, c = out.cf || { s: 0, g: 0 }; out.we = lerp(out.we, 1, w); p.gz = { y: lerp(g.y, q.y, w), p: lerp(g.p, q.p + 0.08, w), r: lerp(g.r, q.r, w) }; if (f.s + f.g > 0 || out.cf) out.cf = { s: lerp(c.s, f.s, w), g: lerp(c.g, f.g, w) }; p.rlx *= 1 - w; };
+  const easy = !CAT_ED && vs && vs.idw > 0 && ps.k === 'ready' && !dv && !p.down && !p.kid && !p.pick && p.take == null && !(inGame && isCat(p)) ? ease(vs.idw) : 0; if (easy) lay(IDLE[fem ? 1 : 0], vs.idt, easy, 0, false);
   { const catP = inGame && isCat(p); let ck = CHEER[ps.k], ct = 0, cw = 1; if (ck && catP && !CAT_ED) ck = 'b0';      // (the cat's mouth is where the racket hand is: it must stay low, or the cat is pulled long)
     if (ck) ct = ps.u / 2.6 * (REACTS[ck] ? emoT('tnt', TKIND.indexOf(ps.k)) : cheerLen(ck)); else if (vs && vs.cf > 0 && ps.k === 'ready') { ck = vs.cl; ct = vs.ct; cw = ease(vs.cf); }
     if (ck && REACTS[ck]) {
-      const own = inGame && !CHEER[ps.k], lay = (k, t, w, y0, cut, a = 0) => { if (w < 0.001) return; const q = applyReact(out, k, t, w, D, ik, y0, cut, a * (vs && vs.ax || 0) * rightSign(p), a * (vs && vs.az || 0) * fwdSign(p)), f = reactFace(k, t), g = p.gz || { y: 0, p: 0, r: 0 }, c = out.cf || { s: 0, g: 0 }; out.we = lerp(out.we, 1, w); p.gz = { y: lerp(g.y, q.y, w), p: lerp(g.p, q.p + 0.08, w), r: lerp(g.r, q.r, w) }; out.cf = { s: lerp(c.s, f.s, w), g: lerp(c.g, f.g, w) }; p.rlx *= 1 - w; };
+      const own = inGame && !CHEER[ps.k];
       if (dv || p.down) return out; if (own && vs.pr) lay(vs.pr.k, vs.pr.t, cw * reactW(vs.pr.k, vs.pr.t), vs.pr.y0); { const cut = own && !!vs.cx; lay(ck, ct, cw * reactW(ck, ct, cut), own ? vs.y0 || 0 : 0, cut, own ? 1 / sizeK(p) : 0); } if (p.gz) return out; ck = null;
     }
     if (ck && !dv && !p.down) { cw *= cheerW(ck, ct); if (cw > 0.001) { const q = cheerAt(ck, ct); if (fem) { q.fr[1] = Math.min(q.fr[1], 0.19); q.fr[2] = Math.min(q.fr[2], 0.12); } if (catP) { q.ra = [0.25, -0.96, 0.05]; q.rb = [0.1, -0.55, 0.83]; q.jy *= 1.3; } { const g0 = out.grip; applyCheer(out, q, cw, cw * clamp((0.65 - spd) / 0.5, 0, 1), D, ik); const g = vadd(out.hR, vnorm(vsub(out.hR, out.elR)), 0.06); out.grip = V(lerp(g0.x, g.x, cw), lerp(g0.y, g.y, cw), lerp(g0.d, g.d, cw)); out.we = cw; } p.gz = { y: -q.hw * cw, p: (q.hp + 0.7 * q.ln + 0.08) * cw, r: q.ht * cw }; p.hop = q.jy * cw; p.spin = q.yw; out.cf = { s: CLIPS[ck].shout * cw, g: CLIPS[ck].smile * cw }; p.rlx *= 1 - cw; return out; } } }
   if (spd >= 0.6 || dv || p.kid || p.pick || p.take != null || (vs && vs.mk > 0.3)) return out;
   // waiting for a serve is not frozen either, only quieter than between the points (and the eyes stay on the ball)
-  const lk = Math.max(relaxK, idleK && !swinging ? 0.5 : 0) * (1 - spd / 0.6); if (lk > 0.02) { idleLife(p, out, tNow, lk); if (relaxK < 0.5) p.gz = null; } return out;
+  const lk = Math.max(relaxK, idleK && !swinging ? 0.5 : 0) * (1 - spd / 0.6) * (1 - easy); if (lk > 0.02) { idleLife(p, out, tNow, lk); if (relaxK < 0.5) p.gz = null; } return out;
 }
 
 /* ================= 3D RENDERING (three.js) ================= */
@@ -4696,7 +4724,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v110';
+const VERSION_TAG = 'v111';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -4775,12 +4803,23 @@ async function loadRealModels(at = () => {}) {
     const [{ GLTFLoader }, SU, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const t0 = performance.now();
-    const [gm, gf] = await Promise.all(['m', 'f'].map(k => glbOf(ld, `models/hero_${k}.glb`)));
+    const [gm, gf] = await Promise.all(['m', 'f'].map(k => glbOf(ld, CAT_ED ? `models/hero_${k}.glb` : k === 'm' ? 'models/man.glb?h=1' : 'models/woman.glb?h=1')));
     LG.meta('modelLoad', +((performance.now() - t0) / 1000).toFixed(1)); LG.meta('modelFail', false);
+    if (!CAT_ED) { headLoader(id => glbScene(`models/heads/${id}.glb?h=1`), headCame); await Promise.all([personOf(myLook), "m32", "f22"].map(headSoon)); }
     at(0.3); await beat(); const rm = prepReal(gm.scene, SU); at(0.42); await beat(); const rf = prepReal(gf.scene, SU); REAL.m = rm; REAL.f = rf; at(0.54); await beat();
     for (let i = 0; i < 2; i++) if (playerMeshes[i]) { disposePlayerMesh(playerMeshes[i]); playerMeshes[i] = null; }   // rebuilt next frame
     const cat = glbOf(ld, 'models/cat.glb').then(gc => { const o = {}; gc.scene.traverse(m => { if (/^cat_/.test(m.name)) o[m.name] = m; }); if (o.cat_head && o.cat_body) CAT_GLB = o; }).catch(() => {}); if (CAT_ED) await cat;
   } catch (e) { console.warn('player models unavailable, using the built-in figures', e); LG.meta('modelFail', true); }
+}
+// the other faces come in one by one while somebody is in the menus, so that they are there without a network too (sw.js keeps them)
+async function facesSoon() {
+  if (CAT_ED || !('caches' in window) || location.protocol !== 'https:') return; const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(6000);
+  for (const id in PEOPLE) { while (S || document.hidden) await nap(3000); try { const u = `models/heads/${id}.glb?h=1`; if (!(await caches.match(u))) { await (await fetch(u, { priority: 'low' })).blob(); await nap(400); } } catch (e) { await nap(20000); } }
+}
+// a face has arrived: whoever was waiting for it is built again
+function headCame(id) {
+  for (let i = 0; i < 2; i++) { const P = playerMeshes[i]; if (P && P.hid === id && !P.hidOk) { disposePlayerMesh(P); playerMeshes[i] = null; } } for (const s in KF) if (KF[s] && KF[s].P && KF[s].P.hid === id && !KF[s].P.hidOk) dropKids();
+  if (stage.P && stage.P.hid === id && !stage.P.hidOk) stage.key = ''; if (stage.P2 && stage.P2.hid === id && !stage.P2.hidOk) stage.key2 = '';
 }
 const AIMS = [['clavicle_l', 'upperarm_l'], ['clavicle_r', 'upperarm_r'], ['upperarm_l', 'lowerarm_l'], ['upperarm_r', 'lowerarm_r'],
   ['lowerarm_l', 'hand_l'], ['lowerarm_r', 'hand_r'], ['hand_l', 'middle_01_l'], ['hand_r', 'middle_01_r'],
@@ -4825,7 +4864,7 @@ function prepReal(root, SU) {
       if (n === `thumb_01_${s}`) flex['add_' + n] = d.clone().cross(hd).normalize().applyQuaternion(rest[n].q.clone().invert());   // swings the thumb in toward the fingers
     }
   }
-  const head = headShapes(root, rest), hand = {};
+  const head = CAT_ED ? headShapes(root, rest) : null, hand = {};
   for (const s of ['l', 'r']) hand[s] = fitGrip(rest, flex, s);
   return { root, SU, rest, dims, aim, flex, head, hand, hipOff: P('pelvis').clone().sub(hipC) };
 }
@@ -4906,15 +4945,19 @@ function headShapes(root, rest) {
       o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).sub(hp); arr.push(v.clone());
     }
   });
-  const skin = pts.skin || [], top = skin.reduce((m, q) => Math.max(m, q.y), 0);
-  const oval = (arr, y) => {
-    let xs = 0, zf = -1, zb = 1; for (const q of arr) if (Math.abs(q.y - y) < 0.012) { xs = Math.max(xs, Math.abs(q.x)); zf = Math.max(zf, q.z); zb = Math.min(zb, q.z); }
-    return { rx: xs, zc: (zf + zb) / 2, rz: (zf - zb) / 2 };
-  };
+  const skin = pts.skin || [], top = skin.reduce((m, q) => Math.max(m, q.y), 0), oval = headOval;
   const brow = (pts.brows || []).reduce((m, q) => Math.max(m, q.y), 0), bandY = Math.max(top - 0.065, Math.min(top - 0.045, brow + 0.034)), out =      // (above the brows: a woman's sit higher)
     { top, bandY, skin: oval(skin, bandY), pts };
   for (const k in pts) if (k.startsWith('hair_')) { const o = oval(skin.concat(pts[k]), bandY); out[k] = o; }
   return out;
+}
+function headOval(arr, y) {
+  let xs = 0, zf = -1, zb = 1; for (const q of arr) if (Math.abs(q.y - y) < 0.012) { xs = Math.max(xs, Math.abs(q.x)); zf = Math.max(zf, q.z); zb = Math.min(zb, q.z); }
+  return { rx: xs, zc: (zf + zb) / 2, rz: (zf - zb) / 2 };
+}
+// the same for a face of js/human.js: where a cap ('cap') or a band ('band') sits on it
+function faceShape(h, how) {
+  if (!how) return null; const k = how + '_'; if (h[k]) return h[k]; const hp = REAL.m.rest.head.p.clone(); h.bones.head.getWorldPosition(hp); const e = h.ex, y = e.mid[1] - hp.y + e[how][0] + (how === 'cap' ? 0.015 : 0) + 0.021, pts = headPoints(h, how), o = headOval(pts, y - 0.021); o.zc = e.mid[2] - hp.z; return h[k] = { bandY: y, skin: o, pts: { skin: pts } };
 }
 // rotation whose y axis is d and z axis is f (f perpendicular to d)
 const _bm = new THREE.Matrix4(), _bx = new THREE.Vector3();
@@ -4974,10 +5017,12 @@ function buildRealBody(P, pal, R) {
   const want = heroParts(pal), bones = {}, morph = [], drop = [], keep = [], mc = {}; let hairK = '';
   body.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) (want.has(o.userData.part = partName(o)) ? keep : drop).push(o); });
   for (const o of drop) { if (o.skeleton) o.skeleton.dispose(); o.removeFromParent(); }
+  const how = pal.head === 'cap' ? 'cap' : pal.head === 'none' ? '' : 'band', hid = P.hid = CAT_ED ? "" : personOf(pal), HD = hid && (headReady(hid) || anyHead(pal.fig === 'f')), RH = HD ? faceShape(HD, how) : R.head; P.hidOk = !!HD && HD.id === hid;
+  if (HD) for (const o of wearHead(HD, body, bones)) { keep.push(o); const k = o.morphTargetDictionary && o.morphTargetDictionary[how]; if (k != null) o.morphTargetInfluences[k] = 1; }      // (hair is pressed flat under a cap, a little under a band)
   P.fx = heroFx(); if (!R.byGeo) { R.byGeo = new Map(); R.root.updateMatrixWorld(true); R.root.traverse(o => { if (o.isSkinnedMesh) R.byGeo.set(o.geometry, o); }); }
   for (const o of keep) {
-    const n = o.material.name, k = n + (/^(top_polo|top_|bot_)/.exec(o.userData.part) || [''])[0]; o.material = mc[k] || (mc[k] = heroMat(o.material, o.userData.part, pal, P.fx)); setPlayerEnv(o.material); restAttr(R.byGeo.get(o.geometry) || o); if (n === 'brows') browAttr(o);
-    o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth)$/.test(o.userData.part); o.receiveShadow = GFX.self;
+    const n = o.material.name, k = n + (CAT_ED ? (/^(top_polo|top_|bot_)/.exec(o.userData.part) || [''])[0] : o.userData.part); o.material = mc[k] || (mc[k] = heroMat(o.material, o.userData.part, pal, P.fx, o.userData.ex)); setPlayerEnv(o.material); restAttr(R.byGeo.get(o.geometry) || o); if (n === 'brows') browAttr(o);
+    o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth|lashes)$/.test(o.userData.part); o.receiveShadow = GFX.self && (!o.userData.ex || o.userData.part === 'face');      // (the shadow map is far too coarse for a face)
     if (n === 'skin') P.skinMat = o.material;
     if (o.userData.part.startsWith('hair_')) hairK = o.userData.part;
     if (o.morphTargetDictionary) morph.push(o);
@@ -4985,14 +5030,15 @@ function buildRealBody(P, pal, R) {
   shareSkeleton(keep); heroMarks(P.fx, keep, R.rest, pal.fig === 'f');
   for (const o of keep) if (o.userData.part.startsWith('hair_') && o.material.name.startsWith('hair')) for (const q of hairShells(o, pal, P.fx)) { setPlayerEnv(q.material); q.visible = shellOn(); o.parent.add(q); }
   P.real = { R, cont, bones, morph, skirt: skirtBones(keep.filter(o => o.userData.part === 'bot_skirt'), bones), wq: {}, wp: {}, face: { blinkT: 1 + Math.random() * 2, blink: 0, effort: 0, smile: 0, shout: 0, frown: 0 } };
+  if (!RH) return;
   // headband or cap, sized to this head and hair style, riding on the head bone
   // a band/cap presses the hair down: size it from the skull, not from the fluffed-out hair
-  const sk0 = R.head.skin, hO = R.head[hairK] || sk0, hq = pal.head === 'cap' ? 1 : 0.45, hs = { rx: sk0.rx + Math.max(0, hO.rx - sk0.rx) * hq + 0.006, rz: sk0.rz + Math.max(0, hO.rz - sk0.rz) * hq + 0.006, zc: sk0.zc + (hO.zc - sk0.zc) * hq }, hb = bones.head, inv = R.rest.head.q.clone().invert();
+  const sk0 = RH.skin, hO = RH[hairK] || sk0, hq = pal.head === 'cap' ? 1 : 0.45, hs = { rx: sk0.rx + Math.max(0, hO.rx - sk0.rx) * hq + 0.006, rz: sk0.rz + Math.max(0, hO.rz - sk0.rz) * hq + 0.006, zc: sk0.zc + (hO.zc - sk0.zc) * hq }, hb = bones.head, inv = R.rest.head.q.clone().invert();
   const acc = stdMat(pal.acc, { roughness: 0.75 }); acc.userData.real = true;
   if (pal.head === 'band' || pal.head === 'bandana') {
     // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
     // knotted at the back with two tails that swing as the head moves
-    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, tilt = -0.12, y0 = R.head.bandY - 0.021;      // (high on the forehead, low at the back, under a bun or a ponytail)
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, tilt = -0.12, y0 = RH.bandY - 0.021;      // (high on the forehead, low at the back, under a bun or a ponytail)
     acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
     // counts as 1.8 cm nearer than it is: strands lying just under the band do not poke through
     const nearer = d => sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${d}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`); };
@@ -5001,8 +5047,13 @@ function buildRealBody(P, pal, R) {
     // it follows the head itself: how far the skin (and the hair, pressed half flat) reaches in each direction, at the
     // band's lower and upper edge
     const girth = low => {
+      if (HD) {      // (a real face: its mean reach at that height, so that the band lies on the forehead and not on the brows)
+        const sr = new Array(TN).fill(0), sw = new Array(TN).fill(0), ct = Math.cos(tilt), st = Math.sin(tilt);
+        for (const q of RH.pts.skin) { const dy = q.y - y0, dz = q.z - hs.zc, y = dy * ct + dz * st - low * hgt / 2, z = dz * ct - dy * st; if (Math.abs(y) > 0.013) continue; const a = (Math.atan2(q.x, z) / (Math.PI * 2) + 1) % 1 * TN, w = Math.exp(-((y / 0.006) ** 2)), i = Math.floor(a), f = a - i, r = Math.hypot(q.x, z); for (const [n, k] of [[i - 1, 0.25], [i, 1 - f * 0.6], [i + 1, 0.4 + f * 0.6], [i + 2, 0.25]]) { sr[(n + TN) % TN] += r * w * k; sw[(n + TN) % TN] += w * k; } }
+        let o = sr.map((v, n) => sw[n] > 0.02 ? v / sw[n] : 0); for (let k = 0; k < 6; k++) o = o.map((v, n) => v || (o[(n + 1) % TN] + o[(n + TN - 1) % TN]) / (!!o[(n + 1) % TN] + !!o[(n + TN - 1) % TN] || 1)); for (let k = 0; k < 2; k++) o = o.map((v, n) => v * 0.5 + (o[(n + 1) % TN] + o[(n + TN - 1) % TN]) / 4); return o.map(v => v + 0.0008);
+      }
       const rs = new Array(TN).fill(0), rh = new Array(TN).fill(0), ct = Math.cos(tilt), st = Math.sin(tilt);
-      for (const k of ['skin', hairK]) for (const q of R.head.pts[k] || []) {
+      for (const k of ['skin', hairK]) for (const q of RH.pts[k] || []) {
         const dy = q.y - y0, dz = q.z - hs.zc, y = dy * ct + dz * st, z = dz * ct - dy * st; if (Math.abs(y - low * hgt / 2) > 0.011) continue;
         const r = Math.hypot(q.x, z), a = (Math.atan2(q.x, z) / (Math.PI * 2) + 1) % 1 * TN, A = k === 'skin' ? rs : rh; for (const n of [Math.floor(a), Math.ceil(a)]) A[n % TN] = Math.max(A[n % TN], r);
       }
@@ -5038,7 +5089,7 @@ function buildRealBody(P, pal, R) {
     hb.add(pv); P.headwear = pv;
   } else if (pal.head === 'cap') {
     const mat = (c, o) => { const m = stdMat(c, o); m.userData.real = true; return m; };
-    const g = makeCap({ skin: R.head.pts.skin, hair: R.head.pts[hairK], front: R.head.bandY - 0.021, zc: sk0.zc, colour: pal.acc, trim: trimOf(pal), mat });
+    const g = makeCap({ skin: RH.pts.skin, hair: RH.pts[hairK], front: RH.bandY - 0.021, zc: sk0.zc, colour: pal.acc, trim: trimOf(pal), mat });
     hb.add(g); P.headwear = g;
   }
   if (P.headwear) { P.headwear.quaternion.copy(inv); P.headwear.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
@@ -5057,7 +5108,7 @@ function updateFace(P, p, sk, dt) {
     smile: 0, wide: 0, shout: Math.max(sk.cf ? sk.cf.s : 0, p.wowT > 0 ? 0.95 : 0),
     frown: vs.ms < 0 ? (vs.mk || 0) * 1.3 : k === 'brk' ? bump(u, 0.2, 0.6, 2.0, 2.5) * 0.7 : k === 'thr' ? bump(u, 1.0, 1.4, 2.2, 2.5) * 0.8 : 0,
   };
-  const happy = Math.max(vs.ms > 0 && !CHEER[k] ? vs.mk || 0 : 0, sk.cf ? sk.cf.g : 0); p.wowT = Math.max(0, (p.wowT || 0) - dt);
+  const happy = Math.max(vs.ms > 0 && !CHEER[k] ? (vs.mk || 0) * (CAT_ED ? 1 : S && S.score.done ? 0.8 : vs.big ? 0.4 : 0.08) : 0, sk.cf ? sk.cf.g : 0); p.wowT = Math.max(0, (p.wowT || 0) - dt);
   tgt.smile = Math.max(happy * (tgt.shout > 0.3 ? 1 : 1.2), (CAT_ED ? (p.stg ? 0.8 : 0.42) : p.stg ? 0.22 : 0.04) * (1 - tgt.effort) * (1 - Math.min(1, tgt.frown * 1.4)) * (p.wowT > 0 ? 0 : 1)); tgt.wide = p.wowT > 0 ? (CAT_ED ? 1.3 : 0.5) : Math.max(happy * (CAT_ED ? 1 : 0.3), p.stg && CAT_ED ? 0.35 : 0);
   tgt.smile = Math.max(tgt.smile, (p.joy || 0) * (1 - tgt.effort));      // (p.joy: a winner in front of the camera)
   const own = CAT_ED ? null : p.stg ? p.face : typeof S !== 'undefined' && S && p.i === 1 && !p.kid && (S.cfg.rival || S.cfg.gt) ? FACES[(rivOf(p) || {}).id] : null; let lid = P.eyes ? clamp(-P.eyes.y * 0.95, -0.12, 0.34) : 0;      // (looking down, the lids go down too)
@@ -5067,7 +5118,7 @@ function updateFace(P, p, sk, dt) {
   for (const e in tgt) F[e] = (F[e] || 0) + (tgt[e] - (F[e] || 0)) * a;
   for (const m of P.real.morph) {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
-    for (const e of ['blink', 'effort', 'smile', 'shout', 'frown', 'grin']) if (d[e] != null) inf[d[e]] = e === 'blink' ? F.blink - (0.32 * F.wide - 0.16 * F.frown - lid) * (1 - F.blink) : Math.min(e === 'smile' || e === 'frown' ? 1.3 : 1, F[e]);
+    for (const e of ['blink', 'effort', 'smile', 'shout', 'frown', 'grin']) if (d[e] != null) inf[d[e]] = e === 'blink' ? F.blink - (0.32 * F.wide - 0.16 * F.frown - lid - (CAT_ED ? 0 : 0.08)) * (1 - F.blink) : Math.min(e === 'smile' || e === 'frown' ? 1.3 : 1, F[e]);
   }
 }
 // toweling: a small tiling bump texture of loops
@@ -5105,6 +5156,16 @@ function eyesOn(P, p, see, must, ang, lk, dt) {
   const k = 1 - Math.exp(-42 * Math.min(dt, 0.1)); E.x += (clamp(x, -0.44, 0.44) - E.x) * k; E.y += (clamp(y, -0.34, 0.26) - E.y) * k; P.fx.uGz.value.set(E.x, E.y);
 }
 const _rq = new THREE.Quaternion(), _rq2 = new THREE.Quaternion(), _rv = new THREE.Vector3(), _rv2 = new THREE.Vector3();
+// one move of js/react.js over the bones as they are now. An 'up' move is only the arm and what the trunk and the head add to it; the rest walks on
+const _ma = new THREE.Quaternion(), _mb = new THREE.Quaternion();
+function layMove(RP, m, th, noR) {
+  const B = RP.bones, c = REACTS[m.k], q = reactPose(m.k, m.t), w = m.w; if (w < 0.001) return th;
+  MV_B.forEach((n, i) => { _ma.fromArray(q.q, i * 4).normalize();
+    if (i < 5 && c.up) { _mb.fromArray(q.r, i * 4).normalize().invert().multiply(_ma); if (_mb.w < 0) _mb.set(-_mb.x, -_mb.y, -_mb.z, -_mb.w); B[n].quaternion.multiply(_ma.identity().slerp(_mb, w * (i < 3 ? c.sp : c.hd))); return; }
+    if (c.up === 'l' && n.endsWith('_r') || noR && n.endsWith('_r')) return; B[n].quaternion.slerp(_ma, w); });
+  MV_F.forEach((n, i) => { if (B[n]) B[n].quaternion.slerp(_ma.fromArray(q.f, i * 4).normalize(), w); });
+  return c.up === 'l' ? th : lerp(th, q.th, w);
+}
 function updateRealPlayer(P, p, sk, kb, dt) {
   const RP = P.real, R = RP.R, B = RP.bones, rest = R.rest, wq = RP.wq, wp = RP.wp;
   const rs = rightSign(p), fw = fwdSign(p);
@@ -5211,6 +5272,16 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     }
     if (s === 'r') gripC = wp.hand_r.clone().add(H.off.clone().applyQuaternion(wq.hand_r.clone().multiply(rest.hand_r.q.clone().invert())));
   }
+  RP.nR = AR.r.g ? AR.r.g.n : AR.r.n;
+  if (sk.mv && !CAT_ED) {      // real motion (js/react.js) laid over it, bone by bone
+    let th = AR.r.th == null ? 1.1 : AR.r.th; const H = R.hand.r, q0 = wq.hand_r.clone(); for (const m of sk.mv) th = layMove(RP, m, th, noR);
+    for (const n of MV_B) { const par = rest[n].parent; wq[n] = wq[par].clone().multiply(B[n].quaternion); wp[n] = wp[par].clone().add(rest[n].lp.clone().applyQuaternion(wq[par])); }
+    const Qg = wq.hand_r.clone().multiply(rest.hand_r.q.clone().invert()), hr = H.hd.clone().applyQuaternion(Qg), sr = H.side.clone().applyQuaternion(Qg), was = dirG.clone(); gripC = wp.hand_r.clone().add(H.off.clone().applyQuaternion(Qg));
+    if (sk.mv.some(m => !REACTS[m.k].up || REACTS[m.k].up === 'lr')) { dirG = hr.multiplyScalar(Math.cos(th)).addScaledVector(sr, Math.sin(th)).normalize(); const G2 = gripFit(H, clamp(th, 0.7, 1.66)); if (!noR) for (const f of FINGERS) for (const j of [1, 2, 3]) { const n = `${f}_0${j}_r`; if (!B[n]) continue; B[n].quaternion.copy(rest[n].lq); if (f === 'thumb' && j === 1 && R.flex['add_' + n]) B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex['add_' + n], G2.thumb[3])); B[n].quaternion.multiply(_rq.setFromAxisAngle(R.flex[n], G2[f][j - 1])); } }
+    else dirG = was.applyQuaternion(_rq.copy(wq.hand_r).multiply(q0.clone().invert()));
+    if (RP.nR) { const v = new THREE.Vector3().fromArray(RP.nR).applyQuaternion(_rq.copy(wq.hand_r).multiply(q0.invert())); RP.nR = [v.x, v.y, v.z]; }
+    J.neck.copy(wp.neck_01); J.head.copy(wp.head).add(new THREE.Vector3(0, 0.1, 0).applyQuaternion(wq.head)); P.headTop = G(J.head.clone().addScaledVector(up, 0.12));
+  }
   for (const [s, S2] of [['l', 'L'], ['r', 'R']]) {
     const hip = J['hip' + S2], kn = J['kn' + S2], an = J['an' + S2];
     const m = hip.clone().add(an).multiplyScalar(0.5), kf = kn.clone().sub(m);
@@ -5238,7 +5309,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
   }
   // racket in the palm
   const gp = G(gripC);
-  const dirW = dirG !== dirL ? V3(-dirG.x, dirG.y, dirG.z) : V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize(), nR = AR.r.g ? AR.r.g.n : AR.r.n;
+  const dirW = dirG !== dirL ? V3(-dirG.x, dirG.y, dirG.z) : V3(sk.dir.x * rs, sk.dir.y, sk.dir.d * fw).normalize(), nR = RP.nR;
   P.gripW = gp.clone(); P.nW = nR && !noR ? V3(-nR[0], nR[1], nR[2]) : null;      // the strings face where the hand turns them
   placeRacket(P, p, sk, kb, gp, dirW, dt);
   P.headTop = G(wp.head).add(V3(0, 0.25 * kb, 0));
@@ -5940,7 +6011,7 @@ function farK(vz) { return farOff ? 1 : 1 + ({ real: 0, std: 0.55, big: 0.9 }[se
 
 let playerMeshes = [null, null, null, null];
 buildCourt(settings.surface); updateScoreboardTex();
-const peopleIn = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([a, b]) => glbOf(new a.GLTFLoader().setMeshoptDecoder(b.MeshoptDecoder), 'models/people.glb')).then(g => { setPeople(g); }).catch(() => {}).then(() => CAT_ED ? 0 : loadFans('models/crowd.bin', window.BOOT && BOOT.take('models/crowd.bin')).catch(e => console.warn('crowd', e))).then(() => { venueWait = false; buildVenueNow(true); });
+const peopleIn = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([a, b]) => { const ld = new a.GLTFLoader().setMeshoptDecoder(b.MeshoptDecoder); return Promise.all([glbOf(ld, 'models/people.glb').then(setPeople), CAT_ED ? 0 : glbOf(ld, 'models/staff.glb?h=1').then(setStaff).catch(e => console.warn('staff', e))]); }).catch(() => {}).then(() => CAT_ED ? 0 : loadFans('models/crowd.bin', window.BOOT && BOOT.take('models/crowd.bin')).catch(e => console.warn('crowd', e))).then(() => { venueWait = false; buildVenueNow(true); });
 post.onLevel = () => { resize(); crowdQuality(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.userData.shell) o.visible = shellOn(); }); }; gfxMode();
 // soft dark patch under each player: grounds the feet (the sharp shadow-map shadow alone makes them look pasted on)
 const contactTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.45, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
@@ -6149,6 +6220,9 @@ const SK_TREE = (t, a, l, g) => [['hipL', 'pel', l], ['hipR', 'pel', l], ['shL',
 function ps0(p) { return (p._sk && p._sk.ps) || { k: 'ready', u: 0 }; }
 // Standing still is never still: the weight drifts from foot to foot (hip up on the loaded side, that shoulder down,
 // the other knee loose), the arms follow a little later, and now and then the racket is spun in the hand.
+// standing at ease between the points and in the menus: a real person's way of standing about (js/react.js), as soon as the feet stand still
+const IDLE = ['im', 'iw'];
+function standEasy(p, dt) { const v = p.vs; if (v.idt == null) v.idt = (p.mi ?? p.i ?? 0) * 4.3 + 0.4; v.idt += dt; const on = v.relax > 0.6 && (p.mv || 0) < 0.35 && !p.sw && !p.kid && !p.pick && p.take == null && !p.down && !p.dv; v.idw = clamp((v.idw || 0) + (on ? dt / 0.55 : -dt / 0.25), 0, 1); }
 function idleLife(p, o, t, k) {
   if (k < 0.02) return o; const q = t + (p.i || 0) * 3.7, w0 = Math.sin(q * 0.42) + 0.4 * Math.sin(q * 0.97 + 1.3), w = clamp(w0 * 1.1, -1, 1) * k, w1 = clamp((Math.sin((q - 0.5) * 0.42) + 0.4 * Math.sin((q - 0.5) * 0.97 + 1.3)) * 1.1, -1, 1) * k;
   const sx = 0.034 * w, up = 0.014 * w, sd = 0.012 * w, mv = (a, x, y, d) => { o[a] = V(o[a].x + x, o[a].y + y, o[a].d + d); };
@@ -6172,7 +6246,7 @@ function smoothSk(p, raw, dt) {
   if (sm.k !== ps.k) { if (sm.k && sm.k !== 'ready' && ps.k !== 'ready' && ps.u < 0.6) sm.blendT = 0.25; sm.k = ps.k; }
   const blend = sm.blendT > 0 && ps.u < 0.6; if (sm.blendT > 0) sm.blendT -= h;
   const aArm = 1 - Math.exp(-(blend ? 11 : ps.k === 'sv' ? 110 : swingFast || body ? 45 : (p.mv || 0) > 2.5 ? 22 : 13 + 34 * (raw.cw || 0)) * h), aLeg = 1 - Math.exp(-(moving || body || swingFast ? 50 : 12 + 20 * (raw.cw || 0)) * h);
-  const out = { ps, fh: raw.fh, cf: raw.cf };
+  const out = { ps, fh: raw.fh, cf: raw.cf, mv: raw.mv };
   // filter each joint relative to its parent (pelvis -> hips/shoulders/neck -> elbows/knees -> hands/ankles),
   // so the body stays connected: before, shoulders and hips were filtered separately at different speeds
   // and the torso visibly stretched and squashed while running
@@ -6222,7 +6296,7 @@ function dropKids() { for (const k in KF) { const F = KF[k]; disposePlayerMesh(F
 function kidRk(F, own) { if (F.rk) { F.rk.removeFromParent(); F.rk.traverse(o => { if (o.geometry && !o.geometry.userData.shared) { o.geometry.dispose(); for (const g of o.userData.dmg || []) if (g) g.dispose(); } }); F.rk = null; } F.own = own; if (own) { F.rk = makeRacket(own.mats); F.rk.matrixAutoUpdate = false; scene.add(F.rk); } }
 function kidFig(s) {
   const V = venue && venue.kids && venue.kids[s], key = venueKey + (REAL.m ? 1 : 0); if (KF[s] && KF[s].key === key) return KF[s]; if (KF[s]) dropKids(); if (!V) return null;
-  const P = makePlayerMesh(palFrom({ shirt: V.look.shirt, shorts: V.look.pants, skin: V.look.skin, hair: V.look.hair, head: 'cap', hs: 'short', build: 'slim', trim: '#ffffff', fig: 'm' })), hd = P.real && P.real.bones.head, cd = contactDecals[0].clone(); cd.material = cd.material.clone(); cd.geometry = cd.geometry.clone(); scene.add(cd);
+  const P = makePlayerMesh(palFrom(Object.assign({ shirt: V.look.shirt, shorts: V.look.pants, skin: V.look.skin, hair: V.look.hair, head: 'cap', hs: 'short', build: 'slim', trim: '#ffffff', fig: 'm' }, CAT_ED ? {} : { shirt: '#d6dae0', shorts: '#1c2434', trim: '#1c2434', head: 'none', hd: s < 0 ? 'm24' : 'm22' }))), hd = P.real && P.real.bones.head, cd = contactDecals[0].clone(); cd.material = cd.material.clone(); cd.geometry = cd.geometry.clone(); scene.add(cd);
   P.g.matrixAutoUpdate = false; P.g.visible = false; P.racket.visible = false; if (hd) hd.scale.setScalar(1.1);      // (a young one: the head a little big for the body)
   return KF[s] = { key, P, cd, rk: null, own: null, q: Object.assign(mkPlayer(90, -1), { z: 0, vs: { relax: 0, mk: 0, ms: 0, bnc: -1, ss: -1, slide: 0, tb: 0, dw: 0, la: 0, cf: 0, u: 0, prep: 0 } }) };
 }
@@ -7252,7 +7326,7 @@ function onNetMsg(m) {
     case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
     case 'nohit': if (role === 'guest' && S) { S.hitSeq = L.myHs = L.heardHs = m.hs | 0; } break;
     case 'emo': if (S) remoteEmote(m); break;
-    case 'rc': if (S && duo() && !L.replay && REACTS[m.k]) { const p = S.players[1 - S.local]; if (p.vs && !p.emo && !isCat(p)) react(p, m.k, -0.02); } break;      // how the other player takes the point
+    case 'rc': if (S && duo() && !L.replay && REACTS[m.k]) { const p = S.players[1 - S.local]; if (p.vs && !p.emo && !isCat(p)) { react(p, m.k, -0.02, false, clamp(num(m.d, 0), 0, 1.6)); if (role === 'host' && S.phase === 'pointOver' && !S.score.done) S.timer = Math.max(S.timer, clamp(num(m.e, 0), 0, 4.6) - p.vs.phT); } } break;      // how the other player takes the point
     case 'chal': if (role === 'host' && S) startChallenge(netGuest().i); break;
     case 's': if (role === 'guest' && S) guestSnap(m); break;
     case 'sc': if (role === 'guest' && S && m.score) { applySc(m); rzSave(); } break;
@@ -7560,9 +7634,10 @@ function syncSegs() {
     const k = seg.dataset.key;
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[k]) === b.dataset.v));
   });
-  document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (seg.dataset.lookseg === 'top' && myLook.fig === 'f' && myLook.top === 'tank' ? 'tee' : myLook[seg.dataset.lookseg]) === b.dataset.v)));
-  { const b = document.querySelector('.seg[data-lookseg=top] [data-v=tank]'); if (b) b.style.display = myLook.fig === 'f' ? 'none' : ''; }      // sleeveless: men only (see heroParts)
-  document.querySelectorAll('.sw[data-look]').forEach(sw => sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', myLook[sw.dataset.look] === b.dataset.v)));
+  document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (seg.dataset.lookseg === 'top' && myLook.fig === 'f' && myLook.top === (CAT_ED ? 'tank' : 'polo') ? 'tee' : myLook[seg.dataset.lookseg]) === b.dataset.v)));
+  if (CAT_ED) { const b = document.querySelector('.seg[data-lookseg=top] [data-v=tank]'); if (b) b.style.display = myLook.fig === 'f' ? 'none' : ''; }      // sleeveless: men only (see heroParts)
+  if (!CAT_ED) { const id = personOf(myLook), q = PEOPLE[id]; document.querySelectorAll('#faceGrid button').forEach(b => { b.style.display = (b.dataset.v[0] === 'f') === (myLook.fig === 'f') ? '' : 'none'; b.classList.toggle('on', b.dataset.v === id); }); document.querySelectorAll('.sw .own').forEach(b => { b.dataset.v = b.style.background = q[b.parentNode.dataset.look]; }); { const b = document.querySelector('.seg[data-lookseg=top] [data-v=polo]'); if (b) b.style.display = myLook.fig === 'f' ? 'none' : ''; } }
+  document.querySelectorAll('.sw[data-look]').forEach(sw => { let n = 0; sw.querySelectorAll('button').forEach(b => { const on = myLook[sw.dataset.look] === b.dataset.v && !n; if (on) n = 1; b.classList.toggle('on', on); }); });
   $('#netHint').textContent = settings.net === 'p2p'
     ? 'P2P：兩支手機直接相連，延遲最低。配對時會用到免費公用配對服務；部分校園 Wi-Fi／行動網路可能連不上。雙方必須選同一種方式。'
     : (settings.ws ? '伺服器：經過你架的備援伺服器轉送，較穩但多一點延遲。雙方必須選同一種方式。' : '伺服器模式還沒設定網址，請先到「設定」填入。');
@@ -7579,6 +7654,12 @@ document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener(
   if (seg.dataset.key === 'voice' && b.dataset.v !== 'off') { sfx.init(); umpire('p15_0'); }
 }));
 for (const k of ['hs', 'top', 'pat', 'wrist']) { const seg = document.querySelector(`.seg[data-lookseg=${k}]`); for (const v in HERO_OPTS[k]) { const b = document.createElement('button'); b.dataset.v = v; b.textContent = HERO_OPTS[k][v]; seg.appendChild(b); } }
+if (!CAT_ED) {      // the people: a page of faces instead of hair styles (img/faces.webp: 6 across, in the order of FACES in js/human.js; tools/shots.js)
+  const T = $('#scLook .tab[data-t=hair]'), g = document.createElement('div'), ids = Object.keys(PEOPLE); g.className = 'fg'; g.id = 'faceGrid'; $('#lookTabs [data-t=hair]').textContent = '臉'; T.querySelectorAll('label')[0].remove(); T.querySelector('.seg').remove(); T.prepend(g);
+  ids.forEach((id, i) => { const b = document.createElement('button'); b.dataset.v = id; b.setAttribute('aria-label', '臉 ' + (i + 1)); b.style.backgroundPosition = `${i % 6 * 20}% ${(i / 6 | 0) * 20}%`; g.append(b); });
+  g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v, q = PEOPLE[id]; Object.assign(myLook, { hd: id, hs: q.hs, skin: q.skin, hair: q.hair }); store.set('look', myLook); syncSegs(); drawLookPreview(); });
+  for (const k of ['skin', 'hair']) { const sw = document.querySelector(`.sw[data-look=${k}]`), b = document.createElement('button'); b.className = 'own'; b.setAttribute('aria-label', '原本的顏色'); sw.append(b); }      // (the first colour is the one the face came with)
+}
 const lookTab = t => { document.querySelectorAll('#lookTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('#scLook .tab').forEach(d => d.classList.toggle('on', d.dataset.t === t)); };
 $('#lookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) lookTab(b.dataset.t); }); lookTab('body');
 document.querySelectorAll('.sw[data-look]').forEach(sw => {
@@ -7587,7 +7668,7 @@ document.querySelectorAll('.sw[data-look]').forEach(sw => {
 });
 document.getElementById('lookLegend').addEventListener('click', () => { myLook = sanitizeLook(LEGEND_LOOK, LOOK_DEF); store.set('look', myLook); syncSegs(); drawLookPreview(); });
 document.querySelectorAll('.seg[data-lookseg]').forEach(seg => seg.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; myLook[seg.dataset.lookseg] = b.dataset.v; if (seg.dataset.lookseg === 'bh' && b.dataset.v !== '1') delete myLook.leg; store.set('look', myLook); syncSegs(); drawLookPreview();
+  const b = e.target.closest('button'); if (!b) return; const f0 = myLook.fig; myLook[seg.dataset.lookseg] = b.dataset.v; if (!CAT_ED && seg.dataset.lookseg === 'fig' && b.dataset.v !== f0 && b.dataset.v !== 'cat' && (f0 === 'f') !== (b.dataset.v === 'f')) { const id = b.dataset.v === 'f' ? 'f22' : 'm32', q = PEOPLE[id]; Object.assign(myLook, { hd: id, hs: q.hs, skin: q.skin, hair: q.hair }); } if (seg.dataset.lookseg === 'bh' && b.dataset.v !== '1') delete myLook.leg; store.set('look', myLook); syncSegs(); drawLookPreview();
 }));
 // the menus are played out on the live court: your own player stands there, the camera moves with the page
 // ---- the sign: its stars on the title, its colour, its emblem on the button, its page. The birthday is only read here, to find the sign; it is kept on this phone and never sent.
@@ -7648,11 +7729,11 @@ function updateStage(dt) {
     stagePose(stage.P2, stage.p2, 1.3, 1, dt);
   } else if (stage.P2) { disposePlayerMesh(stage.P2); stage.P2 = null; stage.key2 = ''; contactDecals[1].visible = false; }
   stage.p.face = stage.alt ? FACES[stage.alt.id] : null; if (stage.p2) stage.p2.face = stage.rv ? FACES[stage.rv.id] : null;
-  if (!CAT_ED) { const v = stage.p.vs; v.relax += ((stage.scr === 'scGear' && stage.focus === 'rk' ? 0 : 1) - v.relax) * (1 - Math.exp(-7 * dt)); }
+  if (!CAT_ED) { const v = stage.p.vs; v.relax += ((stage.scr === 'scGear' && stage.focus === 'rk' ? 0 : 1) - v.relax) * (1 - Math.exp(-7 * dt)); standEasy(stage.p, dt); }
   stage.t += dt; stageAct(stage.p, 0, dt); if (stage.P2) stageAct(stage.p2, 1, dt); stagePose(stage.P, stage.p, 0, 0, dt);
   if (!CAT_ED) { const on = stage.scr !== 'scSign'; if (!on) { stage.P.g.visible = false; contactDecals[0].visible = false; } SIGN.stand(on, dt); }
 }
-const ACTS = CAT_ED ? ['h2', 'h1', 'h0', 'h5', 'h3', 'h2', 'h4'] : ['S4', 'W2', 'B4', 'W3', 'U1', 'W4', 'W5'], actLen = k => REACTS[k] ? reactLen(k) : cheerLen(k);
+const ACTS = CAT_ED ? ['h2', 'h1', 'h0', 'h5', 'h3', 'h2', 'h4'] : ['u1', 'w2', 'r2', 'r4', 't3', 'r3', 'r5'], actLen = k => REACTS[k] ? reactLen(k) : cheerLen(k);
 function stageAct(p, i, dt) {
   const v = p.vs; if (v.cl) { v.ct += dt; if (v.ct > actLen(v.cl)) v.cl = null; } v.cf = clamp((v.cf || 0) + dt * (v.cl ? 7 : -5), 0, 1);
   if (stage.hold) { stage.hold = Math.max(0, stage.hold - dt); return; }
@@ -7684,7 +7765,7 @@ function pageCam(want) {
   if (scr === 'scGear' && wide && stage.P && (stage.focus === 'rk' || stage.focus === 'sho')) {      // the thing itself, in the middle of what the page leaves free
     const lo = stage.focus === 'sho', y = stage.yaw + (lo ? 0.5 : -1.1), a = Math.sin(y), b = -Math.cos(y), d = lo ? 1.9 : 2.35, sh = d * 0.268 * asp * (1 - 2 * stage.fx), c = _gc.set(p.x, lo ? 0.2 : 1.2, p.z);
     if (!lo && stage.P.handP) { stage.P.racket.matrix.extractBasis(_gx, _gy, _gz); stage.P.g.updateMatrix(); c.copy(stage.P.handP).addScaledVector(_gy.normalize(), 0.24).applyMatrix4(stage.P.g.matrix); }
-    want.pos.set(c.x + a * d, c.y + (lo ? 0.55 : 0.1), c.z + b * d); want.tgt.set(c.x - b * sh, c.y, c.z + a * sh); return 5;
+    want.pos.set(c.x + a * d, c.y + (lo ? 0.55 : 0.1), c.z + b * d); want.tgt.set(c.x - b * sh, c.y + (lo || CAT_ED ? 0 : 0.17), c.z + a * sh); return 5;
   }
   // the title: from behind, low, towards the net; the far stand and its lights lie in front of the one who is about to play
   if (scr === 'scMenu') { const k = Math.sin(t * 0.7); if (wide) look([p.x, 1.25, p.z], -0.95 + 0.22 * k, 0.60 + 0.05 * Math.sin(t * 0.45), 10.05, 44, 0.615, 0.68); else look([p.x, 1.0, p.z], -0.8 + 0.2 * k, 0.9, 12.2, 50, 0.56, 0.36); return 2.4; }
@@ -8173,7 +8254,7 @@ async function openUp() {
     kidFig(-1); kidFig(1); at(0.85); await beat(); warmDraw(); at(0.96); await beat();
     disposePlayerMesh(o); contactDecals[1].visible = false; warmDraw();
   } catch (e) { console.warn('warm-up', e); }
-  at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); BOOT.done(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
+  at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); BOOT.done(); facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
 }
 if (!S && $('#scMenu').classList.contains('on')) show(SIGN && SIGN.first ? 'scSign' : 'scMenu');      // (the title page starts with what has been saved, not with what stands in the html)
 openUp();

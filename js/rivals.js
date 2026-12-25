@@ -84,25 +84,25 @@ export const RIVALS = [
     s: { name: '王者', rush: 0.3, svv: 0.2, spin: 1.05, serveAdd: 0.09, agg: 0.72, cons: 0.08, errK: 0.78, mix: { flat: 0.22, slice: 0.14, drop: 0.06, lob: 0.04 }, tween: 0.8 },
     bio: '連續 160 週世界第一。沒有弱點——至少他自己這麼說。', lines: { hi: '你走到這裡，已經很了不起了。', win: '王座不會讓人。', lose: '……終於有人來了。', up: '就這樣？', down: '運氣。', read: '你在想什麼，我知道。' } }
 ];
-/* what they wear as people (the cats keep the bright ones above): the cloth of real tennis, one colour each and never a loud one, hair as it grows */
+/* what they wear as people (the cats keep the bright ones above): the cloth of real tennis, one colour each and never a loud one; hd: whose face it is (js/human.js), with its own skin and hair */
 export const WEAR = {
-  pip:   { shirt: '#a8566a', shorts: '#efece6', hair: '#7c3419', pat: 'chest', trim: '#f0e4da' },
-  bo:    { shirt: '#a0692f', shorts: '#1c2433', pat: 'chest', trim: '#1c1e24' },
-  mei:   { shirt: '#2b6348', shorts: '#eceae4', pat: 'side', trim: '#dcc68a' },
-  rico:  { shirt: '#962b26', shorts: '#1b1c20', hair: '#9c7c4c', pat: 'side', trim: '#dab070' },
-  ines:  { shirt: '#4a3e6e', shorts: '#1c2433', pat: 'sash', trim: '#e4e0ec' },
-  otto:  { shirt: '#eceae6', shorts: '#2a4f8c', hair: '#bfa77a', pat: 'chest', trim: '#2a4f8c' },
-  suki:  { shirt: '#20666e', shorts: '#eceae4', hair: '#8a5233', pat: 'side', trim: '#e9d9c4' },
-  dario: { shirt: '#1d2a4e', shorts: '#eceae4', pat: 'pin', trim: '#6c9fc4' },
-  greta: { shirt: '#1b1c20', shorts: '#1b1c20', hair: '#c4b99f', trim: '#e8e6e0' },
-  kaz:   { shirt: '#57643f', shorts: '#20241a', hair: '#241c17', pat: 'camo', trim: '#20241a' },
-  nadia: { shirt: '#651e2c', shorts: '#651e2c', pat: 'split', trim: '#cda25a' },
-  silas: { shirt: '#f0eee8', shorts: '#f0eee8', trim: '#2a4f8c' },
-  juno:  { shirt: '#ad5346', shorts: '#1b1c20', pat: 'fade', trim: '#e6d0a2' },
-  leon:  { shirt: '#2c5894', shorts: '#eceae4', pat: 'sash', trim: '#c96f42' },
-  vera:  { shirt: '#eceae6', shorts: '#eceae6', pat: 'fade', trim: '#94a65c' },
-  zed:   { shirt: '#17181c', shorts: '#17181c', pat: 'chev', trim: '#b8934a' },
-  coach: { shirt: '#25405e', shorts: '#1c2433', trim: '#e4e6ea' }
+  pip:   { hd: 'f17', skin: '#e8c0a4', hair: '#7c3419', shirt: '#a8566a', shorts: '#efece6', pat: 'chest', trim: '#f0e4da' },
+  bo:    { hd: 'm37', skin: '#c08a62', hair: '#1c1511', shirt: '#a0692f', shorts: '#1c2433', pat: 'chest', trim: '#1c1e24' },
+  mei:   { hd: 'f22', skin: '#e2b490', hair: '#15110f', shirt: '#2b6348', shorts: '#eceae4', pat: 'side', trim: '#dcc68a' },
+  rico:  { hd: 'm16', skin: '#dba884', hair: '#a8865c', shirt: '#962b26', shorts: '#1b1c20', pat: 'side', trim: '#dab070' },
+  ines:  { hd: 'f08', skin: '#d8a27c', hair: '#32231a', shirt: '#4a3e6e', shorts: '#1c2433', pat: 'chest', trim: '#e4e0ec' },
+  otto:  { hd: 'm11', skin: '#ecc0a2', hair: '#a8875a', shirt: '#eceae6', shorts: '#2a4f8c', pat: 'chest', trim: '#2a4f8c' },
+  suki:  { hd: 'f11', skin: '#e4b896', hair: '#5a3422', shirt: '#20666e', shorts: '#eceae4', pat: 'side', trim: '#e9d9c4' },
+  dario: { hd: 'm23', skin: '#7a5238', hair: '#15100d', shirt: '#1d2a4e', shorts: '#eceae4', pat: 'pin', trim: '#6c9fc4' },
+  greta: { hd: 'f21', skin: '#ecc4aa', hair: '#b8a684', shirt: '#1b1c20', shorts: '#1b1c20', trim: '#e8e6e0' },
+  kaz:   { hd: 'm10', skin: '#dcaf88', hair: '#1a1410', shirt: '#57643f', shorts: '#20241a', pat: 'side', trim: '#20241a' },
+  nadia: { hd: 'f34', skin: '#cf9a74', hair: '#2a1b14', shirt: '#651e2c', shorts: '#651e2c', pat: 'split', trim: '#cda25a' },
+  silas: { hd: 'm05', skin: '#d9a684', hair: '#8e8880', shirt: '#f0eee8', shorts: '#f0eee8', trim: '#2a4f8c' },
+  juno:  { hd: 'f31', skin: '#7a5036', hair: '#17110d', shirt: '#ad5346', shorts: '#1b1c20', pat: 'fade', trim: '#e6d0a2' },
+  leon:  { hd: 'm09', skin: '#c08e68', hair: '#1c1714', shirt: '#2c5894', shorts: '#eceae4', pat: 'chest', trim: '#e9dcc4' },
+  vera:  { hd: 'f03', skin: '#d0986f', hair: '#15110f', shirt: '#eceae6', shorts: '#eceae6', pat: 'fade', trim: '#94a65c' },
+  zed:   { hd: 'm36', skin: '#deb08c', hair: '#1a1410', shirt: '#17181c', shorts: '#17181c', pat: 'chev', trim: '#b8934a' },
+  coach: { hd: 'm21', skin: '#d6a27c', hair: '#4a3626', shirt: '#25405e', shorts: '#1c2433', trim: '#e4e6ea' }
 };
 /* how each of them moves. rdy: ready hands [right, up, forward, crouch, racket tilt right, up]; sway: rocking while they
    wait [m, speed]; tb: take-back; fh / bh: where the racket ends; sv: pinpoint or platform serve stance, svc: extra knee

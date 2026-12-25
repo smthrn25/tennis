@@ -1,10 +1,10 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { buildArena, crowdColour } from './arena.js?v=110';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=110';
-import { createFans, fansReady } from './fans.js?v=110';
-import { TONES, BALL } from './tones.js?v=110';
+import { buildArena, crowdColour } from './arena.js?v=111';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=111';
+import { createFans, fansReady } from './fans.js?v=111';
+import { TONES, BALL } from './tones.js?v=111';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -151,6 +151,20 @@ function capped(type) {
   for (const q of [crown, brim]) { const n0 = D.position.length / 3, a = q.attributes.position, b = q.attributes.normal; for (let i = 0; i < a.count; i++) { D.position.push(a.getX(i), a.getY(i), a.getZ(i)); D.aUp.push(a.getX(i), a.getY(i), a.getZ(i)); D.normal.push(b.getX(i), b.getY(i), b.getZ(i)); D.aPart.push(6, 1); } for (const i of q.index.array) ix.push(n0 + i); q.dispose(); }
   for (const k in D) g.setAttribute(k, new THREE.Float32BufferAttribute(D[k], k === 'aPart' ? 2 : 3)); g.setIndex(ix); g.userData = u; PEOPLE[key] = g; return key;
 }
+// the people beside the court as they really look (models/staff.glb, made by tools/people/staff.py): one picture for all of them. who: which of them stand where the simple figures stood
+const STAFF = {}; let staffM = null;
+const WHO = { ump: ['ump'], coach: ['coach', 'coach2'], kid: ['kid', 'kid'], kid2: ['kid2', 'kid3'], judge: ['judge', 'judge2', 'judge3'], photo: ['photo', 'photo2', 'photo'] };
+export function setStaff(gltf) {
+  gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, u = g.attributes.uv, v = V(0, 0, 0), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld), p = [], n = [], t = [], tr = o.material.map; tr.updateMatrix && tr.updateMatrix();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); const w = new THREE.Vector2(u.getX(i), u.getY(i)).applyMatrix3(tr.matrix); t.push(w.x, w.y); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); q.setIndex(Array.from(g.index.array)); q.userData.shared = true; STAFF[o.name] = q;
+    if (!staffM) { const m = tr.clone(); m.offset.set(0, 0); m.repeat.set(1, 1); m.rotation = 0; m.anisotropy = 4; m.userData.shared = true; m.needsUpdate = true; staffM = m; } });
+}
+function staff(type, list) {      // -> a group of instanced figures, and set(i, matrix) to move one of them
+  const G = new THREE.Group(), o = new THREE.Object3D(), at = []; const by = {}; list.forEach((s, i) => { const w = WHO[type], n = w[(s[4] && s[4].who != null ? s[4].who : i) % w.length]; (by[n] || (by[n] = [])).push(i); });
+  for (const n in by) { const m = new THREE.InstancedMesh(STAFF[n], inStand(new THREE.MeshLambertMaterial({ map: staffM, emissiveMap: staffM, emissive: '#ffffff', emissiveIntensity: 0.16 })), by[n].length); m.castShadow = false; m.frustumCulled = false; by[n].forEach((i, j) => { const s = list[i]; o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.scale.setScalar(1); o.updateMatrix(); m.setMatrixAt(j, o.matrix); at[i] = [m, j]; }); G.add(m); }
+  G.getMatrixAt = (i, M) => at[i][0].getMatrixAt(at[i][1], M); G.setMatrixAt = (i, M) => { at[i][0].setMatrixAt(at[i][1], M); at[i][0].instanceMatrix.needsUpdate = true; }; G.instanceMatrix = {}; return G;
+}
 // list: [x, y, z, rotY, {shirt, pants, k}]
 function people(type, list, cheer = true) {
   const src = PEOPLE[type]; if (!src || !list.length) return null; const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'aUp', 'aPart']) g.setAttribute(k, src.attributes[k]); g.setIndex(src.index);
@@ -254,20 +268,20 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, ar
   const deco = bag(), off = A ? { shirt: '#e8edf4', pants: '#1d2430' } : { shirt: surf === 'hard' ? '#f4f6ff' : surf === 'clay' ? '#f6ead0' : '#1f3a63', pants: surf === 'grass' ? '#f3efe2' : '#28305c' }, kidC = A ? { shirt: v.kid, pants: '#1d2430', s: 0.86 } : { shirt: surf === 'hard' ? '#ff5fd0' : surf === 'clay' ? '#e8a23a' : '#2f7a55', pants: surf === 'grass' ? '#f3efe2' : '#28305c', s: 0.86 };
   const ux = -(DW + 1.95), fr = A ? '#9aa3af' : surf === 'hard' ? '#dfe6ff' : surf === 'clay' ? '#8a4a2a' : '#1f5c40', plate = A ? '#2a313b' : '#f1f1ec', slat = A ? (surf === 'hard' ? '#aeb4bd' : '#8a6f52') : surf === 'hard' ? '#dfe6ff' : '#c98a52', para = (x, z, r, y, c1, c2) => { if (A && night) return; const N = 12; deco.L.add(cyl(0.03, 0.03, y, 6), '#f1f1ec', { p: [x, y / 2, z] }); for (let i = 0; i < N; i++) { const g = new THREE.ConeGeometry(r, r * 0.38, 2, 1, true, i / N * TAU, TAU / N); deco.L.add(g, i % 2 ? c1 : c2, { p: [x, y, z], b: 0.85 }); } };
   for (const [dx, dz] of [[-0.42, -0.38], [0.42, -0.38], [-0.42, 0.38], [0.42, 0.38]]) deco.L.add(cyl(0.035, 0.045, 1.75, 6), fr, { p: [ux + dx * 1.15, 0.87, dz * 1.1], r: [dz * 0.14, 0, -dx * 0.14], b: 0.7 });
-  for (let i = 0; i < 4; i++) deco.L.add(box(0.05, 0.04, 0.72), fr, { p: [ux - 0.46 + i * 0.005, 0.35 + i * 0.4, 0] }); deco.L.add(box(0.95, 0.08, 0.9), plate, { p: [ux, 1.72, 0], b: 0.7 }); deco.L.add(box(0.5, 0.36, 0.62), v.wall, { p: [ux - 0.12, 1.94, 0], b: 0.7 }); deco.L.add(box(0.08, 0.8, 0.62), v.wall, { p: [ux - 0.4, 2.4, 0], b: 0.7 });
-  deco.L.add(box(0.25, 0.05, 0.6), '#f1f1ec', { p: [ux + 0.42, 2.42, 0], r: [0, 0, -0.35] }); deco.L.add(box(0.06, 0.75, 0.74), v.board[1], { p: [ux + 0.46, 1.36, 0] });
+  for (let i = 0; i < 4; i++) deco.L.add(box(0.05, 0.04, 0.72), fr, { p: [ux - 0.46 + i * 0.005, 0.35 + i * 0.4, 0] }); deco.L.add(box(0.95, 0.08, 0.9), plate, { p: [ux, 1.72, 0], b: 0.7 }); deco.L.add(box(0.5, A && staffM ? 0.5 : 0.36, 0.62), v.wall, { p: [ux - 0.12, A && staffM ? 2.01 : 1.94, 0], b: 0.7 }); deco.L.add(box(0.08, 0.8, 0.62), v.wall, { p: [ux - 0.4, 2.4, 0], b: 0.7 });
+  if (!A || !staffM) deco.L.add(box(0.25, 0.05, 0.6), '#f1f1ec', { p: [ux + 0.42, 2.42, 0], r: [0, 0, -0.35] }); deco.L.add(box(0.06, 0.75, 0.74), v.board[1], { p: [ux + 0.46, 1.36, 0] });
   // parasols: umpire and the players' benches
   para(ux - 0.55, 0, 1.0, 3.75, A ? v.wall : v.accent, '#ffffff');
   for (const s2 of [-1, 1]) { const x = -(DW + 2.5), z = s2 * 3.0; for (let i = 0; i < 3; i++) deco.L.add(box(0.13, 0.05, 1.9), slat, { p: [x - 0.18 + i * 0.16, 0.46, z] }); deco.L.add(box(0.05, 0.32, 1.9), slat, { p: [x - 0.3, 0.78, z], r: [0, 0, 0.15] }); for (const d of [-0.8, 0.8]) deco.L.add(box(0.42, 0.45, 0.06), '#555a66', { p: [x - 0.05, 0.22, z + d] }); para(x - 0.45, z, 1.25, 2.55, v.seats[0], '#ffffff');
-    deco.L.add(box(0.34, 0.05, 0.6), '#ffffff', { p: [x - 0.1, 0.5, z + 0.55] }); deco.L.add(new THREE.CapsuleGeometry(0.17, 0.62, 3, 8), A ? (s2 < 0 ? '#3a3f48' : '#1f2f4d') : s2 < 0 ? '#e0453a' : '#2f6fd8', { p: [x + 0.35, 0.18, z - s2 * 0.4], r: [Math.PI / 2, 0, 0.3], b: 0.6 }); deco.L.add(box(0.5, 0.5, 0.42), '#e9edf5', { p: [x, 0.25, z + s2 * 1.5], b: 0.8 }); deco.L.add(box(0.52, 0.09, 0.44), A ? v.wall : v.accent, { p: [x, 0.53, z + s2 * 1.5] });
+    deco.L.add(box(0.34, 0.05, 0.6), '#ffffff', { p: [x - 0.1, 0.5, z + 0.55] }); deco.L.add(new THREE.CapsuleGeometry(0.17, 0.62, 3, 8), A ? (s2 < 0 ? '#3a3f48' : '#1f2f4d') : s2 < 0 ? '#e0453a' : '#2f6fd8', { p: A && staffM ? [x + 0.42, 0.18, z + s2 * 0.62] : [x + 0.35, 0.18, z - s2 * 0.4], r: [Math.PI / 2, 0, 0.3], b: 0.6 }); deco.L.add(box(0.5, 0.5, 0.42), '#e9edf5', { p: [x, 0.25, z + s2 * 1.5], b: 0.8 }); deco.L.add(box(0.52, 0.09, 0.44), A ? v.wall : v.accent, { p: [x, 0.53, z + s2 * 1.5] });
     for (let i = 0; i < 3; i++) deco.L.add(cyl(0.035, 0.035, 0.2, 7), i % 2 ? '#8fd0ff' : '#ffffff', { p: [x + 0.1, 0.12, z - s2 * 1.1 - i * 0.1] }); }
   // flowers against the walls
   if (surf !== 'hard' && !A) for (const s2 of [-1, 1]) for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) { const B = eb[s2 > 0 ? 1 : 0], x = sx * (6.3 + i * 0.95), z = s2 * (ZB - 0.42); if (i % 3 === 0) B.L.add(box(2.7, 0.3, 0.46), surf === 'clay' ? '#a8502c' : '#f3efe2', { p: [x + sx * 0.95, 0.15, z], b: 0.7 }); for (let j = 0; j < 5; j++) B.L.add(blobGeo(), j < 2 ? '#3f8a3a' : pick(surf === 'clay' ? ['#ff5a7a', '#ffd24a', '#ff8a3a'] : ['#b05ae0', '#ffffff', '#ff7ab8', '#ffe06a']), { p: [x + rr(-0.42, 0.42), 0.36 + rr(0, 0.1) + (j < 2 ? 0 : 0.08), z + rr(-0.12, 0.12)], s: j < 2 ? 0.24 : rr(0.07, 0.12), b: 0.6 }); }
-  const ppl = (t, l, par, ch) => { const m = people(t, l, ch); if (m) { m.castShadow = false; (par || group).add(m); } return m; };
-  ppl('ump', [[ux - 0.02, 2.24, 0, Math.PI / 2, Object.assign({}, off, { s: 1, hair: '#5a5a60', k: 1 })]], group, false);
-  ppl('coach', [[-(DW + 2.55), 0.62, 2.55, Math.PI / 2, { shirt: A ? '#2b303a' : v.accent, s: 1 }], [-(DW + 2.55), 0.62, -2.55, Math.PI / 2, { shirt: '#ffffff', s: 1 }]], group, true);
+  const ppl = (t, l, par, ch) => { if (A && WHO[t] && staffM) { const m = staff(t, l); (par || group).add(m); return m; } const m = people(t, l, ch); if (m) { m.castShadow = false; (par || group).add(m); } return m; };
+  ppl('ump', [[ux - (A && staffM ? 0.12 : 0.02), A && staffM ? 2.36 : 2.24, 0, Math.PI / 2, Object.assign({}, off, { s: 1, hair: '#5a5a60', k: 1 })]], group, false);
+  { const cy = A && staffM ? 0.6 : 0.62; ppl('coach', [[-(DW + 2.55), cy, 2.55, Math.PI / 2, { shirt: A ? '#2b303a' : v.accent, s: 1 }], [-(DW + 2.55), cy, -2.55, Math.PI / 2, { shirt: '#ffffff', s: 1 }]], group, true); }
   // the two at the net run for a racket that has been thrown (js/kid.js): while one is away its place is empty
-  const KH = [[1, DW + 1.15, 0.65, -Math.PI / 2, Object.assign({}, kidC, { skin: '#f1c9a5', hair: '#2b1d14' })], [-1, -(DW + 1.15), -0.95, Math.PI / 2, Object.assign({}, kidC, { skin: '#c58a62', hair: '#1a1410' })]], kidM = ppl(capped('kid'), KH.map(([, x, z, h, c]) => [x, 0, z, h, c]), group, false), kids = {};
+  const KH = [[1, DW + 1.15, 0.65, -Math.PI / 2, Object.assign({}, kidC, { skin: '#f1c9a5', hair: '#2b1d14' })], [-1, -(DW + 1.15), -0.95, Math.PI / 2, Object.assign({}, kidC, { skin: '#c58a62', hair: '#1a1410' })]], kidM = ppl(A && staffM ? 'kid' : capped('kid'), KH.map(([, x, z, h, c]) => [x, 0, z, h, c]), group, false), kids = {};
   KH.forEach(([s2, x, z, h, look], i) => {
     const m0 = new THREE.Matrix4(), no = new THREE.Matrix4().makeScale(0, 0, 0), bx = x + s2 * 0.62, bz = z + s2 * 0.42; let on = true; if (kidM) kidM.getMatrixAt(i, m0);
     kids[s2] = { x, z, h, look, bag: { x: bx, z: bz }, show(v) { if (v === on || !kidM) return; on = v; kidM.setMatrixAt(i, v ? m0 : no); kidM.instanceMatrix.needsUpdate = true; } };
@@ -275,7 +289,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, ar
     deco.L.add(new THREE.CapsuleGeometry(0.16, 0.5, 3, 8), A ? '#2a313b' : v.accent, { p: [bx, 0.15, bz], r: [Math.PI / 2, 0, 0.12], b: 0.6 }); deco.L.add(box(0.05, 0.03, 0.5), '#ffffff', { p: [bx, 0.31, bz], r: [0, 0.12, 0] });
   });
   for (const s2 of [-1, 1]) { const par = ends[s2 > 0 ? 1 : 0], ry = s2 > 0 ? Math.PI : 0, z = s2 * (ZB - 0.95); ppl('kid2', [[DW + 2.6, 0, z, ry, kidC], [-(DW + 2.6), 0, z, ry, kidC]], par, false); ppl('judge', [[-SWL(DW), 0, z, ry, off], [SWL(DW), 0, z, ry, off], [0.9, 0, z, ry, off]], par, false); ppl('photo', [[DW + 5.4, 0, z, ry - 0.5 * s2, { shirt: '#3a3f55', s: 1 }], [DW + 6.6, 0, z, ry - 0.5 * s2, { shirt: '#6a5a48', s: 1 }], [-(DW + 6.0), 0, z, ry + 0.5 * s2, { shirt: '#3a3f55', s: 1 }]], par, false);
-    for (const [x, d] of [[DW + 5.4, -0.5], [DW + 6.6, -0.5], [-(DW + 6.0), 0.5]]) { const B = eb[s2 > 0 ? 1 : 0], m = new THREE.Matrix4().makeRotationY(ry + d * s2).setPosition(x, 0, z); B.L.add(box(0.2, 0.16, 0.14), '#1a1c24', { p: [0, 1.24, 0.34], m }); B.L.add(cyl(0.06, 0.075, 0.34, 9), '#d9dce6', { p: [0, 1.24, 0.56], r: [Math.PI / 2, 0, 0], m }); } }
+    if (!A || !staffM) for (const [x, d] of [[DW + 5.4, -0.5], [DW + 6.6, -0.5], [-(DW + 6.0), 0.5]]) { const B = eb[s2 > 0 ? 1 : 0], m = new THREE.Matrix4().makeRotationY(ry + d * s2).setPosition(x, 0, z); B.L.add(box(0.2, 0.16, 0.14), '#1a1c24', { p: [0, 1.24, 0.34], m }); B.L.add(cyl(0.06, 0.075, 0.34, 9), '#d9dce6', { p: [0, 1.24, 0.56], r: [Math.PI / 2, 0, 0], m }); } }
 
   // ---- the world outside
   const fogC = C(k.fog[0]);

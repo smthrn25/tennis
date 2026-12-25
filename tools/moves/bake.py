@@ -1,136 +1,109 @@
-# segments of real motion -> channels for js/react.js. usage: python3 -I bake.py TOOLS BVHDIR clips.json out.js
-import sys; sys.path.insert(0,sys.argv[1]); import numpy as np, json, base64, bvh
+# What people do after a point -> js/react.js. Real animators' work: Microsoft Rocketbox (MIT licence), the same skeleton as the people of the game,
+# so every bone is taken over exactly as it turns there. Only two things are changed: the free (left) hand always makes the fist (clips are mirrored
+# where needed), and the right hand, which holds the racket here, turns a little so that the racket stays clear of the body and the face.
+# usage: python bake.py <folder of this file> <folder with the converted animations (tools/people/anim.py)> <out js>
+import sys, json, base64, numpy as np
 from scipy.ndimage import gaussian_filter1d as gf
-B,cf,out=sys.argv[2:5]; C=json.load(open(cf)); FPS=C.get('fps',25); DIM=C['dims']; cache={}; OUT={}; raw=[]
-U=lambda v:v/np.maximum(1e-9,np.linalg.norm(v,axis=-1,keepdims=True))
-def rs(a,T,g): return np.stack([np.interp(g,T,a[:,i]) for i in range(a.shape[1])],1)
-# measures of the figure in the game (metres)
-DM=dict(leg=DIM['thigh']+DIM['shin'],**DIM)
-def segd(p,a,b):      # distance of points p (..,3) to the segment a-b
-    ab=b-a; k=np.clip(((p-a)*ab).sum(-1)/np.maximum(1e-9,(ab*ab).sum(-1)),0,1); return np.linalg.norm(p-(a+ab*k[...,None]),axis=-1)
-def racket(v,c,h):
-    n=len(v['fR']); leg=DM['leg']; pel=np.stack([0*v['pel'][:,1],0.08+v['pel'][:,1]*leg,0*v['pel'][:,1]],1); mid=pel+U(v['tr'])*DM['shUp']; sh=U(v['sh'])
-    shR,shL=mid+sh*DM['shW'],mid-sh*DM['shW']; hdp=mid+U(v['hd'])*DM['headUp']+U(v['upC'])*0.05; f=U(v['fR']); el=shR+U(v['uR'])*DM['upper']; hR=el+f*DM['fore']; G=hR+f*0.06
-    eL=shL+U(v['uL'])*DM['upper']; hL=eL+U(v['fL'])*(DM['fore']+0.12); hip=U(v['hip']); kn=[]
-    for s_,sg in(('R',1),('L',-1)):
-        a=pel+hip*sg*DM['hw']; b=np.stack([v['an'+s_][:,0],v['an'+s_][:,1]+0.08/leg,v['an'+s_][:,2]],1)*leg; kn.append((a,(a+b)/2+U(v['k'+s_])*0.06,b))
-    th=U(v['tR']-f*(v['tR']*f).sum(1,keepdims=True)); bn=np.cross(f,th)
-    A=np.radians(np.array([38,50,62,74,86,98])); F=np.radians(np.arange(-110,111,10)); aa,ff=[q.ravel() for q in np.meshgrid(A,F,indexing='ij')]; K=len(aa)
-    d=f[:,None]*np.cos(aa)[None,:,None]+(th[:,None]*np.cos(ff)[None,:,None]+bn[:,None]*np.sin(ff)[None,:,None])*np.sin(aa)[None,:,None]      # n,K,3
-    up=np.clip((hR[:,1]-shR[:,1])/0.35+0.6,0,1); a0=np.radians(np.interp(up,[0,1],c.get('ra',[52,72])))
-    C=0.9*(aa[None]-a0[:,None])**2/0.35**2*0.25+c.get('wf',0.35)*(ff[None]/np.radians(60))**2
-    pts=[0.12,0.24,0.36,0.47,0.58]; rad=[0.02,0.02,0.09,0.14,0.09]; pen=lambda x,s_:np.maximum(0,x)/s_
-    for q,r in zip(pts,rad):
-        P_=G[:,None]+d*q
-        C+=6*pen(0.15+r+0.03-np.linalg.norm(P_-hdp[:,None],axis=-1),0.1)**2      # head
-        C+=6*pen(0.17+0.6*r-segd(P_,pel[:,None],mid[:,None]),0.1)**2          # trunk
-        C+=4*pen(0.06+0.6*r-segd(P_,eL[:,None],hL[:,None]),0.08)**2          # the other arm
-        C+=3*pen(0.06+0.5*r-segd(P_,el[:,None],shR[:,None]),0.08)**2
-        for a,k_,b in kn: C+=4*pen(0.09+0.5*r-np.minimum(segd(P_,a[:,None],k_[:,None]),segd(P_,k_[:,None],b[:,None])),0.08)**2
-        C+=6*pen(0.04+r-P_[...,1],0.06)**2
-    H_=G[:,None]+d*0.47                                                       # the head of the racket seen from in front
-    for cx,cy in ((0,0.12),(0.34,0.12),(-0.34,0.12)):                       # (from the front, and from either side)
-        vw=U(np.array([cx,cy,1.0])); e=H_-hdp[:,None]; dep=(e*vw).sum(-1); off_=np.linalg.norm(e-dep[...,None]*vw,axis=-1); C+=2.2*np.where(dep>-0.05,pen(0.36-off_,0.12)**2,0)*(1.0 if cx==0 else 0.5)
-        e=H_-(pel*0.35+mid*0.65)[:,None]; dep=(e*vw).sum(-1); off_=np.linalg.norm(e-dep[...,None]*vw,axis=-1); C+=0.25*np.where(dep>0,pen(0.3-off_,0.12)**2,0)
-    hi=np.clip((hR[:,1]-shR[:,1]+0.05)/0.2,0,1)[:,None]; C+=c.get('wu',1.2)*hi*np.maximum(0,0.55-d[...,1])**2/0.3      # with the arm up the racket points up
-    if 'rk' in c:      # wanted directions at some moments: [time, x, y, d, weight]
-        for q in c['rk']: i=int(round(q[0]/h)); w_=np.exp(-((np.arange(n)-i)*h/0.12)**2)*q[4]; C+=w_[:,None]*(1-(d*U(np.array(q[1:4],float))).sum(-1))*8
-    W_=c.get('ws',2.2)*(0.04/h)**0; M=C[0].copy(); B_=np.zeros((n,K),int)
-    for i in range(1,n):
-        cs=np.clip(d[i-1]@d[i].T,-1,1); st=(np.arccos(cs)/0.35)**2*W_; T_=M[:,None]+st; B_[i]=T_.argmin(0); M=T_.min(0)+C[i]
-    j=int(M.argmin()); path=[j]
-    for i in range(n-1,0,-1): j=B_[i][j]; path.append(j)
-    path=path[::-1]; r=d[np.arange(n),path]; r=U(gf(r,0.05/h,axis=0,mode='nearest')); 
-    if c.get('v'): a_=np.degrees(np.arccos(np.clip((r*f).sum(1),-1,1))); hh=G+r*0.47; print('   racket: to the forearm %.0f..%.0f, turned %.0f..%.0f, clear of the head %.2f m, fastest %.0f deg/frame'%(a_.min(),a_.max(),np.degrees(ff[path]).min(),np.degrees(ff[path]).max(),np.linalg.norm(hh-hdp,axis=1).min(),np.degrees(np.arccos(np.clip((r[1:]*r[:-1]).sum(1),-1,1))).max()))
-    return r
-off=0
-for name,c in C['clips'].items():
-    f=c['f']
-    if f not in cache: cache[f]=bvh.load(f'{B}/{f}.bvh',step=2)
-    D=cache[f]; P=D['P']; R=D['R']; T=np.arange(D['n'])*D['dt']; t0,t1=c['t']; sp=c.get('sp',1.0); pad=0.6
-    a,b=max(0,int((t0-pad)/D['dt'])),min(D['n'],int((t1+pad)/D['dt'])+2); S='Right','Left'; mir=c.get('mir',0)
-    # body axes: x right, y up, d forward  (bvh: x left, y up, z forward)
-    X=lambda v:np.stack([-v[...,0],v[...,1],v[...,2]],-1)
-    p={k:X(v[a:b]) for k,v in P.items()}; ax=lambda j,e:X(np.einsum('fij,j->fi',R[j][a:b],np.array(e,float)))
-    t=T[a:b]
-    ch={}; 
-    pel=p['Hips'].copy(); hipx=p['RightUpLeg']-p['LeftUpLeg']; shx=p['RightArm']-p['LeftArm']
-    J={'pel':(p['RightUpLeg']+p['LeftUpLeg'])/2,'hip':U(hipx),'upH':ax('Hips',(0,1,0)),'sh':U(shx),'upC':ax('Spine1',(0,1,0)),'mid':(p['RightArm']+p['LeftArm'])/2,'hd':(p['Head']*0.4+p['Head_end']*0.6),'hf':ax('Head',(0,0,1)),'hu':ax('Head',(0,1,0))}
-    for s,q in (('R','Right'),('L','Left')):
-        J['u'+s]=U(p[q+'ForeArm']-p[q+'Arm']); J['f'+s]=U(p[q+'Hand']-p[q+'ForeArm']); J['t'+s]=ax(q+'Hand',(0,0,1)); J['g'+s]=ax(q+'Hand',(1,0,0) if q=='Left' else (-1,0,0))
-        J['an'+s]=p[q+'Foot']; J['kn'+s]=p[q+'Leg']; J['to'+s]=p[q+'ToeBase']; J['hp'+s]=p[q+'UpLeg']
-    if mir:      # the other way round: left and right change places
-        M=np.array([-1,1,1]); N={}
-        for k,v in J.items():
-            q=k; 
-            if k[-1] in 'RL' and k[:-1] in('u','f','t','g','an','kn','to','hp'): q=k[:-1]+('L' if k[-1]=='R' else 'R')
-            N[q]=v*M*(-1 if k in('hip','sh') else 1)
-        J=N
-    leg=np.mean([np.linalg.norm(J['hp'+s]-J['kn'+s],axis=1).mean()+np.linalg.norm(J['kn'+s]-J['an'+s],axis=1).mean() for s in 'LR'])
-    ank=np.percentile(np.concatenate([J['anL'][:,1],J['anR'][:,1]]),4)
-    dt=D['dt']; sm=lambda v,s:gf(v,s/dt,axis=0,mode='nearest')
-    hd=np.unwrap(np.arctan2((U(hipx)[:,2]*-1),U(hipx)[:,0])); 
-    if mir: hd=np.unwrap(np.arctan2(-J['hip'][:,2],J['hip'][:,0]))
-    yaw=sm(hd,0.16); k0=(t>=t0-0.02)&(t<=t0+0.12); h0=yaw[k0].mean() if 'h0' not in c else np.radians(c['h0'])
-    # yaw>0: turned to the right (x+)
-    # what 'upright' is for this recording: the mean tilt of hips, chest and head over a neutral stretch
-    cal=c.get('cal'); 
-    if cal:
-        ca,cb=int(cal[0]/D['dt']),min(D['n'],int(cal[1]/D['dt'])); Xc=lambda v:np.stack([-v[...,0],v[...,1],v[...,2]],-1); axc=lambda j,e:Xc(np.einsum('fij,j->fi',R[j][ca:cb],np.array(e,float)))
-        hx=Xc(P['RightUpLeg'][ca:cb]-P['LeftUpLeg'][ca:cb]); yc=np.arctan2(-hx[:,2],hx[:,0]); cs,sn=np.cos(yc),np.sin(yc); rc=lambda v:np.stack([v[:,0]*cs-v[:,2]*sn,v[:,1],v[:,0]*sn+v[:,2]*cs],1)
-        CAL={k:U(rc(axc(j,e)).mean(0)) for k,j,e in(('upH','Hips',(0,1,0)),('upC','Spine1',(0,1,0)),('hf','Head',(0,0,1)),('hu','Head',(0,1,0)))}
-        if mir: CAL={k:v*np.array([-1,1,1]) for k,v in CAL.items()}
-    def rot(v,y): cs,sn=np.cos(y),np.sin(y); return np.stack([v[:,0]*cs-v[:,2]*sn,v[:,1],v[:,0]*sn+v[:,2]*cs],1)
-    root=J['pel'].copy(); i0=np.argmin(abs(t-t0)); rr=rot(np.stack([root[:,0]-root[i0,0],0*root[:,0],root[:,2]-root[i0,2]],1),np.full(len(t),h0))/leg
-    V={}; V['pel']=np.stack([rr[:,0],(root[:,1]-ank)/leg,rr[:,2]],1)
-    rel=lambda q:rot(np.stack([q[:,0]-root[:,0],(q[:,1]-ank),q[:,2]-root[:,2]],1),yaw)/leg
-    for k in('hip','upH','sh','upC','hf','hu'): V[k]=rot(J[k],yaw)
-    if cal:
-        def turn(m,to):      # the rotation that takes m to 'to'
-            v=np.cross(m,to); q=np.dot(m,to); K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+q)
-        V['upH']=V['upH']@turn(CAL['upH'],np.array([0,1,0.])).T; V['upC']=V['upC']@turn(CAL['upC'],U(np.array([0,1,0.03]))).T
-        B0=np.stack([np.cross(CAL['hu'],CAL['hf'])*-1,CAL['hu'],CAL['hf']],1); B0[:,1]=np.cross(B0[:,2],B0[:,0])*-1; Q=B0.T      # head axes -> x y d
-        V['hf']=V['hf']@Q.T if False else V['hf']; hp0=np.arcsin(CAL['hf'][1]); V['hf']=np.stack([V['hf'][:,0],V['hf'][:,1]*np.cos(hp0)-np.hypot(V['hf'][:,0],V['hf'][:,2])*np.sin(hp0),V['hf'][:,2]],1); V['hf']=U(V['hf'])
-    ty=lambda k:np.arctan2(-V[k][:,2],V[k][:,0])
-    tw=np.arctan2(np.sin(ty('hip')-ty('sh')),np.cos(ty('hip')-ty('sh'))); lim=np.radians(c.get('tw',30)); t2=lim*np.tanh(tw/lim); 
-    seg=(t>=t0)&(t<=t1); 
-    if c.get('v'): print('   twist hips-shoulders %.0f..%.0f -> %.0f..%.0f'%(*np.degrees([tw[seg].min(),tw[seg].max()]),*np.degrees([t2[seg].min(),t2[seg].max()])))
-    dh=t2-tw; V['hip']=np.stack([rot(V['hip'][i:i+1],np.array([-dh[i]]))[0] for i in range(len(t))]); V['upH']=np.stack([rot(V['upH'][i:i+1],np.array([-dh[i]]))[0] for i in range(len(t))])
-    V['tr']=U(rot(J['mid']-J['pel'],yaw)); V['hd']=U(rot(J['hd']-J['mid'],yaw))
-    for s in 'RL':
-        for k in 'uftg': V[k+s]=rot(J[k+s],yaw)
-        V['an'+s]=rel(J['an'+s]); q=rot(J['to'+s]-J['an'+s],yaw); fy=np.unwrap(np.arctan2(q[:,0],q[:,2])); fy-=2*np.pi*np.round(np.median(fy)/(2*np.pi))
-        # which way the knee points: where it bends; a straight leg says nothing about that, so there it follows the foot and the hips
-        ax_=J['an'+s]-J['hp'+s]; e_=J['kn'+s]-J['hp'+s]; e_=e_-ax_*((e_*ax_).sum(1)/(ax_*ax_).sum(1))[:,None]; bw=np.clip((np.linalg.norm(e_,axis=1)/leg*0.89-0.02)/0.05,0,1)[:,None]; hy_=np.arctan2(-V['hip'][:,2],V['hip'][:,0]); ky=hy_+0.55*np.arctan2(np.sin(fy-hy_),np.cos(fy-hy_)); fk=np.stack([np.sin(ky),0*ky+0.05,np.cos(ky)],1)
-        kv=U(rot(e_,yaw)); ka=np.arctan2(kv[:,0],kv[:,2]); dk=np.arctan2(np.sin(ka-ky),np.cos(ka-ky)); ka2=ky+np.clip(dk,-0.6,0.6); kv=np.stack([np.sin(ka2)*np.hypot(kv[:,0],kv[:,2]),kv[:,1],np.cos(ka2)*np.hypot(kv[:,0],kv[:,2])],1); V['k'+s]=U(sm(fk*(1-bw)+U(kv)*bw,0.05)); 
-        pi=np.arctan2(-q[:,1],np.hypot(q[:,0],q[:,2])); V['ft'+s]=np.stack([fy,pi-np.percentile(pi,12)],1)
-    yk=c.get('yk',1.0); yaw2=(yaw-h0)*yk+h0
-    if 'yc' in c: q=np.array(c['yc'],float); yaw2=yaw2+np.radians(np.interp(t-t0,q[:,0],q[:,1])); yaw2=sm(yaw2,0.12)
-    vx=np.gradient(root[:,0],t); vz=np.gradient(root[:,2],t); lv=rot(np.stack([vx,0*vx,vz],1),yaw); wv=rot(lv,-yaw2); R2=np.cumsum(wv*np.gradient(t)[:,None],0); R2[:,0]-=R2[i0,0]; R2[:,2]-=R2[i0,2]
-    for s in 'RL':
-        fw=np.stack([J['an'+s][:,0],J['an'+s][:,2]],1); tw=np.stack([J['to'+s][:,0],J['to'+s][:,2]],1); mv=sm(np.minimum(np.linalg.norm(np.gradient(fw,t,axis=0),axis=1),np.linalg.norm(np.gradient(tw,t,axis=0),axis=1)),0.03); hy=J['to'+s][:,1]; hy=hy-np.percentile(hy,5); on=(mv<c.get('fv',0.45))&(hy<0.06)
-        W2=R2+rot(V['an'+s]*leg,-yaw2); fy=V['ft'+s][:,0]+yaw2; cor=np.full((len(t),3),np.nan); i=0; ne=0
-        while i<len(t):
+HERE, AN, OUT = sys.argv[1:4]; C = json.load(open(HERE + '/clips.json')); FPS, FF = C['fps'], C['fingers']
+BN = {'pelvis': 'Pelvis', 'spine_01': 'Spine', 'spine_02': 'Spine1', 'spine_03': 'Spine2', 'neck_01': 'Neck', 'head': 'Head'}
+for S, s in (('L', 'l'), ('R', 'r')):
+    for a, b in (('Clavicle', 'clavicle'), ('UpperArm', 'upperarm'), ('Forearm', 'lowerarm'), ('Hand', 'hand'), ('Thigh', 'thigh'), ('Calf', 'calf'), ('Foot', 'foot'), ('Toe0', 'ball')): BN[f'{b}_{s}'] = f'{S} {a}'
+    for i, f in enumerate(('thumb', 'index', 'middle', 'ring', 'pinky')):
+        for j, k in enumerate(('', '1', '2')): BN[f'{f}_0{j + 1}_{s}'] = f'{S} Finger{i}{k}'
+UP = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r']; PA = dict(spine_01='pelvis', spine_02='spine_01', spine_03='spine_02', neck_01='spine_03', head='neck_01')
+for s in 'lr': PA.update({'clavicle_' + s: 'spine_03', 'upperarm_' + s: 'clavicle_' + s, 'lowerarm_' + s: 'upperarm_' + s, 'hand_' + s: 'lowerarm_' + s})
+FN = [f'{f}_0{j}_l' for f in ('thumb', 'index', 'middle', 'ring', 'pinky') for j in (1, 2, 3)]
+for n in FN: PA[n] = n[:-3] + str(int(n[-3]) - 1) + '_l' if n[-3] != '1' else 'hand_l'
+U = lambda v: v / np.maximum(1e-9, np.linalg.norm(v, axis=-1, keepdims=True))
+M3 = np.diag([-1.0, 1, 1]); swap = lambda n: n[:-1] + ('r' if n[-1] == 'l' else 'l') if n[-2:] in ('_l', '_r') else n
+def quats(R):      # n x 3 x 3 -> x y z w, without jumps
+    w = np.sqrt(np.maximum(0, 1 + R[:, 0, 0] + R[:, 1, 1] + R[:, 2, 2])) / 2; x = np.sqrt(np.maximum(0, 1 + R[:, 0, 0] - R[:, 1, 1] - R[:, 2, 2])) / 2; y = np.sqrt(np.maximum(0, 1 - R[:, 0, 0] + R[:, 1, 1] - R[:, 2, 2])) / 2; z = np.sqrt(np.maximum(0, 1 - R[:, 0, 0] - R[:, 1, 1] + R[:, 2, 2])) / 2
+    q = np.stack([w, x, y, z], 1); i = q.argmax(1); o = np.zeros((len(R), 4)); a = np.arange(len(R)); d = 4 * q[a, i]
+    k = [np.stack([d / 4, (R[:, 2, 1] - R[:, 1, 2]) / d, (R[:, 0, 2] - R[:, 2, 0]) / d, (R[:, 1, 0] - R[:, 0, 1]) / d], 1), np.stack([(R[:, 2, 1] - R[:, 1, 2]) / d, d / 4, (R[:, 0, 1] + R[:, 1, 0]) / d, (R[:, 0, 2] + R[:, 2, 0]) / d], 1),
+         np.stack([(R[:, 0, 2] - R[:, 2, 0]) / d, (R[:, 0, 1] + R[:, 1, 0]) / d, d / 4, (R[:, 1, 2] + R[:, 2, 1]) / d], 1), np.stack([(R[:, 1, 0] - R[:, 0, 1]) / d, (R[:, 0, 2] + R[:, 2, 0]) / d, (R[:, 1, 2] + R[:, 2, 1]) / d, d / 4], 1)]
+    for j in range(4): m = i == j; o[m] = k[j][m]
+    o = o[:, [1, 2, 3, 0]]; s = np.ones(len(o)); 
+    for n in range(1, len(o)): s[n] = s[n - 1] * (1 if o[n] @ o[n - 1] >= 0 else -1)
+    return o * s[:, None]
+def rotv(ax, a):      # n axes, n angles
+    c, s = np.cos(a), np.sin(a); x, y, z = ax.T; k = 1 - c
+    return np.stack([np.stack([c + x * x * k, x * y * k - z * s, x * z * k + y * s], 1), np.stack([y * x * k + z * s, c + y * y * k, y * z * k - x * s], 1), np.stack([z * x * k - y * s, z * y * k + x * s, c + z * z * k], 1)], 1)
+def seg(p, a, b): ab = b - a; k = np.clip(((p - a) * ab).sum(-1) / np.maximum(1e-9, (ab * ab).sum(-1)), 0, 1); return np.linalg.norm(p - (a + ab * k[..., None]), axis=-1)
+def yrot(a): c, s = np.cos(a), np.sin(a); o = np.zeros((len(a), 3, 3)); o[:, 0, 0] = c; o[:, 0, 2] = s; o[:, 1, 1] = 1; o[:, 2, 0] = -s; o[:, 2, 2] = c; return o
+pen = lambda x, s: np.maximum(0, x) / s
+def racket(D, P, h0, s0, c, dt, fw):      # how the right hand turns and how the handle lies in it: a path of least trouble through all the ways to hold it
+    n = len(P['hand_r']); h = D['hand_r'] @ h0; sd = D['hand_r'] @ s0; W = P['hand_r']; f = U(W - P['lowerarm_r'])
+    st = np.array([(a, b, e) for a in (.80, 1.0, 1.2, 1.4, 1.6) for b in np.radians((-78, -52, -26, 0, 26, 52, 78)) for e in np.radians((-22, 0, 22))]); K = len(st); up = np.array([0, 1.0, 0])
+    def pose(th, ro, ex): R1 = rotv(f, ro); h1 = np.einsum('nij,nj->ni', R1, h); s1 = np.einsum('nij,nj->ni', R1, sd); R2 = rotv(s1, ex); h2 = np.einsum('nij,nj->ni', R2, h1); d = h2 * np.cos(th)[:, None] + s1 * np.sin(th)[:, None]; pn = np.cross(s1, h2); return R1, R2 @ R1, d, W + h2 * .083 + pn * .0285
+    d = np.zeros((n, K, 3)); G = np.zeros((n, K, 3)); one = np.ones(n)
+    for k, (a, b, e) in enumerate(st): _, _, d[:, k], G[:, k] = pose(one * a, one * b, one * e)
+    Hd = P['head'] + (D['head'] @ np.array([0, .10, .02])); hi = np.clip((W[:, 1] - P['lowerarm_r'][:, 1]) / .12 + .2, 0, 1)[:, None]
+    C_ = .5 * ((st[:, 0] - c.get('th', 1.2)) / .35)[None] ** 2 + (.45 * (st[:, 1] / .5)[None] ** 2 + 6 * pen(abs(st[:, 1]) - 1.0, .3)[None] ** 2) + .5 * (st[:, 2] / .35)[None] ** 2 + hi * c.get('up_', 3.0) * np.maximum(0, .55 - d[..., 1]) ** 2 / .25 + (1 - hi) * .5 * np.maximum(0, d[..., 1] - .1) ** 2 / .25
+    for q, r in ((.14, .02), (.26, .03), (.36, .09), (.47, .14), (.58, .09)):
+        X = G + d * q; C_ += 7 * pen(.17 + r - np.linalg.norm(X - Hd[:, None], axis=-1), .1) ** 2 + 6 * pen(.17 + .6 * r - seg(X, P['pelvis'][:, None], P['neck_01'][:, None]), .1) ** 2 + 4 * pen(.07 + .6 * r - seg(X, P['lowerarm_l'][:, None], (P['hand_l'] + (P['hand_l'] - P['lowerarm_l']) * .5)[:, None]), .08) ** 2 + 4 * pen(.07 + .6 * r - seg(X, P['lowerarm_l'][:, None], P['upperarm_l'][:, None]), .08) ** 2
+        C_ += 3 * pen(.06 + .5 * r - seg(X, P['lowerarm_r'][:, None], P['upperarm_r'][:, None]), .08) ** 2 + 6 * pen(.03 + r - X[..., 1], .06) ** 2
+        for s in 'lr': C_ += 4 * pen(.09 + .5 * r - np.minimum(seg(X, P['thigh_' + s][:, None], P['calf_' + s][:, None]), seg(X, P['calf_' + s][:, None], P['foot_' + s][:, None])), .08) ** 2
+    X = G + d * .47
+    for a, w in ((0, 1.0), (.5, .8), (-.5, .8), (1.1, .5), (-1.1, .5)):      # it does not hide the face, from wherever somebody looks at it
+        v = np.stack([fw[:, 0] * np.cos(a) + fw[:, 2] * np.sin(a), 0 * fw[:, 0] + .1, fw[:, 2] * np.cos(a) - fw[:, 0] * np.sin(a)], 1); v = U(v)[:, None]; e = X - Hd[:, None]; z = (e * v).sum(-1); C_ += 2.4 * w * np.where(z > -.05, pen(.30 - np.linalg.norm(e - z[..., None] * v, axis=-1), .12) ** 2, 0)
+    xl = np.cross(up, fw); E_ = U(fw * .75 + xl * .30 + up * -.55)[:, None]; tt = np.arange(n) * dt - .6; T_ = tt[-1] - .6; ed = np.maximum(np.clip(1 - tt / .30, 0, 1), np.clip((tt - T_ + .55) / .45, 0, 1))[:, None]; ed = np.maximum(ed, 1.0 if 'loop' in c else 0); C_ = C_ * (1 - .6 * ed) + ed * 3.5 * (1 - (d * E_).sum(-1))
+    pr = np.clip((tt - T_ + c.get('dn', 1.1)) / .3, 0, 1)[:, None] * (0 if 'loop' in c else 1); e = X - P['spine_03'][:, None]; C_ += pr * 5 * pen(e @ xl.T[:, :, None] if 0 else np.einsum('nkj,nj->nk', e, xl) + .16, .15) ** 2 * (np.einsum('nkj,nj->nk', e, fw) > -.1) * (X[..., 1] > P['pelvis'][:, None, 1] + .05)      # (it comes down at the side, not across the face)
+    M = C_[0].copy(); B = np.zeros((n, K), int); W_ = c.get('ws', 2.0)
+    for i in range(1, n): cs = np.clip(d[i - 1] @ d[i].T, -1, 1); T = M[:, None] + W_ * (np.arccos(cs) / .35) ** 2 + .6 * ((st[:, None, 1] - st[None, :, 1]) / .5) ** 2; B[i] = T.argmin(0); M = T.min(0) + C_[i]
+    j = int(M.argmin()); pa = [j]
+    for i in range(n - 1, 0, -1): j = B[i][j]; pa.append(j)
+    q = gf(st[pa[::-1]], .10 / dt, axis=0, mode='nearest'); R1, R2, d, G = pose(q[:, 0], q[:, 1], q[:, 2]); hh = G + d * .47
+    print('     racket: th %.2f..%.2f roll %.0f..%.0f wrist %.0f..%.0f | clear of head %.2f, trunk %.2f, left arm %.2f | fastest %.0f deg/frame' % (q[:, 0].min(), q[:, 0].max(), *np.degrees([q[:, 1].min(), q[:, 1].max(), q[:, 2].min(), q[:, 2].max()]), np.linalg.norm(hh - Hd, axis=1).min(), seg(hh, P['pelvis'], P['neck_01']).min(), seg(hh, P['lowerarm_l'], P['hand_l']).min(), np.degrees(np.arccos(np.clip((d[1:] * d[:-1]).sum(1), -1, 1))).max()))
+    return q[:, 0], rotv(f, q[:, 1] * .5), R2
+SEG, rows, frows, off, foff = {}, [], [], 0, 0; rest = {}; cache = {}
+def rest_of(sex):
+    if sex not in rest: z = np.load(f"{AN}/{'Sports_Female_01' if sex == 'f' else 'Sports_Male_02'}_rest.npz"); rest[sex] = {str(b).replace('Bip01 ', ''): z['T'][i].astype(float) for i, b in enumerate(z['bones'])}
+    return rest[sex]
+for name, c in C['clips'].items():
+    f = c['f']; R0 = rest_of(f[0]); mir = c.get('mir', 0)
+    if f not in cache: z = np.load(f'{AN}/{f}.npz'); cache[f] = (z['T'].astype(float), [str(b).replace('Bip01 ', '') for b in z['bones']], float(z['fps']))
+    T, B, fps = cache[f]; ix = {b: i for i, b in enumerate(B)}; t0, t1 = c['t'][:2]; dt = 1 / fps; lo = c.get('lo', 1); FD = 0
+    if 'loop' in c:      # standing about, round and round: the two moments that look most alike, and a soft change from the one into the other
+        T = np.concatenate([T[int(u * fps):int(v * fps)] for u, v in zip(c['t'][::2], c['t'][1::2])]); FD = 1.0; X_ = T[::3, :, :3, 3].reshape(len(T[::3]), -1); V_ = np.gradient(X_, axis=0) * fps / 3; X_ = np.concatenate([X_, .25 * V_], 1); f3 = fps / 3; n_ = len(X_); lo_, hi_ = int(.7 * f3), n_ - int(1.8 * f3); best = (9e9, 0, 0)
+        for u in range(lo_, hi_ - int(c['loop'] * f3)): e = ((X_[u + int(c['loop'] * f3):hi_] - X_[u]) ** 2).mean(1); j = int(e.argmin()); best = min(best, (float(e[j]), u, u + int(c['loop'] * f3) + j))
+        t0, t1 = best[1] / f3, best[2] / f3; print(f'     loop {t0:.2f}..{t1:.2f} s, apart {np.sqrt(best[0]) * 1000:.0f} mm')
+    a, b = max(0, int((t0 - .6) * fps)), min(len(T), int((t1 + .6 + FD) * fps) + 2); t = np.arange(a, b) * dt; D, P = {}, {}
+    for g, s in BN.items():
+        X = T[a:b, ix[s]]; d = X[:, :3, :3] @ R0[s][:3, :3].T; p = X[:, :3, 3]
+        if mir: d = M3 @ d @ M3; p = p @ M3
+        D[swap(g) if mir else g] = d; P[swap(g) if mir else g] = p
+    H0 = {(swap(g) if mir else g): (R0[s][:3, 3] @ M3 if mir else R0[s][:3, 3]) for g, s in BN.items()}
+    leg = np.mean([np.linalg.norm(H0['thigh_' + s] - H0['calf_' + s]) + np.linalg.norm(H0['calf_' + s] - H0['foot_' + s]) for s in 'lr']); ank = np.percentile(np.concatenate([P['foot_l'][:, 1], P['foot_r'][:, 1]]), 4); sm = lambda v, s: gf(v, s / dt, axis=0, mode='nearest')
+    fz = D['pelvis'] @ np.array([0, 0, 1.0]); th = sm(np.unwrap(np.arctan2(fz[:, 0], fz[:, 2])), .16); k0 = (t >= t0 - .02) & (t <= t0 + .12); h0 = th[k0].mean() if 'h0' not in c else np.radians(c['h0'])
+    if c.get('still', 1): th = np.full(len(t), h0)      # (the whole figure does not turn: what turns are the bones)
+    r_h = U(H0['middle_01_r'] - H0['hand_r']); r_s = H0['index_01_r'] - H0['pinky_01_r']; r_s = U(r_s - r_h * (r_s @ r_h))
+    if not c.get('up'): a_, F_, H_ = racket(D, P, r_h, r_s, c, dt, U(D['spine_03'] @ np.array([0, 0, 1.0]) * np.array([1, 0, 1]))); D['lowerarm_r'] = F_ @ D['lowerarm_r']; D['hand_r'] = H_ @ D['hand_r']; 
+    else: a_ = np.full(len(t), 1.1)
+    Y = yrot(-th); E = {g: Y @ d for g, d in D.items()}; loc = lambda n: np.swapaxes(D[PA[n]], 1, 2) @ D[n]
+    hip = (P['thigh_l'] + P['thigh_r']) / 2; i0 = int(np.argmin(abs(t - t0))); X = lambda v: np.stack([-v[..., 0], v[..., 1], v[..., 2]], -1)      # body space: x right, y up, d ahead
+    root = X(np.einsum('nij,nj->ni', yrot(np.full(len(t), -h0)), (hip - hip[i0]) * [1, 0, 1])); root[:, 1] = hip[:, 1] - ank; root /= leg; legs = []; W2 = {}
+    for s in 'rl':
+        an = X(np.einsum('nij,nj->ni', Y, (P['foot_' + s] - hip) * [1, 0, 1])); an[:, 1] = P['foot_' + s][:, 1] - ank; toe = X(np.einsum('nij,nj->ni', Y, P['ball_' + s] - P['foot_' + s])); fy = np.unwrap(np.arctan2(toe[:, 0], toe[:, 2])); fy -= 2 * np.pi * np.round(np.median(fy) / 2 / np.pi); pi = np.arctan2(-toe[:, 1], np.hypot(toe[:, 0], toe[:, 2])); pi = pi - np.percentile(pi, 12)
+        # a foot that stands does not slide
+        fw = P['foot_' + s][:, [0, 2]]; bw = P['ball_' + s][:, [0, 2]]; mv = sm(np.minimum(np.linalg.norm(np.gradient(fw, dt, axis=0), axis=1), np.linalg.norm(np.gradient(bw, dt, axis=0), axis=1)), .03); lift = P['ball_' + s][:, 1] - np.percentile(P['ball_' + s][:, 1], 5); on = (mv < .22) & (lift < .03)
+        cor = np.full((len(t), 3), np.nan); i = 0; w2 = P['foot_' + s] * 1.0
+        while i < len(t):
             if on[i]:
-                j=i
-                while j<len(t) and on[j]: j+=1
-                if (j-i)*dt>0.1: m=slice(i+(j-i)//4,j-(j-i)//4); cor[i:j,0]=W2[m,0].mean()-W2[i:j,0]; cor[i:j,1]=W2[m,2].mean()-W2[i:j,2]; cor[i:j,2]=fy[m].mean()-fy[i:j]; ne+=1
-                i=j
-            else: i+=1
-        k=np.arange(len(t)); ok=~np.isnan(cor[:,0]); 
+                j = i
+                while j < len(t) and on[j]: j += 1
+                if (j - i) * dt > .1: m = slice(i + (j - i) // 4, j - (j - i) // 4); cor[i:j, 0] = w2[m, 0].mean() - w2[i:j, 0]; cor[i:j, 1] = w2[m, 2].mean() - w2[i:j, 2]; cor[i:j, 2] = fy[m].mean() - fy[i:j]
+                i = j
+            else: i += 1
+        k = np.arange(len(t)); ok = ~np.isnan(cor[:, 0])
         if ok.any():
-            for q in range(3): cor[:,q]=np.interp(k,k[ok],cor[ok,q])
-            cor=gf(cor,0.035/dt,axis=0,mode='nearest'); W2[:,0]+=cor[:,0]; W2[:,2]+=cor[:,1]; V['an'+s]=rot(W2-R2,yaw2)/leg; V['ft'+s][:,0]+=0.7*cor[:,2]
-        if c.get('v'): print('   foot',s,'stands',ne,'moved max %.2f m'%(np.nanmax(np.hypot(cor[:,0],cor[:,1])) if ok.any() else 0))
-    root2=rot(R2,np.full(len(t),h0))/leg; V['pel'][:,0]=root2[:,0]; V['pel'][:,2]=root2[:,2]; yaw=yaw2
-    g=np.arange(0,int(round((t1-t0)/sp*FPS))+1)/FPS*sp+t0; cols=[]; order=['pel','hip','upH','tr','sh','upC','hd','hf','hu','uR','fR','tR','uL','fL','tL','anR','kR','ftR','anL','kL','ftL']
-    V['tR']=racket({k:(rs(sm(V[k],0.03),t,g)) for k in V},c,1/FPS); T0=t; t_=g
-    for k in order:
-        if k=='tR': cols.append(V[k]); continue
-        v=sm(V[k],0.05 if k[0] in 'tgh' and k not in('tr',) else 0.03); cols.append(rs(v,t,g))
-    y=rs(sm(yaw[:,None],0.03),t,g)-h0; A=np.concatenate([y]+cols,1); 
-    OUT[name]=dict(n=len(g),o=off); off+=len(g); raw.append(A)
-    print(name,f,'leg %.3f'%leg,'n',len(g),'root end',A[-1,1:4].round(2),'yaw end %.0f'%np.degrees(A[-1,0]),'speed %.2f m/s'%(np.linalg.norm(np.diff(A[:,[1,3]],axis=0),axis=1).sum()*leg/((t1-t0))))
-A=np.concatenate(raw); I=np.clip(np.round(A*4096),-32768,32767).astype(np.int16)      # +-8
-W=I.shape[1]; d=I.copy(); d[1:]=(I[1:].astype(np.int32)-I[:-1]).astype(np.int16)      # differences pack better
-json.dump(dict(W=W,fps=FPS,clips=OUT),open(out+'.json','w')); open(out,'w').write(f"export const FPS = {FPS}, W = {W}, SEG = {json.dumps({k:[v['o'],v['n']] for k,v in OUT.items()})};\nexport const D = '{base64.b64encode(d.T.tobytes()).decode()}';\n"); print('W',W,'frames',len(A),'bytes',len(open(out).read()))
+            cor = np.stack([np.interp(k, k[ok], cor[ok, q]) for q in range(3)], 1); cor = gf(cor, .035 / dt, axis=0, mode='nearest'); e = X(np.einsum('nij,nj->ni', Y, np.stack([cor[:, 0], 0 * cor[:, 0], cor[:, 1]], 1))); an += e; fy = fy + .7 * cor[:, 2] * (1 if c.get('still', 1) else 0)
+        ax = P['foot_' + s] - P['thigh_' + s]; e = P['calf_' + s] - P['thigh_' + s]; e = e - ax * ((e * ax).sum(1) / (ax * ax).sum(1))[:, None]; w = np.clip((np.linalg.norm(e, axis=1) / leg * .89 - .02) / .05, 0, 1)[:, None]; kv = U(X(np.einsum('nij,nj->ni', Y, e))); hy = X(E['pelvis'] @ np.array([0, 0, 1.0])); hy = np.arctan2(hy[:, 0], hy[:, 2]); ky = hy + .55 * np.arctan2(np.sin(fy - hy), np.cos(fy - hy)); fk = np.stack([np.sin(ky), 0 * ky, np.cos(ky)], 1)
+        legs += [an / leg, U(sm(fk * (1 - w) + kv * w, .03)), np.stack([fy, pi], 1)]
+    loq = [quats(loc(n)) for n in UP]; V_ = lambda v: U(X(np.einsum('nij,nj->ni', Y, v))); ms = (P['upperarm_l'] + P['upperarm_r']) / 2; h_ = D['hand_r'] @ r_h; s_ = D['hand_r'] @ r_s; dirs = [V_(P['upperarm_r'] - P['upperarm_l']), V_(D['spine_03'] @ np.array([0, 1.0, 0])), V_(ms - hip), V_(P['head'] + D['head'] @ np.array([0, .09, .02]) - ms), V_(P['lowerarm_r'] - P['upperarm_r']), V_(P['hand_r'] - P['lowerarm_r']), V_(P['lowerarm_l'] - P['upperarm_l']), V_(P['hand_l'] - P['lowerarm_l']), V_(h_ * np.cos(a_)[:, None] + s_ * np.sin(a_)[:, None])]
+    cols = np.concatenate([-(th - h0)[:, None], root, quats(E['pelvis'])] + loq + legs + dirs + [a_[:, None]], 1)
+    sp_ = c.get('sp', 1) * lo; N_ = int(round((t1 - t0) * FPS / sp_)); g = np.arange(0, N_ + 1 + int(FD * FPS / sp_)) / FPS * sp_ + t0; rs = lambda v, g: np.stack([np.interp(g, t, v[:, i]) for i in range(v.shape[1])], 1); A = rs(cols, g); q = np.concatenate([quats(loc(n)) for n in FN], 1); gfi = np.arange(0, int(np.ceil((t1 - t0) * FF / sp_)) + 2) / FF * sp_ + t0; Fq = rs(gf(q, .04 / dt, axis=0, mode='nearest'), gfi)
+    if FD:
+        m_ = len(A) - N_ - 1; u = np.linspace(0, 1, m_ + 1)[:, None]; u = u * u * (3 - 2 * u); A[:m_ + 1] = A[N_:N_ + m_ + 1] * (1 - u) + A[:m_ + 1] * u; A = A[:N_ + 1]; A[N_] = A[0]; Fq = np.concatenate([Fq[:-2] * 0 + Fq[:-2].mean(0), Fq[:1] * 0 + Fq[:-2].mean(0)])[:2]
+    SEG[name] = [off, len(A), foff, len(Fq), lo]; off += len(A); foff += len(Fq); rows.append(A); frows.append(Fq); print(f'{name:4s} {f} {t0}-{t1}s mir {mir} | {len(A)} frames, hips {root[:, 1].min():.2f}..{root[:, 1].max():.2f}, root end {A[-1, 1]:.2f} {A[-1, 3]:.2f}, yaw end {np.degrees(A[-1, 0]):.0f}, leg {leg:.3f}')
+A = np.concatenate(rows); Fq = np.concatenate(frows); pack = lambda A, k: (lambda I: base64.b64encode(np.concatenate([I[:1], (I[1:].astype(np.int32) - I[:-1]).astype(np.int16)]).T.tobytes()).decode())(np.clip(np.round(A * k), -32768, 32767).astype(np.int16))
+js = open(HERE + '/react.src.js').read(); js = js.replace('__SEG__', json.dumps(SEG)).replace('__W__', str(A.shape[1])).replace('__FPS__', str(FPS)).replace('__FF__', str(FF)).replace('__UP__', json.dumps(UP)).replace('__FN__', json.dumps(FN)).replace('__D__', pack(A, 4096)).replace('__F__', pack(Fq, 4096)); open(OUT, 'w').write(js); print('columns', A.shape[1], 'frames', len(A), 'fingers', len(Fq), 'file', len(js) // 1024, 'KB')

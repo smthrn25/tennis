@@ -2,13 +2,15 @@
 // with a few thin words. (Never at a super shot: nothing may cover the ball.) The faces are taken once, at the start of a match while nothing can be seen, from the figures of the match: same hair, same clothes,
 // same light. (People only; the cats have no such thing.)
 import * as THREE from 'three';
-import { outE, FACE, rule, spell } from './words.js?v=110';
+import { outE, FACE, rule, spell } from './words.js?v=111';
 
 const PW = 1000, PH = 360, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // what a picture is like: size, lens, how far the camera goes round (rad), where the face is in it (m, to the side and up), which way the head and the eyes are turned
 const STRIP = { w: PW, h: PH, fov: 8.7, a: 0.50, side: 0.115, up: 0.066, low: 0.07, turn: 0.20, nod: 0.05, tilt: 0.03, gz: [0.26, 0.02], rim: 6, key: 2.5, fill: 0.7, sky: 0.55 };
 export const BUST = { w: 512, h: 512, fov: 17.5, a: 0.42, side: 0, up: 0.022, low: 0.02, turn: 0.10, nod: 0.03, tilt: -0.03, gz: [0.27, 0.0], rim: 5, key: 2.9, fill: 1.0, sky: 0.8 };      // (tools/shots.js: the portraits in img/rivals.webp)
+
+export const HEAD = { w: 352, h: 352, fov: 11.5, up: 0.060, low: 0.0 };      // (the small portraits of the faces one can choose)
 
 export class CutIn {
   constructor() { this.pic = []; this.on = null; this.mood = { m: { effort: 0.85, frown: 0.15 }, f: { effort: 0.75, frown: 0.1 } }; }
@@ -32,7 +34,7 @@ export class CutIn {
       // a studio: the key from the front, high on one side; the colour of the player from behind
       const lamp = (l, d, c, v) => { copy(l.position); copy(l.color); keep(l, 'intensity'); l.position.copy(h).addScaledVector(d.normalize(), 14); l.color.set(c); l.intensity = v; if (l.target) { copy(l.target.position); l.target.position.copy(h); if (!l.target.parent) { undo.push(() => l.target.updateMatrixWorld()); l.target.updateMatrixWorld(); } } };
       lamp(G.sun, dir.clone().addScaledVector(across, 0.75).add(V(0, 0.62, 0)), '#fff0df', O.key); lamp(G.fill, dir.clone().addScaledVector(across, -0.9).add(V(0, -0.1, 0)), '#8fb4ff', O.fill); lamp(G.back, dir.clone().multiplyScalar(-1).addScaledVector(across, -0.72).add(V(0, 0.35, 0)), tone, O.rim);
-      keep(G.hemi, 'intensity'); G.hemi.intensity *= O.sky; keep(G.sun.shadow, 'intensity'); G.sun.shadow.intensity = 0.5; copy(G.hero.rim.value); G.hero.rim.value.set(tone); keep(G.hero.rimK, 'value'); G.hero.rimK.value = 1.1;
+      keep(G.hemi, 'intensity'); G.hemi.intensity *= O.sky; keep(G.sun.shadow, 'intensity'); G.sun.shadow.intensity = 0.5; copy(G.hero.rim.value); G.hero.rim.value.set(tone); keep(G.hero.rimK, 'value'); G.hero.rimK.value = 1.1; if (G.hero.face) { keep(G.hero.face, 'value'); G.hero.face.value = 0.3; }
       if (P.fx && P.fx.uGz) { copy(P.fx.uGz.value); P.fx.uGz.value.set(O.gz[0] * fw, O.gz[1]); }      // (the eyes on the camera)
       // alone, on nothing, with a fierce look
       const lit = o => { let l = false; o.traverse(q => { if (q.isLight) l = true; }); return l; }; for (const o of scene.children) if (o !== P.g && o.visible && !lit(o)) { keep(o, 'visible'); o.visible = false; } keep(P.g, 'visible'); P.g.visible = true; if (P.racket) { keep(P.racket, 'visible'); P.racket.visible = false; }

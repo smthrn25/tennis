@@ -187,6 +187,8 @@ export function browAttr(o) {
   g.setAttribute('aB', new THREE.BufferAttribute(a, 3));
 }
 
+// what js/human.js builds on
+export const BITS = { noiseTex, microTex, V_HEAD, F_HEAD, F_FN, FOLD, WRAP, LIGHTS, CLOTH_VTX };
 function painted(m, kind, fx, { hair = null, front = 0, reg = 'other', shell = null, fold = false } = {}) {
   const uH = hair ? { value: new THREE.Color(hair) } : null; fx = fx || heroFx();
   m.onBeforeCompile = sh => {
@@ -216,9 +218,9 @@ export function hairShells(o, pal, fx) {
   const out = []; if (pal.head === 'cap' || /buzz/.test(o.userData.part)) return out;
   [[0.0018, 0.44], [0.0036, 0.55], [0.0054, 0.66]].forEach((sh, i) => { const m = heroMat(o.material, o.userData.part, pal, fx, sh); m.name = o.material.name; const q = o.clone(); q.material = m; q.skeleton = o.skeleton; q.bindMatrix.copy(o.bindMatrix); q.castShadow = false; q.userData = { part: o.userData.part, shell: 1 }; q.renderOrder = 1 + i; q.frustumCulled = false; out.push(q); }); return out;
 }
-const css = c => '#' + new THREE.Color(c).getHexString();
-const lumOf = c => { const k = new THREE.Color(c); const o = {}; k.getRGB(o, THREE.SRGBColorSpace); return 0.299 * o.r + 0.587 * o.g + 0.114 * o.b; };
-const mixc = (a, b, k) => css(new THREE.Color(a).lerp(new THREE.Color(b), k));
+export const css = c => '#' + new THREE.Color(c).getHexString();
+export const lumOf = c => { const k = new THREE.Color(c); const o = {}; k.getRGB(o, THREE.SRGBColorSpace); return 0.299 * o.r + 0.587 * o.g + 0.114 * o.b; };
+export const mixc = (a, b, k) => css(new THREE.Color(a).lerp(new THREE.Color(b), k));
 // the colour of the eyes goes with hair and skin, and differs from player to player
 const IRIS = { dark: ['#5a3418', '#432410', '#6b4420', '#3a2a20'], mid: ['#6b4420', '#59602f', '#7a5626', '#54351c', '#6a5a30'], fair: ['#3f6485', '#4a6f60', '#64757f', '#59602f', '#345a80'] };
 export function irisOf(pal) { if (pal.iris) return pal.iris; const l = lumOf(pal.skin), h = lumOf(pal.hair), L = IRIS[l < 0.62 ? 'dark' : h > 0.32 || l > 0.82 ? 'fair' : 'mid']; let k = 0; for (const c of String(pal.hair) + pal.skin + (pal.hs || '') + (pal.shirt || '')) k = (k * 31 + c.charCodeAt(0)) >>> 0; return L[k % L.length]; }
@@ -226,7 +228,7 @@ export function trimOf(pal) { return pal.trim || (lumOf(pal.shirt) > 0.8 ? (lumO
 
 export function printIcon(pat) { const t = kitTex({ shirt: '#2f6fd8', shorts: '#ffffff', trim: '#ffd23a', sole: '#fff', pat }), c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').drawImage(t.image, 130, 170, 252, 252, 0, 0, 96, 96); t.dispose(); return c.toDataURL('image/png'); }
 // ---- printed kit: the left half of the picture is the front, the right half the back (see planar() in tools/hero)
-function kitTex(pal) {
+export function kitTex(pal) {
   const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const A = css(pal.shirt), B = trimOf(pal), D = mixc(pal.shirt, '#000000', 0.35), Lt = mixc(pal.shirt, '#ffffff', 0.35), pat = pal.pat || 'side', half = W / 2;
   const mx = m => m / 0.92 * half, my = z => H * (1 - (z - 0.80) / 0.78);       // metres -> pixels
@@ -265,7 +267,7 @@ function kitTex(pal) {
   }
   return own(c);
 }
-function legTex(pal) {
+export function legTex(pal) {
   const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), A = css(pal.shorts), B = pal.pat === 'plain' ? A : (lumOf(pal.shorts) > 0.75 ? css(lumOf(pal.shirt) > 0.75 ? pal.sole : pal.shirt) : trimOf(pal));
   g.fillStyle = A; g.fillRect(0, 0, W, H);
   if (pal.bot === 'skirt') { g.fillStyle = B; g.fillRect(0, H - 26, W, 12); }
