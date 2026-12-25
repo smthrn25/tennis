@@ -1,24 +1,33 @@
 // Offline cache for 網球對決. Bump VERSION whenever index.html changes so phones pick up the new build.
-const VERSION = 'tennis-duel-v110';
+const VERSION = 'tennis-duel-v111';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cat/manifest.webmanifest', './cat/apple-touch-icon.png', './cat/icon-192.png', './cat/icon-512.png',
   // three.module.js imports ./three.core.js, so both must be cached for offline play
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   // game modules (the version is part of the address), characters, venue people and the three.js add-ons that load them
-  './js/hero.js?v=110', './js/venues.js?v=110', './js/post.js?v=110', './js/stage.js?v=110', './js/gloss.js?v=110', './js/serve.js?v=110', './js/arms.js?v=110', './js/reach.js?v=110', './js/kid.js?v=110', './js/strokes.js?v=110', './js/cheer.js?v=110', './js/tones.js?v=110', './js/arena.js?v=110', './js/words.js?v=110', './js/signs.js?v=110', './js/elem.js?v=110', './js/matter.js?v=110', './js/paint.js?v=110', './js/cutin.js?v=110', './js/cap.js?v=110', './js/foley.js?v=110', './js/toon.js?v=110', './js/spark.js?v=110', './js/fx.js?v=110', './js/gait.js?v=110', './js/rivals.js?v=110', './js/gauntlet.js?v=110', './js/career.js?v=110', './js/drills.js?v=110', './js/gear.js?v=110', './js/audio.js?v=110', './js/show.js?v=110', './js/react.js?v=110', './js/fans.js?v=110', './js/crowd.js?v=110', './js/umpire.js?v=110',
+  './js/hero.js?v=111', './js/venues.js?v=111', './js/post.js?v=111', './js/stage.js?v=111', './js/gloss.js?v=111', './js/serve.js?v=111', './js/arms.js?v=111', './js/reach.js?v=111', './js/kid.js?v=111', './js/strokes.js?v=111', './js/cheer.js?v=111', './js/tones.js?v=111', './js/arena.js?v=111', './js/words.js?v=111', './js/signs.js?v=111', './js/elem.js?v=111', './js/matter.js?v=111', './js/paint.js?v=111', './js/cutin.js?v=111', './js/cap.js?v=111', './js/foley.js?v=111', './js/toon.js?v=111', './js/spark.js?v=111', './js/fx.js?v=111', './js/gait.js?v=111', './js/human.js?v=111', './js/rivals.js?v=111', './js/gauntlet.js?v=111', './js/career.js?v=111', './js/drills.js?v=111', './js/gear.js?v=111', './js/audio.js?v=111', './js/show.js?v=111', './js/react.js?v=111', './js/fans.js?v=111', './js/crowd.js?v=111', './js/umpire.js?v=111',
   './audio/ump_en.bin', './audio/crowd_a.mp3', './audio/crowd_b.mp3', './audio/crowd_bed.mp3', './audio/m_funk.mp3', './audio/m_show.mp3',      // (the other kinds of music and all that belongs to the cats is kept once it has been played)
-  './fonts/duel.woff2?v=110', './fonts/jost-300.woff2?v=110', './fonts/jost-500.woff2?v=110', './fonts/sans-200.woff2?v=110', './fonts/sans-500.woff2?v=110', './img/gear.webp?v=110', './img/rivals.webp?v=110',
-  './img/cover.webp?v=110', './img/cover-tall.webp?v=110', './img/em.webp?v=110', './img/elem.webp', './img/sweep.webp', './img/plaster.webp',
+  './fonts/duel.woff2?v=111', './fonts/jost-300.woff2?v=111', './fonts/jost-500.woff2?v=111', './fonts/sans-200.woff2?v=111', './fonts/sans-500.woff2?v=111', './img/gear.webp?v=111', './img/rivals.webp?v=111', './img/faces.webp?v=111',
+  './img/cover.webp?v=111', './img/cover-tall.webp?v=111', './img/em.webp?v=111', './img/elem.webp', './img/sweep.webp', './img/plaster.webp',
   './models/g-archer.glb', './models/g-bull.glb', './models/g-crab.glb', './models/g-fishes.glb', './models/g-goat.glb', './models/g-goddess.glb', './models/g-libra.glb', './models/g-lion.glb', './models/g-ram.glb', './models/g-scorpion.glb', './models/g-twins.glb', './models/g-water.glb',
-  './models/arena-hard.glb?v=110', './img/arena-hard-day.webp?v=110', './img/arena-hard-night.webp?v=110', './img/ground-hard-day.webp?v=110', './img/ground-hard-night.webp?v=110', './models/arena-clay.glb?v=110', './img/arena-clay-day.webp?v=110', './img/arena-clay-night.webp?v=110', './img/ground-clay-day.webp?v=110', './img/ground-clay-night.webp?v=110', './models/arena-grass.glb?v=110', './img/arena-grass-day.webp?v=110', './img/arena-grass-night.webp?v=110', './img/ground-grass-day.webp?v=110', './img/ground-grass-night.webp?v=110',
+  './models/arena-hard.glb?v=111', './img/arena-hard-day.webp?v=111', './img/arena-hard-night.webp?v=111', './img/ground-hard-day.webp?v=111', './img/ground-hard-night.webp?v=111', './models/arena-clay.glb?v=111', './img/arena-clay-day.webp?v=111', './img/arena-clay-night.webp?v=111', './img/ground-clay-day.webp?v=111', './img/ground-clay-night.webp?v=111', './models/arena-grass.glb?v=111', './img/arena-grass-day.webp?v=111', './img/arena-grass-night.webp?v=111', './img/ground-grass-day.webp?v=111', './img/ground-grass-night.webp?v=111',
+  './models/man.glb?h=1', './models/woman.glb?h=1', './models/staff.glb?h=1',      // ?h=: the address changes when the file does
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/crowd.bin', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js'];
+// the faces: one file per person. They come in one by one while somebody is in the menus (index.html, facesSoon); what is there already is taken along
+const FACES = 'f01 f03 f04 f07 f08 f11 f12 f13 f14 f15 f17 f21 f22 f31 f34 m01 m02 m04 m05 m06 m07 m08 m09 m10 m11 m12 m16 m20 m21 m22 m23 m24 m32 m35 m36 m37'.split(' ').map(k => `./models/heads/${k}.glb?h=1`);
+// an address that never changes its content does not have to be fetched again with every new version
+const keep = u => /\?h=/.test(u) || u.startsWith('https://cdn.jsdelivr.net/');
+async function fill(c) {
+  await Promise.allSettled(CORE.map(async u => { const o = keep(u) ? await caches.match(u) : null; return o ? c.put(u, o) : c.add(u); }));
+  await Promise.allSettled(FACES.map(async u => { const o = await caches.match(u); if (o) await c.put(u, o); }));
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(fill).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

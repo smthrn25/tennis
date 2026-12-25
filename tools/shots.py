@@ -1,4 +1,4 @@
-# Puts the pictures made by tools/shots.js on two sheets, 6 across, in the order of their file names: gear.webp (320 x 200 each) and rivals.webp (256 x 256).
+# Puts the pictures made by tools/shots.js on two sheets, 6 across, in the order of their file names: gear.webp (320 x 200 each) and rivals.webp and faces.webp (256 x 256, 176 x 176).
 #   python3 tools/shots.py <folder with the pictures> img      (needs Pillow and numpy)
 import sys, glob, os
 import numpy as np
@@ -15,4 +15,4 @@ def sheet(F, W, H, name):
         p = a.copy(); p[..., :3] *= p[..., 3:]; q = np.stack([np.asarray(Image.fromarray(p[..., c]).resize((W, H), Image.LANCZOS)) for c in range(4)], -1).clip(0, 1); q[..., :3] /= np.maximum(q[..., 3:], 1e-3)
         S.paste(Image.fromarray((q.clip(0, 1) * 255 + .5).astype(np.uint8), 'RGBA'), ((i % N) * W, (i // N) * H))
     S.save(out + '/' + name, quality=84, alpha_quality=88, method=6); print(name, len(F), 'pictures,', rows, 'rows,', os.path.getsize(out + '/' + name) // 1024, 'KB')
-F = sorted(glob.glob(src + '/*.png')); sheet([f for f in F if '_riv_' not in f], 320, 200, 'gear.webp'); sheet([f for f in F if '_riv_' in f], 256, 256, 'rivals.webp')
+F = sorted(glob.glob(src + '/*.png')); sheet([f for f in F if '_riv_' not in f and '_fac_' not in f], 320, 200, 'gear.webp'); sheet([f for f in F if '_riv_' in f], 256, 256, 'rivals.webp'); sheet([f for f in F if '_fac_' in f], 176, 176, 'faces.webp')

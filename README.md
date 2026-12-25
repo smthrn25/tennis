@@ -106,7 +106,7 @@ tennis-duel/
 - 效能：iPhone 15 Pro 實測（數據報告）大多 56～60 fps。
 - 球員固定右手持拍。雙打有「快速比賽 → 雙打」、「和同學組隊」和「雙打闖關」；雙打不能丟拍、摔拍、炫耀，連線也沒有重播。
 - 重播只在單機模式；連線時比賽不會停下來等重播。
-- 裁判語音用的是手機內建的語音合成，聲音和支援的語言依手機而定。
+- 裁判的聲音是合成後錄好的（中、英文），玩家自己取的名字念不出來，改說「發球方／接球方」。
 
 ## 12/8 更新
 - 預設改成「身後視角」（鏡頭跟在自己球員後方）；設定裡可切回「轉播」視角。
@@ -1068,3 +1068,18 @@ tennis-duel/
   - 守護獸用到的掃描模型（Poly Haven，CC0）：[Lion Head](https://polyhaven.com/a/lion_head)、[Bull Head](https://polyhaven.com/a/bull_head)（Tina）、[Horse Statue 01](https://polyhaven.com/a/horse_statue_01)、[Marble Bust 01](https://polyhaven.com/a/marble_bust_01)（Rico Cilliers）、[Gothic Statue](https://polyhaven.com/a/gothic_statue)（Benny Weimer）。其他的是自己做的。
   - 星圖：[d3-celestial](https://github.com/ofrohn/d3-celestial)，Copyright (c) 2015, Olaf Frohn（BSD-3-Clause，授權全文在 `tools/guard/d3-celestial-LICENSE.txt`）。
   - 字體：[Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、[Jost](https://github.com/indestructible-type/Jost)（都是 SIL OFL 1.1，見 `fonts/OFL.txt`）。
+
+## 12/25 真實的人、真人慶祝動作（v111）
+- **所有人物換掉**：球員、電腦對手、球童、裁判、司線員都換成掃描等級的真實人物，和新球場同一個質感。臉、皮膚、頭髮都是真實的貼圖；會眨眼、咬牙、微笑、大叫；衣服有布料和縫線。衣服顏色改成不刺眼的深色系。
+- **36 張臉可以選**（造型頁新的「臉」那一排，男 21、女 15）。17 位對手和教練都有自己的臉，大頭照重拍。
+- **得分和失分的動作重做**，改用真人動作資料：
+  - 贏一小分只是握個拳，邊走邊做，然後走回去；重要的一分才停下來好好慶祝；贏球賽是另一組。
+  - 輸的人會搖頭、甩手、撥頭髮、聳肩，然後轉身走回去。
+  - 握拳的是沒拿拍的左手，球拍一直好好拿在右手，不會擋住臉、也不會穿過身體。
+  - 沒事站著時會自然地換重心，不再像假人一樣張著手臂。
+- **效能**（電腦上用軟體繪圖量，不是手機）：比賽中的三角形比 v110 少約一成（55 萬 → 50 萬），繪圖呼叫 159 → 139 次，運算中位數差不多（2.3 → 2.5 毫秒）。
+- 離線檔案多約 13 MB（36 張臉），在選單裡慢慢下載；之後更新時，沒變的檔案直接沿用，不再重抓。
+- 玩法、手感、連線沒有改；貓咪版不變。
+- 對方還是 v110 時，慶祝動作兩邊看到的會不一樣，不影響打球。
+- 工具：`tools/people/`（取出模型、合成身體和臉、動作轉檔、場邊人員）、`tools/moves/`（把動作剪成慶祝和失分的片段）。
+- 素材：人物模型和動作來自 [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox)（MIT，Copyright (c) 2020 Microsoft，授權全文在 `models/ROCKETBOX-LICENSE.txt`）；衣服是自己改的。
