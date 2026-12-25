@@ -12,6 +12,19 @@ export const SIGNS = [      // name, element, guardian, its name, first day (mon
   S('leo', '獅子座', 0, 'lion', '獅子', 7, 23, 'Leo'), S('virgo', '處女座', 1, 'goddess', '女神', 8, 23, 'Vir'), S('libra', '天秤座', 2, 'libra', '天秤', 9, 23, 'Lib'), S('scorpio', '天蠍座', 3, 'scorpion', '天蠍', 10, 24, 'Sco'),
   S('sagittarius', '射手座', 0, 'archer', '人馬', 11, 22, 'Sgr'), S('capricorn', '摩羯座', 1, 'goat', '海山羊', 12, 22, 'Cap'), S('aquarius', '水瓶座', 2, 'water', '持水人', 1, 20, 'Aqr'), S('pisces', '雙魚座', 3, 'fishes', '雙魚', 2, 19, 'Psc')
 ];
+// What each sign adds to the super shot of its element (n: its name, t: what it does), in the order of SIGNS. sp: speed, g: how it dives, soft: how weak the answer gets, flip: it turns the other way over the net,
+// side: it slides sideways off the bounce (m/s), fk: how much it speeds on after the bounce, low / high: the most and the least it comes up (m/s), sd: how far it bends, kick: how it jumps aside,
+// line: beside the side line, deep: on the base line (m from it)
+export const SUPS = [
+  { n: '衝角', t: '十二星座裡最快', sp: 0.34, g: 4 }, { n: '重蹄', t: '回球會特別軟', soft: 1.22 }, { n: '雙面', t: '過網後反方向彎', flip: 1, sd: 25, kick: 0.12, sp: 0.22 }, { n: '橫行', t: '落地後往旁邊滑', side: 1.7 },
+  { n: '獅吼', t: '落地後衝得更遠', fk: 0.14 }, { n: '壓線', t: '總是落在邊線旁', line: 1.65 }, { n: '長弧', t: '彎得最大', sd: 21.5 }, { n: '毒刺', t: '彈得最低', low: 1.75 },
+  { n: '穿心', t: '總是落在底線前', deep: 0.5 }, { n: '登高', t: '落地後彈得很高', high: 8.5 }, { n: '亂流', t: '落地後往外跳', kick: 0.13 }, { n: '暗流', t: '落地後不會變慢', fk: 0.12 }
+];
+// and a small thing it is good at in every rally (the numbers are where they are used: index.html, search for trait())
+export const TRAITS = [
+  { n: '搶攻', t: '前四拍球速快一點' }, { n: '耐戰', t: '長回合球速快一點' }, { n: '靈活', t: '起步和轉向更快' }, { n: '硬殼', t: '跑動中擊球更穩' }, { n: '王者', t: '氣勢累積更快' }, { n: '細心', t: '擊球時機更寬' },
+  { n: '平穩', t: '失分時氣勢少掉一點' }, { n: '反擊', t: '回快球時球速更快' }, { n: '遠射', t: '發球更快' }, { n: '逆境', t: '落後時擊球更穩' }, { n: '奇招', t: '切球和小球更準' }, { n: '順流', t: '截擊更快更準' }
+];
 // the sign of a day (the borders move by a day from year to year and from book to book, so it can be changed by hand)
 export function signOf(m, d) { let k = 9; for (let i = 0; i < 12; i++) { const s = SIGNS[(i + 10) % 12]; if (m > s.m || (m === s.m && d >= s.d)) k = (i + 10) % 12; } return k; }
 export const elOf = i => ELS[SIGNS[i] ? SIGNS[i].el : 3];
@@ -32,6 +45,22 @@ const FIG = {
   Psc: [[-0.42,0.379,0.25,-0.393,0.638,0.25,-0.475,0.509,0.25,-0.401,0.217,0.25,-0.62,-0.022,0.38,-0.787,-0.285,0.25,-1.0,-0.567,0.33,-0.896,-0.549,0.25,-0.75,-0.449,0.25,-0.622,-0.424,0.25,-0.44,-0.366,0.25,-0.324,-0.354,0.25,-0.173,-0.369,0.25,0.351,-0.396,0.28,0.567,-0.445,0.25,0.702,-0.408,0.25,0.794,-0.449,0.25,0.838,-0.544,0.36,0.726,-0.638,0.25,0.55,-0.615,0.25,0.498,-0.54,0.25,1.0,-0.515,0.25], [0,1,0,2,0,3,1,2,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,14,20,15,16,16,17,17,18,17,21,18,19,19,20]]
 };
 export const figure = i => { const [p, l] = FIG[(SIGNS[i] || SIGNS[3]).fig]; return { p, l }; };
+// The figure as the map of the five skills (career): ten of its stars, two for each. Small figures get stars between the big ones, the big ones keep the brightest that lie far enough apart.
+// -> p: [x, y, brightness] of every star (from the middle of a box of W x H, y down; those from `real` on are only places on the lines), l: pairs that are joined, big: which stars are the ten, sk: their skill 0..4, near: for the others the one they shine with
+export function tree(i, W = 420, H = 160) {
+  const { p, l } = figure(i), P = [], L = []; for (let k = 0; k < p.length; k += 3) P.push([p[k], -p[k + 1], p[k + 2]]); for (let k = 0; k < l.length; k += 2) L.push([l[k], l[k + 1]]);
+  const box = () => { const X = P.map(q => q[0]), Y = P.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y); return [x0, y0, Math.max(...X) - x0, Math.max(...Y) - y0]; }, real = P.length;
+  // turned (the sky turns too) the way it fills the page best
+  let best = 0, br = 0; const Q = P.map(q => q.slice()), turn = r => P.forEach((q, k) => { q[0] = Q[k][0] * Math.cos(r) - Q[k][1] * Math.sin(r); q[1] = Q[k][0] * Math.sin(r) + Q[k][1] * Math.cos(r); });
+  for (let r = -90; r < 90; r += 3) { turn(r / 57.3); const b = box(), v = Math.min(W / b[2], H / b[3]) * (1 - Math.abs(r) / 700); if (v > best) { best = v; br = r / 57.3; } } turn(br);
+  const d = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]), cut = L.map(() => 0);
+  for (let n = 0; n < Math.max(8, 10 - real); n++) { let b = 0; L.forEach((e, k) => { if (d(...e) / (cut[k] + 1) > d(...L[b]) / (cut[b] + 1)) b = k; }); cut[b]++; }
+  L.slice().forEach(([a, b], k) => { let q = a; for (let j = 1; j <= cut[k]; j++) { const t = j / (cut[k] + 1); P.push([P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t, 0]); L.push([q, P.length - 1]); q = P.length - 1; } if (cut[k]) { L.push([q, b]); L[k] = null; } });
+  const big = [P.reduce((m, q, k) => q[2] > P[m][2] ? k : m, 0)];
+  while (big.length < 10) { let b = -1, v = -1; for (let k = 0; k < P.length; k++) if (!big.includes(k)) { const w = Math.min(...big.map(j => d(j, k))) * (k < real ? 1.15 + 0.3 * P[k][2] : 0.85); if (w > v) { v = w; b = k; } } big.push(b); }
+  big.sort((a, b) => P[a][0] - P[b][0]); const [x0, y0, w, h] = box(), z = Math.min(W / w, H / h);
+  return { p: P.map(q => [(q[0] - x0 - w / 2) * z, (q[1] - y0 - h / 2) * z, q[2]]), l: L.filter(Boolean), big, real, sk: big.map((_, k) => k % 5), near: P.map((_, k) => big.reduce((m, j, x) => d(j, k) < d(big[m], k) ? x : m, 0)) };
+}
 // the figure drawn into a canvas: centre x, y, half its size r
 export function drawFigure(g, i, x, y, r, o = {}) {
   const { p, l } = figure(i), X = k => x + p[k * 3] * r, Y = k => y - p[k * 3 + 1] * r, k = o.k === undefined ? 1 : o.k, n = p.length / 3, m = l.length / 2, w = o.w || r * 0.012, a0 = g.globalAlpha;

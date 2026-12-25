@@ -2,7 +2,7 @@
 // models/man.glb, models/woman.glb hold a body with everything it can wear, models/heads/*.glb one face each (tools/people, from Microsoft Rocketbox, MIT licence).
 // The cat edition keeps the older figures of js/hero.js.
 import * as THREE from 'three';
-import * as H from './hero.js?v=113';
+import * as H from './hero.js?v=114';
 const CAT = !!window.CAT_ED, { noiseTex, microTex, V_HEAD, F_HEAD, F_FN, FOLD, WRAP, LIGHTS, CLOTH_VTX } = H.BITS;
 export const { heroLight, printIcon, trimOf, swingTail, shareSkeleton, restAttr: _ra, browAttr } = H;
 export function heroFx() { const f = H.heroFx(); if (!CAT) f.uHm = { value: new Float32Array(24).fill(9) }; return f; }      // (uHm: how low the shirt hangs, all round)
