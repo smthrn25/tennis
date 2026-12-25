@@ -1101,3 +1101,9 @@ tennis-duel/
 - 程式：`js/vfx.js`（引擎：線、光點、煙、碎塊、薄片五種，各一次畫完）、`js/effects.js`（用在哪裡）；`js/matter.js` 已移除，`js/fx.js`、`js/spark.js` 只剩貓咪版用。
 - 重做煙的圖：`tools/fx/sim.py burst x/burst.npz 112 5`、`ground … 160 3`、`wisp … 160 3`、`fire … 160 4`，再 `tools/fx/bake.py x img/puffs.webp`（要 numpy、scipy、numba；印出的數字填進 `js/vfx.js` 的 `GROW`）。
 - 打光的方法（從六個方向記錄光）參考 [Unity 的 six-way lighting](https://unity.com/blog/engine-platform/realistic-smoke-with-6-way-lighting-in-vfx-graph)；模擬、圖片和程式都是自己做的，沒有用到別人的素材。
+
+## 12/25 按鍵一按就有反應（v113）
+- **原因**：按鍵原本靠手機自己判斷「點一下」。這個判斷在另一根手指還碰著螢幕時會失敗（測試重現：按著搖桿時按暫停，舊版沒反應）；iPhone 上手指滑動一點點也可能被取消（從 [WebKit 原始碼](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/ios/WKContentViewInteraction.mm) 推論，手機上沒量過）。橫著拿、兩手拇指都在螢幕上時最容易遇到。
+- **改法**（`index.html` 的 `TAP`）：每根手指分開判斷；一碰到就亮；放開時稍微滑動、按久一點都算；沒按準時，20 點以內最近的按鍵會接到（選單的字很小）。捲動頁面時不會誤按。
+- 換場地、換日夜：字先亮，球場再重建（以前要等 0.2～0.5 秒字才亮，電腦上量的）。
+- 「設定」的數據報告多一行「最近按過的鍵」（位置、按多久、結果），還有問題時可以複製出來看。
