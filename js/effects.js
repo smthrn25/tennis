@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
 // is thrown up and lies down again, chalk, cut grass, splinters. The elements of the signs join in with the momentum of whoever hits: at first a hit is
 // only a hit, in the end there is fire, stone, wind or water in it. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=114';
+import { createVfx } from './vfx.js?v=115';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 
@@ -62,6 +62,15 @@ export function createEffects(G) {
   function burst({ x, y, z, d, k, mine, el, surf, front }) {      // front: seen from in front in slow motion, so there is less of it between the camera and the player
     const me = front ? 0.6 : mine ? 1 : 0.8, e = E[el] || E[0]; put(flash(e.lit, 1.2, 1.8, 0.10), x, y, z, 0, 0, 0, k * me); put(glint('#ffffff', 1.3, 12, 0.12), x, y, z, 0, 0, 0, k * me); shock(x, y, z, 3.4 * k, 1.5, 0.42); P.flare(x, y + 0.2, z, e.lit, 3.2, 0.9); lay(e.lit, x, z, 5.5 * k, 0.55, 0.45);
     cone(RAY[el] || RAY[0], 30 * me, x, y, z, d, 21, 0.34, k * 1.2); cone(e.spark, 58 * me, x, y, z, d, 14, 0.5, k * 1.05); cone(e.mass, (el === 0 ? 15 : 11) * me, x, y, z, d, 9, 0.6, k * 1.05); ball(e.ember, 40 * me, x, y, z, 5.5, 0.8, k); cone(e.veil, 5 * me, x, y, z, d, 4.5, 0.7, k); round(el, x, z, k, me); if (surf) ringOf(surf, x, z, Math.round(5 * me * P.q), 3.4, k);
+  }
+  // two super shots meet (only a picture): what the one element does to the other. fire and water: steam; wind and anything: it is whirled round; stone and fire: glowing rock
+  const STEAM = puff('burst', { c: ['#eef3f8', '#dfe8f0'], l: [0.8, 1.7], s: [0.35, 1.9], x: 0.42, g: 1.5, d: 2.4, f: 0.6, sp: 0.08 }), SLAG = chunk({ c: ['#ffb060', '#ff7a30', '#6a4a34'], l: [0.9, 1.7], s: [0.012, 0.045], g: -9.8, d: 0.2, b: 0.3, sp: 3, hot: 3 });
+  function clash(x, y, z, a, b, k = 1) {
+    if (P.q <= 0) return; const A = E[a] || E[0], B = E[b] || E[0], w = a === 2 || b === 2, o = a === 2 ? B : A; shock(x, y, z, 5.2 * k, 2.0, 0.55); put(glint('#ffffff', 1.9, 14, 0.16), x, y, z, 0, 0, 0, k); P.flare(x, y + 0.2, z, A.lit, 3.4, 1.0); P.flare(x, y + 0.6, z, B.lit, 3.4, 1.1); lay(A.lit, x, z, 7 * k, 0.6, 0.6);
+    round(a, x, z, k * 1.15, 1); ball(A.mass, 14, x, y, z, 8, 0.8, k * 1.1); ball(A.spark, 50, x, y, z, 12, 0.7, k * 1.1); ball(A.ember, 34, x, y, z, 7, 0.8, k);      // (what belongs to the hitter himself is in burst())
+    if (a + b === 3 && a !== b && (a === 0 || b === 0)) { out(STEAM, 16, x, y, z, 5.5, 2.4, k); P.job(0.9, dt => { for (let i = n(dt * 26); i > 0; i--) { const q = rnd() * TAU; put(STEAM, x + Math.cos(q) * 0.7 * k, 0.15, z + Math.sin(q) * 0.7 * k, Math.cos(q) * 1.4, 1.8 + rnd() * 1.4, Math.sin(q) * 1.4, k); } }); }
+    else if (a + b === 1) { ball(SLAG, 110, x, y + 0.2, z, 9, 0.9, k * 1.8); P.job(0.8, dt => { for (let i = n(dt * 40); i > 0; i--) put(B.body, x + gs() * 0.7 * k, 0.2, z + gs() * 0.7 * k, gs() * 0.8, 1.6 + rnd() * 1.6, gs() * 0.8, k); }); }
+    if (w) P.job(1.1, (dt, t) => { for (let i = n(dt * 260 * (1 - t / 1.1)); i > 0; i--) { const q = rnd() * TAU, r = (0.6 + 2.2 * t + rnd() * 0.5) * k, c = Math.cos(q), s = Math.sin(q), v = 8 - t * 4, u = rnd(); put(u < 0.45 ? E[2].spark : u < 0.75 ? o.ember : u < 0.88 ? o.spark : o.body, x + c * r, 0.1 + rnd() * 2.4, z + s * r, -s * v, 0.8 + rnd() * 1.6, c * v, k); } });
   }
   function round(el, x, z, k, me) {
     const e = E[el] || E[0], at = (r, f) => { const a = rnd() * TAU, c = Math.cos(a), s = Math.sin(a); f(x + c * r, z + s * r, c, s); };
@@ -171,5 +180,5 @@ export function createEffects(G) {
       put(q, x, y, z, w.x * 0.15 + gs() * 0.08, (rnd() - 0.4) * 0.15, w.z * 0.4 + gs() * 0.12); } });
   }
 
-  const X = { P, hit, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
+  const X = { P, hit, clash, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
 }

@@ -25,6 +25,13 @@ export const TRAITS = [
   { n: '搶攻', t: '前四拍球速快一點' }, { n: '耐戰', t: '長回合球速快一點' }, { n: '靈活', t: '起步和轉向更快' }, { n: '硬殼', t: '跑動中擊球更穩' }, { n: '王者', t: '氣勢累積更快' }, { n: '細心', t: '擊球時機更寬' },
   { n: '平穩', t: '失分時氣勢少掉一點' }, { n: '反擊', t: '回快球時球速更快' }, { n: '遠射', t: '發球更快' }, { n: '逆境', t: '落後時擊球更穩' }, { n: '奇招', t: '切球和小球更準' }, { n: '順流', t: '截擊更快更準' }
 ];
+// what the Greeks told about the figure (Hyginus and others tell some of them in more than one way)
+export const MYTHS = ['載著孩子飛越大海的金羊', '宙斯化身的公牛，背走了歐羅巴', '卡斯托與波呂克斯，死後也不分開', '為了九頭蛇，咬住海克力士的腳', '尼米亞的獅子，刀槍不入', '正義女神，最後一個離開人間', '正義女神的天秤', '擊倒獵人俄里翁的毒蠍', '拉滿弓的半人馬', '潘跳進河裡，下半身變成了魚', '伽倪墨得斯，為眾神斟酒', '兩條魚，帶著愛神逃離提豐'];
+// how two signs stand to each other: only where they lie on the circle of the sky, no fortune telling. n: the word, t: the line
+export function bond(a, b) {
+  const q = Math.abs(a - b), d = Math.min(q, 12 - q), A = SIGNS[a].el, B = SIGNS[b].el;
+  return [{ n: '同星座', t: '兩個人，同一片星空' }, { n: '相鄰', t: '在天上是鄰居' }, { n: '互補', t: A === 0 || B === 0 ? '風讓火更旺' : '水滋養土' }, { n: '相隔一季', t: '太陽要走三個月' }, { n: '同元素', t: `都屬於${ELS[A].n}` }, { n: '遙望', t: '中間隔著大半片天空' }, { n: '相對', t: '一個升起，另一個落下' }][d];
+}
 // the sign of a day (the borders move by a day from year to year and from book to book, so it can be changed by hand)
 export function signOf(m, d) { let k = 9; for (let i = 0; i < 12; i++) { const s = SIGNS[(i + 10) % 12]; if (m > s.m || (m === s.m && d >= s.d)) k = (i + 10) % 12; } return k; }
 export const elOf = i => ELS[SIGNS[i] ? SIGNS[i].el : 3];
