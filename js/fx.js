@@ -1,15 +1,12 @@
-// What the particles are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
+// The particles of the cat edition (people have js/effects.js). What they are used for: hits, super shots, charging, the glow of a player whose super shot is ready, the ball's
 // trail, bounces on each surface, slides, broken rackets, fountains of sparks, fireworks, confetti and what drifts in the air.
 // Only pictures: nothing here is ever asked by the game itself.
-import { createSparks } from './spark.js?v=111';
-import { createMatter } from './matter.js?v=111';
+import { createSparks } from './spark.js?v=112';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = () => Math.random(), TAU = Math.PI * 2, UP = { x: 0, y: 1, z: 0 };
 // from the hottest colour to the edge: whose energy it is. A ball trail from the collection colours everything its owner does.
 const TINT = { me: ['#ffeaa0', '#ff9c1f', '#ff3a10'], op: ['#ffe2ff', '#ff5fd8', '#8a3cff'], frost: ['#ffffff', '#8fdcff', '#3a7bff'], fire: ['#fff0a0', '#ff8a1f', '#ff2a10'], sakura: ['#fff0f6', '#ff9ccb', '#ff4a9a'], volt: ['#ffffff', '#3ff0ff', '#3a6bff'],
   toxic: ['#eaffb0', '#7dff3a', '#16b050'], rainbow: ['#ffffff', '#ffd23a', '#ff4fd8'], star: ['#fff6d0', '#ffd257', '#b56bff'] };
-// (people: what comes out of the machines beside the court: white gold, and for the other side a warm white)
-const TINTP = { me: ['#ffffff', '#fff0cc', '#e8b860'], op: ['#ffffff', '#ffd8c4', '#d8806a'] };
 const HUES = ['#ff5a5a', '#ffb02e', '#ffe94a', '#5aff7a', '#3ff0ff', '#6a8bff', '#ff6ae0'], PARTY = ['#ff5a5a', '#ffd23a', '#7dff5a', '#3fd8ff', '#ff7ad9', '#ffffff', '#b58bff'];
 
 export function createFx(G) {
@@ -27,7 +24,7 @@ export function createFx(G) {
     lick: sty({ k: K.FLAME, c: [b], e: [c], hot: 2.6, l: [0.2, 0.4], s: [0.34, 0.1], g: 2.4, d: 1, up: 1, m: 0.25 }),
     halo: sty({ k: K.GLOW, c: [b], hot: 1.7, l: [0.05, 0.06], s: [0.5, 0.42], sr: 0.1, m: 0.25 }), glint: sty({ k: K.TWINKLE, c: [a], hot: 5, l: [0.05, 0.06], s: [0.95, 0.8], sr: 0.3 }),
     helix: sty({ k: K.GLOW, c: id === 'rainbow' ? HUES : [a, b], e: [c], hot: 4, l: [0.3, 0.46], s: [0.085, 0.01], sr: 0.2, d: 2 })
-  }; })((!G.cat && TINTP[id]) || TINT[id] || (G.cat ? TINT : TINTP).me));
+  }; })(TINT[id] || TINT.me));
   const HIT = {
     good: { s: sty({ k: K.STREAK, c: ['#fbffc8', '#e2f54a'], e: ['#7aa81a'], hot: 3.2, l: [0.18, 0.4], s: [0.085, 0.02], g: -9.8, d: 3.2, st: 0.03, b: 1, m: 0.5 }), f: '#f6ffd0' },
     perfect: { s: sty({ k: K.STREAK, c: ['#fff6c8', '#ffd23a'], e: ['#ff7a1a'], hot: 4.5, l: [0.28, 0.66], s: [0.13, 0.035], g: -9.8, d: 2.5, st: 0.042, b: 1, m: 0.5 }), f: '#ffe070', r: '#ffb01a' },
@@ -35,15 +32,11 @@ export function createFx(G) {
     poor: { s: sty({ k: K.STREAK, c: ['#cfd6e6'], hot: 1.4, l: [0.12, 0.26], s: [0.045, 0.01], g: -9.8, d: 4, st: 0.016, b: 1, m: 0.5 }), f: '#c8d0e4' }
   };
   const FELT = sty({ k: K.GLOW, c: ['#e8ff5a', '#c8e83a'], l: [0.4, 0.9], s: [0.05, 0.035], g: -2.2, d: 5, m: 1, h: 0.4 });
-  const GOLD = sty({ k: K.GLOW, c: ['#fff3c0', '#ffd23a'], e: ['#ff7a1a'], hot: 5, l: [0.5, 1.1], s: [0.075, 0.015], sr: 0.5, g: -9.8, d: 1.1, b: 1 });      // (people)
   const STARS = sty({ k: K.STAR, c: ['#ffd23a', '#ffe98a', '#ffffff', '#ff9ab8'], l: [0.5, 0.8], s: [0.36, 0.1], sr: 0.2, g: -5, d: 0.8, sp: 7, m: 1, h: 0.8 });
   const PUFF = {}, puffs = s => PUFF[s] || (PUFF[s] = sty({ k: K.CLOUD, c: s === 'clay' ? ['#dd9468', '#c97a4e'] : s === 'grass' ? ['#cfe6b0', '#b5d694'] : ['#e6edf6', '#cfd9e8'], l: [0.3, 0.6], s: [0.34, 0.12], sr: 0.45, g: 0.5, d: 5, m: 1, h: 0.55, sp: 0.8 }));
-  // for people it is dust, not little clouds: soft, it grows and thins out while it drifts. A hard court gives off next to nothing, clay a lot, and the finest of it stays in the air for a while
-  const DUST = {}, dusts = s => DUST[s] || (DUST[s] = s === 'clay' ? [sty({ k: K.SMOKE, c: ['#b8623c', '#a8542f'], hot: 0.5, l: [0.55, 1.0], s: [0.26, 0.95], sr: 0.5, g: 0.25, d: 4.2, m: 0.5, h: 0.05, sp: 1.2 }), sty({ k: K.SMOKE, c: ['#d08a5e'], hot: 0.25, l: [1.1, 2.0], s: [0.5, 1.7], sr: 0.4, g: 0.12, d: 2.6, m: 0.25, h: 0, sp: 0.5 })]
-    : s === 'grass' ? [sty({ k: K.SMOKE, c: ['#c9c48e', '#a9b87a'], hot: 0.25, l: [0.4, 0.8], s: [0.2, 0.7], sr: 0.5, g: 0.2, d: 4.5, m: 0.25, h: 0, sp: 1 })] : [sty({ k: K.SMOKE, c: ['#dfe9f7'], hot: 0.2, l: [0.35, 0.7], s: [0.18, 0.75], sr: 0.5, g: 0.25, d: 4.5, m: 0.25, h: 0, sp: 1 })]);
   // m puffs going outwards / along (dx, dz)
-  function dust(s, m, x, y, z, v, vy, k = 1) { if (G.cat) return out(puffs(s), m, x, y, z, v, vy, k); const D = dusts(s); out(D[0], m * (s === 'hard' ? 0.7 : 1), x, y, z, v, vy, k); if (D[1]) out(D[1], m * 0.45, x, y, z, v * 0.7, vy * 1.4, k); }
-  function dustTo(s, x, z, vx, vz, k = 1) { if (G.cat) return put(puffs(s), x, 0.07, z, vx, 0.3, vz, k); const D = dusts(s); put(D[0], x, 0.06, z, vx, 0.25, vz, k); if (D[1] && rnd() < 0.5) put(D[1], x, 0.08, z, vx * 0.6, 0.4, vz * 0.6, k); }
+  const dust = (s, m, x, y, z, v, vy, k = 1) => out(puffs(s), m, x, y, z, v, vy, k);
+  const dustTo = (s, x, z, vx, vz, k = 1) => put(puffs(s), x, 0.07, z, vx, 0.3, vz, k);
   const BITS = {
     clay: sty({ k: K.SHARD, c: ['#c26a42', '#8f4526', '#e09668'], l: [0.45, 0.9], s: [0.11, 0.085], sr: 0.55, g: -9.8, d: 0.9, st: -1, sp: 13, m: 1, h: 0.7, b: 1 }),
     grass: sty({ k: K.BLADE, c: ['#7fcf55', '#3f9a3e', '#b4e276'], l: [0.6, 1.1], s: [0.21, 0.18], g: -8, d: 1.6, st: -1, sp: 11, m: 1, h: 0.7, b: 1 }),
@@ -52,14 +45,12 @@ export function createFx(G) {
   const WOOD = {}, wood = c => WOOD[c] || (WOOD[c] = sty({ k: K.SHARD, c: [c, '#1d1d1d', '#f2f2f2'], l: [0.8, 1.4], s: [0.12, 0.1], sr: 0.6, g: -9.8, d: 0.5, st: -1, sp: 16, m: 1, h: 0.8, b: 1 }));
   const STRING = sty({ k: K.STREAK, c: ['#ffffff'], hot: 1.2, l: [0.4, 0.8], s: [0.03, 0.02], g: -6, d: 2.4, st: 0.05, m: 0.75, b: 1 });
 
-  const MT = G.cat ? null : createMatter(P, dust);      // (people: the four elements)
 
-  /* ---- the ball is hit ---- o: x y z, d (unit direction), sp m/s, cls, type, sup, mine, k (how big players are drawn there), id (whose colours), surf; people: el, heat (the element and how much of it) */
+  /* ---- the ball is hit ---- o: x y z, d (unit direction), sp m/s, cls, type, sup, mine, k (how big players are drawn there), id (whose colours), surf */
   function hit(o) {
     if (P.q <= 0) return; const { x, y, z, d, k } = o, me = o.mine ? 1 : 0.7;
-    if (o.sup) return MT ? MT.burst(o) : superHit(o);
+    if (o.sup) return superHit(o);
     const w = o.type === 'smash' && o.cls !== 'poor' ? 'smash' : o.cls === 'perfect' ? 'perfect' : o.cls === 'poor' ? 'poor' : 'good', H = HIT[w], v = clamp(o.sp / 32, 0.45, 1.25), strong = w === 'smash' || w === 'perfect';
-    if (MT) return MT.hit(o, w, v);
     put(sty({ k: K.TWINKLE, c: [H.f], hot: w === 'poor' ? 1.5 : strong ? 6 : 4, l: [0.12, 0.14], s: [strong ? 1.6 : 0.8, 0.4], sr: 0.1 }), x, y, z, 0, 0, 0, k * me);
     cone(H.s, { poor: 5, good: 12, perfect: 32, smash: 36 }[w] * me, x, y, z, d, (strong ? 12 : 8.5) * v, 0.5, k);
     if (w !== 'poor') out(FELT, 5 * me, x, y, z, 1.1, 0.8, k);
@@ -80,7 +71,7 @@ export function createFx(G) {
   /* ---- before the hit: energy runs into the racket while the button is held ---- */
   const full = [0, 0], acP = [0, 0];
   function charge(i, R, c, sup, dt, k, id, el) {
-    if (P.q <= 0) return; if (MT) return MT.charge(i, R, c, sup, dt, k, el); P.anchor(i, R.x, R.y, R.z); const s = set(id);
+    if (P.q <= 0) return; P.anchor(i, R.x, R.y, R.z); const s = set(id);
     if (c < 0) { full[i] = 0; return; }
     acP[i] += dt * (sup ? 130 : 14 + 62 * c * c) * P.q; while (acP[i] >= 1) { acP[i]--; const a = rnd() * TAU, u = rnd() * 2 - 1, w = Math.sqrt(1 - u * u), r = (0.5 + 0.35 * rnd()) * k * (sup ? 1.35 : 1); put(s.pull, Math.cos(a) * w * r, u * r, Math.sin(a) * w * r, 0, 0, 0, k * (0.7 + 0.5 * c), 0, -1 - i); }
     if (c > 0.3) put(s.halo, 0, 0, 0, 0, 0, 0, k * (0.4 + 0.75 * c) * (0.92 + 0.16 * rnd()), 0, -11 - i);
@@ -91,14 +82,13 @@ export function createFx(G) {
   const acA = [0, 0], acR = [0, 0];
   function aura(i, x, z, vx, vz, m, dt, k, id, el) {
     if (P.q <= 0) return; const s = set(id), f = clamp((m - 0.5) * 2, 0, 1);
-    if (MT) return MT.aura(i, x, z, vx, vz, f, dt, k, el);
     acA[i] += dt * (30 + 34 * f) * P.q; flat(K.GLOW, x, 0.021, z, 0, 1, 0, 0.05, 2.1 * k, 2 * k, s.b, 0.3 + 0.35 * f); while (acA[i] >= 1) { acA[i]--; const a = rnd() * TAU, r = (0.34 + 0.24 * rnd()) * k; put(s.wisp, x + Math.cos(a) * r, 0.04 + rnd() * 0.5, z + Math.sin(a) * r, vx * 0.6 - Math.sin(a) * 0.5, 0.9 + rnd() * 0.9, vz * 0.6 + Math.cos(a) * 0.5, k * (0.8 + 0.4 * f)); if (rnd() < 0.3) put(s.ember, x + Math.cos(a) * r, 0.1 + rnd() * 1.1, z + Math.sin(a) * r, vx * 0.5, 0.5, vz * 0.5, k * 0.8); }
     acR[i] += dt; if (acR[i] > 0.85 - 0.3 * f) { acR[i] = 0; flat(K.RING, x + vx * 0.12, 0.022, z + vz * 0.12, 0, 1, 0, 0.75, 0.5 * k, 1.9 * k, s.b, 1.5 + 0.8 * f, 0, s.c, 0.5); }
     if (f >= 0.98 && rnd() < dt * 7 * P.q) { const a = rnd() * TAU; put(s.bolt, x + Math.cos(a) * 0.42 * k, 0.3 + rnd() * 1.3, z + Math.sin(a) * 0.42 * k, 0, 0, 0, k * 0.7); }
   }
   // a run of perfect hits: gold dust off the racket during the swing
   const DUSTG = sty({ k: K.TWINKLE, c: ['#fff6c8', '#ffd23a'], hot: 5, l: [0.3, 0.7], s: [0.2, 0.04], g: -1.6, d: 2.5, sp: 2 }), DUSTS = sty({ k: K.GLOW, c: ['#ffd23a'], e: ['#ff8a1a'], hot: 4, l: [0.3, 0.6], s: [0.06, 0.01], g: -2.4, d: 2.5 });
-  function glitter(a, b, vx, vy, vz, dt, k, lv, el) { if (MT) return P.q > 0 && MT.glitter(a, b, vx, vy, vz, dt, k, lv, el); for (let i = n(dt * (70 + 25 * lv)); i > 0; i--) { const t = rnd(), g = rnd() * dt; put(rnd() < 0.4 ? DUSTG : DUSTS, a.x + (b.x - a.x) * t - vx * g, a.y + (b.y - a.y) * t - vy * g, a.z + (b.z - a.z) * t - vz * g, vx * 0.12 + (rnd() - 0.5) * 0.6, vy * 0.12 + (rnd() - 0.5) * 0.6, vz * 0.12 + (rnd() - 0.5) * 0.6, k, g); } }
+  function glitter(a, b, vx, vy, vz, dt, k, lv, el) { for (let i = n(dt * (70 + 25 * lv)); i > 0; i--) { const t = rnd(), g = rnd() * dt; put(rnd() < 0.4 ? DUSTG : DUSTS, a.x + (b.x - a.x) * t - vx * g, a.y + (b.y - a.y) * t - vy * g, a.z + (b.z - a.z) * t - vz * g, vx * 0.12 + (rnd() - 0.5) * 0.6, vy * 0.12 + (rnd() - 0.5) * 0.6, vz * 0.12 + (rnd() - 0.5) * 0.6, k, g); } }
 
   /* ---- the ball in the air ---- */
   const glow = (c, e, o) => sty(Object.assign({ k: K.GLOW, c, e, hot: 2.2, l: [0.3, 0.55], s: [0.2, 0.03], d: 1.5 }, o));
@@ -111,10 +101,6 @@ export function createFx(G) {
     rainbow: [[140, sty({ k: K.GLOW, c: ['#ffffff'], hot: 2.6, l: [0.5, 0.85], s: [0.28, 0.07], d: 2, m: 0.25 }), 0.3], [30, sty({ k: K.TWINKLE, c: ['#ffffff'], hot: 5, l: [0.3, 0.7], s: [0.36, 0.08], g: -1, d: 2, sp: 2 }), 0.7]],
     star: [[60, sty({ k: K.STAR, c: ['#ffd257', '#fff0b8', '#c79bff'], l: [0.6, 1.1], s: [0.28, 0.12], g: -1.4, d: 1.8, sp: 4, m: 1, h: 0.6 }), 0.8], [54, sty({ k: K.TWINKLE, c: ['#fff6d0', '#ffd257', '#c79bff'], hot: 5, l: [0.4, 0.9], s: [0.36, 0.07], g: -0.6, d: 1.8, sp: 2 }), 0.6]]
   };
-  if (!G.cat) {      // for people: a real blaze instead of little flames, gold dust instead of paper stars
-    TRAIL.fire[0] = [120, sty({ k: K.SMOKE, c: ['#ffd060', '#ff8a1f'], e: ['#ff2206'], hot: 2.1, l: [0.24, 0.52], s: [0.36, 0.1], sr: 0.5, g: 2.8, d: 1.6, sp: 5 }), 0.55];
-    TRAIL.star[0] = [96, sty({ k: K.GLOW, c: ['#ffd257', '#ffe9a8', '#c79bff'], e: ['#8a3cff'], hot: 3.2, l: [0.6, 1.3], s: [0.12, 0.02], g: -0.5, d: 1.8 }), 1];
-  }
   const acT = [0, 0, 0], HEAT = [sty({ k: K.STREAK, c: ['#fff6b0'], e: ['#ffb02e'], hot: 4, l: [0.22, 0.45], s: [0.05, 0.01], g: -3, d: 3, st: 0.025 }), sty({ k: K.STREAK, c: ['#ffd23a', '#ff9a2e'], e: ['#ff3a1a'], hot: 5, l: [0.25, 0.55], s: [0.06, 0.01], g: -2, d: 3, st: 0.028 })];
   const hue = [0, 0, 0]; let acH = 0, acC = 0, acX = 0, phi = 0, acG = 0;
   function rainbow() { const h = (P.t * 2.4 + rnd() * 0.1) % 1, f = q => { const x = Math.abs(((h + q) % 1) * 6 - 3) - 1; return clamp(x, 0, 1) ** 2 * 2.8 + 0.08; }; hue[0] = f(0); hue[1] = f(2 / 3); hue[2] = f(1 / 3); return hue; }
@@ -122,8 +108,7 @@ export function createFx(G) {
   function fly(o, dt) {
     if (P.q <= 0 || !(dt > 0)) return; const { x, y, z, vx, vy, vz } = o, sp = Math.hypot(vx, vy, vz); if (sp < 4) return; const D = sp * dt;
     if (o.tr && TRAIL[o.tr]) TRAIL[o.tr].forEach(([r, q, w], i) => { acT[i] += r * dt * P.q * (o.sup ? 0.6 : 1); while (acT[i] >= 1) { acT[i]--; const g = rnd() * dt; put(q, x - vx * g + (rnd() - 0.5) * 0.09, y - vy * g + (rnd() - 0.5) * 0.09, z - vz * g + (rnd() - 0.5) * 0.09, vx * 0.05 + (rnd() - 0.5) * 2 * w, vy * 0.05 + (rnd() - 0.5) * 2 * w, vz * 0.05 + (rnd() - 0.5) * 2 * w, 1, g, 0, o.tr === 'rainbow' && i === 0 ? rainbow() : null); } });
-    if (MT) { if (!o.tr || o.sup) MT.fly(o, D, dt); }
-    else if (o.sup) {
+    if (o.sup) {
       const s = set(o.id), ux = vx / sp, uy = vy / sp, uz = vz / sp, h = Math.hypot(ux, uz) || 1, ax = -uz / h, az = ux / h, nx = uy * az, ny = uz * ax - ux * az, nz = -uy * ax;
       put(s.halo, x, y, z, 0, 0, 0, 1.1); put(s.glint, x, y, z);
       acC += D * 9 * P.q; while (acC >= 1) { acC--; const g = rnd() * dt; put(s.lick, x - vx * g, y - vy * g, z - vz * g, vx * 0.1 + (rnd() - 0.5) * 0.7, vy * 0.1 + (rnd() - 0.5) * 0.7, vz * 0.1, 1, g); if (rnd() < 0.5) put(s.spark, x - vx * g, y - vy * g, z - vz * g, vx * 0.12 + (rnd() - 0.5) * 3, vy * 0.12 + rnd() * 2, vz * 0.12 + (rnd() - 0.5) * 3, 0.9, g); }
@@ -136,10 +121,10 @@ export function createFx(G) {
   }
 
   /* ---- on the court ---- */
-  function bounce(surf, x, z, vx, vz, sp, sup, id, el, h) {
+  function bounce(surf, x, z, vx, vz, sp, sup, id) {
     if (P.q <= 0) return; const v = clamp(sp / 20, 0.3, 1.3), B = BITS[surf] || BITS.hard, m = { clay: 16, grass: 12, hard: 9 }[surf] || 9; if (surf === 'clay') dust(surf, 5 * v, x, 0.06, z, 1.9, 0.5, 0.8);
     for (let i = n(m * v * (sup ? 2.2 : 1)); i > 0; i--) { const a = rnd() * TAU, w = 0.5 + rnd() * 1.3; put(B, x, 0.03, z, Math.cos(a) * w + vx * 0.10 * rnd(), (1.0 + rnd() * 1.9) * (0.6 + 0.6 * v), Math.sin(a) * w + vz * 0.10 * rnd(), sup ? 1.35 : 1); }
-    if (G.cat) flat(K.RING, x, 0.02, z, 0, 1, 0, 0.24, 0.1, 0.42 + 0.35 * v, '#ffffff', surf === 'hard' ? 0.8 : 0.45); else { flat(K.RING, x, 0.02, z, 0, 1, 0, 0.22, 0.08, 0.34 + 0.30 * v, '#ffffff', surf === 'hard' ? 0.5 : 0.3); return MT.bounce(surf, x, z, vx, vz, v, sup, el, h || 0); }
+    flat(K.RING, x, 0.02, z, 0, 1, 0, 0.24, 0.1, 0.42 + 0.35 * v, '#ffffff', surf === 'hard' ? 0.8 : 0.45);
     if (!sup) return; const s = set(id);
     flat(K.RING, x, 0.03, z, 0, 1, 0, 0.42, 0.3, 4.2, s.a, 3, 0, s.c); if (big) flat(K.RAYS, x, 0.028, z, 0, 1, 0, 0.5, 1.2, 4.0, s.b, 3, 0, s.c); flat(K.GLOW, x, 0.024, z, 0, 1, 0, 0.8, 2.4, 3.2, s.c, 1.2);
     cone(s.spark, 34, x, 0.06, z, UP, 7.5, 0.5, 1.1); out(s.ember, 14, x, 0.08, z, 2, 1.6); dust(surf, 12, x, 0.08, z, 4.2, 0.9, 1.2);
@@ -159,9 +144,9 @@ export function createFx(G) {
   }
   // a foot or a body scraping along; (dx, dz): which way, unit
   function skid(surf, x, z, dx, dz, m, sp = 3) { if (P.q <= 0) return; const B = BITS[surf] || BITS.hard; for (let i = n(m); i > 0; i--) { const v = sp * (0.3 + rnd()), s = (rnd() - 0.5) * 1.6; put(B, x + (rnd() - 0.5) * 0.25, 0.03, z + (rnd() - 0.5) * 0.25, dx * v - dz * s, 0.6 + rnd() * 1.7, dz * v + dx * s); } for (let i = n(m * (surf === 'hard' ? 0.5 : 0.35)); i > 0; i--) dustTo(surf, x, z, dx * sp * rnd() * 0.8, dz * sp * rnd() * 0.8); }
-  function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', G.cat ? 0.6 : 0.4); dust(surf, 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
+  function land(surf, x, z, k = 1) { if (P.q <= 0) return; flat(K.RING, x, 0.025, z, 0, 1, 0, 0.3, 0.3 * k, 1.7 * k, '#ffffff', 0.6); dust(surf, 8, x, 0.06, z, 3, 0.3, k); out(BITS[surf] || BITS.hard, 8, x, 0.04, z, 2.2, 2, k); }
   function net(x, y, z) { if (P.q <= 0) return; ball(HIT.good.s, 9, x, y, z, 3.2, 1); out(FELT, 5, x, y, z, 0.8, 0.6); }
-  function wreck(x, y, z, col, all) { if (P.q <= 0) return; out(wood(col), all ? 20 : 8, x, y, z, 2.6, 4.6); out(HIT.smash.s, all ? 22 : 12, x, y, z, 4.5, 4.5); out(STRING, all ? 10 : 4, x, y, z, 2, 3.4); flat(K.RING, x, 0.03, z, 0, 1, 0, 0.3, 0.2, 1.8, '#ffffff', G.cat ? 1.2 : 0.7); }
+  function wreck(x, y, z, col, all) { if (P.q <= 0) return; out(wood(col), all ? 20 : 8, x, y, z, 2.6, 4.6); out(HIT.smash.s, all ? 22 : 12, x, y, z, 4.5, 4.5); out(STRING, all ? 10 : 4, x, y, z, 2, 3.4); flat(K.RING, x, 0.03, z, 0, 1, 0, 0.3, 0.2, 1.8, '#ffffff', 1.2); }
 
   /* ---- the big moments ---- */
   function fountain(x, z, T, id, k = 1, wait = 0, m = 1) {      // a cold spark machine beside the court
@@ -171,13 +156,11 @@ export function createFx(G) {
   function rocket(x, y, z, id, wait = 0, k = 1, bang = null) {      // up from behind the stand, then a flower of light
     const s = set(id), T = 0.75, y0 = y * 0.35, q = sty({ k: K.STREAK, c: id === 'rainbow' ? HUES : [s.a, s.b], e: id === 'rainbow' ? null : [s.c], hot: 7, l: [1.1, 1.9], s: [0.34, 0.1], g: -2.6, d: 1.9, st: 0.1, m: 0.25 }), tail = sty({ k: K.GLOW, c: ['#ffe9b0'], e: ['#ff7a1a'], hot: 4, l: [0.2, 0.5], s: [0.3, 0.02], g: -2, d: 1 }), tw = sty({ k: K.TWINKLE, c: [s.a, '#ffffff'], hot: 7, l: [0.25, 0.6], s: [1.1, 0.2], g: -1 }); let done = false;
     P.job(T + 0.1, (dt, t) => { const u = Math.min(1, t / T), h = y0 + (y - y0) * (1 - (1 - u) * (1 - u)); if (u < 1) { for (let i = n(dt * 60); i > 0; i--) put(tail, x + (rnd() - 0.5) * 0.12, h, z, (rnd() - 0.5) * 0.6, -1.5, 0); return; } if (done) return; done = true; if (bang) bang();
-      if (!G.cat && !F.night) { const A = [s.b, s.c, '#f4f7ff', '#b8c8e0', '#6f8fc0'], c1 = A[(rnd() * 5) | 0], c2 = A[(rnd() * 5) | 0], p = c => sty({ k: K.SMOKE, c: [c], hot: 0.95, l: [1.3, 2.3], s: [1.1, 4.2], sr: 0.35, g: -0.5, d: 2.3, m: 0.75, h: 0.2, sp: 0.6 }), p1 = p(c1), p2 = p(c2);
-        put(sty({ k: K.GLOW, c: ['#ffffff'], hot: 1.6, l: [0.14, 0.16], s: [5, 3], sr: 0 }), x, y, z, 0, 0, 0, k); for (let i = n(26); i > 0; i--) { const a = rnd() * TAU, c = rnd() * 2 - 1, w = Math.sqrt(1 - c * c), v = 9 * k * (0.5 + 0.5 * rnd()); put(i % 3 ? p1 : p2, x, y, z, Math.cos(a) * w * v, c * v, Math.sin(a) * w * v * 0.5, k); } return; }
       put(sty({ k: K.GLOW, c: [s.b], hot: 1.1, l: [0.18, 0.2], s: [7, 4], sr: 0 }), x, y, z, 0, 0, 0, k); put(sty({ k: K.TWINKLE, c: [s.a], hot: 8, l: [0.2, 0.22], s: [7, 2], sr: 0 }), x, y, z, 0, 0, 0, k);
       for (let i = n(86); i > 0; i--) { const a = rnd() * TAU, c = rnd() * 2 - 1, w = Math.sqrt(1 - c * c), v = 13.5 * k * (0.82 + 0.25 * rnd()); put(q, x, y, z, Math.cos(a) * w * v, c * v, Math.sin(a) * w * v * 0.6, k); }
       for (let i = n(20); i > 0; i--) { const a = rnd() * TAU, r = (2.8 + rnd() * 3.8) * k; put(tw, x + Math.cos(a) * r, y + Math.sin(a) * r - 0.8, z, 0, 0, 0, k, -0.55 - rnd() * 0.7); } }, wait);
   }
-  const PAPERS = sty({ k: K.PAPER, c: G.cat ? PARTY : ['#ffffff', '#eef2f8', '#c9d4e4', '#e8c98a', '#8fb4e4', '#ffffff'], l: [3.2, 5.6], s: [0.19, 0.19], g: -2.5, d: 1.9, st: -2, sp: 6, m: 1, h: 0.88 }), RIBBON = sty({ k: K.STREAK, c: G.cat ? PARTY : ['#ffffff', '#dfe8f4', '#e8c98a'], hot: 1.3, l: [1.6, 2.6], s: [0.07, 0.05], g: -4, d: 1.5, st: 0.09, m: 0.75, h: 0.6 });
+  const PAPERS = sty({ k: K.PAPER, c: PARTY, l: [3.2, 5.6], s: [0.19, 0.19], g: -2.5, d: 1.9, st: -2, sp: 6, m: 1, h: 0.88 }), RIBBON = sty({ k: K.STREAK, c: PARTY, hot: 1.3, l: [1.6, 2.6], s: [0.07, 0.05], g: -4, d: 1.5, st: 0.09, m: 0.75, h: 0.6 });
   function cannon(x, z, dx, dz, m, wait = 0) {      // confetti shot in over the court
     P.job(0.12, (dt, t) => { for (let i = n(m * dt / 0.12); i > 0; i--) { const v = 7 + rnd() * 9, s = (rnd() - 0.5) * 6; put(rnd() < 0.86 ? PAPERS : RIBBON, x, 0.6, z, dx * v * 0.75 - dz * s, 7 + rnd() * 8, dz * v * 0.75 + dx * s); } if (t < 0.03) { ball(HIT.perfect.s, 18, x, 0.7, z, 7, 5); flat(K.GLOW, x, 0.03, z, 0, 1, 0, 0.2, 4, 3, '#ffd23a', 0.8); } }, wait);
   }
@@ -187,9 +170,9 @@ export function createFx(G) {
 
   /* ---- what is in the air of each venue ---- c: a point in front of the camera; w: wind */
   const AIR = {
-    hard: { day: [[5, sty({ k: K.GLOW, c: ['#ffffff', '#dff2ff'], hot: 1.0, l: [4, 7], s: [0.075, 0.06], sr: 0.5, d: 0.05, m: 0.5 })]], night: G.cat ? [[11, sty({ k: K.GLOW, c: ['#9fc8ff', '#ff9ae6', '#ffffff'], hot: 2.2, l: [4, 7], s: [0.095, 0.07], sr: 0.6, d: 0.05 })]] : [[7, sty({ k: K.GLOW, c: ['#dfe9ff', '#ffffff'], hot: 1.1, l: [4, 7], s: [0.04, 0.03], sr: 0.6, d: 0.05 })]] },
-    clay: { day: [[12, sty({ k: K.GLOW, c: ['#ffe2b0', '#ffd08a'], hot: 1.8, l: [4, 7], s: [0.09, 0.07], sr: 0.6, d: 0.05, m: 0.25 })]], night: G.cat ? [[10, sty({ k: K.GLOW, c: ['#ffb56a', '#ff8a4a'], hot: 3, l: [3, 6], s: [0.09, 0.05], sr: 0.6, d: 0.05 })]] : [[8, sty({ k: K.GLOW, c: ['#ffd9b0', '#ffc48a'], hot: 1.2, l: [4, 7], s: [0.045, 0.03], sr: 0.6, d: 0.05 })]] },
-    grass: { day: [G.cat ? [4, sty({ k: K.PETAL, c: ['#ffffff', '#ffd0e2', '#fff2c8'], l: [6, 9], s: [0.19, 0.19], g: -0.5, d: 1.0, st: -2, sp: 2.2, m: 1, h: 0.85 })] : [1.6, sty({ k: K.PETAL, c: ['#b9c48a', '#d8cf9c', '#8fa765'], l: [6, 9], s: [0.075, 0.075], g: -0.5, d: 1.0, st: -2, sp: 2.2, m: 1, h: 0.7 })], [4, sty({ k: K.GLOW, c: ['#fffbd8'], hot: 1.1, l: [4, 7], s: [0.045, 0.04], d: 0.05, m: 0.5 })]], night: [[G.cat ? 8 : 4, sty({ k: K.GLOW, c: ['#e4ff7a', '#c8ff5a'], hot: 3.6, l: [3, 6], s: G.cat ? [0.17, 0.15] : [0.09, 0.08], sr: 0.3, d: 0.05 }), 1], [3, sty({ k: K.GLOW, c: ['#ffe2b8'], hot: 1.4, l: [4, 7], s: [0.05, 0.04], d: 0.05 })]] }
+    hard: { day: [[5, sty({ k: K.GLOW, c: ['#ffffff', '#dff2ff'], hot: 1.0, l: [4, 7], s: [0.075, 0.06], sr: 0.5, d: 0.05, m: 0.5 })]], night: [[11, sty({ k: K.GLOW, c: ['#9fc8ff', '#ff9ae6', '#ffffff'], hot: 2.2, l: [4, 7], s: [0.095, 0.07], sr: 0.6, d: 0.05 })]] },
+    clay: { day: [[12, sty({ k: K.GLOW, c: ['#ffe2b0', '#ffd08a'], hot: 1.8, l: [4, 7], s: [0.09, 0.07], sr: 0.6, d: 0.05, m: 0.25 })]], night: [[10, sty({ k: K.GLOW, c: ['#ffb56a', '#ff8a4a'], hot: 3, l: [3, 6], s: [0.09, 0.05], sr: 0.6, d: 0.05 })]] },
+    grass: { day: [[4, sty({ k: K.PETAL, c: ['#ffffff', '#ffd0e2', '#fff2c8'], l: [6, 9], s: [0.19, 0.19], g: -0.5, d: 1.0, st: -2, sp: 2.2, m: 1, h: 0.85 })], [4, sty({ k: K.GLOW, c: ['#fffbd8'], hot: 1.1, l: [4, 7], s: [0.045, 0.04], d: 0.05, m: 0.5 })]], night: [[8, sty({ k: K.GLOW, c: ['#e4ff7a', '#c8ff5a'], hot: 3.6, l: [3, 6], s: [0.17, 0.15], sr: 0.3, d: 0.05 }), 1], [3, sty({ k: K.GLOW, c: ['#ffe2b8'], hot: 1.4, l: [4, 7], s: [0.05, 0.04], d: 0.05 })]] }
   }, acV = [0, 0];
   function air(surf, night, c, w, dt) {
     if (P.q <= 0 || !(dt > 0)) return; const V = (AIR[surf] || AIR.hard)[night ? 'night' : 'day'];
@@ -197,5 +180,5 @@ export function createFx(G) {
       put(q, x, y, z, w.x * 0.15 + (rnd() - 0.5) * 0.3, (rnd() - 0.4) * 0.22, w.z * 0.4 + (rnd() - 0.5) * 0.5); } });
   }
 
-  const F = { P, set, hit, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, get big() { return big; }, set big(v) { big = v; }, night: false }; return F;
+  const F = { P, set, hit, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, get big() { return big; }, set big(v) { big = v; } }; return F;
 }

@@ -4,8 +4,8 @@
 // ball is struck and where it lands. No banner, no other camera, and the ball stays the brightest thing on the court.
 // Coordinates are the game's (the scene mirrors x); the floor and the stands get theirs through U of js/stage.js.
 import * as THREE from 'three';
-import { U } from './stage.js?v=111';
-import { ELS, SIGNS, drawFigure } from './signs.js?v=111';
+import { U } from './stage.js?v=112';
+import { ELS, SIGNS, drawFigure } from './signs.js?v=112';
 
 const C = c => new THREE.Color(c), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
@@ -20,7 +20,7 @@ const RFS = `uniform sampler2D uEt; uniform float uT, uK, uH, uE; uniform vec3 c
     else if (uE < 1.5) { vec2 r = texture2D(uEt, vec2(vS * 0.30, vV * 0.22 + 0.2)).rb; float x = 1.0 - a / (0.36 + 0.60 * sqrt(l)) + (n - 0.5) * (1.4 + 1.8 * l) - l * l * 0.5 - (1.0 - uH) * (0.3 + l); f = smoothstep(0.0, 0.7, x * in_) * pow(1.0 - l, 0.5); float k = 1.0 - smoothstep(0.02, 0.17 * (1.0 - l * 0.6), r.x); c = mix(c0 * 1.3, c1 * 0.55, n2) * (0.5 + 0.8 * f) + mix(c1, c2, k) * k * 2.4 * f * (1.0 - l * 0.7) + c2 * 1.5 * smoothstep(0.75, 1.0, f) * (1.0 - l); al = smoothstep(0.05, 0.45, f) * 0.88; }
     else if (uE < 2.5) { float w = 0.0, g = 1.0 - l; for (int i = 0; i < 3; i++) { float fi = float(i), y = sin(vS * (0.9 + 0.23 * fi) - uT * 9.0 + fi * 2.1) * (0.34 + 0.40 * l) + (n - 0.5) * 0.7 * l; w += exp(-pow((vV - y) * (15.0 - 6.0 * l), 2.0)) * (0.55 + 0.45 * sin(vS * 1.7 + fi)); } f = (exp(-a * a * 9.0) * (0.35 + 0.8 * n2) * (1.0 - l) + w * (0.35 + 0.65 * uH)) * g * in_; c = mix(c1, c2, cl_(w * 0.8)) * f * 1.7; al = f * 0.30; }
     else { float ca = texture2D(uEt, vec2(vS * 0.16, vV * 0.16 + uT * 0.05)).b, x = 1.0 - a / (0.30 + 0.62 * sqrt(l)) + (n - 0.5) * (0.6 + 1.9 * l) - l * l * 0.45 - (1.0 - uH) * (0.25 + l); f = smoothstep(0.0, 0.22, x * in_) * pow(1.0 - l, 0.45); float e = smoothstep(0.42, 0.0, x) * f, s = smoothstep(0.55, 1.0, x + (n2 - 0.5)); c = mix(c0 * 2.0, c1, 0.35 + 0.5 * n) * f * 0.75 + c2 * (e * 1.15 + ca * ca * 1.9 * f + s * 0.8 * f); al = f * 0.62; }
-    f = smoothstep(0.0, 0.07, f) * smoothstep(0.35, 1.7, vZ); gl_FragColor = vec4(c * uK * f, al * f * min(uK, 1.0));` + END;      // (nothing at its edges, and it does not fill the picture when it passes the camera)
+    f = smoothstep(0.0, 0.07, f) * smoothstep(0.8, 4.2, vZ); gl_FragColor = vec4(c * uK * f, al * f * min(uK, 1.0));` + END;      // (nothing at its edges, and it does not fill the picture when it passes the camera)
 const cl_ = s => s.replace(/cl_\(/g, 'clamp01(').replace('void main()', 'float clamp01(float x) { return clamp(x, 0.0, 1.0); }\n  void main()');
 /* a guardian: a statue whose ridges are light */
 const NEAR = 'gl_Position.z += projectionMatrix[3][2] * uZ * gl_Position.w;';      // (over the far stand: in front of the score board, whatever its depth says)
@@ -53,7 +53,7 @@ function figureTo(cv, i) {
   const F = figs(i), m = F.l.length / 2, X = k => S / 2 + F.p[k * 3] * r, Y = k => S / 2 - F.p[k * 3 + 1] * r; g.lineCap = 'round'; g.lineWidth = S * 0.0036; for (let j = 0; j < m; j++) { const a = F.l[j * 2], b = F.l[j * 2 + 1], dx = X(b) - X(a), dy = Y(b) - Y(a), d = Math.hypot(dx, dy) || 1, e = Math.min(0.3, S * 0.020 / d), q = 24; for (let k = 0; k < q; k++) { const t0 = e + (1 - 2 * e) * k / q, t1 = e + (1 - 2 * e) * (k + 1) / q; g.strokeStyle = `rgb(255,${Math.round(255 * (j + (k + 0.5) / q) / m)},0)`; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(a) + dx * t0, Y(a) + dy * t0); g.lineTo(X(a) + dx * t1, Y(a) + dy * t1); g.stroke(); } }
   for (let k = 0; k < F.p.length / 3; k++) { const w = 0.55 + F.p[k * 3 + 2], R = S * 0.030 * w, q = o.createRadialGradient(R, R, 0, R, R, R); o.clearRect(0, 0, R * 2 + 2, R * 2 + 2); q.addColorStop(0, 'rgba(0,0,255,1)'); q.addColorStop(0.13, 'rgba(0,0,255,.95)'); q.addColorStop(0.24, 'rgba(0,0,255,.30)'); q.addColorStop(0.5, 'rgba(0,0,255,.07)'); q.addColorStop(1, 'rgba(0,0,255,0)'); o.fillStyle = q; o.fillRect(0, 0, R * 2, R * 2); g.drawImage(one, 0, 0, R * 2, R * 2, X(k) - R, Y(k) - R, R * 2, R * 2); }
 }
-import { figure as figs } from './signs.js?v=111';
+import { figure as figs } from './signs.js?v=112';
 
 export function createElem({ scene, load, calm = () => false }) {
   // the picture with the cracks, clouds and ripples (img/elem.webp)

@@ -19,15 +19,17 @@ export class Post {
     this.up = M({ t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, `uniform sampler2D t; uniform vec2 px; uniform float k; varying vec2 vU; vec3 s(float x, float y) { return texture2D(t, vU + vec2(x, y) * px).rgb; }
       void main() { gl_FragColor = vec4((s(0., 0.) * 4.0 + (s(-1., 0.) + s(1., 0.) + s(0., 1.) + s(0., -1.)) * 2.0 + s(-1., -1.) + s(1., -1.) + s(-1., 1.) + s(1., 1.)) / 16.0 * k, 1.0); }`);
     this.up.blending = THREE.CustomBlending; this.up.blendSrc = THREE.OneFactor; this.up.blendDst = THREE.OneFactor; this.up.transparent = true;
-    this.comp = M({ t: { value: null }, b: { value: null }, bk: { value: 0.4 }, ex: { value: 1 }, sat: { value: 1.1 }, con: { value: 1.05 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: 0.32 }, zoom: { value: 0 }, asp: { value: 2 }, flash: { value: 0 }, lines: { value: 0 }, seed: { value: 0 }, al: { value: 0 }, dt: { value: null }, dz: { value: null }, dq: { value: new THREE.Vector4() }, dx: { value: new THREE.Vector2() } }, `uniform sampler2D t, b, dt; uniform highp sampler2D dz; uniform vec4 dq; uniform vec2 dx; uniform float bk, ex, sat, con, vig, zoom, asp, flash, lines, seed, al; uniform vec3 lift, gain; varying vec2 vU;
+    this.comp = M({ t: { value: null }, b: { value: null }, bk: { value: 0.4 }, ex: { value: 1 }, sat: { value: 1.1 }, con: { value: 1.05 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: 0.32 }, zoom: { value: 0 }, asp: { value: 2 }, flash: { value: 0 }, lines: { value: 0 }, seed: { value: 0 }, al: { value: 0 }, dt: { value: null }, dz: { value: null }, dq: { value: new THREE.Vector4() }, dx: { value: new THREE.Vector2() }, sk: { value: new THREE.Vector4() } }, `uniform sampler2D t, b, dt; uniform highp sampler2D dz; uniform vec4 dq, sk; uniform vec2 dx; uniform float bk, ex, sat, con, vig, zoom, asp, flash, lines, seed, al; uniform vec3 lift, gain; varying vec2 vU;
       // filmic shoulder that keeps hues clean (peak compressed first, then a gentle toe)
       vec3 curve(vec3 c) { float p = max(c.r, max(c.g, c.b)); const float s = 0.62; if (p > s) { float d = 1.0 - s, q = 1.0 - d * d / (p + d - s); c *= q / p; float g = 1.0 - 1.0 / (0.16 * (p - q) + 1.0); c = mix(c, vec3(q), g); } return c; }
       vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
-      float behind(float x, float y) { return clamp(1.0 - dq.x * (dq.z - texture2D(dz, vU + dx * vec2(x, y)).r * (dq.z - dq.y)) / (dq.y * dq.z), 0.0, 1.0); }
-      void main() { vec2 d = vU - 0.5; vec3 c;
-        if (zoom > 0.001) { c = vec3(0.0); float w = 0.0; for (int i = 0; i < 7; i++) { float f = float(i) / 6.0; vec2 q = vU - d * f * zoom * dot(d, d) * 2.2; float k = 1.0 - f * 0.6; c += texture2D(t, q).rgb * k; w += k; } c /= w; } else c = texture2D(t, vU).rgb;
-        if (dq.w > 0.0) c = mix(c, texture2D(dt, vU).rgb, smoothstep(0.0, 1.0, (behind(0., 0.) * 2.0 + behind(1., 0.) + behind(-1., 0.) + behind(0., 1.) + behind(0., -1.)) / 6.0 * dq.w));
-        c += texture2D(b, vU).rgb * bk; c *= ex; c = curve(c); c = srgb(c);
+      vec2 P;
+      float behind(float x, float y) { return clamp(1.0 - dq.x * (dq.z - texture2D(dz, P + dx * vec2(x, y)).r * (dq.z - dq.y)) / (dq.y * dq.z), 0.0, 1.0); }
+      void main() { P = vU; if (sk.w > 0.0) { vec2 e = (vU - sk.xy) * vec2(asp, 1.0); float r = length(e), w = max(0.016, sk.z * 0.30), q = (r - sk.z) / w; P -= e / max(r, 1e-4) / vec2(asp, 1.0) * sk.w * q * exp(-q * q); }      // (a wave in the air: the picture behind its edge is bent)
+        vec2 d = P - 0.5; vec3 c;
+        if (zoom > 0.001) { c = vec3(0.0); float w = 0.0; for (int i = 0; i < 7; i++) { float f = float(i) / 6.0; vec2 q = P - d * f * zoom * dot(d, d) * 2.2; float k = 1.0 - f * 0.6; c += texture2D(t, q).rgb * k; w += k; } c /= w; } else c = texture2D(t, P).rgb;
+        if (dq.w > 0.0) c = mix(c, texture2D(dt, P).rgb, smoothstep(0.0, 1.0, (behind(0., 0.) * 2.0 + behind(1., 0.) + behind(-1., 0.) + behind(0., 1.) + behind(0., -1.)) / 6.0 * dq.w));
+        c += texture2D(b, P).rgb * bk; c *= ex; c = curve(c); c = srgb(c);
         c = (c - 0.45) * con + 0.45; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat); c = c * gain + lift * (1.0 - c);
         vec2 e = d * vec2(1.0, 0.92); c *= 1.0 - vig * smoothstep(0.20, 0.62, dot(e, e) * 1.55); c += flash;
         if (lines > 0.01) { vec2 g = d * vec2(asp, 1.0); float a = floor((atan(g.y, g.x + 1e-4) + 3.1416) * 26.0), h = fract(sin(a * 12.99 + seed * 7.13) * 43758.5); c += lines * 0.34 * step(0.72, h) * smoothstep(0.42 + 0.4 * fract(h * 17.0), 1.05, length(g)); }
@@ -70,6 +72,8 @@ export class Post {
     for (const [m, from, to] of [[this.disc, a, b], [this.fill, b, a]]) { m.uniforms.t.value = from.texture; m.uniforms.px.value.set(1 / w, 1 / h); m.uniforms.R.value = R; this.pass(m, to); }
     u.dt.value = a.texture; u.dz.value = z; u.dx.value.set(1 / this.w, 1 / this.h); u.dq.value.set(this.dofD, camera.near, camera.far, R * 2 / 1.6);
   }
+  // a wave in the air: where its middle is (0..1 of the picture), how wide it has become and how strongly it bends (both in picture heights); 0: none
+  wave(x, y, R, k) { this.comp.uniforms.sk.value.set(x, y, R, k); }
   setLook(k) { const u = this.comp.uniforms; u.ex.value = k.exp; u.sat.value = k.grade.sat; u.con.value = k.grade.con; u.lift.value.set(...k.grade.lift); u.gain.value.set(...k.grade.gain); this.bright.uniforms.th.value = k.bloom[0]; u.bk.value = this.bk = k.bloom[1]; u.vig.value = k.vig ?? 0.32; }
   setLevel(n) { n = Math.max(0, Math.min(LEVELS.length - 1, n)); if (n === this.level) return; this.level = n; this.w = 0; if (this.onLevel) this.onLevel(n); }
   size(w, h) {

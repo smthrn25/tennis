@@ -2,7 +2,7 @@
 // with a few thin words. (Never at a super shot: nothing may cover the ball.) The faces are taken once, at the start of a match while nothing can be seen, from the figures of the match: same hair, same clothes,
 // same light. (People only; the cats have no such thing.)
 import * as THREE from 'three';
-import { outE, FACE, rule, spell } from './words.js?v=111';
+import { outE, FACE, rule, spell } from './words.js?v=112';
 
 const PW = 1000, PH = 360, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
