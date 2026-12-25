@@ -1,6 +1,7 @@
 // Stylised players: picks the parts of models/hero_*.glb that a look asks for and gives them painted-looking materials.
 // (Models: tools/hero, from Quaternius' CC0 "Universal Base Characters".)
 import * as THREE from 'three';
+import { drawFigure, figure } from './signs.js?v=115';
 
 export const HERO_OPTS = {
   hs: { short: '旁分', buzz: '平頭', swept: '刺蝟', messy: '凌亂', curly: '捲髮', pony: '馬尾', bun: '包頭', buns: '雙包頭', long: '長髮', beard: '平頭＋鬍子' },
@@ -254,6 +255,10 @@ export function kitTex(pal) {
     else if (pat === 'flame') { for (const [col, h, n] of [[D, 1.24, 7], [B, 1.13, 9], ['#ffd23a', 1.02, 11]]) { g.fillStyle = col; g.beginPath(); g.moveTo(-half, H); const w = half * 1.1 / n; for (let i = 0; i <= n; i++) { const x = -half * 0.55 + i * w; g.quadraticCurveTo(x - w * 0.15, my(h) + 46, x + w * 0.18 * (i % 2 ? 1 : -1), my(h) - 26 - rnd() * 34); g.quadraticCurveTo(x + w * 0.2, my(h) + 26, x + w * 0.5, my(h) + 62); } g.lineTo(half, H); g.fill(); } }
     else if (pat === 'circuit') { g.fillStyle = D; g.fillRect(-half, 0, W, H); g.strokeStyle = B; g.fillStyle = B; g.lineWidth = 3.5; for (let i = 0; i < 26; i++) { let x = Math.round((rnd() - 0.5) * 14) * 16, y = Math.round(rnd() * 28) * 18; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) { if (rnd() < 0.5) x += (rnd() < 0.5 ? -1 : 1) * 32; else y += 36; g.lineTo(x, y); } g.stroke(); g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); } }
     else if (pat === 'crown') { g.fillStyle = D; g.fillRect(-half, my(1.0), W, H); g.fillStyle = B; g.fillRect(-half, my(1.0) - 6, W, 6); g.save(); g.translate(0, my(1.16)); g.scale(bk ? 1.15 : 1.35, bk ? 1.15 : 1.35); g.beginPath(); g.moveTo(-44, 28); g.lineTo(-52, -18); g.lineTo(-24, 4); g.lineTo(0, -34); g.lineTo(24, 4); g.lineTo(52, -18); g.lineTo(44, 28); g.closePath(); g.fill(); for (const [x, y] of [[-52, -24], [0, -41], [52, -24]]) { g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); } g.fillStyle = D; g.fillRect(-42, 18, 84, 4); g.restore(); }
+    if (bk && Number.isInteger(pal.sg) && !['check', 'tiger', 'flame', 'circuit', 'camo', 'star', 'crown'].includes(pat)) {      // the stars of the sign, woven into the back: the same cloth, a little lighter (or darker, on white)
+      const c = lumOf(pal.shirt) > 0.62 ? mixc(pal.shirt, '#0a1a3a', 0.46) : mixc(pal.shirt, '#ffffff', 0.30), q = figure(pal.sg).p; let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+      const r = Math.min(mx(0.19) / (x1 - x0), (my(1.10) - my(1.27)) / (y1 - y0)); drawFigure(g, pal.sg, -(x0 + x1) / 2 * r, my(1.185) + (y0 + y1) / 2 * r, r, { col: c, w: 2, line: 0.75, star: 3.8 });
+    }
     // seams
     g.strokeStyle = 'rgba(0,0,0,0.13)'; g.lineWidth = 2; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * mx(0.185), my(1.52)); g.quadraticCurveTo(s * mx(0.165), my(1.40), s * mx(0.20), my(1.30)); g.stroke(); }
     g.beginPath(); g.moveTo(-half, my(0.925)); g.lineTo(half, my(0.925)); g.stroke();
