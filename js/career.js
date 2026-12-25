@@ -1,6 +1,7 @@
 // Career: a season of twelve weeks on three surfaces, a ranking to climb, skills to train, rivals who remember you.
 // All state lives on this phone (store key "career"). The game passes in what it needs through `G`.
-import { RIVALS, rivalById, WEAK } from './rivals.js?v=113';
+import { RIVALS, rivalById, WEAK } from './rivals.js?v=114';
+import { SIGNS, TRAITS, tree } from './signs.js?v=114';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -126,7 +127,7 @@ export function createCareer(G) {
   function matchCfg(r, o) {
     const len = C.len === 'auto' ? o.len : C.len;
     const surf = o.surf, look = Object.assign({}, r.look);
-    return { mode: 'ai', diff: 'normal', style: 'all', rival: r, lv: mateLv(r) + (r.home === surf ? 0.04 : 0), mem: C.mem[r.id], perk: Object.assign({}, C.sk), format: len, surface: surf, light: o.night ? 'night' : 'day', party: 'none', wind: G.windSeed(),
+    return { mode: 'ai', diff: 'normal', style: 'all', rival: r, lv: mateLv(r) + (r.home === surf ? 0.04 : 0), mem: C.mem[r.id], perk: Object.assign({ star: !G.cat && all() ? 1 : 0 }, C.sk), format: len, surface: surf, light: o.night ? 'night' : 'day', party: 'none', wind: G.windSeed(),
       names: [G.settings.name, r.name], looks: G.fixLooks(look), career: { kind: o.kind, goals: goalsFor(r), ev: o.kind === 'ev' ? { name: C.ev.name, rd: C.ev.rd } : null } };
   }
   function preview(cfg) { last = cfg; G.versus(cfg, info(cfg)); }
@@ -207,8 +208,24 @@ export function createCareer(G) {
     h += '</div>';
     return h;
   }
+  // the skills are the stars of your own sign: ten stars, two for each skill, five steps to light one; the lines shine between stars that are lit
+  let pick = null, fresh1 = -1; const TOP = 10, all = () => SKILLS.every(([k]) => C.sk[k] >= TOP), stepOf = (t, j) => clamp(C.sk[SKILLS[t.sk[j]][0]] - (j >= 5 ? 5 : 0), 0, 5);
+  const STAR = 60, FULL = 1000;
+  function starHtml() {
+    const W = 474, H = 178, t = tree(G.sign(), W - 50, H - 40), X = q => (W / 2 + q[0]).toFixed(1), Y = q => (H / 2 + q[1]).toFixed(1), lit = k => stepOf(t, t.near[k]) / 5;
+    if (!pick || C.sk[pick] >= TOP && C.sp > 0) pick = (SKILLS.find(([k]) => C.sk[k] < TOP) || SKILLS[0])[0];
+    const [k0, , d0] = SKILLS.find(q => q[0] === pick), on = C.sk[k0], T = TRAITS[G.sign()], go = t.big.map((k, j) => ({ k, j, n: SKILLS[t.sk[j]], v: stepOf(t, j) }));
+    return `<div class="stm${all() ? ' all' : ''}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${t.l.map(([a, b]) => `<path d="M${X(t.p[a])} ${Y(t.p[a])}L${X(t.p[b])} ${Y(t.p[b])}" style="stroke-opacity:${(0.2 + 0.7 * Math.min(lit(a), lit(b))).toFixed(2)}"/>`).join('')}${t.p.map((q, k) => k >= t.real || t.big.includes(k) ? '' : `<circle cx="${X(q)}" cy="${Y(q)}" r="1.8" fill="#fff" fill-opacity="${(0.35 + 0.65 * lit(k)).toFixed(2)}"/>`).join('')}${go.map(o => { const q = t.p[o.k], v = o.v / 5; return `<circle cx="${X(q)}" cy="${Y(q)}" r="${(9 + 17 * v).toFixed(1)}" fill="url(#stGlow)" fill-opacity="${(0.3 + 0.7 * v).toFixed(2)}"/><circle cx="${X(q)}" cy="${Y(q)}" r="${(2.8 + 2.4 * v).toFixed(1)}" fill="#fff" fill-opacity="${(0.55 + 0.45 * v).toFixed(2)}"/>${o.v && o.v < 5 ? `<circle class="rg" cx="${X(q)}" cy="${Y(q)}" r="11" pathLength="5" stroke-dasharray="${o.v} 5" transform="rotate(-90 ${X(q)} ${Y(q)})"/>` : ''}`; }).join('')}</svg>`
+      + go.map(o => { const q = t.p[o.k], sel = o.n[0] === pick; return `<button class="${sel ? 'on' : ''}${sel && (on < 5 ? o.j < 5 : o.j >= 5) ? ' now' : ''}${fresh1 === o.j ? ' new' : ''}" data-st="${o.n[0]}" aria-label="${o.n[1]}" style="left:${(X(q) / W * 100).toFixed(2)}%;top:${(Y(q) / H * 100).toFixed(2)}%"></button>`; }).join('')
+      + `</div><div class="sts">${SKILLS.map(([k, n]) => `<button data-st="${k}" class="${k === pick ? 'on' : ''}">${n}<i>${C.sk[k]}</i></button>`).join('')}</div><div class="stp"><small>${d0}<br>剩 ${C.sp} 點</small><button class="btn pri" data-sk="${k0}" ${C.sp > 0 && on < TOP ? '' : 'disabled'}>點亮</button></div>`
+      + `<p class="ctip">${all() ? `星圖完成。你的特長「${T.n}」在生涯裡加倍。` : `贏球升級，每級 +2 點。點亮一顆星 +${STAR} 金幣；整幅完成 +${FULL}，特長「${T.n}」加倍。`}只在生涯有效。</p>`;
+  }
+  // one step on: a star that is full shines, and there is something for it
+  function light(k) {
+    C.sp--; C.sk[k]++; fresh1 = -1; if (G.cat || C.sk[k] % 5) return; fresh1 = SKILLS.findIndex(q => q[0] === k) + (C.sk[k] > 5 ? 5 : 0); addCoins(STAR); G.star(false); if (all() && !C.full) { C.full = 1; addCoins(FULL); G.star(true); }
+  }
   function skillHtml() {
-    return `<p class="ctip">技能點：<b>${C.sp}</b>　每升一級 +2 點。能力只在生涯有效，連線與快速比賽不受影響。</p>` + SKILLS.map(([k, n, d]) => `<div class="csk"><b>${n}</b><small>${d}</small><span>${Array.from({ length: 10 }, (_, i) => `<i class="${i < C.sk[k] ? 'on' : ''}"></i>`).join('')}</span><button data-sk="${k}" ${C.sp > 0 && C.sk[k] < 10 ? '' : 'disabled'}>＋</button></div>`).join('')
+    return (G.cat ? `<p class="ctip">技能點：<b>${C.sp}</b>　每升一級 +2 點。能力只在生涯有效，連線與快速比賽不受影響。</p>` + SKILLS.map(([k, n, d]) => `<div class="csk"><b>${n}</b><small>${d}</small><span>${Array.from({ length: 10 }, (_, i) => `<i class="${i < C.sk[k] ? 'on' : ''}"></i>`).join('')}</span><button data-sk="${k}" ${C.sp > 0 && C.sk[k] < 10 ? '' : 'disabled'}>＋</button></div>`).join('') : starHtml())
       + `<label class="f">對手強度（另依最近勝負微調 ${C.adj >= 0 ? '+' : ''}${Math.round(C.adj * 100)}%）</label><div class="seg" data-c="lvl">${[['easy', '輕鬆'], ['std', '標準'], ['hard', '挑戰']].map(([v, t]) => `<button data-v="${v}" class="${C.lvl === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
       + `<label class="f">每場長度</label><div class="seg" data-c="len">${[['auto', '依賽事'], ['tb7', '搶七'], ['tb10', '搶十'], ['fast4', '短盤'], ['one', '一盤']].map(([v, t]) => `<button data-v="${v}" class="${C.len === v ? 'on' : ''}">${t}</button>`).join('')}</div>`
       + `<button class="btn" data-a="reset">重新開始生涯</button>`;
@@ -233,7 +250,8 @@ export function createCareer(G) {
   $('#cBody').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset; G.click && G.click();
     if (d.ev != null) { const E = weekEvents()[+d.ev]; if (rank() > TIERS[E.t].rank) return; enter(E); render(); }
-    else if (d.sk) { if (C.sp > 0 && C.sk[d.sk] < 10) { C.sp--; C.sk[d.sk]++; save(); const y = $('#cBody').scrollTop; render(); $('#cBody').scrollTop = y; } }
+    else if (d.st) { pick = d.st; fresh1 = -1; const y = $('#cBody').scrollTop; render(); $('#cBody').scrollTop = y; }
+    else if (d.sk) { if (C.sp > 0 && C.sk[d.sk] < 10) { light(d.sk); save(); const y = $('#cBody').scrollTop; render(); $('#cBody').scrollTop = y; } }
     else if (d.r) { sel = sel === d.r ? null : d.r; render(); }
     else if (d.v && b.parentNode.dataset.c) { C[b.parentNode.dataset.c] = d.v; save(); const y = $('#cBody').scrollTop; render(); $('#cBody').scrollTop = y; }
     else if (d.a === 'next') { nextWeek(); checkMail(); save(); render(); }

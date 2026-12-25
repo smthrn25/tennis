@@ -1,7 +1,7 @@
 // The stadiums of the human edition: stands, roofs, suites, lamps and what stands behind them (tools/blender/stadium.py). All light on them has been worked out before
 // and lies in one picture for each time of day, shadows included; the people on the benches take their light from the bench they sit on.
 import * as THREE from 'three';
-import { U, MIRROR, GL, LMK } from './stage.js?v=113';
+import { U, MIRROR, GL, LMK } from './stage.js?v=114';
 
 const C = c => new THREE.Color(c), V = (x, y, z) => new THREE.Vector3(x, y, z), XS = 15, ZB = 18.885, WHITE = '#f3f6fa';
 const DAYSKY = { top: '#2a6cb8', mid: '#5b9ad4', hor: '#c4ddec', gnd: '#8d958f', sun: [-0.38, 0.84, -0.39], sunCol: '#fff3df', disc: 2, glow: 0.10, cover: 0.34, lit: '#ffffff', shade: '#aebccb', stars: 0, cl: 0.10 }, NIGHTSKY = { top: '#02060f', mid: '#071326', hor: '#152c46', gnd: '#05080e', sun: [0.37, 0.34, 0.86], sunCol: '#dfe9ff', disc: 2, glow: 0.05, cover: 0.10, lit: '#22344e', shade: '#0b1626', stars: 1.0, cl: 0 };
