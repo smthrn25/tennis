@@ -1,6 +1,6 @@
 // The start of a match with a friend (human edition): the lights go out, the stars of both signs come up in the sky and a line joins them; how the two stand to each other,
 // and what the matches between them have been so far. Only a picture: whoever serves ends it at once.
-import { SIGNS, elOf, figure, bond } from './signs.js?v=115';
+import { SIGNS, elOf, figure, bond } from './signs.js?v=116';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
 
 export function createBond({ dark, calm = () => false }) {

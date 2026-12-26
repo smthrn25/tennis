@@ -1,10 +1,10 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { buildArena, crowdColour } from './arena.js?v=115';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=115';
-import { createFans, fansReady } from './fans.js?v=115';
-import { TONES, BALL } from './tones.js?v=115';
+import { buildArena, crowdColour } from './arena.js?v=116';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=116';
+import { createFans, fansReady } from './fans.js?v=116';
+import { TONES, BALL } from './tones.js?v=116';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -46,6 +46,15 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++) { s += a * vn(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }
 // billowy: rounded cauliflower tops
 float cl(vec2 p) { float b = fbm(p); float r = 1.0 - abs(2.0 * fbm(p * 2.1 + 5.0) - 1.0); return b * 0.78 + r * 0.24; }
+vec3 cloudy(vec3 c, float a, float e, float y, vec3 d, vec3 s, float sd) {
+    // heaps of cloud standing on the horizon, plus thin high streaks
+    vec2 p = vec2(a * 2.6, e * 7.5); float base = smoothstep(0.0, 0.05, e) * (1.0 - smoothstep(0.16, 0.62, e));
+    float k = cl(p + 3.0), th = 1.0 - cover * (0.62 + 0.38 * base) ; float m = smoothstep(th, th + 0.09, k + base * 0.18 - 0.10 + clo);
+    vec2 sdv = normalize(vec2(s.x * d.z - s.z * d.x, s.y - d.y) + 1e-4) * 0.16; float k2 = cl(p + 3.0 + sdv); float l = clamp(0.62 + (k - k2) * 3.4 + (e - 0.12) * 0.5, 0.0, 1.0);
+    vec3 cc = mix(shd, lit, smoothstep(0.15, 0.85, l)) + sunCol * pow(sd, 10.0) * 0.35 * glow; c = mix(c, cc, m * 0.94 * smoothstep(0.0, 0.03, y));
+    float w = smoothstep(0.55, 0.85, fbm(vec2(a * 1.5 + e * 2.0, e * 11.0) + 30.0)) * smoothstep(0.25, 0.5, y) * 0.35; c = mix(c, lit, w);
+    return c;
+}
 void main() {
   float a = (vU.x - 0.5) * 6.2831853, e = (vU.y - 0.5) * 3.1415927; vec3 d = vec3(sin(a) * cos(e), sin(e), cos(a) * cos(e));
   float y = d.y; vec3 c = mix(hor, mid, smoothstep(0.10 * real, 0.28 + 0.02 * real, y)); c = mix(c, top, smoothstep(0.16 + 0.08 * real, 0.85 - 0.23 * real, y)); if (y < 0.0) c = mix(hor, gnd, smoothstep(0.0, -0.12, y));
@@ -53,14 +62,7 @@ void main() {
   c += sunCol * (pow(sd, 6.0) * 0.28 + pow(sd, 40.0) * 0.5) * glow;
   if (stars > 0.0 && y > 0.05) { vec2 g = vec2(a * 60.0, e * 60.0), id = floor(g); float r = h2(id); vec2 q = fract(g) - 0.5 - (vec2(h2(id + 3.1), h2(id + 7.7)) - 0.5) * 0.7; float st = smoothstep(0.10 * r, 0.0, length(q)) * step(0.80, r); c += st * stars * (0.6 + 1.6 * h2(id + 1.7)) * smoothstep(0.05, 0.4, y) * mix(vec3(0.8, 0.9, 1.0), vec3(1.0, 0.85, 0.7), h2(id + 9.0)); }
   if (disc < 1.5) c = mix(c, sunCol * 5.0, smoothstep(disc - 0.0006, disc + 0.0004, dot(d, s)));
-  if (y > 0.0) {
-    // heaps of cloud standing on the horizon, plus thin high streaks
-    vec2 p = vec2(a * 2.6, e * 7.5); float base = smoothstep(0.0, 0.05, e) * (1.0 - smoothstep(0.16, 0.62, e));
-    float k = cl(p + 3.0), th = 1.0 - cover * (0.62 + 0.38 * base) ; float m = smoothstep(th, th + 0.09, k + base * 0.18 - 0.10 + clo);
-    vec2 sdv = normalize(vec2(s.x * d.z - s.z * d.x, s.y - d.y) + 1e-4) * 0.16; float k2 = cl(p + 3.0 + sdv); float l = clamp(0.62 + (k - k2) * 3.4 + (e - 0.12) * 0.5, 0.0, 1.0);
-    vec3 cc = mix(shd, lit, smoothstep(0.15, 0.85, l)) + sunCol * pow(sd, 10.0) * 0.35 * glow; c = mix(c, cc, m * 0.94 * smoothstep(0.0, 0.03, y));
-    float w = smoothstep(0.55, 0.85, fbm(vec2(a * 1.5 + e * 2.0, e * 11.0) + 30.0)) * smoothstep(0.25, 0.5, y) * 0.35; c = mix(c, lit, w);
-  }
+  if (y > 0.0) c = mix(cloudy(c, a, e, y, d, s, sd), cloudy(c, a - sign(a) * 6.2831853, e, y, d, s, sd), 0.5 * smoothstep(2.5, 3.1415927, abs(a)));      // (behind one's back the two ends of the picture meet: they run into each other there)
   gl_FragColor = vec4(c, 1.0);
 }`;
 export function bakeSky(renderer, k) {
@@ -209,10 +211,12 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, ar
     const rotY = side ? s2 * Math.PI / 2 + Math.PI : s2 > 0 ? Math.PI : 0, p = V(0, 0, 0), seats = [], o = new THREE.Object3D(), pitch = 0.64, n = Math.floor(len / pitch), aisle = i => { const t = (i % 13); return t === 6; };
     for (let r = 0; r < ROWS; r++) { const top = 1.25 + r * sh, z = 0.5 + r * sd; if (!A) B.L.add(box(len, top, sd), C(v.step).multiplyScalar(r % 2 ? 1 : 0.92), { p: [0, top / 2, z], m: M, b: 0.55 });
       for (let i = 0; i < n; i++) { const x = -len / 2 + (i + 0.5) * pitch; if (aisle(i)) { if (r && !A) B.L.add(box(pitch * 0.9, 0.31, 0.45), C(v.step).multiplyScalar(1.25), { p: [x, top - sh + 0.155 + 0.0, z - sd / 2 - 0.2], m: M }); continue; } p.set(x, top, z + 0.1).applyMatrix4(M); seats.push([p.x, p.y, p.z, rotY, Math.floor((i + 7) / 13), seats.length, (i + 0.5) / n]); } }
+    if (A) { for (const s of seats) s[7] = A.seat(s2, side, s[5]); if (!side) { for (let i = seats.length - 1; i >= 0; i--) if (Math.abs(seats[i][0]) > A.cx - 0.2) seats.splice(i, 1); for (const c of A.corners(s2)) seats.push([c[0], c[1], c[2], c[3], 9, seats.length, rnd(), [...c[4], 0]]); } }      // (a bowl: the ends stop at the corner, the rows go on round it)
     const sm = A ? null : new THREE.InstancedMesh(seatG, inStand(new THREE.MeshLambertMaterial({ vertexColors: true })), seats.length), q = new THREE.Color(); if (sm) seats.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); sm.setColorAt(i, q.set(seatC[s[4] % seatC.length])); });
     // people
     const T = { crowd_m1: [], crowd_m2: [], crowd_f1: [], crowd_f2: [] }, keys = Object.keys(T), used = [];
-    for (const s of seats) if (rnd() < 0.86 * density) { T[keys[Math.floor(rnd() * 4)]].push([s[0], s[1] + 0.42, s[2], s[3] + rr(-0.12, 0.12), { shirt: pick(cloth), k: night ? rr(0.62, 0.85) : rr(0.82, 1.0) }]); used.push([s[0], s[1] + 0.42, s[2], s[3]]); if (fan) { const q = [s[0], s[1], s[2], s[3], S.length + (side ? 1 : 0)]; if (A) { q[6] = crowdColour(surf, s[6], rnd); q[7] = A.seat(s2, side, s[5]); } FS.push(q); } }
+    for (const s of seats) if (rnd() < 0.86 * density) { T[keys[Math.floor(rnd() * 4)]].push([s[0], s[1] + 0.42, s[2], s[3] + rr(-0.12, 0.12), { shirt: pick(cloth), k: night ? rr(0.62, 0.85) : rr(0.82, 1.0) }]); used.push([s[0], s[1] + 0.42, s[2], s[3]]); if (fan) { const q = [s[0], s[1], s[2], s[3], S.length + (side ? 1 : 0)]; if (A) { q[6] = crowdColour(surf, s[6], rnd); q[7] = s[7] || A.seat(s2, side, s[5]); } FS.push(q); } }
+    if (A) { const m = A.seats(seats.map(s => [s[0], s[1], s[2], s[3], s[7]])); m.userData.keep = true; (side ? group : ends[s2 > 0 ? 1 : 0]).add(m); }
     const grp = A ? [] : [sm]; for (const t of keys) { for (let i = T[t].length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [T[t][i], T[t][j]] = [T[t][j], T[t][i]]; } if (fan) { for (let i = T[t].length * 6; i > 0; i--) rnd(); continue; } const m = people(t, T[t]); if (m) grp.push(m); }      // (the same draws as ever, so that the scenery stays where it is)
     const H = 1.25 + ROWS * sh; if (A) return { M, H, grp, used };
     // front wall with an LED ribbon, a rail, and the back wall

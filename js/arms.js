@@ -72,6 +72,11 @@ function evalArm(sig, psi, th) {
     const a = (qx2 * X[0] + qy2 * X[1] + qz2 * X[2]) / o.rx, f = (qx2 * F[0] + qy2 * F[1] + qz2 * F[2]) / o.rz, y = qx2 * U[0] + qy2 * U[1] + qz2 * U[2];
     if (y < 0.16) { const e = Math.sqrt(a * a + f * f); if (e < 1) cost += 6 * (1 - e); }
   }
+  // a woman's upper arm lies beside the bust, not in it
+  if (o.bust) for (let i = 0; i < 2; i++) {
+    const t = i ? 0.85 : 0.6, qx2 = o.sh[0] + (E[0] - o.sh[0]) * t - o.C[0], qy2 = o.sh[1] + (E[1] - o.sh[1]) * t - o.C[1], qz2 = o.sh[2] + (E[2] - o.sh[2]) * t - o.C[2];
+    const a = (qx2 * X[0] + qy2 * X[1] + qz2 * X[2]) / 0.205, f = (qx2 * F[0] + qy2 * F[1] + qz2 * F[2]) / 0.215, e = Math.sqrt(a * a + f * f); if (e < 1) cost += o.bust * (1 - e);
+  }
   // the strings' direction, when it matters
   const nr = o.phi, nx2 = px * Math.cos(nr) - R * (d[1] * pz - d[2] * py) * Math.sin(nr), ny2 = py * Math.cos(nr) - R * (d[2] * px - d[0] * pz) * Math.sin(nr), nz2 = pz * Math.cos(nr) - R * (d[0] * py - d[1] * px) * Math.sin(nr);
   if (o.wf > 0) { const c = nx2 * o.nf[0] + ny2 * o.nf[1] + nz2 * o.nf[2]; cost += o.wf * (o.two ? 1 - c * c : 1 - c); }
