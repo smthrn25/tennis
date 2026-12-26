@@ -77,7 +77,9 @@ function material() {
             j *= smoothstep(f.z - 0.080, f.z - 0.058, vR.y) * smoothstep(f.w - 0.13, f.w - 0.07, vR.z) * (1.0 - el(vec2(p.x, vR.y - f.z + 0.004), vec2(0.022, 0.011), 0.003)); c = mix(c, hr * 0.8, (0.38 + 0.44 * fract(vK.z * 31.0)) * clamp(j, 0.0, 1.0)); }
         } else if (pc > 1.5 && pc < 2.5) c *= 0.82 + 0.36 * smoothstep(-0.2, 0.9, vF.w + 0.4 * sin(vR.x * 190.0 + vR.y * 60.0) * (1.0 - smoothstep(0.004, 0.012, w)));
         return c * vK.w; }
-      ` + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = person();').replace('#include <opaque_fragment>', 'if (vSun > -0.5) outgoingLight = vSun > 0.5 ? outgoingLight : diffuseColor.rgb * (0.86 + 0.34 * inverseTransformDirection(normal, viewMatrix).y);\n#include <opaque_fragment>');
+      ` + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = person();').replace('#include <opaque_fragment>', `if (vSun > -0.5) { vec3 wn = inverseTransformDirection(normal, viewMatrix), ey = normalize(cameraPosition - vWp), kl = normalize(vec3(-vWp.x * 0.75, 15.0, -vWp.z * 0.55)), rl = normalize(vec3(vWp.x * 0.5, 9.0, vWp.z * 0.5));      // (in an arena: how bright it is where somebody sits is known; the lamps stand on the roof opposite and over their heads, and between the benches it is dark)
+        float ao = mix(0.34, 1.0, smoothstep(0.42, 1.12, vR.y)), k0 = max(dot(wn, kl), 0.0), r0 = max(dot(wn, rl), 0.0) * pow(1.0 - max(dot(wn, ey), 0.0), 2.0); outgoingLight = vSun > 0.5 ? outgoingLight * mix(0.7, 1.0, ao) : diffuseColor.rgb * (0.30 + 0.98 * k0) * ao + (diffuseColor.rgb + 0.05) * r0 * 1.1; }
+        #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'fans'; return mat = inStand(m);
 }
@@ -104,7 +106,7 @@ export function createFans({ seats, cloth, night, density = 1, rnd = Math.random
   const mk = (t, lod, cap) => { const g0 = D.G[KIND[t] + '_' + lod], g = new THREE.InstancedBufferGeometry(); for (const k of ['aP', 'normal', 'aS']) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); const b = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE); b.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < 6; i++) g.setAttribute('i' + i, new THREE.InterleavedBufferAttribute(b, 4, i * 4)); g.instanceCount = 0; const m = new THREE.Mesh(g, material()); m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; group.add(m); return { m, g, b, a: b.array, cap, n: 0 }; };
   const NEAR = 40, L0 = KIND.map((_, t) => mk(t, 0, NEAR)), L1 = KIND.map((_, t) => mk(t, 1, Math.max(1, cnt[t]))), VP = new THREE.Matrix4(); let dirty = true, fr = 0, share = 1; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3();
   const F = {
-    P, group, K, dirty() { dirty = true; }, lit: seats.length > 0 && !!seats[0][7], wear: (i, c) => P.tint[i] ? tint(pack(c), P.tint[i]) : pack(c),      // (lit: in an arena; wear: a colour as it looks in the light of that seat) get share() { return share; }, set share(v) { share = v; dirty = true; }, hide: () => false,
+    P, group, K, dirty() { dirty = true; }, lit: seats.length > 0 && !!seats[0][7], wear: (i, c) => P.tint[i] ? tint(pack(c), P.tint[i]) : pack(c), get share() { return share; }, set share(v) { share = v; dirty = true; }, hide: () => false,      // (lit: in an arena; wear: a colour as it looks in the light of that seat)
     // from now on (or at a time to come) somebody does something else
     go(i, name, at = 0, fade = 0.3, sp = 1, off = 0) { P.plan[i].push([at || U.uNow.value, K[name].id, fade, sp, off]); },
     clear(i) { P.plan[i].length = 0; },

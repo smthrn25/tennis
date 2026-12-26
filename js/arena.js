@@ -2,6 +2,7 @@
 // and lies in one picture for each time of day, shadows included; the people on the benches take their light from the bench they sit on.
 import * as THREE from 'three';
 import { U, MIRROR, GL, LMK } from './stage.js?v=115';
+import { bowlNeed, seats, farCrowd, townStrip, starField } from './bowl.js?v=115';
 
 const C = c => new THREE.Color(c), V = (x, y, z) => new THREE.Vector3(x, y, z), XS = 15, ZB = 18.885, WHITE = '#f3f6fa';
 const DAYSKY = { top: '#2a6cb8', mid: '#5b9ad4', hor: '#c4ddec', gnd: '#8d958f', sun: [-0.38, 0.84, -0.39], sunCol: '#fff3df', disc: 2, glow: 0.10, cover: 0.34, lit: '#ffffff', shade: '#aebccb', stars: 0, cl: 0.10 }, NIGHTSKY = { top: '#02060f', mid: '#071326', hor: '#152c46', gnd: '#05080e', sun: [0.37, 0.34, 0.86], sunCol: '#dfe9ff', disc: 2, glow: 0.05, cover: 0.10, lit: '#22344e', shade: '#0b1626', stars: 1.0, cl: 0 };
@@ -9,7 +10,7 @@ const DAY = (o = {}) => Object.assign({ sky: Object.assign({}, DAYSKY, { sun: DA
 const NIGHT = (o = {}) => Object.assign({ sky: Object.assign({}, NIGHTSKY, { sun: NIGHTSKY.sun.slice() }), fog: ['#152c46', 110, 520], hemi: ['#c8d4ea', '#2a3a50', 0.85], sun: ['#ffffff', 2.9, [3, 30, -5]], fill: ['#cfe0ff', 0.55], rim: ['#eaf2ff', 1.25], exp: 1.0, hero: ['#f2f6ff', 1.0], env: ['#0c1a30', '#33465e', '#151d28', 9], grade: { sat: 0.94, con: 1.12, lift: [0.004, 0.007, 0.014], gain: [1, 1, 1.02] }, bloom: [1.02, 0.40], lampK: 1, vig: 0.34 }, o);
 // inner, outer: the ground in and round the lines; wall: the walls round the court; board: the LED boards; seats, step: only for what is built in js/venues.js
 export const ARENA = {
-  hard: { inner: '#28557f', outer: '#18293d', line: '#ffffff', wall: '#0c1a2c', deep: '#141b26', step: '#59606a', accent: '#e8edf4', soft: '#8b929b', kid: '#e6e9ee', board: ['#070c14', '#10233a', '#eef3fa', '#eef3fa'], seats: ['#1c3a63', '#8b929b', '#2b4a78'], day: DAY(), night: NIGHT() },
+  hard: { inner: '#28557f', outer: '#18293d', line: '#ffffff', wall: '#0c1a2c', deep: '#141b26', step: '#59606a', accent: '#e8edf4', soft: '#8b929b', kid: '#e6e9ee', board: ['#070c14', '#10233a', '#eef3fa', '#eef3fa'], seats: ['#183154', '#8b929b', '#2b4a78'], day: DAY(), night: NIGHT({ sky: Object.assign({}, NIGHTSKY, { sun: NIGHTSKY.sun.slice(), stars: 0, top: '#030814', mid: '#081428', hor: '#1a304c', cover: 0.16, lit: '#2a3d58', shade: '#0e1a2c' }), hemi: ['#c8d4ea', '#2a3a50', 0.42], sun: ['#fffaf2', 2.5, [-15, 17, -17]], fill: ['#f2f5ff', 1.15, [16, 14, -15]], rim: ['#eef4ff', 1.9, [-15, 13, 19]], hero: ['#f2f6ff', 0.7] }) },
   clay: { inner: '#99492a', outer: '#7c3b23', line: '#fbf6ee', wall: '#12263e', deep: '#231f1d', step: '#6d645a', accent: '#ece6da', soft: '#a89c8a', kid: '#ece6da', board: ['#0a121d', '#132a45', '#f6f1e8', '#f6f1e8'], seats: ['#27455c', '#a89c8a', '#3a5a72'], day: DAY(), night: NIGHT({ fog: ['#1b2b40', 110, 520] }) },
   grass: { inner: '#44733a', outer: '#2f5a2b', line: '#ffffff', wall: '#0f2c25', deep: '#141f1b', step: '#5c645f', accent: '#eef2ea', soft: '#9aa29a', kid: '#eef2ea', board: ['#08140f', '#12322a', '#f1f5ee', '#f1f5ee'], seats: ['#1c4434', '#9aa29a', '#2c5a46'], day: DAY(), night: NIGHT({ fog: ['#16303c', 110, 520] }) }
 };
@@ -18,11 +19,12 @@ export const ARENA = {
 // put into the table of the venues: the arenas have their own colours and light. The sun stands behind the left shoulder of whoever looks: turned round for the other end
 let sunSide = -1;
 export function arenaColours(T) { for (const k in ARENA) ARENA[k] = Object.assign(T[k], ARENA[k]); }
-export function arenaSide(T, side) { if (side === sunSide) return; sunSide = side; const seen = new Set(); for (const k in ARENA) for (const d of [T[k].day, T[k].night]) for (const a of [d.sun[2], d.sky.sun]) if (!seen.has(a)) { seen.add(a); a[0] = -a[0]; a[2] = -a[2]; } }
+export function arenaSide(T, side) { if (side === sunSide) return; sunSide = side; const seen = new Set(); for (const k in ARENA) for (const d of [T[k].day, T[k].night]) for (const a of [d.sun[2], d.sky.sun, d.fill[2], d.rim[2]]) if (a && !seen.has(a)) { seen.add(a); a[0] = -a[0]; a[2] = -a[2]; } }
 const F = {}, AV = new URL(import.meta.url).search, FILES = s => [`./models/arena-${s}.glb`, `./img/arena-${s}-day.webp`, `./img/arena-${s}-night.webp`, `./img/ground-${s}-day.webp`, `./img/ground-${s}-night.webp`].map(u => u + AV);      // (AV: ?v=…, so that a phone never mixes the walls of one version with the light of another)
 let glbOf = null, plaster = null;
 export const arenaFiles = FILES;
 export function arenaLoader(f) { glbOf = f; }
+const BOWL = s => s === 'hard', CX = XS + 0.35, CZ = ZB + 0.35;      // which arenas run all the way round (tools/blender/stadium.py)
 const pic = (u, srgb) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
 // everything for one court at one time of day; what has been fetched once stays
 export function arenaNeed(surf, night) {
@@ -30,7 +32,7 @@ export function arenaNeed(surf, night) {
   if (!plaster) plaster = pic('./img/plaster.webp').then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
   if (!f.glb) f.glb = glbOf(U_[0]).then(g => { const M = {}; g.scene.updateMatrixWorld(true); let info = null; g.scene.traverse(q => { if (q.isMesh) M[q.name] = q; if (q.userData && q.userData.info) info = q.userData.info; }); f.M = M; f.I = JSON.parse(info); });
   if (!f[n]) f[n] = Promise.all([pic(U_[night ? 2 : 1], true), pic(U_[night ? 4 : 3], true), plaster]).then(([l, g, p]) => { l.flipY = false; f['l' + n] = l; f['g' + n] = g; f.p = p; });
-  return Promise.all([f.glb, f[n]]).then(() => { f['ok' + n] = true; return true; }).catch(() => { delete f.glb; delete f[n]; plaster = null; return false; });
+  return Promise.all([f.glb, f[n], BOWL(surf) ? bowlNeed(AV) : 0]).then(() => { f['ok' + n] = true; return true; }).catch(() => { delete f.glb; delete f[n]; plaster = null; return false; });
 }
 // only the pictures of the court in use stay on the graphics chip (22 MB each); the others go there again when they are needed
 export function arenaFree(surf, night) { for (const s in F) for (const n of ['day', 'night']) if (s !== surf || n !== (night ? 'night' : 'day')) for (const k of ['l', 'g']) if (F[s][k + n]) F[s][k + n].dispose(); }
@@ -76,7 +78,7 @@ void main() { vec3 L = texture2D(wl, vec2(vU.x, uRow)).rgb * ${LMK.toFixed(2)} *
   #include <colorspace_fragment>
 }`;
 const HALO = { t: null };
-function halo() { if (HALO.t) return HALO.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.18, 'rgba(255,255,255,.42)'); q.addColorStop(0.5, 'rgba(255,255,255,.09)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return HALO.t = new THREE.CanvasTexture(c); }
+function halo() { if (HALO.t) return HALO.t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (let i = 0; i <= 12; i++) { const r = i / 12; q.addColorStop(r, `rgba(255,255,255,${(0.75 * Math.exp(-r * 11) + 0.25 * Math.pow(1 - r, 3.2)).toFixed(4)})`); } g.fillStyle = q; g.fillRect(0, 0, 64, 64); return HALO.t = new THREE.CanvasTexture(c); }
 
 const b64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 // side: where the one who looks has the near end (-1: at negative z). The sun always comes over their left shoulder
@@ -95,14 +97,24 @@ export function buildArena({ surf, night, side = -1, ends }) {
   const words = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; own.push(t); return t; };
   const F1 = 'Jost,Sans,"Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif', put2 = (g, t, x, y, h, sp = 0.3, w = 9e9) => { g.font = `500 ${h}px ${F1}`; try { g.letterSpacing = (h * sp).toFixed(1) + 'px'; } catch (e) { } const b = g.measureText(t), W = Math.min(1, w / b.width); g.save(); g.translate(x + h * sp * 0.5 * W, y + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2); g.scale(W, 1); g.fillText(t, 0, 0); g.restore(); };
   const T1 = words(4096, 256, (g, w, h) => { put2(g, '網球對決', w * 0.21, h / 2, 118, 0.42); put2(g, v.en, w * 0.79, h / 2, 92, 0.22, w * 0.3); }), T2 = words(2048, 128, (g, w, h) => { put2(g, '網球對決', w * 0.21, h / 2, 59, 0.42); put2(g, v.en, w * 0.79, h / 2, 46, 0.22, w * 0.3); }), T3 = words(4096, 128, (g, w, h) => { [v.en, '網球對決', 'GAME SET MATCH'].forEach((t, i) => put2(g, t, w * (i + 0.5) / 3, h / 2, i === 1 ? 74 : 62, i === 1 ? 0.42 : 0.24, w * 0.27)); });
-  const board = (parent, len, h, x, y, z, ry, row, tx, rep = 0) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide, uniforms: { uLen: { value: len / h }, uRep: { value: rep }, uRow: { value: (row + 0.5) / 4 }, uK: { value: night ? 1.5 : 1.05 }, uEv: U.uEv, uEA: U.uEA, uEvT: U.uEvT, uEvN: U.uEvN, uDark: U.uDark, ink: { value: C(WHITE) }, tx: { value: tx }, wl: { value: wl } }, vertexShader: BVS, fragmentShader: BFS }), e = new THREE.Mesh(new THREE.PlaneGeometry(len, h), m); e.position.set(x, y, z); e.rotation.y = ry; e.renderOrder = 1; e.layers.enable(MIRROR); parent.add(e); own.push(m, e.geometry); return e; };
+  const board = (parent, len, h, x, y, z, ry, row, tx, rep = 0, dim = 1) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide, uniforms: { uLen: { value: len / h }, uRep: { value: rep }, uRow: { value: (row + 0.5) / 4 }, uK: { value: night ? 1.5 : 1.05 }, uEv: U.uEv, uEA: U.uEA, uEvT: U.uEvT, uEvN: U.uEvN, uDark: U.uDark, ink: { value: C(WHITE).multiplyScalar(dim) }, tx: { value: tx }, wl: { value: wl } }, vertexShader: BVS, fragmentShader: BFS }), e = new THREE.Mesh(new THREE.PlaneGeometry(len, h), m); e.position.set(x, y, z); e.rotation.y = ry; e.renderOrder = 1; e.layers.enable(MIRROR); parent.add(e); own.push(m, e.geometry); return e; };
   for (const s2 of [-1, 1]) { const far = s2 !== side, ei = s2 > 0 ? 1 : 0; board(ends[ei], 2 * XS, 1.875, 0, 1.30, s2 * (ZB - 0.02), s2 > 0 ? Math.PI : 0, far ? 0 : 1, far ? T1 : T2); board(G, 2 * ZB - 1, 0.94, s2 * (XS - 0.02), 0.68, 0, -s2 * Math.PI / 2, (s2 < 0) === (side < 0) ? 2 : 3, T3, 1.23); }
   // the ground takes the light of the stadium; seats: which light falls on somebody
   U.uGs.value = f['g' + n]; U.uGsK.value.set(side < 0 ? 1 : -1, 1, 1, night ? 0.62 : 0.72); U.uGsV.value.set(night ? -1 : 0.24, night ? 0 : 0.44);
-  const sl = b64(f.I['seat_' + n]), nA = f.I.count;
+  const sl = b64(f.I['seat_' + n]), nA = f.I.count, nS = nA.reduce((a, q) => a + q, 0), lightAt = i => [0, 1, 2].map(q => Math.pow(sl[i * 3 + q] / 255, 2.2) * LMK), fx = side < 0 ? 1 : -1, bowl = BOWL(surf); let far = null;
+  // the rows round the corners, counted as in tools/blender/stadium.py. Every place there is: [x, y, z, facing, light]
+  const corners = s2 => { const o = [], b = s2 === side ? 1 : 0; let i = nS + b * f.I.cc; for (const sx of [-1, 1]) for (let r = 0; r < 9; r++) { const v = 0.5 + r * 0.95, m = Math.floor(Math.PI / 2 * v / 0.64); for (let j = 0; j < m; j++) { const a = (j + 0.5) / m * Math.PI / 2, x = sx * fx * Math.sin(a), z = s2 * Math.cos(a); o.push([sx * fx * CX + x * (v + 0.1), 1.25 + r * 0.62, s2 * CZ + z * (v + 0.1), Math.atan2(-x, -z), lightAt(i++)]); } } return o; };
+  if (bowl) {
+    const fog = { fogC: shared.fogC, fogR: shared.fogR }, up = f.I.up, q = new Int16Array(b64(up[0]).buffer), L = [], seatL = []; let i0 = nS + 2 * f.I.cc, s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < up[1]; i++) { const x = q[i * 3] / 100 * fx, y = q[i * 3 + 1] / 100, z = q[i * 3 + 2] / 100 * -fx, l = lightAt(i0 + i); seatL.push([x, y - 0.1, z, x < 0 ? Math.PI / 2 : -Math.PI / 2, l]); if (rnd() < 0.90) L.push([x, y, z, l]); }
+    far = farCrowd(L, fog); G.add(far); own.push(far.geometry, far.material); const us = seats(seatL, v.seats[0], fog, true); G.add(us); own.push(us.geometry, us.material);
+    if (night) { const t = townStrip(), st = starField(); G.add(t, st); own.push(...t.userData.own, ...st.userData.own); }
+    for (const s2 of [-1, 1]) board(G, 2 * ZB - 1, 0.84, s2 * (XS + 0.35 + 9.05 - 1.80), 1.25 + 9 * 0.62 + 0.9 + 3.38, 0, -s2 * Math.PI / 2, (s2 < 0) === (side < 0) ? 2 : 3, T3, 1.23, 0.42);
+  }
   return { group: G, sun: W, glare, glow: shared.glow, glow0: shared.glow.value.clone(),
     // block: which stand (js/venues.js), i: the i-th seat in it
     seat(s2, isSide, i) { const b = isSide ? ((s2 < 0) === (side < 0) ? 2 : 3) : s2 === side ? 1 : 0, o = (nA.slice(0, b).reduce((a, q) => a + q, 0) + i) * 3, d = q => Math.pow(sl[o + q] / 255, 2.2) * LMK; const r = d(0), g = d(1), bl = d(2); return [r, g, bl, night ? 0 : Math.max(0, Math.min(1, (r - 0.62) / 0.5))]; },
+    bowl, corners, cx: CX, seats: (list, col) => { const m = seats(list, col || v.seats[0], { fogC: shared.fogC, fogR: shared.fogR }); own.push(m.geometry, m.material); return m; }, far,
     dispose() { U.uGsK.value.y = 0; own.forEach(o => o.dispose && o.dispose()); } };
 }
 // the colour of somebody's shirt: what people wear

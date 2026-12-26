@@ -40,6 +40,39 @@ def stand(k, wallh):
             u = -L + (i + .5) * PITCH; x, z = S.at(u, v + .1); SEATS.append((k, x, top, z))
     S.box(-L - .3, L + .3, 0, wallh, -.34, -.02, 'end' if k in ('far', 'near') else 'side', .02, 2.); S.box(-L - .3, L + .3, wallh, wallh + .09, -.42, .04, 'ward', .015, 1.5)
     S.box(-L - .3, L + .3, 0, HT + .95, BACK - .47, BACK - .07, 'crown', .02, .8); return S
+# --- the bowl (v116): the rows run round the corners; the seats of a corner are counted the same way in js/venues.js (cornerSeats)
+BOWL = SURF == 'hard'; CX, CZ = XS + .35, ZB + .35; UP = []      # UP: seats of the upper tiers (x, y, z, facing)
+def band(sx, sz, r0, r1, y0, y1, pig, dens=1., n=0, a0=0., a1=90.):      # a piece of a ring round the corner of the court, sx sz: which corner
+    n = n or max(2, int((a1 - a0) / 90 * (4 + r1 * .9))); V = []; A = [math.radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    for a in A: c, q = math.sin(a), math.cos(a); V += [(sx * (CX + r * c), y, sz * (CZ + r * q)) for r, y in ((r0, y0), (r1, y0), (r1, y1), (r0, y1))]
+    F = [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in range(n) for j in range(4)] + [(0, 1, 2, 3), tuple(n * 4 + j for j in range(4))]
+    return done(fix(mesh('band', V, F)), pig, dens)
+def bandglow(sx, sz, r0, r1, y0, y1, c, n=0, a0=0., a1=90.): o = band(sx, sz, r0, r1, y0, y1, c, .1, n, a0, a1); GLOW.append(o); o.visible_shadow = False; return o
+def cornerseats(sx, sz):
+    k = 'far' if sz < 0 else 'near'
+    for r in range(ROWS):
+        v = .5 + r * SD; m = int(math.pi / 2 * v / PITCH)
+        for i in range(m): a = (i + .5) / m * math.pi / 2; SEATS.append((k + 'c', sx * (CX + (v + .1) * math.sin(a)), 1.25 + r * SH, sz * (CZ + (v + .1) * math.cos(a))))
+def bowl(k, wallh):      # one straight side
+    S = Side(k); end = k in ('far', 'near'); n = int(S.len / PITCH); L0 = S.len / 2; L = CX if end else CZ
+    for r in range(ROWS):
+        top, v = 1.25 + r * SH, .5 + r * SD; S.box(-L, L, max(0, top - SH - .3) if r else 0, top, v - SD / 2, v + SD / 2 + (.02 if r < ROWS - 1 else 0), 'step', .02, .9)
+        a = -L; cuts = [-L0 + i * PITCH for i in range(n) if i % 13 == 6 and abs(-L0 + (i + .5) * PITCH) < L - .4]
+        for u in cuts + [None]:
+            b = u if u is not None else L
+            if b - a > .1: S.box(a + .02, b - .02, top - .02, top + .34, v - .02, v + SD / 2 + .01, 'bench', .02, .8)['seat'] = 1
+            if u is not None:
+                if r: S.box(u, u + PITCH, top - SH, top - SH / 2, v - SD / 2 - .32, v - SD / 2 + .02, 'step', .012, .8); S.box(u, u + PITCH, top - .012, top + .006, v - SD / 2 - .01, v - SD / 2 + .05, 'ward', 0, .5)
+                a = u + PITCH
+        for i in range(n):
+            if i % 13 == 6: continue
+            u = -L0 + (i + .5) * PITCH; x, z = S.at(u, v + .1); SEATS.append((k, x, top, z))
+    for r in (2, 5, 8):      # rails beside the stairs
+        for u in [-L0 + i * PITCH for i in range(n) if i % 13 == 6 and abs(-L0 + (i + .5) * PITCH) < L - .4]: t = 1.25 + r * SH; v = .5 + r * SD; bar(S, u + PITCH / 2, v - 1.7, t - .25, u + PITCH / 2, v + .1, t + .92, .022, 'ward', 5); bar(S, u + PITCH / 2, v + .1, t, u + PITCH / 2, v + .1, t + .92, .022, 'ward', 5); bar(S, u + PITCH / 2, v - 1.7, t - 1.2, u + PITCH / 2, v - 1.7, t - .25, .022, 'ward', 5)
+    S.box(-L, L, 0, wallh, -.34, -.02, 'end' if end else 'side', .02, 2.); S.box(-L, L, wallh, wallh + .09, -.42, .04, 'ward', .015, 1.5); return S
+def corner(sx, sz):      # the rows round a corner, two stairs in them
+    for r in range(ROWS): top, v = 1.25 + r * SH, .5 + r * SD; band(sx, sz, max(.001, v - SD / 2), v + SD / 2 + (.02 if r < ROWS - 1 else 0), max(0, top - SH - .3) if r else 0, top, 'step', .9); band(sx, sz, max(.02, v - .02), v + SD / 2 + .01, top - .02, top + .34, 'bench', .8)['seat'] = 1
+    cornerseats(sx, sz)
 def lampbox(x0, x1, y0, y1, z0, z1, c): o = box(x0, x1, y0, y1, z0, z1, c, 0., .1); GLOW.append(o); o.visible_shadow = False; return o
 def S_glow(S, u0, u1, y0, y1, v0, v1, c): (a, p), (b, d) = S.at(u0, v0), S.at(u1, v1); return lampbox(min(a, b), max(a, b), y0, y1, min(p, d), max(p, d), c)
 def card(S, u, y, v, w, h, c, dens=.25): a, b = S.at(u - w / 2, v), S.at(u + w / 2, v); return done(mesh('p', [(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y + h, b[1]), (a[0], y + h, a[1])], [(0, 1, 2, 3)]), c, dens)
@@ -79,24 +112,63 @@ def windows(x, z, w, h, y0, face, dx, dy, share, C):      # lit windows on the s
         for q in range(max(0, int((h - y0) / dy))):
             if rn.random() < share: u = x - w / 2 + (j + .5) * dx; lampbox(u - .3, u + .3, y0 - 1.4 + q * dy, y0 - .45 + q * dy, face - .02, face + .02, rn.choice(C))
 y = HT + .9
-if SURF == 'hard':      # a big modern arena in a harbour town: two tiers and a roof along the sides
-    for k, g in (('far', 'end0'), ('near', 'end1')):
-        S = stand(k, 2.5); L = S.len / 2; S.box(-L, L, y - .1, y + .55, BACK - .5, BACK + 1.2, 'crown', .02, .7); S.box(-L, L, y + .55, y + 1.25, BACK - .46, BACK - .40, 'inside', .0, .5); screen(S, y); doors(S)
-        for u in (-14.5, -10.5, -7.5, 7.5, 10.5, 14.5): S_glow(S, u - .5, u + .5, y + .12, y + .28, BACK - .56, BACK - .50, '#dfe9ff')
+if SURF == 'hard':      # a big modern arena at a harbour: the lower rows run all the way round, both ends are low and look out over the water; two tiers and a roof along the sides
+    RIM = HT + .55
+    for k, g, sz in (('far', 'end0', -1), ('near', 'end1', 1)):
+        S = bowl(k, 2.5); L = CX; doors(S)
+        # the rim: a gangway, a parapet with a line of light, glass on top; behind the board a lighter house on legs
+        S.box(-L, L, 0, HT - .1, BACK - .47, BACK + 2.6, 'crown', .02, .6); S.box(-L, L, HT - .1, RIM + .62, BACK + 2.2, BACK + 2.6, 'crown', .02, .8); S_glow(S, -L, L, RIM + .36, RIM + .42, BACK + 2.16, BACK + 2.2, '#cfe0ff')
+        for i in range(22): u = -L + (i + .5) * 2 * L / 22; (bar(S, u, BACK + 2.4, RIM + .6, u, BACK + 2.4, RIM + 1.55, .025, 'ward', 5) if abs(u) > 5.4 else None)
+        for s in (-1, 1): bar(S, s * 5.4, BACK + 2.4, RIM + 1.55, s * L, BACK + 2.4, RIM + 1.55, .03, 'ward', 5)
+        S.box(-5.35, 5.35, y - .55, y + 5.25, BACK - .55, BACK - .20, 'deep', .04, .8); S.box(-4.3, 4.3, y + .55, y + 4.15, BACK - .62, BACK - .5, 'inside', .02, .6); S.box(-5.0, 5.0, y - .55, y + 4.9, BACK - .2, BACK + 1.6, 'crown', .04, .5)
+        S_glow(S, -5.35, 5.35, y + 5.30, y + 5.36, BACK - .52, BACK - .46, '#cfe0ff'); S_glow(S, -5.35, 5.35, y - .68, y - .62, BACK - .52, BACK - .46, '#cfe0ff')
+        for sx in (-1, 1):
+            corner(sx, sz); band(sx, sz, BACK - .47, BACK + 2.6, 0, HT - .1, 'crown', .6); band(sx, sz, BACK + 2.2, BACK + 2.6, HT - .1, RIM + .62, 'crown', .8); bandglow(sx, sz, BACK + 2.16, BACK + 2.2, RIM + .36, RIM + .42, '#cfe0ff', 12); band(sx, sz, BACK + 2.37, BACK + 2.43, RIM + 1.52, RIM + 1.58, 'ward', .4, 10)
+            for i in range(7): a = math.radians(8 + i * 12.3); tube([(sx * (CX + (BACK + 2.4) * math.sin(a)), RIM + .6, sz * (CZ + (BACK + 2.4) * math.cos(a))), (sx * (CX + (BACK + 2.4) * math.sin(a)), RIM + 1.55, sz * (CZ + (BACK + 2.4) * math.cos(a)))], .025, 'ward', .4, 5)
         grp(g)
     for k in ('left', 'right'):
-        S = stand(k, 1.3); L = S.len / 2; suites(S, L, y); S.box(-L, L, y + 3.1, y + 3.95, BACK - 1.78, BACK - 1.70, 'inside', .0, .6); yt, vb = upper(S, L, y + 3.1, 10, -1.2); S.box(-L - 1, L + 1, y + 2.6, yt + 5., vb + .1, vb + .6, 'deep', .0, .3)
-        ye, yb, ve = yt + 3.6, yt + 5., BACK - 5.4; slab(S, -L - 1, L + 1, ve, ye, vb + .5, yb, .35, '#20262f')
-        for i in range(13): u = -L + i * 2 * L / 12; bar(S, u, ve + .3, ye - .25, u, vb, yb - .5, .11, '#4a525d')
-        bar(S, -L, ve + .4, ye - .45, L, ve + .4, ye - .45, .10, '#4a525d')
-        for i in range(22): u = -L + (i + .5) * 2 * L / 22; S_glow(S, u - .62, u + .62, ye - .62, ye - .30, ve - .12, ve + .02, '#eef4ff')
-        s = -1 if k == 'left' else 1
-        for i in range(5): z = (i - 2) * 8.; LAMPS.append(((s * 19.4, 21.6, z), 11000, '#f2f6ff', .7, (-s, 0, z * .7), 84, .6)); LAMPS.append(((s * 19.0, 21.4, z), 2600, '#dfe9ff', .7, (s * 24, 9, z), 110, .8))
-    for sx in (-1, 1):      # corners: closed off, dark, with a mast of lights on each
-        for sz in (-1, 1): x0, z0 = sx * (XS + 4.2), sz * (ZB + 4.0); a, b, c, d = min(x0, x0 + sx * 7), max(x0, x0 + sx * 7), min(z0, z0 + sz * 7), max(z0, z0 + sz * 7); box(a, b, 0, HT + 1.2, c, d, 'crown', .0, .5); box(a + .4, b - .4, HT + 1.2, HT + 4.3, c + .4, d - .4, 'deep', .0, .4); mast(sx * 22.4, sz * 27., 18.8, foot=HT)
-    for s in (-1, 1):      # trees and a few far buildings, almost black
-        for i in range(46): tree(-60 + i * 2.7 + rn.uniform(-1, 1), s * rn.uniform(47, 56), rn.uniform(9.5, 13.5), 2.6, '#0c1410', 7)
-        for i in range(16): x = rn.uniform(-80, 80); w, h = rn.uniform(5, 11), rn.uniform(14, 27); z = s * rn.uniform(88, 118); box(x - w / 2, x + w / 2, -1, h, z - 3, z + 3, '#0d131d', .0, .02); windows(x, z, w, h, 13.9, z - s * 3.05, 1.3, 1.7, .4, ['#8a6a40', '#5f7390', '#9a8a68'])
+        S = bowl(k, 1.3); L = CZ; s = -1 if k == 'left' else 1; S.box(-L, L, 0, HT + .95, BACK - .47, BACK - .07, 'crown', .02, .8)
+        # glass boxes with warm rooms behind, the board that runs above them
+        S.box(-L, L, y - .1, y + .12, BACK - 1.5, BACK + 3.4, 'crown', .02, .7); S.box(-L, L, y + 2.8, y + 3.95, BACK - 1.72, BACK + 3.4, 'deep', .02, .8); S.box(-L, L, y, y + 2.8, BACK + 3.0, BACK + 3.2, '#6a5238', .0, .7); m = 12; w = 2 * L / m
+        S_glow(S, -L, L, y + 2.86, y + 2.93, BACK - 1.79, BACK - 1.72, '#dbe8ff'); S_glow(S, -L, L, y + 3.84, y + 3.91, BACK - 1.79, BACK - 1.72, '#dbe8ff')
+        for i in range(m + 1): u = -L + i * w; S.box(u - .06, u + .06, y + .1, y + 2.8, BACK - 1.3, BACK + 3.0, 'deep', .0, .4)
+        for i in range(m):
+            u = -L + (i + .5) * w; warm = rn.choice(['#ffd9a0', '#ffe2b4', '#ffcf90', '#fff0d8'])
+            for j in range(3): S_glow(S, u - w / 2 + .35 + j * w / 3.2, u - w / 2 + .35 + j * w / 3.2 + w / 6, y + 2.70, y + 2.78, BACK - .3, BACK + 2.2, warm)
+            LAMPS.append(((s * (XS + .35 + BACK + 1.0), y + 2.5, -u), 1100, '#ffcf96', .5, (s * (XS + BACK), y, -u), 150, .8))
+            S.box(u - w / 2 + .06, u + w / 2 - .06, y + 2.72, y + 2.8, BACK - 1.6, BACK + 3.0, '#a89c88', .0, .7); S.box(u - w / 2 + .3, u + w / 2 - .3, y + .1, y + .62, BACK - .75, BACK - .15, '#3a3430', .0, .4)
+            for j in range(5): (UP.append((*[(q := S.at(u + (j - 2) * .62 + rn.uniform(-.1, .1), BACK - .55))[0], y + .28, q[1]][:3], k + 'b')) if rn.random() < .7 else None)
+        # the second tier
+        y1 = y + 3.55; vb0 = -1.1; n = 11; rise, deep = .74, .88; exits = [(-.62, 3), (-.21, 3), (.21, 3), (.62, 3)]
+        for r in range(n):
+            top, v = y1 + .55 + r * rise, BACK + vb0 + r * deep; S.box(-L, L, top - rise - .25, top, v - deep / 2, v + deep / 2 + .02, 'step', .0, .55); S.box(-L, L, top - .02, top + .30, v + .06, v + .42, 'bench', .0, .4)['seat'] = 1
+            for i in range(int(2 * L / .62)):
+                u = -L + (i + .5) * .62
+                if i % 14 == 7 or any(abs(u - q * L) < 1.25 and 1 <= r <= 4 for q, _ in exits): continue
+                x, z = S.at(u, v + .1); UP.append((x, top, z, k))
+        for q, r in exits: v0 = BACK + vb0 + deep * .5; S.box(q * L - 1.15, q * L + 1.15, y1 + .9, y1 + 3.5, v0 + .1, v0 + deep * 4, 'deep', .0, .5); S.box(q * L - .85, q * L + .85, y1 + 1.0, y1 + 3.15, v0 + .02, v0 + .14, 'inside', .0, .5); S_glow(S, q * L - .8, q * L + .8, y1 + 2.95, y1 + 3.07, v0 - .02, v0 + .03, '#ffe2b4')
+        yt, vb = y1 + .55 + (n - 1) * rise, BACK + vb0 + n * deep; S.box(-L, L, y1 + .55, y1 + 1.42, BACK + vb0 - .52, BACK + vb0 - .44, 'crown', .0, .7)
+        S.box(-L, L, y1 + .6, yt + 4.7, vb + .1, vb + .5, 'crown', .0, .4)
+        # the roof: a thin wing on ribs, a double line of lamps along its edge
+        ye, yb, ve = yt + 3.9, yt + 5.2, BACK - 6.0; slab(S, -L - 1.2, L + 1.2, ve, ye, vb + .8, yb, .22, '#2a3340'); f = lambda v: ye + (yb - ye) * (v - ve) / (vb + .8 - ve)
+        for i in range(17):
+            u = -L + i * 2 * L / 16; bar(S, u, ve + .25, f(ve + .25) - .28, u, vb, f(vb) - 1.5, .085, '#aab4c2', 6); bar(S, u, ve + .25, f(ve + .25) - .1, u, vb, f(vb) - .1, .06, '#aab4c2', 5)
+            for j in range(5): v2 = ve + 1.6 + j * 2.7; q = (v2 - ve - .25) / (vb - ve - .25); lo = f(ve + .25) - .28 + q * (f(vb) - 1.5 - f(ve + .25) + .28); bar(S, u, v2, lo, u, v2 + 1.35, f(v2 + 1.35) - .1, .035, '#aab4c2', 4)
+        for q in (.6, 5.2, 9.8): bar(S, -L, ve + q, f(ve + q) - .16, L, ve + q, f(ve + q) - .16, .06, '#aab4c2', 5)
+        for i in range(30): u = -L + (i + .5) * 2 * L / 30; S_glow(S, u - .46, u + .46, ye - .50, ye - .30, ve - .10, ve + .04, '#f4f8ff'); S_glow(S, u - .46, u + .46, ye - .52, ye - .47, ve + .10, ve + .42, '#f4f8ff')
+        S.box(-L - 1.2, L + 1.2, ye - .56, ye + .02, ve + .02, ve + .12, 'deep', .0, .4)
+        for i in range(5): z = (i - 2) * 8.; LAMPS.append(((s * (XS + ve + .3), ye - .7, z * 1.12), 21000, '#f2f6ff', 1.6, (-s * 1.5, 0, z * 1.15), 96, .9)); LAMPS.append(((s * (XS + ve), ye - .8, z * 1.1), 5200, '#e4ecff', 1.2, (s * 24, 8, z * 1.1), 128, .9))
+        # both ends of it: a wall that follows the steps, a tower of glass with the stairs in it
+        for sz in (-1, 1):
+            u0 = -sz * L if k == 'left' else sz * L; P = [(BACK - .47, 0), (vb + .5, 0), (vb + .5, yt + 4.6), (vb, yt + 4.6), (vb, yt + .9), (BACK + vb0 - .5, y1 + 1.35), (BACK + vb0 - .5, y - .1), (BACK - .47, y - .1)]
+            V = [(S.at(u0 + d, v)[0], h, S.at(u0 + d, v)[1]) for d in (0, .3 * (1 if u0 > 0 else -1)) for v, h in P]; m_ = len(P); done(fix(mesh('gable', V, [tuple(range(m_)), tuple(range(m_, 2 * m_))] + [(i, (i + 1) % m_, m_ + (i + 1) % m_, m_ + i) for i in range(m_)])), 'crown', .5)
+            z0 = sz * (L + .5); z1 = sz * (L + 4.3); x0, x1 = s * (XS + 10.6), s * (XS + 15.2); a, b, c, d = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1); TH = yt + 3.2
+            box(a + .5, b - .5, 0, TH, c + .5, d - .5, '#565046', .0, .5); [box(a, b, h_, h_ + .22, c, d, 'crown', .0, .5) for h_ in [HT + i * 3.05 for i in range(int((TH - HT) / 3.05) + 1)] + [TH]]
+            for i in range(int((TH - HT) / 3.05)):
+                h_ = HT + i * 3.05; lampbox(a + .7, b - .7, h_ + 2.86, h_ + 2.96, c + .02, d - .02, rn.choice(['#ffdca8', '#ffe8c6', '#fff0dc'])); LAMPS.append((((a + b) / 2 - s * 1.9, h_ + 2.6, (c + d) / 2 + sz * 1.95), 420, '#ffd9a4', .4, ((a + b) / 2, h_, (c + d) / 2), 170, .8))
+                for q in range(9): xx = a + (b - a) * q / 8; box(xx - .035, xx + .035, h_, h_ + 3.05, c if sz < 0 else d - .06, c + .06 if sz < 0 else d, 'ward', .0, .25); zz = c + (d - c) * q / 8; box(a if s > 0 else b - .06, a + .06 if s > 0 else b, h_, h_ + 3.05, zz - .035, zz + .035, 'ward', .0, .25)
+    for sx in (-1, 1):
+        for sz in (-1, 1): mast(sx * 23.2, sz * 27.8, 20.2, 7, 4, foot=0, k=15000)
 elif SURF == 'clay':      # an open bowl of pale stone in the hills: flags and slim lamp posts along the rim, pines and a lit village behind
     for k, g in (('far', 'end0'), ('near', 'end1')):
         S = stand(k, 2.5); L = S.len / 2; S.box(-L, L, y - .1, y + .35, BACK - .5, BACK + 2.4, 'crown', .02, .7); screen(S, y); doors(S)
@@ -135,6 +207,7 @@ else:      # a club among old trees: a pavilion of glass and dark wood on both s
     for s in (-1, 1):
         for i in range(44): tree(-62 + i * 2.9 + rn.uniform(-1.2, 1.2), s * rn.uniform(40, 58), rn.uniform(12.5, 20), rn.uniform(3.2, 5.0), rn.choice(['#0f1c13', '#12201a', '#0d1811']), 9)
         x = -13; box(x - 2.2, x + 2.2, -1, 24, s * 66 - 2.2, s * 66 + 2.2, '#1c211f', .0, .03); done(fix(mesh('spire', [(x - 2.5, 24, s * 66 - 2.5), (x + 2.5, 24, s * 66 - 2.5), (x + 2.5, 24, s * 66 + 2.5), (x - 2.5, 24, s * 66 + 2.5), (x, 32.5, s * 66)], [(0, 1, 2, 3), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])), '#161b19', .03); o = lathe([(.001, 0), (1.25, 0), (1.25, .1), (.001, .1)], (0, 0, 0), '#ffe6b4', 20, .1); o.data.transform(Matrix.Translation(Vector(B(x, 21.6, s * 63.7))) @ Matrix.Rotation(math.pi / 2, 4, 'X')); GLOW.append(o)
+for s in ((-1, 1) if BOWL else ()): LAMPS.append(((0, 26, s * 6), 9000, '#e4ecff', 2.5, (0, 3, s * 27), 100, .9))
 for s in (-1, 1): box(-110, 110, -.6, -.02, min(s * (ZB + 9.6), s * 130), max(s * (ZB + 9.6), s * 130), 'ground', .0, .02); box(min(s * (XS + 9.6), s * 110), max(s * (XS + 9.6), s * 110), -.6, -.021, -ZB - 9.6, ZB + 9.6, 'ground', .0, .02); LAMPS.append(((0, 22, s * 8), 9000, '#dfe9ff', 1.5, (0, 6, s * 26), 84, .8))
 grp('main')
 GM = bpy.data.materials.new('glow'); GM.use_nodes = True; _n = GM.node_tree.nodes; _e = _n.new('ShaderNodeEmission'); _v = _n.new('ShaderNodeVertexColor'); _v.layer_name = 'Col'; GM.node_tree.links.new(_v.outputs[0], _e.inputs[0]); _e.inputs[1].default_value = 3.5; GM.node_tree.links.new(_e.outputs[0], _n['Material Output'].inputs[0])
@@ -168,7 +241,7 @@ if MODE == 'bake':
     m = plaster('house', False); main = [o for o in parts if o not in GLOW]; order = ['end0', 'end1', 'main']
     for g, k in enumerate(order):
         for o in GROUP[k]: o['g'] = g
-    for o in main: o.data.materials.append(m); o.data.attributes.new('g', 'INT', 'FACE'); o.data.attributes['g'].data.foreach_set('value', [o['g']] * len(o.data.polygons))
+    for o in main: o.data.materials.append(m); o.data.attributes.new('g', 'INT', 'FACE'); o.data.attributes['g'].data.foreach_set('value', [o['g'] + (10 if o.get('seat') else 0)] * len(o.data.polygons))      # (+10: the place of a row of seats: its light counts, the seats themselves are built in the game)
     for o in GLOW: o.data.materials.append(m)
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in main]; bpy.context.view_layer.objects.active = main[0]; bpy.ops.object.join(); H = bpy.context.view_layer.objects.active; H.name = H.data.name = 'arena'; me = H.data; nf = len(me.polygons); parts[:] = [H] + list(GLOW); say('faces', nf)
     # what can be seen at all from inside, and from how near: that decides who gets room in the light map
@@ -199,20 +272,32 @@ if MODE == 'bake':
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.max_bounces = 6; c.diffuse_bounces = 5; sc.render.bake.use_clear = True; out = {}
     def bake(o, i, w, h, mar):
         t.image = i; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=mar, use_clear=True); a = np.empty(w * h * 4, 'f'); i.pixels.foreach_get(a); return denoise(a.reshape(h, w, 4)[..., :3])
+    if BOWL:
+        order_ = sorted(SEATS, key=lambda q: ['far', 'near', 'left', 'right', 'farc', 'nearc'].index(q[0])) + [('up', *q[:3]) for q in UP]; m_ = 64; PN = m_ * 4; V, F, UVS = [], [], []
+        for i, (k, x, y, z) in enumerate(order_):
+            t_ = Vector((-x, 0, -z)).normalized(); r_ = Vector((-t_.z, 0, t_.x)); c_ = Vector((x, y + .62, z)) + t_ * .12; n0 = len(V); V += [tuple(c_ + r_ * a * .2 + (Vector((0, .82, 0)) - t_ * .57) * b * .2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F.append((n0, n0 + 1, n0 + 2, n0 + 3)); u, v = i % m_, i // m_; UVS += [((u + a) / m_, (v + b) / m_) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        pr = mesh('probe', V, F); done(pr, '#808080'); parts.pop(); bm = bmesh.new(); bm.from_mesh(pr.data); bm.faces.ensure_lookup_table(); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.z < 0]); bm.to_mesh(pr.data); bm.free(); ul = pr.data.uv_layers.new(name='LM'); vs_ = [l.vertex_index for l in pr.data.loops]; ul.data.foreach_set('uv', np.array([UVS[i] for i in vs_], 'f').ravel()); pr.data.materials.append(m); pr.hide_render = False; ip = pimg('pr', PN, PN); PR = {}
+        # (they must not throw shadows on one another or on the benches)
+        pr.visible_shadow = pr.visible_diffuse = pr.visible_glossy = False
     for T_ in ('day', 'night'):
         if T_ == 'day': la = day()
         else: bpy.data.objects.remove(la); night()
         out[T_] = bake(H, im, N, N, 5); np.save('%s/%s.npy' % (work, T_), out[T_]); say(T_, out[T_].mean((0, 1))); g = bake(gr, ig, 640, 800, 0); np.save('%s/ground-%s.npy' % (work, T_), g); say('ground', g.mean((0, 1)))
+        if BOWL: PR[T_] = bake(pr, ip, PN, PN, 0).reshape(m_, 4, m_, 4, 3)[:, 1:3, :, 1:3].mean((1, 3)); say('plates', PR[T_].mean((0, 1)))
     # the light on every seat: what lies on the bench under it
     H.data.calc_loop_triangles(); info = dict(masts=[[round(v, 2) for v in q[0]] for q in LAMPS if abs(q[0][0]) > 20 and abs(q[0][2]) > 24]); dg = bpy.context.evaluated_depsgraph_get(); S_ = {k: [] for k in out}
     from mathutils.interpolate import poly_3d_calc
-    for k, x, y, z in SEATS:
+    if BOWL:
+        for q in out: a_ = PR[q].reshape(-1, 3)[:len(order_)]; S_[q] = [int(min(255, max(0, c / 2.2) ** (1 / 2.2) * 255)) for c in a_.ravel()]
+    for k, x, y, z in [] if BOWL else sorted(SEATS, key=lambda q: ['far', 'near', 'left', 'right', 'farc', 'nearc'].index(q[0])) + [('up', *q[:3]) for q in UP]:
         ok, loc, _, fi, ob, _ = sc.ray_cast(dg, Vector(B(x, y + .9, z)), Vector((0, 0, -1)), distance=2.); v = {k: (0., 0., 0.) for k in out}
         if ok and ob.name == 'arena' and dens[fi] > 0:
             p = me.polygons[fi]; w = poly_3d_calc([me.vertices[i].co for i in p.vertices], loc); u = sum((L[l] * q for l, q in zip(p.loop_indices, w)), np.zeros(2)); px, py = min(N - 1, int(u[0] * N)), min(N - 1, int(u[1] * N)); v = {k: out[k][max(0, py - 1):py + 2, max(0, px - 1):px + 2].reshape(-1, 3).mean(0) for k in out}
         for q in out: S_[q] += [int(min(255, max(0, c / 2.2) ** (1 / 2.2) * 255)) for c in v[q]]
     for q in S_: info['seat_' + q] = base64.b64encode(bytes(S_[q])).decode()
-    info['count'] = [sum(1 for s in SEATS if s[0] == k) for k in ('far', 'near', 'left', 'right')]; info['order'] = [k for i, (k, *_) in enumerate(SEATS) if i == 0 or SEATS[i - 1][0] != k]; say('seats', len(SEATS), info['count'], info['order'])
+    info['count'] = [sum(1 for s in SEATS if s[0] == k) for k in ('far', 'near', 'left', 'right')]
+    if BOWL: info['cc'] = sum(1 for s in SEATS if s[0] == 'farc'); info['up'] = [base64.b64encode(np.array([[round(v * 100) for v in q[:3]] for q in UP], '<i2').tobytes()).decode(), len(UP)]
+    info['order'] = [k for i, (k, *_) in enumerate(SEATS) if i == 0 or SEATS[i - 1][0] != k]; say('seats', len(SEATS), info['count'], info['order'])
     # the light along the walls round the court (four rows: far, near, left, right), for the words painted on them
     def at(o, d):
         ok, loc, _, fi, ob, _ = sc.ray_cast(dg, o, d, distance=3.)

@@ -4116,7 +4116,7 @@ const GFX = { env: true, contact: true, self: true };
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 const playerEnv = { tex: null, k: 0.6 };
-function setPlayerEnv(m) { if (!('envMap' in m)) return; m.envMap = playerEnv.tex; m.envMapIntensity = (m.name === 'eyes' ? 2.5 : m.name === 'racket' ? 2.6 : /^hair_/.test(m.name) ? 0.6 : 1) * playerEnv.k; m.needsUpdate = true; }
+function setPlayerEnv(m) { if (!('envMap' in m)) return; m.envMap = playerEnv.tex; m.envMapIntensity = (m.name === 'eyes' ? (playerEnv.real ? 0.75 : 2.5) : m.name === 'racket' ? (playerEnv.real ? 1.5 : 2.6) : /^hair_/.test(m.name) ? 0.6 : 1) * playerEnv.k; m.needsUpdate = true; }
 function buildEnv(k, night) {
   const es = new THREE.Scene(), C = h => new THREE.Color(h), [top, hor, gnd, lamp] = k.env;
   es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false,
@@ -4130,6 +4130,15 @@ function buildEnv(k, night) {
   envRT = pmrem.fromScene(es, 0.03);
   es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   return envRT.texture;
+}
+// v116: what lights the people is the stadium itself. Once, when it stands, it is looked at all the way round from the middle of the court; its lamps are added at their true strength
+function stadiumEnv(night) {
+  const off = [], hide = o => { if (o && o.visible) { o.visible = false; off.push(o); } }, on = venue.ends.filter(e => e && !e.visible), add = []; for (const P of [...playerMeshes, ...stageFigs()]) if (P) { hide(P.g); hide(P.cat && P.cat.g); } hide(ballMesh); on.forEach(e => { e.visible = true; });
+  if (night) { const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff8ec').multiplyScalar(46), toneMapped: false, side: THREE.DoubleSide, fog: false }); for (const x of [-1, 1]) for (const z of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.2), lm); m.position.set(x * 23.2, 20.2, z * 27.8); m.lookAt(0, 1, 0); m.frustumCulled = false; scene.add(m); add.push(m); } }
+  const mk = SU.uMirK.value.y, sh = renderer.shadowMap.autoUpdate, dk = SU.uDark.value; SU.uMirK.value.y = 0; SU.uDark.value = 0; renderer.shadowMap.autoUpdate = false; let rt = null;
+  try { rt = pmrem.fromScene(scene, 0.012, 0.3, 700, { size: 256, position: V3(0, 1.5, 0) }); } finally { SU.uMirK.value.y = mk; SU.uDark.value = dk; renderer.shadowMap.autoUpdate = sh; off.forEach(o => { o.visible = true; }); on.forEach(e => { e.visible = false; }); add.forEach(m => { scene.remove(m); m.geometry.dispose(); }); if (add[0]) add[0].material.dispose(); }
+  if (envRT) envRT.dispose(); envRT = rt; playerEnv.tex = rt.texture; playerEnv.k = night ? 1.0 : 0.8; playerEnv.real = true;
+  for (const P of [...playerMeshes, ...stageFigs()]) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) setPlayerEnv(o.material); });
 }
 // the sky is a dome inside the (mirrored) scene, always drawn at the far plane
 let skyRT = null;
@@ -4157,13 +4166,13 @@ function applyLighting() {
   buildVenueNow();
 }
 function applyLook(k, night) {
-  playerEnv.tex = GFX.env ? buildEnv(k, night) : null; playerEnv.k = night ? 0.6 : 0.6;
+  playerEnv.tex = GFX.env ? buildEnv(k, night) : null; playerEnv.k = night ? 0.6 : 0.6; playerEnv.real = false;
   for (const P of [...playerMeshes, ...stageFigs()]) if (P) P.g.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.real) setPlayerEnv(o.material); });
   if (skyRT) skyRT.dispose(); skyRT = bakeSky(renderer, k.sky); skyDome.material.uniforms.t.value = skyRT.texture;
   scene.background.set(k.fog[0]); scene.fog.color.set(k.fog[0]); scene.fog.near = k.fog[1]; scene.fog.far = k.fog[2];
   hemi.color.set(k.hemi[0]); hemi.groundColor.set(k.hemi[1]); hemi.intensity = k.hemi[2];
   sun.color.set(k.sun[0]); sun.intensity = k.sun[1]; sun.position.set(...k.sun[2]);
-  fillLight.color.set(k.fill[0]); fillLight.intensity = k.fill[1]; rimLight.color.set(k.rim[0]); rimLight.intensity = k.rim[1];
+  fillLight.color.set(k.fill[0]); fillLight.intensity = k.fill[1]; rimLight.color.set(k.rim[0]); rimLight.intensity = k.rim[1]; fillLight.position.set(...(k.fill[2] || [10, 12, 14])); rimLight.position.set(...(k.rim[2] || [-12, 14, 16]));
   heroLight.rim.value.set(k.hero[0]); heroLight.rimK.value = k.hero[1];
   renderer.toneMappingExposure = k.exp; post.setLook(k);
 }
@@ -4175,7 +4184,7 @@ function buildVenueNow(force) {
   if (!CAT_ED && !A) arenaNeed(surf, night).then(ok => { if (ok && venueSurf() === surf && isNight() === night) buildVenueNow(); });      // (the old stands do until the new ones have been fetched)
   const t0 = performance.now(); if (venue) { world.remove(venue.group); venue.dispose(); } if (A) arenaFree(surf, night);
   venue = buildVenue({ surf, night, HL, DW, scoreTex, cat: CAT_ED, density: 1, arena: A ? { side } : null }); world.add(venue.group);
-  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; venueMs = Math.round(performance.now() - t0);
+  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena && venue.arena.bowl) stadiumEnv(night); venueMs = Math.round(performance.now() - t0);
 }
 function crowdQuality() { if (!venue) return; if (venue.fans) venue.fans.share = post.crowd; venue.group.traverse(o => { if (o.userData.full) o.count = Math.round(o.userData.full * post.crowd); }); }
 
@@ -5043,11 +5052,11 @@ function buildRealBody(P, pal, R) {
   body.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) (want.has(o.userData.part = partName(o)) ? keep : drop).push(o); });
   for (const o of drop) { if (o.skeleton) o.skeleton.dispose(); o.removeFromParent(); }
   const how = pal.head === 'cap' ? 'cap' : pal.head === 'none' ? '' : 'band', hid = P.hid = CAT_ED ? "" : personOf(pal), HD = hid && (headReady(hid) || anyHead(pal.fig === 'f')), RH = HD ? faceShape(HD, how) : R.head; P.hidOk = !!HD && HD.id === hid;
-  if (HD) for (const o of wearHead(HD, body, bones)) { keep.push(o); const k = o.morphTargetDictionary && o.morphTargetDictionary[how]; if (k != null) o.morphTargetInfluences[k] = 1; }      // (hair is pressed flat under a cap, a little under a band)
+  if (HD) for (const o of wearHead(HD, body, bones, how)) { keep.push(o); const k = o.morphTargetDictionary && o.morphTargetDictionary[how]; if (k != null) o.morphTargetInfluences[k] = 1; }      // (hair is pressed flat under a cap, a little under a band)
   P.fx = heroFx(); if (!R.byGeo) { R.byGeo = new Map(); R.root.updateMatrixWorld(true); R.root.traverse(o => { if (o.isSkinnedMesh) R.byGeo.set(o.geometry, o); }); }
   for (const o of keep) {
     const n = o.material.name, k = n + (CAT_ED ? (/^(top_polo|top_|bot_)/.exec(o.userData.part) || [''])[0] : o.userData.part); o.material = mc[k] || (mc[k] = heroMat(o.material, o.userData.part, pal, P.fx, o.userData.ex)); setPlayerEnv(o.material); restAttr(R.byGeo.get(o.geometry) || o); if (n === 'brows') browAttr(o);
-    o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth|lashes)$/.test(o.userData.part); o.receiveShadow = GFX.self && (!o.userData.ex || o.userData.part === 'face');      // (the shadow map is far too coarse for a face)
+    o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth|lashes|strands)$/.test(o.userData.part); o.receiveShadow = GFX.self && (!o.userData.ex || o.userData.part === 'face');      // (the shadow map is far too coarse for a face)
     if (n === 'skin') P.skinMat = o.material;
     if (o.userData.part.startsWith('hair_')) hairK = o.userData.part;
     if (o.morphTargetDictionary) morph.push(o);
@@ -5063,8 +5072,8 @@ function buildRealBody(P, pal, R) {
   if (pal.head === 'band' || pal.head === 'bandana') {
     // a thick, soft band (rounded edges, toweling texture) pressed onto the head; the bandana is narrower,
     // knotted at the back with two tails that swing as the head moves
-    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : 0.0055, TN = 48, tilt = -0.12, y0 = RH.bandY - 0.021;      // (high on the forehead, low at the back, under a bun or a ponytail)
-    acc.bumpMap = terryTex(); acc.bumpScale = bd ? 0.6 : 1.4; acc.roughness = 0.95;
+    const bd = pal.head === 'bandana', hgt = bd ? 0.026 : 0.034, th = bd ? 0.004 : CAT_ED ? 0.0055 : 0.0032, TN = 48, tilt = -0.12, y0 = RH.bandY - 0.021;      // (high on the forehead, low at the back, under a bun or a ponytail)
+    acc.bumpMap = CAT_ED ? terryTex() : jerseyTex(); acc.bumpScale = CAT_ED ? (bd ? 0.6 : 1.4) : 0.55; acc.roughness = 0.95;
     // counts as 1.8 cm nearer than it is: strands lying just under the band do not poke through
     const nearer = d => sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, ${d}, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }`); };
     acc.onBeforeCompile = nearer(0.018);
@@ -5148,6 +5157,12 @@ function updateFace(P, p, sk, dt) {
 }
 // toweling: a small tiling bump texture of loops
 let _terry = null;
+// a band of stretched knit: fine ribs that run up and down, and a few soft creases round the head
+function jerseyTex() {
+  if (jerseyTex.t) return jerseyTex.t; let s = 3; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, W = 1024, H = 128, cr = Array.from({ length: 34 }, () => [rn() * W, H * (0.1 + 0.8 * rn()), 60 + 190 * rn(), 3 + 7 * rn(), (rn() - 0.5) * 0.10, 0.25 + 0.5 * rn()]);
+  const t = canvasTex(W, H, (g, w, h) => { const im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0.62 + 0.10 * Math.sin(x * Math.PI / 2) + 0.05 * Math.sin(y * Math.PI / 2 + x * 1.57); for (const c of cr) { let dx = Math.abs(x - c[0]); dx = Math.min(dx, w - dx) / c[2]; if (dx > 1) continue; const dy = (y - c[1] - (x - c[0]) * c[4]) / c[3]; if (Math.abs(dy) < 3) v -= c[5] * 0.34 * (1 - dx * dx) * Math.exp(-dy * dy); } const e = Math.max(0, Math.min(255, v * 255)), i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = e; d[i + 3] = 255; } g.putImageData(im, 0, 0); });
+  t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(1, 1); return jerseyTex.t = t;
+}
 function terryTex() {
   if (_terry) return _terry;
   _terry = canvasTex(64, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; const v = 128 + 60 * Math.sin(x * 1.6) * Math.sin(y * 1.6) + (Math.random() - 0.5) * 90; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } c.putImageData(im, 0, 0); }, { repeat: true });
@@ -5273,7 +5288,7 @@ function updateRealPlayer(P, p, sk, kb, dt) {
     }
     if (on > 0) {
       const e0 = J['el' + S2], h0 = on < 1 ? hd.clone() : null, p0 = on < 1 ? el.clone().sub(sh) : null, G0 = s === 'r' ? grL : gripC.clone().addScaledVector(dirG, sk.lo || 0.19);
-      solveArm({ s, sh: va(sh), a: D.upper, b: D.fore, G: va(G0), d: va(dirG), A: H.A, B: H.B, X: aX, U: aU, F: aF, C: aC, nf: s === 'r' ? nfL : null, wf: s === 'r' && nfL ? sk.wf : 0, phi: sk.phi || 0, two: false, e0: va(e0), we: s === 'r' ? 14 * we : 0, hum: s === 'r' ? limH : undefined, give: s === 'r' ? sk.give || 0 : 0 }, st, clamp(dt, 0, 0.1), on > 0.05 && st.on ? rateA : 1e3);
+      solveArm({ s, sh: va(sh), a: D.upper, b: D.fore, G: va(G0), d: va(dirG), A: H.A, B: H.B, X: aX, U: aU, F: aF, C: aC, nf: s === 'r' ? nfL : null, wf: s === 'r' && nfL ? sk.wf : 0, phi: sk.phi || 0, two: false, e0: va(e0), we: s === 'r' ? 14 * we : 0, bust: P.pal && P.pal.fig === 'f' && !CAT_ED ? 9 : 0, hum: s === 'r' ? limH : undefined, give: s === 'r' ? sk.give || 0 : 0 }, st, clamp(dt, 0, 0.1), on > 0.05 && st.on ? rateA : 1e3);
       const hg = st.g || st; if (s === 'r' && st.g) dirG = V3a(st.g.d); th = st.th; Qg = basisQ(V3a(hg.h), V3a(hg.sd), new THREE.Quaternion()).multiply(H.base);
       if (on < 1) { hd.copy(h0).lerp(V3a(st.w), on); bend(hd, p0.lerp(V3a(st.e).sub(sh), on)); Qg = Qf.clone().slerp(Qg, on); sd = sd.clone().lerp(V3a(st.sd), on); }
       else { el.fromArray(st.e); hd.fromArray(st.w); sd = V3a(hg.sd); }
