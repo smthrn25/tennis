@@ -3,7 +3,7 @@
 // the stands that is for the winner is up first and the other half holds its head; those who only came for the tennis clap for both.
 // Nobody starts or stops at the same moment: applause spreads and dies away along an S-curve (Mann et al., J. R. Soc. Interface, 2013).
 // All the sounds are recordings of real audiences, cut up by tools/crowd_audio.py.
-import { fansU, pack } from './fans.js?v=115';
+import { fansU, pack } from './fans.js?v=116';
 
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = Math.random, rr = (a, b) => a + (b - a) * rnd(), STRIDE = 24;
 // [file, where it starts, how long it is]

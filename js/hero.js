@@ -1,7 +1,7 @@
 // Stylised players: picks the parts of models/hero_*.glb that a look asks for and gives them painted-looking materials.
 // (Models: tools/hero, from Quaternius' CC0 "Universal Base Characters".)
 import * as THREE from 'three';
-import { drawFigure, figure } from './signs.js?v=115';
+import { drawFigure, figure } from './signs.js?v=116';
 
 export const HERO_OPTS = {
   hs: { short: '旁分', buzz: '平頭', swept: '刺蝟', messy: '凌亂', curly: '捲髮', pony: '馬尾', bun: '包頭', buns: '雙包頭', long: '長髮', beard: '平頭＋鬍子' },

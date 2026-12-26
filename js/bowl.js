@@ -1,7 +1,7 @@
 // What fills a stadium that runs all the way round (v116): the seats, the people on the upper tiers, the town behind it and the stars over it.
 // Everything takes its light from the picture the stadium was baked into, so nothing here needs a lamp of its own.
 import * as THREE from 'three';
-import { U, GL, MIRROR } from './stage.js?v=115';
+import { U, GL, MIRROR } from './stage.js?v=116';
 
 const C = c => new THREE.Color(c), V = (x, y, z) => new THREE.Vector3(x, y, z), OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const WAVES = 'if (uWvK.y > 0.0) { vec2 wp = vec2(-vP.x, vP.z); c += (0.04 + a) * uWvC * uWvK.y * (1.0 - 0.75 * uShot) * (0.40 * wave(wp) + 1.0 * waveRim(wp)); }';
