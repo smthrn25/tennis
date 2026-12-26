@@ -4,8 +4,8 @@
 // ball is struck and where it lands. No banner, no other camera, and the ball stays the brightest thing on the court.
 // Coordinates are the game's (the scene mirrors x); the floor and the stands get theirs through U of js/stage.js.
 import * as THREE from 'three';
-import { U } from './stage.js?v=118';
-import { ELS, SIGNS, drawFigure } from './signs.js?v=118';
+import { U } from './stage.js?v=119';
+import { ELS, SIGNS, drawFigure } from './signs.js?v=119';
 
 const C = c => new THREE.Color(c), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
@@ -72,7 +72,7 @@ function figureTo(cv, i) {
   const F = figs(i), m = F.l.length / 2, X = k => S / 2 + F.p[k * 3] * r, Y = k => S / 2 - F.p[k * 3 + 1] * r; g.lineCap = 'round'; g.lineWidth = S * 0.0036; for (let j = 0; j < m; j++) { const a = F.l[j * 2], b = F.l[j * 2 + 1], dx = X(b) - X(a), dy = Y(b) - Y(a), d = Math.hypot(dx, dy) || 1, e = Math.min(0.3, S * 0.020 / d), q = 24; for (let k = 0; k < q; k++) { const t0 = e + (1 - 2 * e) * k / q, t1 = e + (1 - 2 * e) * (k + 1) / q; g.strokeStyle = `rgb(255,${Math.round(255 * (j + (k + 0.5) / q) / m)},0)`; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(a) + dx * t0, Y(a) + dy * t0); g.lineTo(X(a) + dx * t1, Y(a) + dy * t1); g.stroke(); } }
   for (let k = 0; k < F.p.length / 3; k++) { const w = 0.55 + F.p[k * 3 + 2], R = S * 0.030 * w, q = o.createRadialGradient(R, R, 0, R, R, R); o.clearRect(0, 0, R * 2 + 2, R * 2 + 2); q.addColorStop(0, 'rgba(0,0,255,1)'); q.addColorStop(0.13, 'rgba(0,0,255,.95)'); q.addColorStop(0.24, 'rgba(0,0,255,.30)'); q.addColorStop(0.5, 'rgba(0,0,255,.07)'); q.addColorStop(1, 'rgba(0,0,255,0)'); o.fillStyle = q; o.fillRect(0, 0, R * 2, R * 2); g.drawImage(one, 0, 0, R * 2, R * 2, X(k) - R, Y(k) - R, R * 2, R * 2); }
 }
-import { figure as figs } from './signs.js?v=118';
+import { figure as figs } from './signs.js?v=119';
 
 export function createElem({ scene, load, renderer, calm = () => false }) {
   // what the graphics chip has to know about a guardian is sent as soon as it is there (behind the opening of the match), not when it appears: that would be a hitch
@@ -111,11 +111,11 @@ export function createElem({ scene, load, renderer, calm = () => false }) {
   const drop = () => { H.length = 0; B.k = 0; tail.m.visible = false; };
   // where the ball is now (null: there is none); q: 0..1 how much of all this is wanted
   function ball(b, d, q) {
-    const h = B.sup ? 1 : cl((B.heat - 0.16) / 0.84); if (!b || q <= 0 || (h <= 0 && !B.sup)) { if (tail.m.visible) drop(); H.length = 0; return; } const l = H[H.length - 1]; if (l && Math.hypot(b.x - l.x, b.y - l.y, b.z - l.z) > 6) H.length = 0;
+    const h = 1; if (!b || q <= 0 || !B.sup) { if (tail.m.visible) drop(); H.length = 0; return; } const l = H[H.length - 1]; if (l && Math.hypot(b.x - l.x, b.y - l.y, b.z - l.z) > 6) H.length = 0;
     if (d > 0) { const p = H[H.length - 1]; B.s += p ? Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z) : 0; H.push({ x: b.x, y: b.y, z: b.z, t: (p ? p.t : 0) + d, s: B.s }); if (H.length > HIS) H.shift(); } if (H.length < 2) { tail.m.visible = false; return; }
-    const T = B.sup ? 0.30 : 0.085 + 0.15 * h, now = H[H.length - 1].t, P = tail.g.attributes.position.array, D = tail.g.attributes.aD.array, A = tail.g.attributes.aS.array; let j = H.length - 1; const at = [0, 0, 0, 0], first = Math.min(T, now - H[0].t);
-    for (let i = 0; i <= N; i++) { const t = now - first * i / N; while (j > 1 && H[j - 1].t > t) j--; const a = H[j - 1], c = H[j], u = cl((t - a.t) / Math.max(1e-5, c.t - a.t)), dx = c.x - a.x, dy = c.y - a.y, dz = c.z - a.z, m = Math.hypot(dx, dy, dz) || 1, up = B.el === 0 ? (i / N) * (i / N) * 0.16 : 0, o = i ? 0 : 0.07; at[0] = a.x + dx * u + dx / m * o; at[1] = a.y + dy * u + dy / m * o + up; at[2] = a.z + dz * u + dz / m * o; for (const k of [0, 1]) { const n = (i * 2 + k) * 3; P[n] = at[0]; P[n + 1] = at[1]; P[n + 2] = at[2]; D[n] = dx / m; D[n + 1] = dy / m; D[n + 2] = dz / m; A[i * 2 + k] = a.s + (c.s - a.s) * u; } }
-    for (const k of ['position', 'aD', 'aS']) tail.g.attributes[k].needsUpdate = true; tail.m.visible = true; const u = tail.u; u.uT.value = (u.uT.value + d) % 60; u.uH.value = B.sup ? 1 : h; u.uK.value = (B.sup ? 1.15 : 0.35 + 0.65 * h) * q; u.uW.value = B.sup ? 1.25 : (0.42 + 0.50 * h) * (B.el === 0 ? 1.55 : 1);
+    const T = 0.26, now = H[H.length - 1].t, P = tail.g.attributes.position.array, D = tail.g.attributes.aD.array, A = tail.g.attributes.aS.array; let j = H.length - 1; const at = [0, 0, 0, 0], first = Math.min(T, now - H[0].t);
+    for (let i = 0; i <= N; i++) { const t = now - first * i / N; while (j > 1 && H[j - 1].t > t) j--; const a = H[j - 1], c = H[j], u = cl((t - a.t) / Math.max(1e-5, c.t - a.t)), dx = c.x - a.x, dy = c.y - a.y, dz = c.z - a.z, m = Math.hypot(dx, dy, dz) || 1, up = B.el === 0 ? (i / N) * (i / N) * 0.16 : 0, o = i ? 0 : -0.04; at[0] = a.x + dx * u + dx / m * o; at[1] = a.y + dy * u + dy / m * o + up; at[2] = a.z + dz * u + dz / m * o; for (const k of [0, 1]) { const n = (i * 2 + k) * 3; P[n] = at[0]; P[n + 1] = at[1]; P[n + 2] = at[2]; D[n] = dx / m; D[n + 1] = dy / m; D[n + 2] = dz / m; A[i * 2 + k] = a.s + (c.s - a.s) * u; } }
+    for (const k of ['position', 'aD', 'aS']) tail.g.attributes[k].needsUpdate = true; tail.m.visible = true; const u = tail.u; u.uT.value = (u.uT.value + d) % 60; u.uH.value = h; u.uK.value = 0.85 * q; u.uW.value = 0.85;
   }
   /* ---- the great moment ---- */
   // (pale: how white the light in the dark is instead of the colour of the element: with the guardians on the court it lasts for a whole rally, and the court and the ball have to stay easy to read)
