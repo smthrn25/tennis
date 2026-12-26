@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
-// is thrown up and lies down again, chalk, cut grass, splinters. The elements of the signs join in with the momentum of whoever hits: at first a hit is
-// only a hit, in the end there is fire, stone, wind or water in it. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=118';
+// is thrown up and lies down again, chalk, cut grass, splinters. An everyday hit is only a hit: felt and a white tick, whatever the sign (v119: fire round
+// every ball was in the way). The elements belong to the super shots. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
+import { createVfx } from './vfx.js?v=119';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 
@@ -47,21 +47,17 @@ export function createEffects(G) {
 
   /* ---- the ball is hit ---- o: x y z, d (unit direction), sp m/s, cls, type, sup, mine, k (how big players are drawn there), el, heat (the element and how much of it), surf */
   const FELT = leaf({ k: F.FIBRE, c: ['#dbe85e', '#c5d63f', '#eef3a6'], l: [0.5, 1.1], s: [0.030, 0.0035], x: 0.9, g: -1.6, d: 5, w: [0.05, 1], sp: 2, h: 0.5 }), FUZZ = puff('wisp', { c: ['#e6ec9a', '#f1f3d2'], l: [0.18, 0.36], s: [0.07, 0.30], x: 0.24, d: 5, f: 0.6, sp: 0.2 }), GLINT = {}, glint = (c, s, hot, T) => GLINT[c + s] || (GLINT[c + s] = dot({ k: D.GLINT, c: [c], hot, l: [T, T * 1.15], s: [s, s * 0.7], sr: 0.08 }));
-  const FLASH = {}, flash = (c, s, hot, T = 0.09) => FLASH[c + s] || (FLASH[c + s] = dot({ c: [c], hot, l: [T, T * 1.2], s: [s, s * 0.6], sr: 0.1 })), RAY = [['#fff7e6', '#ffe6b8', '#ffb868'], ['#fff7e6', '#ffe6b8', '#ffb868'], ['#ffffff', '#e2fff4', '#a8e4cc'], ['#ffffff', '#e0f2ff', '#9ccbf0']].map(([a, b, c], i) => thread({ c: [a, b], e: [c], hot: i > 1 ? 2.6 : 5, l: [0.10, 0.24], s: [0.008, 0.003], sr: 0.6, x: 0.035, d: 3.4, g: -4, h: 0.2 })), PATCH = {}, patch = (c, hot, T) => PATCH[c + T] || (PATCH[c + T] = dot({ k: D.PATCH, c: [c], hot, l: [T, T], s: [1, 1], sr: 0 }));
+  const FLASH = {}, flash = (c, s, hot, T = 0.09) => FLASH[c + s] || (FLASH[c + s] = dot({ c: [c], hot, l: [T, T * 1.2], s: [s, s * 0.6], sr: 0.1 })), RAY = [['#fff7e6', '#ffe6b8', '#ffb868'], ['#fff7e6', '#ffe6b8', '#ffb868'], ['#ffffff', '#e2fff4', '#a8e4cc'], ['#ffffff', '#e0f2ff', '#9ccbf0']].map(([a, b, c], i) => thread({ c: [a, b], e: [c], hot: i > 1 ? 2.6 : 5, l: [0.10, 0.24], s: [0.008, 0.003], sr: 0.6, x: 0.035, d: 3.4, g: -4, h: 0.2 })), TICK = thread({ c: ['#ffffff', '#e8eefc'], hot: 1.3, l: [0.07, 0.16], s: [0.006, 0.002], sr: 0.6, x: 0.03, d: 3.4, g: -4, h: 0.2 }), PATCH = {}, patch = (c, hot, T) => PATCH[c + T] || (PATCH[c + T] = dot({ k: D.PATCH, c: [c], hot, l: [T, T], s: [1, 1], sr: 0 }));
   const lay = (c, x, z, s, hot, T) => put(patch(c, hot, T), x, 0.022, z, 0, 0, 0, s);
   function hit(o) {
-    if (P.q <= 0) return; if (o.sup) return burst(o); const { x, y, z, d, k } = o, me = o.mine ? 1 : 0.75, e = E[o.el] || E[0], v = cl(o.sp / 32, 0.45, 1.25), poor = o.cls === 'poor', strong = !poor && (o.type === 'smash' || o.cls === 'perfect'), h = poor ? 0 : cl((o.heat - 0.14) / 0.86);
+    if (P.q <= 0) return; if (o.sup) return burst(o); const { x, y, z, d, k } = o, me = o.mine ? 1 : 0.75, v = cl(o.sp / 32, 0.45, 1.25), poor = o.cls === 'poor', strong = !poor && (o.type === 'smash' || o.cls === 'perfect');
     put(FUZZ, x, y, z, d.x * 1.6, d.y * 1.6, d.z * 1.6, k * me * (strong ? 1.25 : 1)); out(FELT, (poor ? 2 : 6) * me, x, y, z, 1.3, 0.9, k); if (poor) return;
-    if (strong) { put(glint('#fff8ea', 0.62, 9, 0.10), x, y, z, 0, 0, 0, k * me); put(flash('#fff2d8', 0.42, 1.6), x, y, z, 0, 0, 0, k * me); cone(RAY[h > 0.2 ? o.el : 0] || RAY[0], 14 * me, x, y, z, d, 15 * v, 0.42, k); shock(x, y, z, 0.85 * k, 0.34 + 0.3 * h, 0.22); }
-    if (h > 0.05) {
-      cone(e.spark, (3 + 34 * h) * h * me + (h > 0.2 ? 3 : 0), x, y, z, d, 9.5 * v, 0.55, k * (0.8 + 0.3 * h)); if (h > 0.15) { cone(e.body, 7 * h * h * me, x, y, z, d, 5.5 * v, 0.6, k * (0.55 + 0.5 * h)); cone(e.ember, 14 * h * me, x, y, z, d, 6 * v, 0.9, k); }
-      if (h > 0.45) { put(e.veil, x, y, z, d.x * 1.5, d.y * 1.5 + 0.2, d.z * 1.5, k * h * 0.7); P.flare(x, y, z, e.lit, 1.0 * h, 0.30); }
-    }
+    if (strong) { put(glint('#ffffff', 0.40, 6, 0.08), x, y, z, 0, 0, 0, k * me); cone(TICK, 7 * me, x, y, z, d, 11 * v, 0.55, k); shock(x, y, z, 0.7 * k, 0.32, 0.2); }
   }
   // a super shot leaves the racket. The ground answers too: flames run out over it, stones jump, air turns round the player, water is thrown up in a crown
   function burst({ x, y, z, d, k, mine, el, surf, front }) {      // front: seen from in front in slow motion, so there is less of it between the camera and the player
-    const me = front ? 0.6 : mine ? 1 : 0.8, e = E[el] || E[0]; put(flash(e.lit, 1.2, 1.8, 0.10), x, y, z, 0, 0, 0, k * me); put(glint('#ffffff', 1.3, 12, 0.12), x, y, z, 0, 0, 0, k * me); shock(x, y, z, 3.4 * k, 1.5, 0.42); P.flare(x, y + 0.2, z, e.lit, 3.2, 0.9); lay(e.lit, x, z, 5.5 * k, 0.55, 0.45);
-    cone(RAY[el] || RAY[0], 30 * me, x, y, z, d, 21, 0.34, k * 1.2); cone(e.spark, 58 * me, x, y, z, d, 14, 0.5, k * 1.05); cone(e.mass, (el === 0 ? 15 : 11) * me, x, y, z, d, 9, 0.6, k * 1.05); ball(e.ember, 40 * me, x, y, z, 5.5, 0.8, k); cone(e.veil, 5 * me, x, y, z, d, 4.5, 0.7, k); round(el, x, z, k, me); if (surf) ringOf(surf, x, z, Math.round(5 * me * P.q), 3.4, k);
+    const me = front ? 0.6 : mine ? 1 : 0.8, e = E[el] || E[0]; put(flash(e.lit, 0.8, 1.4, 0.08), x, y, z, 0, 0, 0, k * me); put(glint('#ffffff', 1.0, 10, 0.10), x, y, z, 0, 0, 0, k * me); shock(x, y, z, 3.4 * k, 1.5, 0.42); P.flare(x, y + 0.2, z, e.lit, 3.2, 0.9); lay(e.lit, x, z, 5.5 * k, 0.55, 0.45);
+    cone(RAY[el] || RAY[0], 12 * me, x, y, z, d, 17, 0.7, k); ball(e.spark, 26 * me, x, y, z, 7, 0.6, k); ball(e.mass, 5 * me, x, y - 0.35, z, 2.4, 0.3, k * 0.8); ball(e.ember, 22 * me, x, y, z, 4.5, 0.8, k); round(el, x, z, k, me); if (surf) ringOf(surf, x, z, Math.round(5 * me * P.q), 3.4, k);
   }
   // two super shots meet (only a picture): what the one element does to the other. fire and water: steam; wind and anything: it is whirled round; stone and fire: glowing rock
   const STEAM = puff('burst', { c: ['#eef3f8', '#dfe8f0'], l: [0.8, 1.7], s: [0.35, 1.9], x: 0.42, g: 1.5, d: 2.4, f: 0.6, sp: 0.08 }), SLAG = chunk({ c: ['#ffb060', '#ff7a30', '#6a4a34'], l: [0.9, 1.7], s: [0.012, 0.045], g: -9.8, d: 0.2, b: 0.3, sp: 3, hot: 3 });
@@ -81,10 +77,10 @@ export function createEffects(G) {
   }
 
   /* ---- before the hit: it runs into the racket while the button is held ---- */
-  const full = [0, 0], acP = [0, 0], HALO = E.map(e => dot({ c: [e.ring], hot: 1.25, l: [0.05, 0.06], s: [0.36, 0.32], sr: 0.1 })), MOTE = E.map(e => dot({ c: [e.lit, '#ffffff'], hot: 3.2, l: [0.30, 0.55], s: [0.013, 0.006], sr: 0.6, h: 0.85 }));
+  const full = [0, 0], acP = [0, 0], HALO = E.map(e => dot({ c: [e.ring], hot: 1.25, l: [0.05, 0.06], s: [0.36, 0.32], sr: 0.1 })), PULL = thread({ c: ['#ffffff', '#dfe8fb'], hot: 1.1, l: [0.24, 0.42], s: [0.0055, 0.0025], sr: 0.6, x: 0.05, h: 0.8 }), MOTE = E.map(e => dot({ c: [e.lit, '#ffffff'], hot: 3.2, l: [0.30, 0.55], s: [0.013, 0.006], sr: 0.6, h: 0.85 }));
   function charge(i, R, c, sup, dt, k, id, el) {
-    if (P.q <= 0) return; P.anchor(i, R.x, R.y, R.z); const e = E[el] || E[0]; if (c < 0) { full[i] = 0; return; }
-    acP[i] += dt * (sup ? 260 : 30 + 170 * c * c) * P.q; while (acP[i] >= 1) { acP[i]--; const a = rnd() * TAU, u = rnd() * 2 - 1, w = Math.sqrt(1 - u * u), r = (0.45 + 0.55 * rnd()) * k * (sup ? 1.5 : 1); put(rnd() < 0.62 ? e.pull : MOTE[el] || MOTE[0], Math.cos(a) * w * r, u * r, Math.sin(a) * w * r, 0, 0, 0, k * (0.8 + 0.4 * c), 0, -1 - i); }
+    if (P.q <= 0) return; P.anchor(i, R.x, R.y, R.z); const e = E[el] || E[0]; if (c < 0) { full[i] = 0; return; } if (!sup) { acP[i] += dt * 46 * c * c * P.q; while (acP[i] >= 1) { acP[i]--; const a = rnd() * TAU, u = rnd() * 2 - 1, w = Math.sqrt(1 - u * u), r = (0.35 + 0.35 * rnd()) * k; put(PULL, Math.cos(a) * w * r, u * r, Math.sin(a) * w * r, 0, 0, 0, k * 0.8, 0, -1 - i); } if (c >= 1 && !full[i]) { full[i] = 1; put(glint('#ffffff', 0.55, 7, 0.12), 0, 0, 0, 0, 0, 0, k, 0, -11 - i); } return; }
+    acP[i] += dt * 150 * P.q; while (acP[i] >= 1) { acP[i]--; const a = rnd() * TAU, u = rnd() * 2 - 1, w = Math.sqrt(1 - u * u), r = (0.45 + 0.55 * rnd()) * k * 1.5; put(rnd() < 0.62 ? e.pull : MOTE[el] || MOTE[0], Math.cos(a) * w * r, u * r, Math.sin(a) * w * r, 0, 0, 0, k * (0.8 + 0.4 * c), 0, -1 - i); }
     if (c > 0.3) put(HALO[el] || HALO[0], 0, 0, 0, 0, 0, 0, k * (0.3 + 0.7 * c) * (0.94 + 0.12 * rnd()), 0, -11 - i); if (c >= 1 && !full[i]) { full[i] = 1; put(glint('#ffffff', 0.75, 9, 0.14), 0, 0, 0, 0, 0, 0, k, 0, -11 - i); put(flash(e.lit, 1.1, 1.3, 0.16), 0, 0, 0, 0, 0, 0, k, 0, -11 - i); cone(e.spark, 9, R.x, R.y, R.z, UP, 2.4, 1.1, 0.7); }
   }
   /* ---- a super shot is ready: it rises round the feet (the star map on the ground is in js/stage.js) ---- */
@@ -93,7 +89,7 @@ export function createEffects(G) {
     if (P.q <= 0) return; const f = cl((m - 0.5) * 2), e = E[el] || E[0]; acA[i] += dt * (14 + 24 * f) * P.q; while (acA[i] >= 1) { acA[i]--; const a = rnd() * TAU, r = (0.40 + 0.95 * Math.sqrt(rnd())) * k, c = Math.cos(a), s = Math.sin(a); if (el === 2) put(e.rise, x + c * r, 0.05 + rnd() * 0.6, z + s * r, vx * 0.4 - s * 2.6, 0.3 + rnd() * 0.5, vz * 0.4 + c * 2.6, k); else put(e.rise, x + c * r, 0.03, z + s * r, vx * 0.3, 0.35 + rnd() * 0.8, vz * 0.3, k); }
   }
   // off the racket during a swing, after a run of perfect hits
-  function glitter(a, b, vx, vy, vz, dt, k, lv, el) { if (P.q <= 0) return; const e = E[el] || E[0]; for (let i = n(dt * (50 + 24 * lv)); i > 0; i--) { const t = rnd(), g = rnd() * dt; put(rnd() < 0.5 ? e.ember : e.spark, a.x + (b.x - a.x) * t - vx * g, a.y + (b.y - a.y) * t - vy * g, a.z + (b.z - a.z) * t - vz * g, vx * 0.14 + gs() * 0.4, vy * 0.14 + gs() * 0.4, vz * 0.14 + gs() * 0.4, k * 0.8, g); } }
+  function glitter(a, b, vx, vy, vz, dt, k, lv) { if (P.q <= 0) return; for (let i = n(dt * (18 + 8 * lv)); i > 0; i--) { const t = rnd(), g = rnd() * dt; put(TICK, a.x + (b.x - a.x) * t - vx * g, a.y + (b.y - a.y) * t - vy * g, a.z + (b.z - a.z) * t - vz * g, vx * 0.14 + gs() * 0.4, vy * 0.14 + gs() * 0.4, vz * 0.14 + gs() * 0.4, k * 0.8, g); } }
 
   /* ---- the ball in the air: the trails of the collection ---- [how many a second, what, how far it is scattered (m/s), how much of the ball's speed it keeps] */
   const TRAIL = {
@@ -117,15 +113,15 @@ export function createEffects(G) {
       else if (o.tr === 'volt' && i === 0) { const a = rnd() * TAU, L = 0.18 + 0.5 * rnd(), c = Math.cos(a) * 0.7, s = Math.sin(a) * 0.7, b = rnd() < 0.6 ? 1 : 0.35; put(q, X - ux * 0.05, Y - uy * 0.05, Z - uz * 0.05, (-ux * b + (ax * c + nx * s) * (1.1 - b)) * L, (-uy * b + Math.abs(ny) * s * (1.1 - b)) * L, (-uz * b + (az * c + nz * s) * (1.1 - b)) * L, 1, g); }
       else put(q, X + gs() * 0.02, Y + gs() * 0.02, Z + gs() * 0.02, vx * keep + gs() * w * 0.5, vy * keep + gs() * w * 0.5, vz * keep + gs() * w * 0.5, 1, g); } }); }
     if (o.tr === 'star') { stD += Dm; if (stD > 0.62) { stD = 0; const q = { x: x + gs() * 0.13, y: y + gs() * 0.13, z: z + gs() * 0.13 }; put(STAR[0], q.x, q.y, q.z); put(STAR[1], q.x, q.y, q.z); if (st0 && Math.hypot(q.x - st0.x, q.y - st0.y, q.z - st0.z) < 1.7) put(STAR[2], st0.x, st0.y, st0.z, q.x - st0.x, q.y - st0.y, q.z - st0.z); st0 = q; } }
-    if (o.tr && !o.sup) return; const e = E[o.el] || E[0], q = o.sup ? 1 : cl((o.h - 0.2) / 0.8); if (q <= 0) return; acC += Dm * (o.sup ? 8 : 3.2 * q * q) * P.q;      // what comes loose on the way (the tail itself is a ribbon in js/elem.js)
-    while (acC >= 1) { acC--; const g = rnd() * dt, X = x - vx * g, Y = y - vy * g, Z = z - vz * g; put(rnd() < 0.55 ? e.ember : e.spark, X, Y, Z, vx * 0.12 + gs() * 0.7, vy * 0.12 + gs() * 0.7, vz * 0.12 + gs() * 0.7, o.sup ? 0.9 : 0.7, g); if (o.sup && rnd() < 0.16) put(e.veil, X, Y, Z, gs() * 0.2, 0.1, gs() * 0.2, 0.55, g); }
+    if (!o.sup) return; const e = E[o.el] || E[0]; acC += Dm * 4 * P.q;      // what comes loose on the way (the tail itself is a ribbon in js/elem.js)
+    while (acC >= 1) { acC--; const g = rnd() * dt, X = x - vx * g, Y = y - vy * g, Z = z - vz * g; put(rnd() < 0.55 ? e.ember : e.spark, X, Y, Z, vx * 0.12 + gs() * 0.7, vy * 0.12 + gs() * 0.7, vz * 0.12 + gs() * 0.7, 0.9, g); }
   }
 
   /* ---- on the court ---- */
   function bounce(surf, x, z, vx, vz, sp, sup, id, el, h) {
     if (P.q <= 0) return; const v = Math.hypot(vx, vz) || 1, dx = vx / v, dz = vz / v, a = cl(sp / 20, 0.3, 1.3); kick(surf, x, z, dx, dz, 1.4 + 2.2 * a, 1 + 2.4 * a * (sup ? 1.6 : 1), 0.75 + 0.3 * a); const e = E[el] || E[0];
-    if (!sup) { const q = cl(((h || 0) - 0.4) / 0.6); if (q > 0) { cone(e.spark, 12 * q, x, 0.05, z, UP, 3.6 * a, 0.9, 0.8); if (q > 0.3) cone(e.body, 3 * q, x, 0.08, z, UP, 1.4, 0.9, 0.55); cone(e.ember, 8 * q, x, 0.06, z, UP, 2.8, 1.0, 0.8); } return; }
-    put(flash(e.lit, 1.4, 2.0, 0.12), x, 0.2, z); lay(e.lit, x, z, 5, 0.6, 0.5); shock(x, 0.15, z, 3.0, 1.2, 0.40); P.flare(x, 0.4, z, e.lit, 3.2, 0.9); cone(e.spark, 52, x, 0.06, z, UP, 8, 0.6, 1.1); cone(e.mass, 10, x, 0.1, z, UP, 4.2, 1.0, 1.1); ball(e.ember, 34, x, 0.2, z, 4, 2.4); out(e.veil, 5, x, 0.2, z, 1.8, 0.7, 1.1); ringOf(surf, x, z, Math.round(6 * P.q), 3.4, 1); round(el, x, z, 0.85, 0.75);
+    if (!sup) return;
+    put(flash(e.lit, 0.9, 1.5, 0.10), x, 0.2, z); lay(e.lit, x, z, 5, 0.6, 0.5); shock(x, 0.15, z, 3.0, 1.2, 0.40); P.flare(x, 0.4, z, e.lit, 3.2, 0.9); cone(e.spark, 30, x, 0.06, z, UP, 7, 0.7, 1.1); cone(e.mass, 5, x, 0.1, z, UP, 3.0, 1.0, 1.0); ball(e.ember, 18, x, 0.2, z, 4, 2.4); ringOf(surf, x, z, Math.round(6 * P.q), 3.4, 1); round(el, x, z, 0.85, 0.75);
   }
   // paint from a can: a little mist where it hits the ground, and single drops
   const MIST = {};
