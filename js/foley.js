@@ -51,6 +51,8 @@ export class Foley {
   /* ---- menus: the ball and the strings. Never a noise longer than a tick: the small loudspeaker of a phone turns that into a buzz ---- */
   // a ball that is set down: the touch of the felt, then its note, which falls a little, and the wood under it
   pock(o, f, v, t = 0) { this.ns(o, 1700, 1200, 1.2, 0.012, v * 0.7, { t, a: 0.001 }); this.os(o, 'sine', f * 1.22, f, 0.11, v, { t, gl: 0.03, a: 0.003 }); this.os(o, 'triangle', f * 2.02, f * 1.98, 0.055, v * 0.34, { t, a: 0.002 }); }
+  // a piece of a recording: from second a on, d seconds long, how loud, how fast (deeper below 1)
+  piece(buf, a, d, v = 1, rate = 1, echo = 0.3) { const ac = this.ac, to = this.out(echo), T = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.setValueAtTime(v, T); g.gain.setValueAtTime(v, T + d / rate - 0.08); g.gain.linearRampToValueAtTime(0, T + d / rate); s.connect(g); g.connect(to); s.start(T, a, d); this.over(T + d / rate + 0.05, to, s, g); }
   tap(p = 1) { this.pock(this.out(0.05), 620 * p, 0.075); }
   tab(i = 0) { const p = Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12), o = this.out(0.18); this.pock(o, 494 * p, 0.09); this.metal(o, 740 * p, 0.16, 0.03, { p: BELL }); }
   ok() { const o = this.out(0.3); this.pock(o, 330, 0.17); this.pock(o, 494, 0.2, 0.065); this.metal(o, 988, 0.34, 0.03, { t: 0.065, p: BELL }); }
