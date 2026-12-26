@@ -36,27 +36,41 @@ void main() { vec4 t = texture2D(tx, vU); float al = clamp((t.a - 0.45) / max(fw
   c = mix(c, fogC, smoothstep(fogR.x, fogR.y, vD)); gl_FragColor = vec4(c, al);${OUT}`;
 let people = null;
 const pic = (u, srgb = true) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
-export const bowlNeed = q => Promise.all([people || (people = pic('./img/crowd.webp' + q).then(t => (people = t))), town.t || (town.t = pic('./img/town-hard-night.webp' + q).then(t => { t.premultiplyAlpha = false; t.wrapS = THREE.ClampToEdgeWrapping; return town.t = t; }))]);
-const town = {};
+const town = {}, HI = { hard: 26, clay: 26, grass: 32 };      // (how high the picture reaches, in degrees)
+export const bowlNeed = (surf, night, q) => { const k = surf + (night ? '-night' : '-day'); return Promise.all([people || (people = pic('./img/crowd.webp' + q).then(t => (people = t))), town[k] || (town[k] = pic(`./img/town-${k}.webp` + q).then(t => { t.wrapS = THREE.ClampToEdgeWrapping; return town[k] = t; }, e => { delete town[k]; throw e; }))]); };
+export function bowlFree(surf, night) { for (const k in town) if (k !== surf + (night ? '-night' : '-day') && town[k].dispose) town[k].dispose(); }
+export const farUp = { value: 0.03 };      // how many of them are on their feet (0 .. 1)
 export function farCrowd(list, fog) {      // list: [x, y of the floor, z, [light]]
   const g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 2); p.translate(0, 1, 0); g.setAttribute('position', p.attributes.position); g.setIndex(p.index); const A = new Float32Array(list.length * 4), B = new Float32Array(list.length * 4); let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   list.forEach((q, i) => { A.set([q[0], q[1], q[2], 0], i * 4); B.set([q[3][0], q[3][1], q[3][2], rnd()], i * 4); }); g.setAttribute('iP', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iL', new THREE.InstancedBufferAttribute(B, 4)); g.instanceCount = list.length;
-  const u = Object.assign({}, U, fog, { tx: { value: people }, uUp: { value: 0.03 } }), m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: PVS, fragmentShader: PFS, side: THREE.DoubleSide, alphaToCoverage: true }), M = new THREE.Mesh(g, m); M.frustumCulled = false; M.userData.u = u; return M;
+  const u = Object.assign({}, U, fog, { tx: { value: people }, uUp: farUp }), m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: PVS, fragmentShader: PFS, side: THREE.DoubleSide, alphaToCoverage: true }), M = new THREE.Mesh(g, m); M.frustumCulled = false; M.userData.u = u; return M;
 }
 
-/* ---------------- the town (tools/blender/skyline.py): a strip of 130 degrees, once behind each end ---------------- */
-export function townStrip() {
-  const G = new THREE.Group(), R = 420, SPAN = 130 * Math.PI / 180, LO = -2 * Math.PI / 180, HI = 26 * Math.PI / 180, nx = 40, ny = 6, P = [], T = [], ix = [];
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, a = (u - 0.5) * SPAN, e = LO + (HI - LO) * v; P.push(R * Math.sin(a) * Math.cos(e), 3 + R * Math.sin(e), -R * Math.cos(a) * Math.cos(e)); T.push(u, v); if (i < nx && j < ny) { const q = j * (nx + 1) + i; ix.push(q, q + 1, q + nx + 1, q + 1, q + nx + 2, q + nx + 1); } }
+/* ---------------- what stands behind it: a strip of 130 degrees, once behind each end. The town at the harbour: tools/blender/skyline.py; old pines and the trees round the club: tools/view.py ---------------- */
+export function townStrip(surf, night) {
+  const G = new THREE.Group(), R = 420, SPAN = 130 * Math.PI / 180, LO = -2 * Math.PI / 180, UP = HI[surf] * Math.PI / 180, tex = { value: town[surf + (night ? '-night' : '-day')] }, nx = 40, ny = 6, P = [], T = [], ix = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, a = (u - 0.5) * SPAN, e = LO + (UP - LO) * v; P.push(R * Math.sin(a) * Math.cos(e), 3 + R * Math.sin(e), -R * Math.cos(a) * Math.cos(e)); T.push(u, v); if (i < nx && j < ny) { const q = j * (nx + 1) + i; ix.push(q, q + 1, q + nx + 1, q + 1, q + nx + 2, q + nx + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(ix);
-  // the harbour before the town: its lights, long and broken on the water (only seen from high up)
+  // before it the water of the harbour with the lights long and broken on it, or the grass of the park (only seen from high up)
   const wp = [], wt = [], wi = []; for (let j = 0; j <= 8; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / 8, a = (u - 0.5) * SPAN, r = R - (R - 60) * v * v; wp.push(r * Math.sin(a), 3 + R * Math.sin(LO) - 2.5 * v, -r * Math.cos(a)); wt.push(u, v); if (i < nx && j < 8) { const q = j * (nx + 1) + i; wi.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2); } }
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setAttribute('uv', new THREE.Float32BufferAttribute(wt, 2)); wg.setIndex(wi);
-  const wm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { tx: { value: town.t }, uDark: U.uDark, uT: U.uT }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main() { vU = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tx; uniform float uDark, uT; varying vec2 vU; varying vec3 vP; void main() { float d = 420.0 - length(vP.xz), n = sin(vP.x * 0.9 + sin(vP.z * 0.35) * 2.0 + uT * 0.6) * sin(d * (2.2 - vU.y) + uT * 0.9 + sin(vP.x * 0.21) * 3.0); vec3 c = vec3(0.0); for (int i = 0; i < 6; i++) { float k = float(i) / 5.0; c += textureLod(tx, vec2(vU.x + n * 0.0016 * (1.0 + 3.0 * vU.y), 0.07 + (0.10 + 0.75 * k) * (0.25 + vU.y)), 3.2).rgb; } c *= 0.16 * (0.55 + 0.75 * smoothstep(-0.2, 0.9, n)) * exp(-vU.y * 2.6); float s = smoothstep(0.0, 0.05, vU.x) * smoothstep(1.0, 0.95, vU.x); gl_FragColor = vec4((c + vec3(0.0035, 0.0085, 0.019)) * (1.0 - 0.72 * uDark), s);${OUT}` });
+  const wm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { tx: tex, uDark: U.uDark, uT: U.uT }, defines: { [surf === 'hard' ? 'WATER' : 'PARK']: 1, [night ? 'NIGHT' : 'DAYLIGHT']: 1 }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main() { vU = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tx; uniform float uDark, uT; varying vec2 vU; varying vec3 vP; float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0)), f.x), f.y); }
+void main() { float d = 420.0 - length(vP.xz), n = sin(vP.x * 0.9 + sin(vP.z * 0.35) * 2.0 + uT * 0.6) * sin(d * (2.2 - vU.y) + uT * 0.9 + sin(vP.x * 0.21) * 3.0), s = smoothstep(0.0, 0.05, vU.x) * smoothstep(1.0, 0.95, vU.x); vec3 c = vec3(0.0);
+#ifdef WATER
+  for (int i = 0; i < 6; i++) { float k = float(i) / 5.0; vec4 t = textureLod(tx, vec2(vU.x + n * 0.0016 * (1.0 + 3.0 * vU.y), 0.07 + (0.10 + 0.75 * k) * (0.25 + vU.y)), 3.2);
+#ifdef NIGHT
+    c += t.rgb; } c = c * 0.16 * (0.55 + 0.75 * smoothstep(-0.2, 0.9, n)) * exp(-vU.y * 2.6) + vec3(0.0035, 0.0085, 0.019);
+#else
+    c += mix(vec3(0.30, 0.46, 0.62), t.rgb * 0.8, t.a * 0.7); } c = c * 0.166 * (0.80 + 0.30 * smoothstep(-0.2, 0.9, n)) * mix(vec3(1.0), vec3(0.50, 0.68, 0.80), smoothstep(0.0, 0.7, vU.y));
+#endif
+#else
+  c = textureLod(tx, vec2(mix(vU.x, 0.35, smoothstep(0.0, 0.3, vU.y)), 0.02), 5.0).rgb * (0.62 + 0.5 * ns(vP.xz * 0.05) + 0.25 * ns(vP.xz * 0.4));
+#endif
+  gl_FragColor = vec4(c * (1.0 - 0.72 * uDark), s);${OUT}` });
   for (const k of [0, 1]) { const e = new THREE.Mesh(wg, wm); e.rotation.y = k * Math.PI; e.renderOrder = -4; e.frustumCulled = false; G.add(e); }
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { tx: { value: town.t }, uDark: U.uDark, uT: U.uT }, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tx; uniform float uDark, uT; varying vec2 vU; void main() { vec4 t = texture2D(tx, vU); float s = smoothstep(0.0, 0.03, vU.x) * smoothstep(1.0, 0.97, vU.x) * smoothstep(1.0, 0.86, vU.y); vec3 c = t.rgb; float red = smoothstep(0.30, 0.6, c.r - max(c.g, c.b)); c *= 1.0 - red * 0.85 * smoothstep(-0.2, 0.2, sin(uT * 2.4 + floor(vU.x * 60.0) * 1.7)); gl_FragColor = vec4(c * 1.15 * s * (1.0 - 0.72 * uDark), t.a * s);${OUT}` });
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { tx: tex, uDark: U.uDark, uT: U.uT, uK: { value: night ? { hard: 1.15, clay: 0.9, grass: 0.62 }[surf] : 1.0 }, uRed: { value: surf === 'hard' && night ? 0.85 : 0 } }, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tx; uniform float uDark, uT, uK, uRed; varying vec2 vU; void main() { vec4 t = texture2D(tx, vU); float s = smoothstep(0.0, 0.03, vU.x) * smoothstep(1.0, 0.97, vU.x) * smoothstep(1.0, 0.86, vU.y); vec3 c = t.rgb; float red = smoothstep(0.30, 0.6, c.r - max(c.g, c.b)); c *= 1.0 - red * uRed * smoothstep(-0.2, 0.2, sin(uT * 2.4 + floor(vU.x * 60.0) * 1.7)); gl_FragColor = vec4(c * uK * s * (1.0 - 0.72 * uDark), t.a * s);${OUT}` });
   for (const k of [0, 1]) { const e = new THREE.Mesh(g, m); e.rotation.y = k * Math.PI; e.renderOrder = -4; e.frustumCulled = false; e.layers.enable(MIRROR); G.add(e); } G.userData.own = [g, m, wg, wm]; return G;
 }
 // stars as points: small, sharp, a few bright ones, breathing a little

@@ -12,14 +12,14 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', 
   './img/cover.webp?v=115', './img/cover-tall.webp?v=115', './img/em.webp?v=115', './img/elem.webp', './img/puffs.webp?v=115', './img/sweep.webp', './img/plaster.webp',
   './models/g-archer.glb', './models/g-bull.glb', './models/g-crab.glb', './models/g-fishes.glb', './models/g-goat.glb', './models/g-goddess.glb', './models/g-libra.glb', './models/g-lion.glb', './models/g-ram.glb', './models/g-scorpion.glb', './models/g-twins.glb', './models/g-water.glb',
   './models/arena-hard.glb?v=115', './img/arena-hard-day.webp?v=115', './img/arena-hard-night.webp?v=115', './img/ground-hard-day.webp?v=115', './img/ground-hard-night.webp?v=115', './models/arena-clay.glb?v=115', './img/arena-clay-day.webp?v=115', './img/arena-clay-night.webp?v=115', './img/ground-clay-day.webp?v=115', './img/ground-clay-night.webp?v=115', './models/arena-grass.glb?v=115', './img/arena-grass-day.webp?v=115', './img/arena-grass-night.webp?v=115', './img/ground-grass-day.webp?v=115', './img/ground-grass-night.webp?v=115',
-  './models/man.glb?h=1', './models/woman.glb?h=1', './models/staff.glb?h=1',      // ?h=: the address changes when the file does
+  './models/man.glb?h=2', './models/woman.glb?h=2', './models/staff.glb?h=1',      // ?h=: the address changes when the file does
   './models/hero_m.glb', './models/hero_f.glb', './models/people.glb', './models/crowd.bin', './models/cat.glb',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js',
   'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js'];
 // the faces: one file per person. They come in one by one while somebody is in the menus (index.html, facesSoon); what is there already is taken along
-const FACES = 'f01 f03 f04 f07 f08 f11 f12 f13 f14 f15 f17 f21 f22 f31 f34 m01 m02 m04 m05 m06 m07 m08 m09 m10 m11 m12 m16 m20 m21 m22 m23 m24 m32 m35 m36 m37'.split(' ').map(k => `./models/heads/${k}.glb?h=1`);
+const FACES = 'f01 f03 f04 f07 f08 f11 f12 f13 f14 f15 f17 f21 f22 f31 f34 m01 m02 m04 m05 m06 m07 m08 m09 m10 m11 m12 m16 m20 m21 m22 m23 m24 m32 m35 m36 m37'.split(' ').flatMap(k => [`./models/heads/${k}.glb?h=2`, `./models/hair/${k}.bin?h=2`]);
 // an address that never changes its content does not have to be fetched again with every new version
 const keep = u => /\?h=/.test(u) || u.startsWith('https://cdn.jsdelivr.net/');
 async function fill(c) {

@@ -90,6 +90,7 @@ def run(k):
     vg = o.vertex_groups.new(name='pin'); E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, c = np.unique(E, axis=0, return_counts=True); rim = np.unique(u[c == 1]); neck = rim[(y[rim] > np.quantile(y, .90)) & (np.abs(X0[rim, 0]) < .13)] if top else rim[y[rim] > np.quantile(y, .9)]
     from scipy.spatial import cKDTree; dn = cKDTree(X0[neck]).query(X0)[0]; pin = np.clip(1 - dn / (.022 if top else .035), 0, 1)
     if top: pin = np.maximum(pin, .10 * np.clip((y - np.quantile(y, .86)) / .03, 0, 1) * np.clip((.19 - np.abs(X0[:, 0])) / .03, 0, 1))
+    if k == 'top_tank': pin = np.maximum(pin, .85 * np.clip((y - (y.max() - .16)) / .05, 0, 1))      # (straps have nothing to hang from: the shoulders hold them)
     for i in np.where(pin > .01)[0]: vg.add([int(i)], float(pin[i]), 'REPLACE')
     # the body under it: arms and neck, and the thing itself, a little smaller, for what lies under it
     for q in ['skin'] + (['bot_shorts' if not fem else 'bot_under'] if top else []) + [k + '*']:
@@ -101,7 +102,7 @@ def run(k):
             V = V - N * (.016 if top else .020); B = dict(B, V=B['V'].copy()); B['V'] = V[bw]
         P_ = lambda t: skin(B, t)[0][bf]; c = obj('c_' + q.strip('*'), P_(0), BF, [P_(t) for t in T]); m = c.modifiers.new('c', 'COLLISION'); c.collision.thickness_outer = .004; c.collision.thickness_inner = .03; c.collision.cloth_friction = 6; c.collision.use_culling = True; c.collision.damping = .6
     m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = int(os.environ.get('Q', 5)); s.mass = .16; s.tension_stiffness = s.compression_stiffness = 14; s.shear_stiffness = 4; s.bending_stiffness = .035; s.tension_damping = s.compression_damping = 6; s.shear_damping = 4; s.bending_damping = .3; s.air_damping = 1.6; s.vertex_group_mass = 'pin'; s.pin_stiffness = 2.5; s.use_dynamic_mesh = False
-    s.shrink_min = -float(os.environ.get('EASE', .055 if top else .05)); c = m.collision_settings; c.collision_quality = 2; c.distance_min = .003; c.use_self_collision = 'SELF' in os.environ; c.self_distance_min = .0025; c.self_friction = 5; m.point_cache.frame_start, m.point_cache.frame_end = 1, sc.frame_end; import time; t0 = time.time()
+    s.shrink_min = -float(os.environ.get('EASE', {'top_tank': .010, 'top_polo': .035}.get(k, .055 if top else .05))); c = m.collision_settings; c.collision_quality = 2; c.distance_min = .003; c.use_self_collision = 'SELF' in os.environ; c.self_distance_min = .0025; c.self_friction = 5; m.point_cache.frame_start, m.point_cache.frame_end = 1, sc.frame_end; import time; t0 = time.time()
     KEEP = os.environ.get('KEEP')      # (a result from before, taken again)
     for f in range(1, 1 if KEEP else sc.frame_end + 1): sc.frame_set(f); f % 5 or print('frame', f, round(time.time() - t0, 1), flush=True)
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); X = np.zeros(len(e.vertices) * 3); e.vertices.foreach_get('co', X); X = X.reshape(-1, 3); X = np.load(f'{KEEP}/{k}.npz')['X'] if KEEP else X; L0 = pos(1.); d = np.linalg.norm(X - L0, axis=1); print(k, len(X), 'points', round(time.time() - t0, 1), 's; moved mean %.1f mm, most %.1f mm' % (d.mean() * 1e3, d.max() * 1e3), flush=True)
@@ -109,8 +110,18 @@ def run(k):
     hem = np.setdiff1d(rim, neck); XL = pos(1.); low_ = hem[(np.abs(X0[hem, 0]) < .22) & (y[hem] < y.min() + .12)] if top else hem; dl_ = cKDTree(X0[low_]).query(X0)[0] if len(low_) else np.full(len(X0), 9.); cu = np.setdiff1d(hem, low_); cu = cu[np.abs(X0[cu, 0]) > .14]; dc = cKDTree(X0[cu]).query(X0)[0] if len(cu) else np.full(len(X0), 9.); zl, zc = (.17 if fem else .245), (.045 if fem else .07); z = np.maximum(np.clip((zl - dl_) / .07, 0, 1), np.clip((zc - dc) / .025, 0, 1)); z = z * z * (3 - 2 * z); cl_ = np.where((dl_ > zl) & (dc > zc))[0]; g_, m_ = cKDTree(X0[cl_] * [1, .06 if top else .5, 1]).query(X0 * [1, .06 if top else .5, 1], k=14); wg = 1 / (g_ + .004) ** 2; wg /= wg.sum(1, keepdims=True); dv = ((X - XL)[cl_][m_] * wg[..., None]).sum(1); X = X * (1 - z[:, None]) + (XL + dv) * z[:, None]
     if top:      # (what piled up on the crumpled hem hangs straight instead)
         n0 = vnorm(XL, F, np.arange(len(X)), len(X)); q = np.clip(dl_ / .30, 0, 1); lim = .009 + .021 * q * q; o_ = ((X - XL) * n0).sum(1); dv = -n0 * np.maximum(0, o_ - lim)[:, None] * .85; a_, b_ = np.where(dl_ < .035)[0], np.where((dl_ >= .035) & (dl_ < .07))[0]; g_, m_ = cKDTree(X0[b_]).query(X0[a_], k=16); wg = 1 / (g_ + .01) ** 2; wg /= wg.sum(1, keepdims=True); dv[a_] = (dv[b_][m_] * wg[..., None]).sum(1); X = X + dv
-    if top: q = np.clip((dn - .012) / .05, 0, 1); X = XL + (X - XL) * (q * q * (3 - 2 * q))[:, None]      # (the collar stays where the neck is)
+    if top: q = np.clip((dn - (.055 if k == 'top_polo' else .012)) / .05, 0, 1); X = XL + (X - XL) * (q * q * (3 - 2 * q))[:, None]      # (the collar stays where the neck is)
     if top and fem: aw = np.array([D['W'][i][[IX['upperarm_l'] == x or IX['upperarm_r'] == x for x in D['J'][i]]].sum() for i in first])[used]; q = np.clip((.45 - aw) / .35, 0, 1); X = XL + (X - XL) * (q * q * (3 - 2 * q))[:, None]      # (her short sleeves lie close to the arm: they stay as they were cut)
+    if k in ('top_polo', 'top_tank'):      # (a collar, straps, a placket: where the cloth slid over itself it is laid flat again - what one point does its neighbours do too)
+        e_ = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e_ = np.concatenate([e_, e_[:, ::-1]]); cn_ = np.bincount(e_[:, 0], minlength=len(X))[:, None] + 1e-9; dv = X - XL; l_ = np.linalg.norm(dv, axis=1, keepdims=True); dv *= np.minimum(1, .026 / (l_ + 1e-9))
+        nb_ = lambda a: np.stack([np.bincount(e_[:, 0], a[e_[:, 1], i], len(X)) for i in range(a.shape[1])], 1) / cn_; d0 = dv.copy()
+        for _ in range(14 if k == 'top_polo' else 60): dv = .4 * dv + .6 * nb_(dv)
+        if k == 'top_tank':      # (the folds themselves stay, away from the hems; at the hems it hangs as it was cut)
+            nn_ = vnorm(XL, F, np.arange(len(X)), len(X)); dn_ = (d0 * nn_).sum(1, keepdims=True); dt_ = d0 - dn_ * nn_
+            for _ in range(90): dt_ = .3 * dt_ + .7 * nb_(dt_)
+            for _ in range(4): dn_ = .5 * dn_ + .5 * nb_(dn_)
+            q_ = np.clip((cKDTree(X0[rim]).query(X0)[0] - .025) / .06, 0, 1); q_ = (q_ * q_ * (3 - 2 * q_))[:, None]; dv = dv * np.minimum(1, q_ * 2) * (1 - q_) + (dt_ + dn_ * nn_) * q_
+        X = XL + dv
     n0 = vnorm(XL, F, np.arange(len(X)), len(X)); for_ = ((X - XL) * n0).sum(1); GEO = X + n0 * (np.maximum(for_, .0005) - for_)[:, None]      # (the mesh never goes nearer to the body than it was: what lies under it must not come through)
     # everything again: a turned-in seam lies as far under its cloth as before
     XA = pos_all(1.); rest_ = np.setdiff1d(np.arange(nw), used); g_, m_ = KD(XA[used]).query(XA[rest_], k=6); wg = 1 / (g_ + 1e-4) ** 2; wg /= wg.sum(1, keepdims=True); mv = ((X - XA[used])[m_] * wg[..., None]).sum(1); no = vnorm(X, F, np.arange(len(X)), len(X)); XG = np.zeros((nw, 3)); XG[used] = GEO; XG[rest_] = XA[rest_] + ((GEO - XA[used])[m_] * wg[..., None]).sum(1); XF = np.zeros((nw, 3)); XF[used] = X; q = XA[rest_] + mv; c_ = X[m_[:, 0]]; nn = no[m_[:, 0]]; dn_ = ((q - c_) * nn).sum(1); XF[rest_] = q - nn * (np.maximum(dn_ + .0025, 0))[:, None]
@@ -124,8 +135,11 @@ def run(k):
     Tu = nrm(Tu - (Tu * NI).sum(1, keepdims=True) * NI); Tv = nrm(Tv - (Tv * NI).sum(1, keepdims=True) * NI); wx = X.copy(); e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); cn = np.bincount(e[:, 0], minlength=nw)[:, None] + 1e-9; NW = ND[first]; cav = np.zeros(nw)
     for it in range(24):
         wx = .5 * wx + .5 * np.stack([np.bincount(e[:, 0], wx[e[:, 1], i], nw) for i in range(3)], 1) / cn
-        if it in (3, 9, 23): q = ((X - wx) * NW).sum(1); cav += np.clip(q / (np.std(q) + 1e-9), -2.2, 2.2) * .5
-    A = np.stack([(ND * Tu).sum(1), -(ND * Tv).sum(1), (ND * NI).sum(1), cav[w]], 1); im, cov = raster(uv, Fd[outer], A); _, ix = distance_transform_edt(~cov, return_indices=True); im = im[ix[0], ix[1]]; im[..., :3] = nrm(np.maximum(im[..., :3], [-2, -2, .15])); pic = np.concatenate([im[..., :2] * .5 + .5, np.clip(.5 + im[..., 3:] * .17, 0, 1)], -1); f = io.BytesIO(); Image.fromarray((np.clip(pic, 0, 1) * 255).round().astype('u1')).save(f, 'WEBP', quality=88, method=6); d = f.getvalue()
+        if it in (3, 9, 23): q = ((X - wx) * NW).sum(1); print('hollows', it, round(float(np.std(q)) * 1e3, 2), 'mm'); cav += np.clip(q / max(np.std(q), {3: .00025, 9: .0008, 23: .0018}[it]), -2.2, 2.2) * .5
+    if top: cav *= np.clip((KD(X[used][rim]).query(X)[0] - .015) / .05, 0, 1)      # (at the hems the sewing makes hollows that are none)
+    A = np.stack([(ND * Tu).sum(1), -(ND * Tv).sum(1), (ND * NI).sum(1), cav[w]], 1); im, cov = raster(uv, Fd[outer], A); _, ix = distance_transform_edt(~cov, return_indices=True); im = im[ix[0], ix[1]]
+    if k in ('top_polo', 'top_tank'): from scipy.ndimage import median_filter as MF; im = np.stack([MF(im[..., i], 13) for i in range(4)], -1)      # (specks where the lining shows)
+    im[..., :3] = nrm(np.maximum(im[..., :3], [-2, -2, .15])); pic = np.concatenate([im[..., :2] * .5 + .5, np.clip(.5 + im[..., 3:] * .17, 0, 1)], -1); f = io.BytesIO(); Image.fromarray((np.clip(pic, 0, 1) * 255).round().astype('u1')).save(f, 'WEBP', quality=88, method=6); d = f.getvalue()
     if LOOK: open(f'{LOOK}/{k}.webp', 'wb').write(d)
     while len(BIN) % 4: BIN.append(0)
     j['bufferViews'].append(dict(buffer=0, byteOffset=len(BIN), byteLength=len(d))); BIN.extend(d); j['images'].append(dict(bufferView=len(j['bufferViews']) - 1, mimeType='image/webp')); j['textures'].append(dict(sampler=0, extensions=dict(EXT_texture_webp=dict(source=len(j['images']) - 1)))); j['materials'].append(dict(j['materials'][P['p']['material']], name=k, normalTexture=dict(index=len(j['textures']) - 1, texCoord=1))); P['p']['material'] = len(j['materials']) - 1; print(k, 'picture', len(d) // 1024, 'KB', flush=True)

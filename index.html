@@ -538,7 +538,7 @@ if (CAT_ED) {
   .sf,.sf.hard,.sf.clay,.sf.grass{padding:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:inherit;font-weight:500;text-decoration:none} .evh{margin:6px 0 4px;padding:0;font:500 14px/1.3 var(--face);color:var(--d);display:flex;align-items:baseline;gap:14px} .evh b{font:200 28px/1.3 var(--face);letter-spacing:.06em;color:#fff} #cBody .brk{padding:10px 0 12px;gap:14px;margin:0} .bc label{color:var(--d);font-weight:500;font-size:11.5px;letter-spacing:.06em} .bm{border:0;border-radius:0;background:none;border-left:1px solid var(--ln)} .bm.mine{background:none;border-left:1px solid #fff;color:#fff} .bm p{padding:3px 8px;font-size:12.5px;color:var(--d)} .bm.mine p{color:#fff} .bm p+p{border:0} .bm.mine b.me{color:var(--el)} .bm small{opacity:.7} .bm p.x{opacity:.45}
   .csk{display:grid;grid-template-columns:64px 1fr auto 44px;gap:0 14px;align-items:center;padding:0;border-bottom:1px solid var(--ln);min-height:52px} .csk b{font:200 21px/1 var(--face);letter-spacing:.05em} .csk small{color:var(--d);font-size:12.5px;font-weight:500} .csk span{display:flex;gap:5px} .csk i{width:2px;height:16px;border-radius:0;transform:none;background:rgba(255,255,255,.22)} .csk i.on{background:#fff} .csk button{height:44px;border:0;border-radius:0;background:none;color:#fff;font:200 28px/1 var(--face);box-shadow:none} .csk button:disabled{color:#fff;opacity:.25}
   .tabs button.dot:not(.on)::after{content:none} .tabs button.dot.on::after{top:auto;margin-left:0;width:auto;height:1px;border-radius:0;background:#fff}
-  .sgN u{text-decoration:none;color:var(--d)}
+  .sgN u{text-decoration:none;color:var(--d)} #scSign.first .sgN u{display:none}
   /* two signs in the sky: a match with a friend begins */
   #duo{position:fixed;inset:0;z-index:24;display:none;pointer-events:none;color:#fff;font-family:var(--face);text-shadow:0 1px 14px rgba(4,9,20,.7)} #duo.on{display:block} #duo canvas{position:absolute;inset:0;width:100%;height:100%} #duo p{position:absolute;margin:0;text-align:center;opacity:0;transition:opacity .3s} #duo.go p{opacity:1;transition:opacity .7s .9s ease-out} #duo.go .m{transition-delay:1.9s} #duo :is(b,i,small){display:block;font-style:normal} #duo .a{left:7%;width:40%;top:60%} #duo .b{right:7%;width:40%;top:60%} #duo :is(.a,.b) b{font:200 27px/1.2 var(--face);letter-spacing:.12em} #duo :is(.a,.b) i{margin-top:5px;font-family:Name,"PingFang TC","Noto Sans TC",sans-serif;font-size:13px} #duo .a i{color:var(--ca)} #duo .b i{color:var(--cb)} #duo .m{left:30%;right:30%;top:58%} #duo .m b{font:200 44px/1.15 var(--face);letter-spacing:.14em} #duo .m i{margin-top:8px;font-size:14px;font-weight:500;letter-spacing:.06em} #duo .m small{margin-top:12px;font-size:13px;color:var(--d)}
   @media (orientation:portrait){ #duo :is(.a,.b){top:46%} #duo .a{left:2%} #duo .b{right:2%} #duo .m{left:5%;right:5%;top:62%} }
@@ -674,6 +674,9 @@ if (CAT_ED) {
   #boot.cov.end .ttl,#boot.cov.end .trk,#boot.cov.end .tip{opacity:0;transition:opacity .24s} #boot.cov.end .pic{transform:scale(1.05)} #boot.cov.out{opacity:0;transition:opacity .52s ease-out}
   @media (prefers-reduced-motion:reduce){#boot.cov .tip span.in{animation:none!important}#boot.cov .pic{transition:none}}
   @media (orientation:portrait){#boot.cov{--bx:8%} #boot.cov .pic{background-image:linear-gradient(180deg,rgba(5,10,22,.30),transparent 30%),linear-gradient(0deg,rgba(5,10,22,.86),transparent 24%),url(img/cover-tall.webp?v=115);background-position:50% 74%} #boot.cov .ttl{top:max(9%,calc(env(safe-area-inset-top) + 24px))} #boot.cov .ttl b{font-size:14vw} #boot.cov .tip span{font-size:14px}}
+  #boot.cov.rdy .trk,#boot.cov.rdy .tip b{opacity:0;transition:opacity .4s}
+  #film{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:260;background:#02050c;touch-action:none;opacity:0;transition:opacity .35s} #film.on{opacity:1} #film.out{opacity:0;transition:opacity .6s ease-out} #film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  #film span{position:absolute;right:max(30px,calc(env(safe-area-inset-right) + 14px));bottom:max(20px,calc(env(safe-area-inset-bottom) + 8px));padding:14px;margin:-14px;font:500 14px/1 Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.16em;color:rgba(255,255,255,.72)} @media (orientation:portrait){#film video{object-fit:contain}}
   #wipe canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 </style>
 </head>
@@ -742,7 +745,7 @@ if (!CAT_ED) window.ballWipe = function (o) {
 window.BOOT = (function () {
   var de = document.documentElement, el = document.getElementById('boot'), cat = window.CAT_ED, $ = function (s) { return el.querySelector(s); }, now = function () { return performance.now(); };
   // what has to arrive, in kB as sent; [part of the address, size]
-  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=1', 944], ['woman.glb?h=1', 835], ['staff.glb?h=1', 618], ['heads/', 860], ['crowd.bin', 701]]);
+  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 944], ['woman.glb?h=2', 835], ['staff.glb?h=1', 618], ['heads/', 860], ['crowd.bin', 701]]);
   var got = {}, jobs = {}, built = 0, shown = 0, real = 0, t0 = now(), ended = false, live = false, bad = false, tm = 0, sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0);
   var B = { on: true, show: function (v) { ended = true; put(v); }, take: function (u) { var j = jobs[u]; delete jobs[u]; return j || null; }, at: function (k) { live = true; if (k > built) built = k; }, done: done, fail: fail, t0: t0 };
   var AV = '?v=115';
@@ -760,7 +763,7 @@ window.BOOT = (function () {
     if (!r.ok) throw new Error(u + ' ' + r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer();
     var rd = r.body.getReader(), parts = [], n = 0; return (function next() { return rd.read().then(function (x) { if (x.done) { var a = new Uint8Array(n), p = 0; parts.forEach(function (c) { a.set(c, p); p += c.length; }); return a.buffer; } parts.push(x.value); n += x.value.length; got[q[0]] = Math.min(0.98, n / 1024 / q[1]); return next(); }); })();
   }).then(function (b) { got[q[0]] = 1; return b; }); jobs[u].catch(function () { got[q[0]] = 1; }); });
-  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 39) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 41) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
   // one tip at a time
   var TIPS = ['按住蓄力，指針到綠區就放開', '蓄力時往下滑是切球，滑到底是小球', '對手站在網前？往上滑到底，高吊過去', cat ? '氣勢過半會出現紅色鍵，按下去就是超級重擊' : '守護獸亮起來時按下去，就是超級重擊', '發球按住時往上滑，會跳起來發', cat ? '對手站很後面時，試試藍色的「下手」發球' : '對手站很後面時，試試「下手」發球', '一直打同一邊會被看穿，記得換方向', '丟出去的球拍，球童會跑去撿回來', '歪掉的球拍會亂飛，要斷掉才能換新的', '在紅土和草地跑快一點，會滑步去救球', '贏了一分，可以按「炫耀」逗對手', '球在頭頂時蓄滿再放開，會跳起來殺球'];
   var k = Math.floor(Math.random() * TIPS.length), tip = $('.tip span'); function nextTip() { if (bad) return; tip.textContent = TIPS[k++ % TIPS.length]; tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in'); } nextTip(); var tipT = setInterval(nextTip, 3400);
@@ -781,6 +784,8 @@ window.BOOT = (function () {
   }
   function put(v) { wide = wide || $('.trk').offsetWidth; go.style.transform = 'translateX(' + (v * wide).toFixed(1) + 'px)'; if (roll) roll.style.transform = 'rotate(' + (v * wide / 16).toFixed(3) + 'rad)'; fill.style.transform = 'scaleX(' + Math.max(0.02, v).toFixed(4) + ')'; star(v); pct.textContent = Math.round(v * 100) + (cat ? '%' : ''); }
   function ask(t, f) { btn.textContent = t; btn.onclick = f; btn.classList.add('on'); }
+  // everything is there, and somebody has to touch the screen (an iPhone gives no sound before that)
+  B.wait = function (t) { clearInterval(tipT); tm = 9; tip.textContent = ''; el.classList.add('rdy'); return new Promise(function (ok) { ask(t, function () {}); el.addEventListener('click', function () { btn.classList.remove('on'); ok(); }, { once: true }); }); };
   addEventListener('resize', function () { wide = 0; if (!ended) { shade(); put(shown); } });
   requestAnimationFrame(draw);
   function fail(why) { if (ended || live || bad) return; bad = true; clearInterval(tipT); el.classList.add('bad'); if (cat) $('.faceBall').classList.add('hit'); tip.textContent = why || '載入失敗，請檢查網路再試一次'; ask('重新載入', function () { location.reload(); }); }
@@ -1016,6 +1021,7 @@ window.BOOT = (function () {
   <div class="opt"><span>遠端球員<small>看清楚對手動作</small></span><div class="seg" data-key="far"><button data-v="real">真實</button><button data-v="std">標準</button><button data-v="big">放大</button></div></div>
   <div class="opt"><span>場次燈光</span><div class="seg" data-key="light"><button data-v="day">日場</button><button data-v="night">夜場</button></div></div>
   <div class="opt"><span>電影鏡頭<small>開場、得分、頒獎</small></span><div class="seg" data-key="cine"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+  <div class="opt" id="filmOpt"><span>開場片</span><div class="seg"><button id="goFilm">播放</button></div></div>
   <div class="opt"><span>精華重播<small>點一下可跳過</small></span><div class="seg" data-key="hl"><button data-v="1">自動</button><button data-v="0">關</button></div></div>
   </div>
   <div class="tab" data-t="snd">
@@ -1168,7 +1174,9 @@ import { createDrills, COACH } from './js/drills.js?v=115';
 import { Sound } from './js/audio.js?v=115';
 import { Umpire } from './js/umpire.js?v=115';
 import { Foley } from './js/foley.js?v=115';
+import { farUp } from './js/bowl.js?v=115';
 import { createShow } from './js/show.js?v=115';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=115';
 import { createFx } from './js/fx.js?v=115';
 import { createEffects } from './js/effects.js?v=115';
 import { Paint, WORDS } from './js/paint.js?v=115';
@@ -4184,7 +4192,7 @@ function buildVenueNow(force) {
   if (!CAT_ED && !A) arenaNeed(surf, night).then(ok => { if (ok && venueSurf() === surf && isNight() === night) buildVenueNow(); });      // (the old stands do until the new ones have been fetched)
   const t0 = performance.now(); if (venue) { world.remove(venue.group); venue.dispose(); } if (A) arenaFree(surf, night);
   venue = buildVenue({ surf, night, HL, DW, scoreTex, cat: CAT_ED, density: 1, arena: A ? { side } : null }); world.add(venue.group);
-  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena && venue.arena.bowl) stadiumEnv(night); venueMs = Math.round(performance.now() - t0);
+  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena) stadiumEnv(night); venueMs = Math.round(performance.now() - t0);
 }
 function crowdQuality() { if (!venue) return; if (venue.fans) venue.fans.share = post.crowd; venue.group.traverse(o => { if (o.userData.full) o.count = Math.round(o.userData.full * post.crowd); }); }
 
@@ -4837,9 +4845,9 @@ async function loadRealModels(at = () => {}) {
     const [{ GLTFLoader }, SU, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
     const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const t0 = performance.now();
-    const [gm, gf] = await Promise.all(['m', 'f'].map(k => glbOf(ld, CAT_ED ? `models/hero_${k}.glb` : k === 'm' ? 'models/man.glb?h=1' : 'models/woman.glb?h=1')));
+    const [gm, gf] = await Promise.all(['m', 'f'].map(k => glbOf(ld, CAT_ED ? `models/hero_${k}.glb` : k === 'm' ? 'models/man.glb?h=2' : 'models/woman.glb?h=2')));
     LG.meta('modelLoad', +((performance.now() - t0) / 1000).toFixed(1)); LG.meta('modelFail', false);
-    if (!CAT_ED) { headLoader(id => glbScene(`models/heads/${id}.glb?h=1`), headCame); await Promise.all([personOf(myLook), "m32", "f22"].map(headSoon)); }
+    if (!CAT_ED) { headLoader(id => glbScene(`models/heads/${id}.glb?h=2`), headCame); await Promise.all([personOf(myLook), "m32", "f22"].map(headSoon)); }
     at(0.3); await beat(); const rm = prepReal(gm.scene, SU); at(0.42); await beat(); const rf = prepReal(gf.scene, SU); REAL.m = rm; REAL.f = rf; at(0.54); await beat();
     for (let i = 0; i < 2; i++) if (playerMeshes[i]) { disposePlayerMesh(playerMeshes[i]); playerMeshes[i] = null; }   // rebuilt next frame
     const cat = glbOf(ld, 'models/cat.glb').then(gc => { const o = {}; gc.scene.traverse(m => { if (/^cat_/.test(m.name)) o[m.name] = m; }); if (o.cat_head && o.cat_body) CAT_GLB = o; }).catch(() => {}); if (CAT_ED) await cat;
@@ -4848,7 +4856,7 @@ async function loadRealModels(at = () => {}) {
 // the other faces come in one by one while somebody is in the menus, so that they are there without a network too (sw.js keeps them)
 async function facesSoon() {
   if (CAT_ED || !('caches' in window) || location.protocol !== 'https:') return; const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(6000);
-  for (const id in PEOPLE) { while (S || document.hidden) await nap(3000); try { const u = `models/heads/${id}.glb?h=1`; if (!(await caches.match(u))) { await (await fetch(u, { priority: 'low' })).blob(); await nap(400); } } catch (e) { await nap(20000); } }
+  for (const id in PEOPLE) { while (S || document.hidden) await nap(3000); try { for (const u of [`models/heads/${id}.glb?h=2`, `models/hair/${id}.bin?h=2`]) if (!(await caches.match(u))) { await (await fetch(u, { priority: 'low' })).blob(); await nap(400); } } catch (e) { await nap(20000); } }
 }
 // a face has arrived: whoever was waiting for it is built again
 function headCame(id) {
@@ -6201,7 +6209,7 @@ function drawCrowdFlashes(c, dt) {
 const _bv = V3(0, 0, 0);
 function updateCrowd(dt) {
   if (!venue) return; const b = S && S.ball, on = !!(b && b.act && !b.dead);
-  crowd3d.jump = Math.max(0, crowd3d.jump - dt); const t = Math.min(1, crowd3d.jump * 1.2); crowdU.uEx.value += (t - crowdU.uEx.value) * Math.min(1, dt * (t > crowdU.uEx.value ? 7 : 2.5));
+  crowd3d.jump = Math.max(0, crowd3d.jump - dt); const t = Math.min(1, crowd3d.jump * 1.2); crowdU.uEx.value += (t - crowdU.uEx.value) * Math.min(1, dt * (t > crowdU.uEx.value ? 7 : 2.5)); farUp.value = 0.03 + 0.55 * crowdU.uEx.value;
   venue.stage.party(show3.on ? (show3.on.kind === 'intro' ? 0.7 : 1.1) : 0); venue.stage.resize(glCanvas.height); venue.update(dt, on ? _bv.set(b.x, b.y, b.z) : null, on); if (aud) crowdTick(dt, b, on);
 }
 // what the audience needs to know about the match
@@ -6997,6 +7005,8 @@ const sfx = (() => {
     if (!W8.t) W8.t = n; if (n - W8.t < 1) return; const d = W8.b == null ? 0 : W8.m - W8.b; if (d > 0.006) { LG.c('sndLag'); LG.c('sndMs', Math.round(d * 1000)); } W8.b = W8.m; W8.m = 1e9; W8.t = n;
   }
   const api = {
+    // one recording from its beginning, through the volume of everything (js/film.js); gives back how to end it. pos: where the picture is by the time it has been unpacked
+    async clip(buf, pos) { if (!ac || settings.sfx !== '1') return null; const b = await new Promise((y, n) => ac.decodeAudioData(buf, y, n)), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g); g.connect(mas); s.onended = () => g.disconnect(); s.start(0, Math.max(0, pos ? pos() : 0)); return (t = 0.3) => { try { g.gain.setTargetAtTime(0, ac.currentTime, t / 3); s.stop(ac.currentTime + t * 1.6); } catch (e) {} }; },
     say: k => UMP.say(k), watch, init, kind, sleep(h) { if (!ac) return; clearTimeout(nap); if (!h) return init(); down(); nap = setTimeout(rest, 90); try { const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.connect(g); g.connect(ac.destination); o.onended = () => { g.disconnect(); rest(); }; o.start(); o.stop(ac.currentTime + 0.06); } catch (e) {} },
     // (the window is no longer in front - on a phone that is the list of open apps, from where it can be swiped away: quiet until somebody is back. A window beside others only dips)
     dip() { if (!ac || low || document.hidden) return; down(); clearTimeout(nap); nap = setTimeout(up, matchMedia('(pointer:coarse)').matches ? 5000 : 450); }, bye: down,
@@ -7652,7 +7662,7 @@ const TAP = (() => {
   const gap = (r, x, y) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
   const live = b => !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden';
   function find(el, x, y) {
-    if (!el || !el.closest) return null; const b = el.closest(BT); if (b) return b.matches('.gbtn') ? null : b; if (el.closest('input,textarea,pre,.gbtn,#joyZone,#boot,#cine,#wipe')) return null;
+    if (!el || !el.closest) return null; const b = el.closest(BT); if (b) return b.matches('.gbtn') ? null : b; if (el.closest('input,textarea,pre,.gbtn,#joyZone,#boot,#film,#cine,#wipe')) return null;
     const root = el.closest('#ask,#keypad,.screen'), list = root ? root.querySelectorAll(BT) : S && !document.querySelector('.screen.on') ? document.querySelectorAll('#pauseBtn,#actBar button') : [];
     let best = null, d0 = NEAR; for (const q of list) { const r = q.getBoundingClientRect(), d = gap(r, x, y); if (d >= d0 || !r.width || !live(q)) continue; const px = clamp(x, r.left + 2, r.right - 2), py = clamp(y, r.top + 2, r.bottom - 2), h = document.elementFromPoint(px, py); if (h && q.contains(h)) { best = q; d0 = d; } }      // (only what can be seen: not what is scrolled away or lies under something)
     return best;
@@ -7704,6 +7714,7 @@ function askMute() {
 }
 const pageTabs = (bar, page, first) => { const go = t => { document.querySelectorAll(`${bar} button`).forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll(`${page} .tab`).forEach(d => d.classList.toggle('on', d.dataset.t === t)); const q = $(`${page} .sbd`); if (q) q.scrollTop = 0; }; $(bar).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.t) go(b.dataset.t); }); go(first); };
 document.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { if (d.open) d.scrollIntoView({ block: 'end', behavior: 'smooth' }); }));
+if (CAT_ED) $('#filmOpt').remove(); else $('#goFilm').addEventListener('click', async e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = '載入中'; const f = await filmReady(20000); b.disabled = false; b.textContent = f ? '播放' : '載入失敗'; if (!f || S || bootHold) return; bootHold = true; SND.music(null); await filmPlay(f, { sound: sfx.clip, over: () => { bootHold = false; } }); });
 pageTabs('#setTabs', '#scSet', 'play'); pageTabs('#helpTabs', '#scHelp', 'base');
 // one line under the choices says what the last one you touched does
 const OPT_HINT = { diff: { easy: '對手慢、失誤多，適合剛開始。', normal: '對手會調動你，也會失誤。', hard: '球快、角度大、很少失誤。', auto: '你連續得分對手會變強，連續失分會變弱。' }, surface: { hard: '彈跳高度中等，速度中等。', clay: '球變慢、彈得高，回合比較長，可以滑步。', grass: '球快、彈得低，發球和上網有利。' }, format: { fast4: '先拿 4 局，平常打剛剛好。', one: '先拿 6 局，一盤決勝。', bo3: '正式比賽，最久。', tb7: '先拿 7 分，最快打完。', tb10: '先拿 10 分，下課時間打得完。' }, doubles: { 0: '一對一。', 1: '你和電腦隊友，對兩個電腦。' },
@@ -8334,10 +8345,12 @@ const fontsIn = CAT_ED || !document.fonts ? null : Promise.all([['Duel', 'A1', 9
 
 // the arena of a court (js/arena.js) is fetched as soon as it is clear that it will be needed
 const courtIn = (f = S ? S.cfg.surface : venueSurf(), n = isNight()) => CAT_ED ? null : arenaNeed(f, n), courtSoon = (ms = 3500) => CAT_ED || arenaReady(S.cfg.surface, isNight()) ? null : Promise.race([courtIn(), new Promise(ok => setTimeout(ok, ms))]);
+// the opening film: only the first time (a browser that is steered by a program only sees it when asked to)
+const filmDue = !CAT_ED && BOOTING && !store.get('film', 0) && !matchMedia('(prefers-reduced-motion:reduce)').matches && (!navigator.webdriver || /[?&]film/.test(location.search));
 async function openUp() {
   if (!BOOTING) { loadRealModels(); rzOffer(); return; }
   const at = k => BOOT.at(k); at(0.16); await beat();
-  await loadRealModels(at); await Promise.race([Promise.all([peopleIn, fontsIn, courtIn()]), new Promise(ok => setTimeout(ok, 6000))]); venueWait = false; buildVenueNow(); at(0.66); await beat();
+  await loadRealModels(at); if (filmDue) filmLoad(); await Promise.race([Promise.all([peopleIn, fontsIn, courtIn()]), new Promise(ok => setTimeout(ok, 6000))]); venueWait = false; buildVenueNow(); at(0.66); await beat();
   if (!S && bootHold) try {
     resize(); updateStage(0); updateCamera(1); at(0.74); await beat();
     // a player of the other build, dressed differently, and the two ball kids: with them every kind of material is there
@@ -8345,7 +8358,7 @@ async function openUp() {
     kidFig(-1); kidFig(1); at(0.85); await beat(); warmDraw(); at(0.96); await beat();
     disposePlayerMesh(o); contactDecals[1].visible = false; warmDraw();
   } catch (e) { console.warn('warm-up', e); }
-  at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); BOOT.done(); facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
+  at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); const fm = filmDue ? await filmReady() : null; if (fm) { await BOOT.wait('開始'); store.set('film', 1); sfx.init(); await filmPlay(fm, { sound: sfx.clip, over: async () => { BOOT.done(); await BOOT.over; } }); } else BOOT.done(); facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
 }
 if (!S && $('#scMenu').classList.contains('on')) show(SIGN && SIGN.first ? 'scSign' : 'scMenu');      // (the title page starts with what has been saved, not with what stands in the html)
 openUp();

@@ -1,12 +1,12 @@
 # The town behind the harbour arena at night, painted once: a strip of 130 degrees, seen from the middle of the court. Own work.
-#   python3 tools/blender/skyline.py out.exr|out.png [width samples]
+#   python3 tools/blender/skyline.py out.exr|out.png [width samples]      (a name with '-day' in it: the same town in the sun)
 import bpy, sys, math, random
 from mathutils import Vector
 out = sys.argv[1]; W, SPP = (int(v) for v in (sys.argv[2:4] + ['4096', '48'][len(sys.argv[2:4]):])); rn = random.Random(23)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 def lin(h): c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(((x + .055) / 1.055) ** 2.4 if x > .04045 else x / 12.92 for x in c) + (1.,)
 SPAN, LO, HI = math.radians(130), math.radians(-2), math.radians(26); H = int(W * (HI - LO) / SPAN)
-HAZE, HAZE2 = lin('#1d3654'), lin('#0a1628')
+DAY = '-day' in out; HAZE, HAZE2 = lin('#b4cfe6' if DAY else '#1d3654'), lin('#0a1628')
 # a front of glass: cells of windows by the metre (UV), each floor and each window lit or not, the frames between them, the haze in front
 def facade(kind):
     m = bpy.data.materials.new(kind); m.use_nodes = True; no, li = m.node_tree.nodes, m.node_tree.links; no.clear(); N = lambda t, **k: [setattr(n := no.new('ShaderNode' + t), a, v) for a, v in k.items()] and n or no.nodes[-1] if False else mk(no, t, k)
@@ -30,10 +30,14 @@ def facade(kind):
     # the skin between the windows: dark, a bit of the glow of the town from below, a cool sheen higher up
     geo = mk_('NewGeometry'); pz = mk_('SeparateXYZ'); li.new(geo.outputs['Position'], pz.inputs[0]); low = M('POWER', 2.718, M('MULTIPLY', pz.outputs[2], -.012)); base = mk_('MixRGB'); base.inputs[1].default_value = lin('#0b1726'); base.inputs[2].default_value = lin('#3a3a42'); li.new(M('MULTIPLY', low, .75), base.inputs[0])
     nz = mk_('SeparateXYZ'); li.new(geo.outputs['Normal'], nz.inputs[0]); shade = M('ADD', .62, M('MULTIPLY', nz.outputs[0], .38)); seam = M('ADD', .72, M('MULTIPLY', .28, M('GREATER_THAN', fv, .14))); b2 = mk_('MixRGB'); b2.blend_type = 'MULTIPLY'; b2.inputs[0].default_value = 1; li.new(base.outputs[0], b2.inputs[1]); cc = mk_('CombineColor'); [li.new(M('MULTIPLY', M('MULTIPLY', shade, seam), M('ADD', .75, M('MULTIPLY', oi.outputs['Random'], .9))), cc.inputs[i]) for i in range(3)]; li.new(cc.outputs[0], b2.inputs[2])
+    if DAY:      # walls and glass in the sun, which stands behind the left shoulder of whoever looks
+        wall = mk_('ValToRGB'); wall.color_ramp.interpolation = 'CONSTANT'; e = wall.color_ramp.elements; e[0].color = lin('#c9c4ba'); e[1].position = .84; e[1].color = lin('#8fa3b4'); [setattr(e.new(t), 'color', lin(c)) for t, c in ((.2, '#a9a49b'), (.36, '#d8d5cd'), (.52, '#b9a58c'), (.68, '#c3ccd3'))]; li.new(oi.outputs['Random'], wall.inputs[0])
+        pane = mk_('MixRGB'); pane.inputs[1].default_value = lin('#38506a'); pane.inputs[2].default_value = lin('#a9cbe4'); li.new(M('ADD', M('MULTIPLY', noise(iu, iv, 31.).outputs[0], .30), M('MULTIPLY', M('SUBTRACT', 1., M('POWER', 2.718, M('MULTIPLY', pz.outputs[2], -.006))), .62)), pane.inputs[0]); mx = mk_('MixRGB'); li.new(M('MULTIPLY', win, .94 if kind != 'home' else .85), mx.inputs[0]); li.new(wall.outputs[0], mx.inputs[1]); li.new(pane.outputs[0], mx.inputs[2])
+        sun = M('MAXIMUM', 0., M('ADD', M('ADD', M('MULTIPLY', nz.outputs[0], -.62), M('MULTIPLY', nz.outputs[1], -.48)), M('MULTIPLY', nz.outputs[2], .62))); lit_ = mk_('MixRGB'); lit_.blend_type = 'MULTIPLY'; lit_.inputs[0].default_value = 1; li.new(mx.outputs[0], lit_.inputs[1]); br = mk_('MixRGB'); br.inputs[1].default_value = (.30, .37, .50, 1); br.inputs[2].default_value = (1.22, 1.14, 1.0, 1); li.new(sun, br.inputs[0]); li.new(br.outputs[0], lit_.inputs[2]); e1 = mk_('Emission'); li.new(lit_.outputs[0], e1.inputs[0]); e1.inputs[1].default_value = 1.; return haze(m, no, li, e1.outputs[0], M)
     e1, e2, add = mk_('Emission'), mk_('Emission'), mk_('AddShader'); li.new(b2.outputs[0], e1.inputs[0]); e1.inputs[1].default_value = .9; li.new(ramp.outputs[0], e2.inputs[0]); li.new(st, e2.inputs[1]); li.new(e1.outputs[0], add.inputs[0]); li.new(e2.outputs[0], add.inputs[1]); return haze(m, no, li, add.outputs[0], M)
 def mk(no, t, k): n = no.new('ShaderNode' + t); [setattr(n, a, v) for a, v in k.items()]; return n
 def haze(m, no, li, sh, M):      # the further away and the lower, the more of the air
-    cd = mk(no, 'CameraData', {}); g = mk(no, 'NewGeometry', {}); z = mk(no, 'SeparateXYZ', {}); li.new(g.outputs['Position'], z.inputs[0]); f = M('MULTIPLY', M('SUBTRACT', 1., M('POWER', 2.718, M('DIVIDE', cd.outputs['View Distance'], -2600.))), M('ADD', .42, M('MULTIPLY', .75, M('POWER', 2.718, M('MULTIPLY', z.outputs[2], -.0062)))))
+    cd = mk(no, 'CameraData', {}); g = mk(no, 'NewGeometry', {}); z = mk(no, 'SeparateXYZ', {}); li.new(g.outputs['Position'], z.inputs[0]); f = M('MULTIPLY', M('SUBTRACT', 1., M('POWER', 2.718, M('DIVIDE', cd.outputs['View Distance'], -2300. if DAY else -2600.))), M('ADD', .42, M('MULTIPLY', .75, M('POWER', 2.718, M('MULTIPLY', z.outputs[2], -.0062)))))
     h = mk(no, 'Emission', {}); h.inputs[0].default_value = HAZE; h.inputs[1].default_value = 1.15; mix = mk(no, 'MixShader', {}); li.new(f, mix.inputs[0]); li.new(sh, mix.inputs[1]); li.new(h.outputs[0], mix.inputs[2]); o = mk(no, 'OutputMaterial', {}); li.new(mix.outputs[0], o.inputs[0]); return m
 def glow(name, c, k):
     m = bpy.data.materials.new(name); m.use_nodes = True; no, li = m.node_tree.nodes, m.node_tree.links; no.clear(); e = mk(no, 'Emission', {}); e.inputs[0].default_value = lin(c); e.inputs[1].default_value = k
@@ -45,7 +49,7 @@ def glow(name, c, k):
             else: li.new(v, n.inputs[i])
         return n.outputs[0]
     return haze(m, no, li, e.outputs[0], M)
-MATS = {k: facade(k) for k in ('office', 'home', 'glass')}; GL = dict(cool=glow('cool', '#dbe8ff', 3.2), warm=glow('warm', '#ffd59a', 3.0), red=glow('red', '#ff4a36', 9.), blue=glow('blue', '#5f9cff', 2.4), dim=glow('dim', '#8fb2e0', .55))
+MATS = {k: facade(k) for k in ('office', 'home', 'glass')}; GL = {k: glow(k, c, 1.) for k, c in (('cool', '#dfe6ec'), ('warm', '#d8cfbf'), ('red', '#c04a3a'), ('blue', '#a8c0d6'), ('dim', '#b9c4cf'))} if DAY else dict(cool=glow('cool', '#dbe8ff', 3.2), warm=glow('warm', '#ffd59a', 3.0), red=glow('red', '#ff4a36', 9.), blue=glow('blue', '#5f9cff', 2.4), dim=glow('dim', '#8fb2e0', .55))
 def prism(rings, mat, name='b'):      # rings: [(z, [(x, y)...])] of the same number of corners; walls get UVs in metres
     n = len(rings[0][1]); V, F, U = [], [], []
     for z, P in rings: V += [(x, y, z) for x, y in P]
@@ -97,8 +101,10 @@ import numpy as np, os
 from scipy.ndimage import gaussian_filter as gf
 from PIL import Image
 im = bpy.data.images.load(tmp); im.colorspace_settings.name = 'Non-Color'; w_, h_ = im.size; a = np.empty(w_ * h_ * 4, 'f'); im.pixels.foreach_get(a); a = a.reshape(h_, w_, 4)[::-1]; os.environ.get('KEEP') or os.remove(tmp); al, c = a[..., 3:], a[..., :3]; k = W / 4096
-hot = np.maximum(c - .35, 0); bl = sum(np.dstack([gf(hot[..., i], s * k, mode='nearest') for i in range(3)]) * q for s, q in ((2.2, .30), (9, .34), (34, .42), (110, .9)))
-y = np.linspace(HI, LO, h_)[:, None, None]; up = np.maximum(y, 0) / math.radians(1); air = np.array(lin('#f0a868')[:3]) * .032 * np.exp(-up / 1.7) + np.array(lin('#6f9ad8')[:3]) * .050 * np.exp(-up / 6.5); skyglow = gf(al[..., 0], 60 * k, mode='nearest')[..., None] * .5 + .5
-body = np.minimum(c, .06); c = (c - body) + body * np.array([.62, .82, 1.12]) + bl * (1 - .35 * al) + air * skyglow * (1 - .72 * al); c = c * 1.05 / (1 + np.maximum(c.max(-1, keepdims=True) - .55, 0) * .55); g = np.where(c > .0031308, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055, c * 12.92); al = gf(al[..., 0], .5 * k)
+if DAY: c = np.maximum(c, 0) * al; g = np.where(c > .0031308, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055, c * 12.92); al = gf(al[..., 0], .4 * k)
+else:
+    hot = np.maximum(c - .35, 0); bl = sum(np.dstack([gf(hot[..., i], s * k, mode='nearest') for i in range(3)]) * q for s, q in ((2.2, .30), (9, .34), (34, .42), (110, .9)))
+    y = np.linspace(HI, LO, h_)[:, None, None]; up = np.maximum(y, 0) / math.radians(1); air = np.array(lin('#f0a868')[:3]) * .032 * np.exp(-up / 1.7) + np.array(lin('#6f9ad8')[:3]) * .050 * np.exp(-up / 6.5); skyglow = gf(al[..., 0], 60 * k, mode='nearest')[..., None] * .5 + .5
+    body = np.minimum(c, .06); c = (c - body) + body * np.array([.62, .82, 1.12]) + bl * (1 - .35 * al) + air * skyglow * (1 - .72 * al); c = c * 1.05 / (1 + np.maximum(c.max(-1, keepdims=True) - .55, 0) * .55); g = np.where(c > .0031308, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055, c * 12.92); al = gf(al[..., 0], .5 * k)
 ow = int(sys.argv[4]) if len(sys.argv) > 4 else W; o = Image.merge('RGBA', [Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('uint8')).resize((ow, round(h_ * ow / w_)), Image.LANCZOS) for q in (g[..., 0], g[..., 1], g[..., 2], al)]);      # (one by one: together they would lose the glow where nothing stands)
 o.save(out, **(dict(quality=80, method=6, exact=True) if out.endswith('.webp') else {})); print(o.size, os.path.getsize(out))

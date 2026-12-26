@@ -1,6 +1,7 @@
 # Real hair for a face: thousands of single strands that follow the hair of the photograph (python heads.py <out> <id> --hair leaves <id>_hair.npz).
 #   python3 -I tools/people/strands.py <id>_hair.npz models/hair/<id>.bin [strands]
-# File: a line of JSON, then for every strand M points: x y z (int16, 1/12000, from the middle of the head), normal (int8 x 3) and light (uint8), pressed by a band and by a cap (int8 x 3 each, 1/4000), weights of head, tail_1, tail_2, chest (uint8 x 4)
+# File: a line of JSON, then for every strand: its first point (int16 x 3, 1/12000, from the middle of the head), the steps from point to point (int8 x 3, times ds), its normal at the points 0 3 6 (an octahedron, int8 x 2),
+# the light there (uint8), pressed by a band and by a cap at the points 0 2 4 6 (int8 x 3 each, 1/4000), weights of tail_1, tail_2 and chest at 0 3 6 (uint8 x 3; what is missing belongs to the head)
 import sys, json, os, numpy as np
 from scipy.ndimage import gaussian_filter as G, map_coordinates
 from scipy.spatial import cKDTree
@@ -49,5 +50,8 @@ for X, qn, J, k, r in S:      # the ends of a lock lie together
     X = X + (tip[k] - X[-1]) * (w * (.42 if not tied else .16) * min(1, .012 / (np.linalg.norm(tip[k] - X[-1]) + 1e-6)))[:, None]; o = B[n]; rim = lambda z: np.exp(-((X[:, 1] - eye[1] - q['rims'][z][0] - q['rims'][z][1] * (X[:, 2] - eye[2])) / .024) ** 4); lift = ((X - P[J]) * qn).sum(1)
     o['p'] = np.round((X - mid) * 12000); o['n'] = np.round(qn * 127); o['l'] = np.clip(np.round(rl[J] * rs.uniform(.82, 1.2) * 110), 8, 255); bd = BW[J] - qn * (np.maximum(lift, 0) * rim(1))[:, None]; o['b'] = np.clip(np.round(bd * 4000), -127, 127); o['c'] = np.clip(np.round((CW[J] - qn * (np.maximum(lift, 0) * rim(0))[:, None]) * 4000), -127, 127)
     we = np.concatenate([1 - wt[J].sum(1, keepdims=True), wt[J]], 1); o['w'] = np.round(np.clip(we, 0, 1) * 255); n += 1
-B = B[:n]; B = B[rs.permutation(n)]; H = json.dumps(dict(n=n, m=M, mid=[round(float(x), 5) for x in mid], eye=[round(float(x), 5) for x in eye], skin=int(wt.max() > .02))).encode(); H += b' ' * (159 - len(H)) + b'\n'; os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
-open(out, 'wb').write(H + b''.join(B[k].tobytes() for k in ('p', 'n', 'l', 'b', 'c') + (('w',) if wt.max() > .02 else ()))); print(hid, n, 'strands', os.path.getsize(out) // 1024, 'KB')
+B = B[:n]; B = B[rs.permutation(n)]; p = B['p'].astype('f8') / 12000; ds = max(float(np.abs(np.diff(p, axis=1)).max()) / 126, 1 / 12000); at = p[:, 0].copy(); D_ = np.zeros((n, M - 1, 3), 'i1')
+for k in range(1, M): D_[:, k - 1] = np.clip(np.round((p[:, k] - at) / ds), -127, 127); at += D_[:, k - 1] * ds      # (no error adds up)
+q3, q4 = [0, 3, 6], [0, 2, 4, 6]; nn = B['n'][:, q3].astype('f8'); nn /= np.abs(nn).sum(-1, keepdims=True) + 1e-9; ox = nn[..., :2].copy(); neg = nn[..., 2] < 0; ox[neg] = (1 - np.abs(nn[..., 1::-1])[neg]) * np.where(ox[neg] >= 0, 1, -1); ox = np.round(ox * 127).astype('i1')
+H = json.dumps(dict(n=n, m=M, ds=round(ds, 8), mid=[round(float(x), 5) for x in mid], eye=[round(float(x), 5) for x in eye], skin=int(wt.max() > .02))).encode(); H += b' ' * (159 - len(H)) + b'\n'; os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+open(out, 'wb').write(H + b''.join(x.tobytes() for x in [B['p'][:, 0], D_, ox, B['l'][:, q3], B['b'][:, q4], B['c'][:, q4]] + ([B['w'][:, q3][..., 1:]] if wt.max() > .02 else []))); print(hid, n, 'strands', os.path.getsize(out) // 1024, 'KB', 'step %.2f mm' % (ds * 1e3))
