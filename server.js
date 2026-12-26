@@ -1,4 +1,4 @@
-// 網球對決 備援連線伺服器（WebSocket 轉送）
+// Starnet 備援連線伺服器（WebSocket 轉送）
 // 只負責把同一個房間兩個人的訊息互相轉送，不存任何資料。
 const http = require('http');
 const { WebSocketServer } = require('ws');

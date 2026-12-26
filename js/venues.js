@@ -1,10 +1,10 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { buildArena, crowdColour } from './arena.js?v=116';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=116';
-import { createFans, fansReady } from './fans.js?v=116';
-import { TONES, BALL } from './tones.js?v=116';
+import { buildArena, crowdColour } from './arena.js?v=117';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=117';
+import { createFans, fansReady } from './fans.js?v=117';
+import { TONES, BALL } from './tones.js?v=117';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -180,9 +180,9 @@ function canvas(w, h, f) { const c = document.createElement('canvas'); c.width =
 const FONT = 'Duel,"Arial Black", "Helvetica Neue", "PingFang TC", sans-serif';
 function boardTex(v, cat, surf) {
   if (!cat) return canvas(4096, 128, (g, w, h) => {      // (people: flat blocks between white lines, like everything else)
-    const T = TONES[surf] || TONES.hard, L = [['TENNIS DUEL', BALL, T.nv], [v.en, T.i, '#fff'], ['GAME · SET · MATCH', '#fff', T.o], ['RALLY ON', T.d, '#fff']]; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `900 72px ${FONT}`; const ws = L.map(l => g.measureText(l[0]).width + 170), sum = ws.reduce((a, b) => a + b, 0), n = Math.max(1, Math.round(w / sum)), k = w / (n * sum); let x = 0;
+    const T = TONES[surf] || TONES.hard, L = [['STARNET', BALL, T.nv], [v.en, T.i, '#fff'], ['GAME · SET · MATCH', '#fff', T.o], ['RALLY ON', T.d, '#fff']]; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `900 72px ${FONT}`; const ws = L.map(l => g.measureText(l[0]).width + 170), sum = ws.reduce((a, b) => a + b, 0), n = Math.max(1, Math.round(w / sum)), k = w / (n * sum); let x = 0;
     for (let i = 0; i < n * L.length; i++) { const [t, bg, ink] = L[i % L.length], bw = ws[i % L.length] * k; g.fillStyle = bg; g.fillRect(x, 0, bw + 1, h); g.fillStyle = '#fff'; g.fillRect(x - 5, 0, 10, h); g.fillStyle = ink; g.fillText(t, x + bw / 2, h / 2 + 5, bw - 40); x += bw; } });
-  const [a, b, c, d] = v.board, words = cat ? ['CAT TENNIS', 'MEOW OPEN', 'NYA', v.en, 'PURRFECT'] : ['TENNIS DUEL', v.en, 'ACE', 'GAME · SET · MATCH', 'RALLY ON'];
+  const [a, b, c, d] = v.board, words = cat ? ['CAT TENNIS', 'MEOW OPEN', 'NYA', v.en, 'PURRFECT'] : ['STARNET', v.en, 'ACE', 'GAME · SET · MATCH', 'RALLY ON'];
   return canvas(4096, 128, (g, w, h) => { let x = 0; const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, b); q.addColorStop(1, a); g.fillStyle = q; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = `900 italic 66px ${FONT}`; let i = 0;
     while (x < w - 200) { const t = words[i % words.length], tw = g.measureText(t).width + 150; if (x + tw > w) break; g.fillStyle = i % 2 ? c : d; g.globalAlpha = 0.95; g.beginPath(); g.moveTo(x + 22, h); g.lineTo(x + 52, 0); g.lineTo(x + 68, 0); g.lineTo(x + 38, h); g.fill(); g.fillText(t, x + 92, h / 2 + 5); x += tw; i++; } g.globalAlpha = 1; g.fillStyle = c; g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); });
 }

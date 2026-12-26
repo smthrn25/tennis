@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
 // is thrown up and lies down again, chalk, cut grass, splinters. The elements of the signs join in with the momentum of whoever hits: at first a hit is
 // only a hit, in the end there is fire, stone, wind or water in it. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=116';
+import { createVfx } from './vfx.js?v=117';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 

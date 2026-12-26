@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , base, out] 
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: h > w ? { top: cam, bottom: 34, left: 0, right: 0 } : { top: 0, bottom: 21, left: cam, right: cam } });
     await p.route(/three|\/js\/|models\/|peerjs|audio|arena|elem/, () => {});      // nothing arrives: it stays at 0 %
     await p.goto(base + '/index.html?boot=1', { waitUntil: 'commit' }); await p.waitForSelector('#boot .pic');
-    await p.evaluate(() => Promise.all(['cover', 'cover-tall'].map(n => { const i = new Image(); i.src = `img/${n}.webp?v=` + document.head.innerHTML.match(/cover\.webp\?v=(\d+)/)[1]; return i.decode(); }).concat(document.fonts.load('200 60px SansT', '網球對決'))));
+    await p.evaluate(() => Promise.all(['cover', 'cover-tall'].map(n => { const i = new Image(); i.src = `img/${n}.webp?v=` + document.head.innerHTML.match(/cover\.webp\?v=(\d+)/)[1]; return i.decode(); }).concat(document.fonts.load('200 60px SansT', 'STARNET'))));
     await p.addStyleTag({ content: '#boot .tip{visibility:hidden}' }); await p.evaluate(() => { BOOT.show(0); window.requestAnimationFrame = () => 0; document.getAnimations().forEach(x => { x.finish(); }); }); await p.waitForTimeout(120);
     await p.screenshot({ path: `${out}/${w}x${h}.png` }); await c.close();
   }

@@ -1,4 +1,4 @@
-# 網球對決／貓咪網球 — 給 Claude 的專案說明
+# Starnet／貓咪網球 — 給 Claude 的專案說明
 
 ## 使用者的規則
 - 用繁體中文回答，精簡、省字。
@@ -6,6 +6,8 @@
 - 每次改 `index.html` 都要同時把 `sw.js` 的 `VERSION` 和 `index.html` 的 `VERSION_TAG` 加一版（兩個要一致，例如 v68 → v69），手機才會更新。
 - 提交前先做語法檢查（抽出 `<script type="module">` 用 `node --check`）。
 - 需要即時或事實資料時先上網查，並附來源；區分事實、推論、建議。
+
+- 遊戲名字是英文 **Starnet**（v117 起，使用者選的；畫面上寫 `STARNET`），以前叫「網球對決」。網址、`tennisduel_` 開頭的存檔名稱和連線代碼的前綴**不可以改**，不然存檔會不見。
 
 ## 專案
 - 手機橫向 3D 網球遊戲：`index.html`（主程式，three.js 0.187，CDN）、`js/`（模組：human 人物版的真實人物（36 張臉 `FACES`、臉的表情、布料；貓咪版原樣轉給 hero）、hero 舊人物（貓咪版在用）、gait 步態、serve 真人發球動作、strokes 揮拍動作、arms 手臂解算、reach 撲球與跨步、kid 球童、react 真人反應動作（得分、失分、炫耀、站著休息 `im`/`iw`；由 `tools/moves/mk.sh` 產生：`clips.json` 剪哪幾秒、`bake.py` 轉成骨頭、`react.src.js` 怎麼播，要改去改那裡）、cheer 慶祝動作（v104 起只有貓咪版用）、fans 觀眾的人（人物版；姿勢由繪圖晶片查 `models/crowd.bin`，由 `tools/crowd/` 的 people → moves → pack 產生，要改去改那裡）、crowd 觀眾的反應與聲音（人物版；`audio/crowd_*.mp3` 由 `tools/crowd_audio.py` 剪成，`CUT` 是剪輯表）、umpire 裁判與司線員（整句錄音 `audio/ump_en.bin`、`ump_zh.bin`，由 `tools/umpire.py` 產生；**不要用 `speechSynthesis`**：iPhone 上它一開口就會打斷遊戲其他聲音）、toon 卡通彈性與頭上符號與橫幅（v94 起只有貓咪版用）、words 比賽畫面上的字、量表、閃光（人物版；細白字，不用框）、signs 十二星座的資料（日期、元素、星圖；`ELS`、`SIGNS`、`signOf()`）、elem 元素與守護獸（人物版；全場變暗、對面看台上空的守護獸、球的尾巴、地面裂紋；`O.at` 是牠的位置和大小）、vfx 粒子引擎（人物版：線、光點、煙、碎塊、薄片；會被球場的燈照亮，`see()` 讓球周圍的煙變透明；煙的圖 `img/puffs.webp` 由 `tools/fx/` 的流體模擬產生）、effects 粒子用在哪裡（人物版：擊球、大招、蓄力、球軌、彈地、煙火；四種元素在 `E`）、arena 三座球場（人物版；配色與日夜光線在 `ARENA`，模型和烘焙光由 `tools/blender/stadium.py`＋`tools/arena_tex.py` 產生）、bowl 上層看台、遠處的觀眾、外面的景色（人物版；`img/crowd.webp` 由 `tools/crowd/far.js`、`img/town-hard-*` 由 `tools/blender/skyline.py`、`img/town-clay-*`、`town-grass-*` 由 `tools/view.py` 產生）、film 開場片（人物版；只在第一次打開時播，設定裡可以再看；`img/film.mp4`、`audio/film.mp3` 用 `tools/film/` 重拍，畫面上不可以有真人名字）、tones 三種場地的配色、bond 連線開場：兩個人的星座在天上連起來、關係、對戰紀錄（人物版；關係的字在 signs 的 `bond()`，只看天上的位置，不寫運勢）、paint 得分時影子掃過球場與噴漆大字、cutin 局末點、賽末點的特寫（人物版；超級重擊**不可以**有橫幅或特寫，會擋住球；大頭照也用同一座攝影棚）、cap 網球帽、foley 設計過的音效與場館回音（所有聲音都要接到 `sfx` 的總音量 `mas`，離開 App 時才收得乾淨）、stage 比賽中的光（地面、觀眾、看板的著色器）、gloss 球拍烤漆、spark 與 fx（v112 起只有貓咪版用的粒子）、venues 球場、post 後製（`wave()`：空氣波，畫面折一下）、rivals 對手、gauntlet 雙打闖關、career 生涯、drills 練習、gear 收藏、audio 錄音與音樂（三種選單音樂，只載入選到的）、show 開場與頒獎）、`fonts/`（標題字體，`tools/fonts.py` 產生；介面加了新字要重跑）、`img/`（`gear`、`rivals`：收藏商品照與對手大頭照，`tools/shots.js`＋`tools/shots.py` 產生，新增收藏或對手要重跑；`em`：十二個守護獸的徽章，`tools/guard/emblem.py`；`elem`：裂紋、水波、雲、火花的貼圖，`tools/elem_tex.py`；`sweep`：得分時掃過球場的影子；`plaster`：牆面細紋，`tools/arena_tex.py plaster`；`arena-*`、`ground-*`：烘焙好的光；`cover*`：在遊戲裡拍的（`tools/film/still.js`）；圖示：`tools/blender/cover.py`）、`audio/`（CC0 錄音）、`models/`（GLB；`man.glb`、`woman.glb`、`staff.glb`、`heads/*.glb` 由 `tools/people/` 從 Microsoft Rocketbox（MIT）產生，內容改了要把網址的 `?h=` 加一；`g-*.glb` 是十二個守護獸，由 `tools/guard/sculpt.py`、`make.py` 產生；`t-*.bin` 是牠們的光絲，由 `tools/guard/threads.py` 產生，`CFG` 裡 `solid` 那幾塊（臉、爪、角）是實的；`hair/*.bin` 是一根一根的頭髮，`tools/people/strands.py`；臉用 `heads.py --hair --hi` → `squeeze.py`；上衣的皺褶用 `cloth.py`）、`launch/`（iPhone 啟動圖，`tools/launch.js`）、`sw.js`（離線快取）、`server.js`（連線備援伺服器）。
@@ -26,10 +28,10 @@
 - README.md 有每一版的修改紀錄。
 
 ## 貓咪網球（cat edition）
-- 網址 `…/tennis/cat/` → 轉到 `index.html?ed=cat`；和網球對決**共用同一份 `index.html`**。
+- 網址 `…/tennis/cat/` → 轉到 `index.html?ed=cat`；和Starnet**共用同一份 `index.html`**。
 - 開關：`<head>` 裡的 `window.CAT_ED`（改標題、主畫面名稱、圖示、manifest）；模組裡的 `CAT_ED`（選單文字、`catLooks()` 讓所有球員變貓、毛線球貼圖）。
 - 貓模型：`tools/blender/cat.py` → `models/cat.glb`（metaball 零件）；遊戲裡 `makeCat()`／`makeCatGlb()`／`poseCat()` 把零件放到位（貓嘴在握拍處，底下仍跑人體動作，所以擊球判定不變）。打到球會 `sfx.meow()`。
-- 貓咪版專屬的改動請用 `if (CAT_ED)` 包起來，不要影響網球對決。
+- 貓咪版專屬的改動請用 `if (CAT_ED)` 包起來，不要影響Starnet。
 - `cat/` 資料夾：轉址頁、manifest、圖示。
 
 ## 多個對話同時改的注意事項

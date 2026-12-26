@@ -4,8 +4,8 @@
 // ball is struck and where it lands. No banner, no other camera, and the ball stays the brightest thing on the court.
 // Coordinates are the game's (the scene mirrors x); the floor and the stands get theirs through U of js/stage.js.
 import * as THREE from 'three';
-import { U } from './stage.js?v=116';
-import { ELS, SIGNS, drawFigure } from './signs.js?v=116';
+import { U } from './stage.js?v=117';
+import { ELS, SIGNS, drawFigure } from './signs.js?v=117';
 
 const C = c => new THREE.Color(c), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
@@ -72,7 +72,7 @@ function figureTo(cv, i) {
   const F = figs(i), m = F.l.length / 2, X = k => S / 2 + F.p[k * 3] * r, Y = k => S / 2 - F.p[k * 3 + 1] * r; g.lineCap = 'round'; g.lineWidth = S * 0.0036; for (let j = 0; j < m; j++) { const a = F.l[j * 2], b = F.l[j * 2 + 1], dx = X(b) - X(a), dy = Y(b) - Y(a), d = Math.hypot(dx, dy) || 1, e = Math.min(0.3, S * 0.020 / d), q = 24; for (let k = 0; k < q; k++) { const t0 = e + (1 - 2 * e) * k / q, t1 = e + (1 - 2 * e) * (k + 1) / q; g.strokeStyle = `rgb(255,${Math.round(255 * (j + (k + 0.5) / q) / m)},0)`; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(a) + dx * t0, Y(a) + dy * t0); g.lineTo(X(a) + dx * t1, Y(a) + dy * t1); g.stroke(); } }
   for (let k = 0; k < F.p.length / 3; k++) { const w = 0.55 + F.p[k * 3 + 2], R = S * 0.030 * w, q = o.createRadialGradient(R, R, 0, R, R, R); o.clearRect(0, 0, R * 2 + 2, R * 2 + 2); q.addColorStop(0, 'rgba(0,0,255,1)'); q.addColorStop(0.13, 'rgba(0,0,255,.95)'); q.addColorStop(0.24, 'rgba(0,0,255,.30)'); q.addColorStop(0.5, 'rgba(0,0,255,.07)'); q.addColorStop(1, 'rgba(0,0,255,0)'); o.fillStyle = q; o.fillRect(0, 0, R * 2, R * 2); g.drawImage(one, 0, 0, R * 2, R * 2, X(k) - R, Y(k) - R, R * 2, R * 2); }
 }
-import { figure as figs } from './signs.js?v=116';
+import { figure as figs } from './signs.js?v=117';
 
 export function createElem({ scene, load, renderer, calm = () => false }) {
   // what the graphics chip has to know about a guardian is sent as soon as it is there (behind the opening of the match), not when it appears: that would be a hitch

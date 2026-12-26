@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const src = process.argv[2] && process.argv[2] !== '-' ? fs.readFileSync(process.argv[2], 'utf8') : fs.readFileSync(0, 'utf8');
 const out = process.argv[3] || '.';
 fs.mkdirSync(out, { recursive: true });
-const re = /TD(LOG|CLIP)([ZJ]):([A-Za-z0-9+/=]+|\{[\s\S]*?\}(?=\s*(?:\n網球對決|\nTD|$)))/g;
+const re = /TD(LOG|CLIP)([ZJ]):([A-Za-z0-9+/=]+|\{[\s\S]*?\}(?=\s*(?:\n(?:網球對決|Starnet)|\nTD|$)))/g;
 let m, n = 0, found = 0;
 while ((m = re.exec(src))) {
   const json = m[2] === 'Z' ? zlib.gunzipSync(Buffer.from(m[3].replace(/\s+/g, ''), 'base64')).toString('utf8') : m[3];

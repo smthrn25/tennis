@@ -8,7 +8,7 @@ there at once)."""
 import base64, glob, io, os, re, subprocess, tempfile, urllib.parse
 from fontTools import merge, subset
 from fontTools.ttLib import TTFont
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); TITLE = '網球對決'
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); TITLE = 'STARNET'
 def curl(url): return subprocess.run(['curl', '-sS', '-m', '40', '-A', 'Mozilla/5.0', url], check=True, capture_output=True).stdout
 def google(family, text):
     css = curl('https://fonts.googleapis.com/css2?family=' + family + '&text=' + urllib.parse.quote(text)).decode(); return curl(re.search(r'https://fonts\.gstatic\.com[^)]*', css)[0])
@@ -36,8 +36,8 @@ def main():
     for wt, jw in ((200, 300), (500, 500)):
         f = TTFont(han(f'Noto+Sans+TC:wght@{wt}', zh, d, f'sans{wt}')); name(f, f'Game Sans {wt}'); f.save(f'{d}/z{wt}.ttf'); save(cut(TTFont(f'{d}/z{wt}.ttf'), zh, []), f'fonts/sans-{wt}.woff2')
         open(f'{d}/j{jw}.ttf', 'wb').write(google(f'Jost:wght@{jw}', latin)); la = TTFont(f'{d}/j{jw}.ttf'); name(la, f'Game Jost {jw}'); la.save(f'{d}/j{jw}.ttf'); save(cut(TTFont(f'{d}/j{jw}.ttf'), latin, ['kern', 'tnum']), f'fonts/jost-{jw}.woff2')
-    a = save(cut(TTFont(d + '/z200.ttf'), TITLE, []), None); b = save(cut(TTFont(d + '/j300.ttf'), 'TENNIS DUEL0123456789% ', ['tnum']), None)
+    b = save(cut(TTFont(d + '/j300.ttf'), TITLE + '0123456789% ', ['tnum']), None)
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf8').read(); uri = lambda b: 'data:font/woff2;base64,' + base64.b64encode(b).decode()
-    s, n = re.subn(r"/\*T1\*/.*?/\*T2\*/", lambda m: f"/*T1*/@font-face{{font-family:SansT;font-weight:200;src:url({uri(a)}) format('woff2');unicode-range:U+3000-9FFF}}@font-face{{font-family:SansT;font-weight:200;src:url({uri(b)}) format('woff2');unicode-range:U+20-7E}}/*T2*/", s, flags=re.S); print('title letters put into index.html:', n)
+    s, n = re.subn(r"/\*T1\*/.*?/\*T2\*/", lambda m: f"/*T1*/@font-face{{font-family:SansT;font-weight:200;src:url({uri(b)}) format('woff2');unicode-range:U+20-7E}}/*T2*/", s, flags=re.S); print('title letters put into index.html:', n)
     if n: open(p, 'w', encoding='utf8').write(s)
 main()
