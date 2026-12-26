@@ -1,6 +1,6 @@
 {
-  "name": "網球對決 Tennis Duel",
-  "short_name": "網球對決",
+  "name": "Starnet",
+  "short_name": "Starnet",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
