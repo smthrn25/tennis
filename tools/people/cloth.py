@@ -121,6 +121,7 @@ def run(k):
             for _ in range(90): dt_ = .3 * dt_ + .7 * nb_(dt_)
             for _ in range(4): dn_ = .5 * dn_ + .5 * nb_(dn_)
             q_ = np.clip((cKDTree(X0[rim]).query(X0)[0] - .025) / .06, 0, 1); q_ = (q_ * q_ * (3 - 2 * q_))[:, None]; dv = dv * np.minimum(1, q_ * 2) * (1 - q_) + (dt_ + dn_ * nn_) * q_
+        if k == 'top_polo': q_ = np.clip(np.maximum(np.maximum((np.abs(X0[:, 0]) - .04) / .05, (y.max() - .20 - y) / .06), -X0[:, 2] / .03), 0, 1); dv = dv * (q_ * q_ * (3 - 2 * q_))[:, None]      # (the buttoned front stays as it was sewn)
         X = XL + dv
     n0 = vnorm(XL, F, np.arange(len(X)), len(X)); for_ = ((X - XL) * n0).sum(1); GEO = X + n0 * (np.maximum(for_, .0005) - for_)[:, None]      # (the mesh never goes nearer to the body than it was: what lies under it must not come through)
     # everything again: a turned-in seam lies as far under its cloth as before

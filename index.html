@@ -745,7 +745,7 @@ if (!CAT_ED) window.ballWipe = function (o) {
 window.BOOT = (function () {
   var de = document.documentElement, el = document.getElementById('boot'), cat = window.CAT_ED, $ = function (s) { return el.querySelector(s); }, now = function () { return performance.now(); };
   // what has to arrive, in kB as sent; [part of the address, size]
-  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 944], ['woman.glb?h=2', 835], ['staff.glb?h=1', 618], ['heads/', 860], ['crowd.bin', 701]]);
+  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 1113], ['woman.glb?h=2', 964], ['staff.glb?h=1', 618], ['heads/', 1500], ['hair/', 400], ['crowd.bin', 701]]);
   var got = {}, jobs = {}, built = 0, shown = 0, real = 0, t0 = now(), ended = false, live = false, bad = false, tm = 0, sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0);
   var B = { on: true, show: function (v) { ended = true; put(v); }, take: function (u) { var j = jobs[u]; delete jobs[u]; return j || null; }, at: function (k) { live = true; if (k > built) built = k; }, done: done, fail: fail, t0: t0 };
   var AV = '?v=115';
@@ -755,8 +755,8 @@ window.BOOT = (function () {
   else {
     de.classList.add('cov'); el.className = 'cov';
     el.innerHTML = '<div class="pic"></div><canvas class="sky"></canvas><div class="ttl"><b>網球對決</b></div><div class="trk"><div class="bar"><u></u></div><div class="go"></div></div><div class="tip"><b>0</b><span></span><button type="button"></button></div>';
-    var sv = function (k, d) { try { return JSON.parse(localStorage.getItem('tennisduel_' + k)) || d; } catch (e) { return d; } }, cs = sv('surface', 'hard'), pics = ['arena-' + cs + (sv('light', 'night') === 'day' ? '-day' : '-night'), 'puffs', 'elem'];      // (the court that is set: js/arena.js)
-    LIST.push(['sans-200', 141], ['sans-500', 147], ['arena-' + cs + '.glb', 202]); pics.forEach(function (n, i) { LIST.push([n + '.webp', [145, 160, 23][i]]); if (!window.NO_BOOT) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = im.onerror = function () { got[n + '.webp'] = 1; }; im.src = 'img/' + n + '.webp' + (n === 'elem' ? '' : AV); } }); sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0); }
+    var sv = function (k, d) { try { return JSON.parse(localStorage.getItem('tennisduel_' + k)) || d; } catch (e) { return d; } }, cs = sv('surface', 'hard'), pics = ['arena-' + cs + (sv('light', 'night') === 'day' ? '-day' : '-night'), 'puffs', 'elem'].concat('town-' + cs + (sv('light', 'night') === 'day' ? '-day' : '-night'), 'crowd');      // (the court that is set: js/arena.js)
+    LIST.push(['sans-200', 141], ['sans-500', 147], ['arena-' + cs + '.glb', 288]); pics.forEach(function (n, i) { LIST.push([n + '.webp', [380, 165, 23, 220, 289][i]]); if (!window.NO_BOOT) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = im.onerror = function () { got[n + '.webp'] = 1; }; im.src = 'img/' + n + '.webp' + (n === 'elem' ? '' : AV); } }); sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0); }
   if (cat) { $('.ttl small').textContent = 'CAT TENNIS'; var L4 = el.querySelectorAll('.ttl i'); '貓咪網球'.split('').forEach(function (c, i) { L4[i].textContent = c; }); }
   // the models: fetched here, piece by piece
   LIST.forEach(function (q) { if (!/\.(glb|bin)(\?|$)/.test(q[0])) return; var u = 'models/' + q[0] + (/^arena/.test(q[0]) ? AV : ''); jobs[u] = fetch(u).then(function (r) {
@@ -4856,7 +4856,7 @@ async function loadRealModels(at = () => {}) {
 // the other faces come in one by one while somebody is in the menus, so that they are there without a network too (sw.js keeps them)
 async function facesSoon() {
   if (CAT_ED || !('caches' in window) || location.protocol !== 'https:') return; const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(6000);
-  for (const id in PEOPLE) { while (S || document.hidden) await nap(3000); try { for (const u of [`models/heads/${id}.glb?h=2`, `models/hair/${id}.bin?h=2`]) if (!(await caches.match(u))) { await (await fetch(u, { priority: 'low' })).blob(); await nap(400); } } catch (e) { await nap(20000); } }
+  for (const id in PEOPLE) { while (S || document.hidden) await nap(3000); try { for (const u of [`models/heads/${id}.glb?h=2`].concat(/m35|m11|m12/.test(id) ? [] : `models/hair/${id}.bin?h=2`)) if (!(await caches.match(u))) { await (await fetch(u, { priority: 'low' })).blob(); await nap(400); } } catch (e) { await nap(20000); } }
 }
 // a face has arrived: whoever was waiting for it is built again
 function headCame(id) {
