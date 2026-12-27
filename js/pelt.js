@@ -2,7 +2,7 @@
 // a glow in the corners of the eyes. More of it and longer with every star; the face stays free. When the guardian comes down, all of it flies off the body.
 // Every hair hangs on one bone of the player (js/human.js: metres, y up, z where he looks, feet at y = -1) and falls, trails and trembles in the shader.
 import * as THREE from 'three';
-import { ELS, SIGNS } from './signs.js?v=119';
+import { ELS, SIGNS } from './signs.js?v=120';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, C = c => new THREE.Color(c), M = 7, BN = ['head', 'neck_01', 'spine_03', 'lowerarm_l', 'lowerarm_r', 'index_03_l', 'middle_03_l', 'ring_03_l', 'pinky_03_l', 'clavicle_l', 'clavicle_r'];
 const VS = `uniform mat4 uF[${BN.length}]; uniform float uT, uK, uOut, uHt; uniform vec3 uWind; attribute vec3 aD, aN; attribute vec4 aU; attribute vec4 aS; varying vec4 vA; varying vec3 vB;
   void main() { float t = aU.x, r = aU.z, r2 = fract(r * 17.31), r3 = fract(r * 91.7), on = smoothstep(aS.w - 0.04, aS.w + 0.10, uK); mat4 k = uF[int(aS.x)]; vec4 w = k * vec4(position, 1.0); mat3 m3 = mat3(k); vec3 d = normalize(m3 * aD), n = normalize(m3 * aN), s = normalize(cross(d, n) + vec3(1e-4)); float L = aS.y * (0.35 + 0.65 * on) * mix(1.0, 0.30 + 0.78 * uK, aS.z) * (1.0 + uOut * 1.6), h = aS.z, cu = (r3 - 0.5) * 1.1 * h;
