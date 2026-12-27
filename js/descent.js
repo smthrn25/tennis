@@ -5,9 +5,9 @@
 // This file: the stars, when it comes and goes, where it runs and which balls it takes, and the figure of the stars on the screen. How it looks and moves: js/avatar.js.
 // The game hands over what it needs as X (see the end of index.html's particle section).
 import * as THREE from 'three';
-import { createAvatar, fetchAvatar, LIVE, strikeMix } from './avatar.js?v=120';
-import { createPelt } from './pelt.js?v=120';
-import { SIGNS, ELS, figure } from './signs.js?v=120';
+import { createAvatar, fetchAvatar, LIVE, strikeMix } from './avatar.js?v=121';
+import { createPelt } from './pelt.js?v=121';
+import { SIGNS, ELS, figure } from './signs.js?v=121';
 export const NEED = 9;      // how many clean hits fill a sign (the same for all: the figures have between 4 and 25 stars)
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const LEAD = 0.30, COME = 1.02, VMAX = 7.4, REACT = 0.16;      // seconds from the start of a blow to the ball; to gather and land; how fast it runs (m/s); before it sets off
