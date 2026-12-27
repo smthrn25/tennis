@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f04a2fd9', 'fonts/sans-500.woff2?v=f04a2fd9', 'fonts/jost-300.woff2?v=f04a2fd9', 'fonts/jost-500.woff2?v=f04a2fd9'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f9a1dd66', 'fonts/sans-500.woff2?v=f9a1dd66', 'fonts/jost-300.woff2?v=f9a1dd66', 'fonts/jost-500.woff2?v=f9a1dd66'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f04a2fd9) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f04a2fd9) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f04a2fd9) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f04a2fd9) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f04a2fd9) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f04a2fd9) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f04a2fd9) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f9a1dd66) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -665,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -1143,44 +1143,44 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=120';
-import { createDescent } from './js/descent.js?v=120';
-import { createBond } from './js/bond.js?v=120';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=120';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=120';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=120';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=120';
-import { loadFans } from './js/fans.js?v=120';
-import { createCrowd } from './js/crowd.js?v=120';
-import { Post } from './js/post.js?v=120';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=120';
-import { lacquer } from './js/gloss.js?v=120';
-import { swingFoot } from './js/gait.js?v=120';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=120';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=120';
-import { solveArm } from './js/arms.js?v=120';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=120';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=120';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=120';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=120';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=120';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=120';
-import { CutIn } from './js/cutin.js?v=120';
-import { makeCap, crestTex } from './js/cap.js?v=120';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=120';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=120';
-import { createCareer } from './js/career.js?v=120';
-import { createDrills, COACH } from './js/drills.js?v=120';
-import { Sound } from './js/audio.js?v=120';
-import { Umpire } from './js/umpire.js?v=120';
-import { Foley } from './js/foley.js?v=120';
-import { farUp } from './js/bowl.js?v=120';
-import { createShow } from './js/show.js?v=120';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=120';
-import { createFx } from './js/fx.js?v=120';
-import { createEffects } from './js/effects.js?v=120';
-import { Paint, WORDS } from './js/paint.js?v=120';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=120';
+import { createElem } from './js/elem.js?v=121';
+import { createDescent } from './js/descent.js?v=121';
+import { createBond } from './js/bond.js?v=121';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=121';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=121';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=121';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=121';
+import { loadFans } from './js/fans.js?v=121';
+import { createCrowd } from './js/crowd.js?v=121';
+import { Post } from './js/post.js?v=121';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=121';
+import { lacquer } from './js/gloss.js?v=121';
+import { swingFoot } from './js/gait.js?v=121';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=121';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=121';
+import { solveArm } from './js/arms.js?v=121';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=121';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=121';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=121';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=121';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=121';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=121';
+import { CutIn } from './js/cutin.js?v=121';
+import { makeCap, crestTex } from './js/cap.js?v=121';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=121';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=121';
+import { createCareer } from './js/career.js?v=121';
+import { createDrills, COACH } from './js/drills.js?v=121';
+import { Sound } from './js/audio.js?v=121';
+import { Umpire } from './js/umpire.js?v=121';
+import { Foley } from './js/foley.js?v=121';
+import { farUp } from './js/bowl.js?v=121';
+import { createShow } from './js/show.js?v=121';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=121';
+import { createFx } from './js/fx.js?v=121';
+import { createEffects } from './js/effects.js?v=121';
+import { Paint, WORDS } from './js/paint.js?v=121';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=121';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -2110,9 +2110,9 @@ function predictContact(p, maxT, top = 2.95) {
 function standSpot(p) {
   const b = S.ball; if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh < 0 || b.lh === p.i || p.down) return null;
   const key = S.hitSeq * 2 + (b.netHit ? 1 : 0); if (p.std && p.std.key === key) return p.std.q;
-  const o = cloneBall(), dt = 1 / 60, net = Math.abs(p.z) < 6.5; let bn = b.bounces, sv = b.serve, q = null, qc = 1e9;
+  const o = cloneBall(), dt = 1 / 60, net = Math.abs(p.z) < 6.5; let bn = b.bounces, sv = b.serve, q = null, qc = 1e9, lx = null, lz = 0;
   for (let t = 0; t < 3.6; t += dt) {
-    if (t > 0 && simStep(o, dt) && o.z * p.s > 0) { if (sv) { sv = false; bn = 1; } else bn++; }
+    if (t > 0 && simStep(o, dt) && o.z * p.s > 0) { if (lx == null) { lx = o.x; lz = o.z; } if (sv) { sv = false; bn = 1; } else bn++; }
     if (bn > 1) break;
     if (o.z * p.s < 0.8 || o.y > 2.6 || o.y < 0.12 || bn === 0 && (!net || sv || o.y < 0.55)) continue;
     const v = Math.hypot(o.vx, o.vz) || 1, ux = o.vx / v, uz = o.vz / v, high = Math.max(0, o.y - 1.3), low = Math.max(0, 0.85 - o.y);
@@ -2123,17 +2123,23 @@ function standSpot(p) {
       if (c < qc) { qc = c; q = { x, z, bx: o.x, by: o.y, bz: o.z, at: S.time + t, vol: bn === 0 }; }
     }
   }
+  if (q) { q.lx = lx; q.lz = lz; }
   p.std = { key, q, z0: p.std && p.std.key >> 1 === S.hitSeq ? p.std.z0 : p.z }; return q;
 }
-/* The last steps to the ball are the player's own, like the small steps of a real one: close to the right place he gets there by himself,
-   and once the racket is back the stick aims more than it runs. "Professional" switches it off. */
-function smallSteps(p, rv, sp) {
+/* The mark on the court is where the ball lands, and everybody runs to it - but a ball is played from a few steps behind that. So running towards
+   the mark is understood as "to the ball": the player ends up at the right place (standSpot), and the last small steps he makes by himself. Whoever
+   goes on pushing once he is there means it, and is let go. With the racket back the stick aims more than it runs. "Professional" switches it off. */
+function smallSteps(p, rv, sp, dt) {
   const k = S.cfg.mode !== 'ai' ? 1 : settings.assist === 'pro' ? 0 : settings.assist === 'easy' ? 1.25 : 1, q = k && !L.replay ? standSpot(p) : null; if (!q || p.jp || noRk(p)) return rv;
-  const left = q.at - S.time, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (left < -0.05 || d < 0.04 || d > 2.8) return rv;
-  const near = 1 - clamp((d - 1.7) / 1.1, 0, 1), want = Math.min(d / Math.max(0.12, left - 0.06), d * 7, 4.6) * near * k / sp, mx = -p.s * dx / d * want, my = -p.s * dz / d * want, m = Math.hypot(rv.x, rv.y);
-  if (m < 0.12) return { x: mx, y: my };
-  const ch = p.chg ? clamp(p.chg.t / 0.2, 0, 1) * near : 0, along = (rv.x * -p.s * dx + rv.y * -p.s * dz) / (m * d), w = lerp(1, 0.25, ch), g = lerp(along > -0.35 ? 0.55 : 0.12, 1, ch);
-  return { x: rv.x * w + mx * g, y: rv.y * w + my * g };
+  const left = q.at - S.time, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), wx = q.lx == null ? 0 : q.lx - p.x, wz = q.lx == null ? 0 : q.lz - p.z, wd = Math.hypot(wx, wz), m = Math.hypot(rv.x, rv.y); if (left < -0.05) return rv;
+  const to = m > 0.12 && wd > 0.05 ? (rv.x * -p.s * wx + rv.y * -p.s * wz) / (m * wd) : 0, key = p.std.key; if (p.insK !== key) { p.insK = key; p.ins = 0; }
+  if (to > 0.5 && d < 0.6 && !p.chg) p.ins += dt; const let0 = 1 - clamp((p.ins - 0.3) / 0.25, 0, 1);
+  if (d < 0.04) return m < 0.12 ? rv : { x: rv.x * (1 - 0.8 * let0), y: rv.y * (1 - 0.8 * let0) };
+  const ux = -p.s * dx / d, uy = -p.s * dz / d, near = 1 - clamp((d - (wd < 1.6 ? 3.4 : 1.7)) / 1.1, 0, 1), want = Math.min(d / Math.max(0.12, left - 0.06), d * 7, 5) * near * k / sp;
+  if (m < 0.12) return { x: ux * want, y: uy * want };
+  if (to > 0.5 && !p.chg && let0 > 0 && !q.vol) { const w = 0.85 * let0 * clamp((to - 0.5) / 0.25, 0, 1) * (1 - clamp((d - 5) / 3, 0, 1)), v = Math.min(m, d * 1.2); return { x: lerp(rv.x, ux * v, w), y: lerp(rv.y, uy * v, w) }; }
+  const ch = p.chg ? clamp(p.chg.t / 0.2, 0, 1) * near : 0, along = (rv.x * ux + rv.y * uy) / m, w = lerp(1, 0.25, ch), g = lerp(along > -0.35 ? 0.55 : 0.12, 1, ch);
+  return { x: rv.x * w + ux * want * g, y: rv.y * w + uy * want * g };
 }
 /* When and where this player's racket will meet the ball. Only for drawing: the stroke is timed by it, and the body is
    drawn where the arm can swing naturally (meetShift). A human's shot is taken where the ball comes closest; the
@@ -3019,7 +3025,7 @@ function updateLocal(dt) {
     // before the toss you can walk along the baseline; once the button is held the stick aims instead
     if (p.rkG) movePlayer(p, rv.x, rv.y, PLAYER_SPEED * 0.8, dt);
     else if (!L.meterOn && !(p.sw && p.sw.serve) && !(p.toss > 0)) { movePlayer(p, rv.x, rv.y, PLAYER_SPEED * 0.55, dt); clampServer(p); }
-  } else if (!serverLocked(p) || p.rkG) { const sp = PLAYER_SPEED * (1 + 0.012 * perk('speed')), g = smallSteps(p, rv, sp); movePlayer(p, g.x, g.y, sp, dt); }
+  } else if (!serverLocked(p) || p.rkG) { const sp = PLAYER_SPEED * (1 + 0.012 * perk('speed')), g = smallSteps(p, rv, sp, dt); movePlayer(p, g.x, g.y, sp, dt); }
 }
 
 /* ---------------- AI ---------------- */
@@ -4401,8 +4407,7 @@ function syncMarks() {
   void n;
 }
 const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
-const landRing = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 48), ringMat('#ffffff')); landRing.rotation.x = -Math.PI / 2; landRing.visible = false; scene.add(landRing);
-const landDot = new THREE.Mesh(new THREE.CircleGeometry(0.09, 20), ringMat('#ffffff')); landDot.rotation.x = -Math.PI / 2; landDot.visible = false; landDot.material.opacity = 0.4; scene.add(landDot);
+const landRing = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 32), ringMat('#ffffff')); landRing.rotation.x = -Math.PI / 2; landRing.visible = false; scene.add(landRing);
 const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.48, 0.55, 40), ringMat('#d8ef3a')); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
 const aimDot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 16), ringMat('#d8ef3a')); aimDot.rotation.x = -Math.PI / 2; aimDot.visible = false; scene.add(aimDot);
 
@@ -4817,7 +4822,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v120';
+const VERSION_TAG = 'v121';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6465,7 +6470,7 @@ function drawKids(dt) {
   }
 }
 function update3D(dt) {
-  if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; swoosh.forEach(r => r.m.visible = false); landRing.visible = landDot.visible = aimRing.visible = aimDot.visible = false; return; }
+  if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; swoosh.forEach(r => r.m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
   ensurePlayerMeshes();
   for (const P2 of playerMeshes.slice(S.pals.length)) if (P2) P2.g.visible = false;
   for (const p of allP()) {
@@ -6541,12 +6546,7 @@ function update3D(dt) {
   const me = S.players[S.local], b = S.ball;
   const incoming = settings.guides === '1' && !L.replay && S.phase === 'inPlay' && b.act && !b.dead && b.lh >= 0 && b.lh !== me.i;
   landRing.visible = false;
-  landDot.visible = false;
-  if (incoming) {      // the ring: stand here. The dot: here it lands
-    const q = standSpot(me), land = b.bounces === 0 ? predictLanding() : null, left = q ? q.at - S.time : 0;
-    if (q && left > -0.1) { const on = Math.hypot(q.x - me.x, q.z - me.z) < 0.5; landRing.visible = true; landRing.position.set(q.x, 0.012, q.z); landRing.scale.setScalar(on ? 1 : 1.12 + 0.12 * Math.sin(S.time * 14)); landRing.material.opacity = (on ? 0.32 : 0.75) * clamp((left + 0.1) / 0.25, 0, 1); }
-    if (land && land.z * me.s > 0) { landDot.visible = true; landDot.position.set(land.x, 0.012, land.z); }
-  }
+  if (incoming && b.bounces === 0) { const land = predictLanding(); if (land && land.z * me.s > 0) { landRing.visible = true; landRing.position.set(land.x, 0.012, land.z); landRing.material.opacity = 0.45 + 0.25 * Math.sin(S.time * 14); } }      // (where the ball lands, not where to stand: the player asked for it)
   const srvAim = !L.replay && L.meterOn && S.phase === 'serveReady' && iServe();
   aimRing.visible = aimDot.visible = incoming || srvAim;
   if (srvAim) {
