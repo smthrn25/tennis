@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f9a1dd66', 'fonts/sans-500.woff2?v=f9a1dd66', 'fonts/jost-300.woff2?v=f9a1dd66', 'fonts/jost-500.woff2?v=f9a1dd66'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=fc38a039', 'fonts/sans-500.woff2?v=fc38a039', 'fonts/jost-300.woff2?v=fc38a039', 'fonts/jost-500.woff2?v=fc38a039'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f9a1dd66) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f9a1dd66) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=fc38a039) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=fc38a039) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=fc38a039) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=fc38a039) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=fc38a039) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=fc38a039) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=fc38a039) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -665,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -1027,6 +1027,7 @@ window.BOOT = (function () {
   <div class="opt"><span>音效</span><div class="seg" data-key="sfx"><button data-v="1">開</button><button data-v="0">關</button></div></div>
   <div class="opt"><span>音樂</span><div class="seg" data-key="music"><button data-v="funk">放克</button><button data-v="street">街頭</button><button data-v="lofi">Lo-fi</button><button data-v="0">關</button></div></div>
   <div class="opt" id="muteOpt"><span>手機靜音時<small>選「有聲」，離開時才不會有雜音</small></span><div class="seg" data-key="mute"><button data-v="1">有聲</button><button data-v="0">安靜</button></div></div>
+  <div class="opt" id="gruntOpt"><span>球員喊聲<small>只在用力時</small></span><div class="seg" data-key="grunt"><button data-v="1">開</button><button data-v="0">關</button></div></div>
   <div class="opt"><span>裁判報分</span><div class="seg" data-key="voice"><button data-v="zh">中文</button><button data-v="en">英文</button><button data-v="off">關</button></div></div>
   <div class="opt"><span>震動</span><div class="seg" data-key="vib"><button data-v="1">開</button><button data-v="0">關</button></div></div>
   </div>
@@ -1143,44 +1144,45 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=121';
-import { createDescent } from './js/descent.js?v=121';
-import { createBond } from './js/bond.js?v=121';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=121';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=121';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=121';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=121';
-import { loadFans } from './js/fans.js?v=121';
-import { createCrowd } from './js/crowd.js?v=121';
-import { Post } from './js/post.js?v=121';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=121';
-import { lacquer } from './js/gloss.js?v=121';
-import { swingFoot } from './js/gait.js?v=121';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=121';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=121';
-import { solveArm } from './js/arms.js?v=121';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=121';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=121';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=121';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=121';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=121';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=121';
-import { CutIn } from './js/cutin.js?v=121';
-import { makeCap, crestTex } from './js/cap.js?v=121';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=121';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=121';
-import { createCareer } from './js/career.js?v=121';
-import { createDrills, COACH } from './js/drills.js?v=121';
-import { Sound } from './js/audio.js?v=121';
-import { Umpire } from './js/umpire.js?v=121';
-import { Foley } from './js/foley.js?v=121';
-import { farUp } from './js/bowl.js?v=121';
-import { createShow } from './js/show.js?v=121';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=121';
-import { createFx } from './js/fx.js?v=121';
-import { createEffects } from './js/effects.js?v=121';
-import { Paint, WORDS } from './js/paint.js?v=121';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=121';
+import { createElem } from './js/elem.js?v=122';
+import { createDescent } from './js/descent.js?v=122';
+import { createBond } from './js/bond.js?v=122';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=122';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=122';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=122';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=122';
+import { loadFans } from './js/fans.js?v=122';
+import { createCrowd } from './js/crowd.js?v=122';
+import { Post } from './js/post.js?v=122';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=122';
+import { lacquer } from './js/gloss.js?v=122';
+import { swingFoot } from './js/gait.js?v=122';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=122';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=122';
+import { solveArm } from './js/arms.js?v=122';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=122';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=122';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=122';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=122';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=122';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=122';
+import { CutIn } from './js/cutin.js?v=122';
+import { makeCap, crestTex } from './js/cap.js?v=122';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=122';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=122';
+import { createCareer } from './js/career.js?v=122';
+import { createDrills, COACH } from './js/drills.js?v=122';
+import { Sound } from './js/audio.js?v=122';
+import { Umpire } from './js/umpire.js?v=122';
+import { Foley } from './js/foley.js?v=122';
+import { Court } from './js/court.js?v=122';
+import { farUp } from './js/bowl.js?v=122';
+import { createShow } from './js/show.js?v=122';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=122';
+import { createFx } from './js/fx.js?v=122';
+import { createEffects } from './js/effects.js?v=122';
+import { Paint, WORDS } from './js/paint.js?v=122';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=122';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1202,7 +1204,7 @@ const store = {
 };
 const qs = new URLSearchParams(location.search);
 const settings = {
-  name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), music: (m => m === '0' ? m : window.CAT_ED ? '1' : m === '1' ? 'funk' : m)(store.get('music', '1')), mute: store.get('mute', '0'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
+  name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), grunt: store.get('grunt', '1'), music: (m => m === '0' ? m : window.CAT_ED ? '1' : m === '1' ? 'funk' : m)(store.get('music', '1')), mute: store.get('mute', '0'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
   coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), fx: store.get('fx', 'full'), gfx: store.get('gfx', 'auto')
@@ -1840,6 +1842,7 @@ function bcCam(c, want) {
 }
 const evBig = ev => ev.match ? 3 : ev.set ? 2 : ev.game ? 1 : 0;
 function awardPoint(w, reason, prefix) {
+  if (!CAT_ED && S.rally >= 9) { const m = S, me = S.players[S.local], n = S.rally >= 16 ? 4 : 3; setTimeout(() => { if (S === m && !L.ended && !L.replay && !L.paused) sfx.at(me).breath(n, 1); }, 900); }      // (out of breath after a long one)
   if (S.cfg.drill) { S.ball.dead = true; S.pending = null; S.phase = 'pointOver'; S.lastW = null; S.lastCall = null; S.timer = 0.3 + drills.ended(reason); return; }
   const sc = S.score;
   LG.point(w, reason); momOnPoint(w, reason); L.lastReason = reason;
@@ -2060,7 +2063,7 @@ function stepBall(dt, auth) {
     const f = pz / (pz - b.z), xc = px + (b.x - px) * f;
     const top = netH(xc) + BR;
     if (b.y < top) {
-      b.netHit = true; { const a = clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir = pz < 0 ? 1 : -1; ballFx(() => { L.netWave = { t: 0, x: xc, a, dir }; sfx.at({ x: xc, y: 0.9, z: 0 }).net(); fxEv(() => pfx.net(xc, Math.min(top, b.y + 0.05), 0)); L.shake = Math.max(L.shake, 0.06); }); }
+      b.netHit = true; { const cl0 = (top - b.y) / (BR + 0.07) < 0.55 && Math.abs(b.vz) > 6, a = clamp(Math.abs(b.vz) * 0.012, 0.04, 0.24), dir = pz < 0 ? 1 : -1; ballFx(() => { L.netWave = { t: 0, x: xc, a, dir }; sfx.at({ x: xc, y: 0.9, z: 0 }).net(cl0); fxEv(() => pfx.net(xc, Math.min(top, b.y + 0.05), 0)); L.shake = Math.max(L.shake, 0.06); }); }
       // a ball that only clips the tape keeps going, slowed and popped up (deterministic, so both phones agree)
       const clip = (top - b.y) / (BR + 0.07);
       if (clip < 0.55 && Math.abs(b.vz) > 6) {
@@ -2081,6 +2084,7 @@ function stepBall(dt, auth) {
   }
   if (Math.abs(b.z) > HL + 6.8 || Math.abs(b.x) > 14.6) {
     if (auth && S.phase === 'inPlay' && !S.pending) onWall();
+    { const v = Math.hypot(b.vx, b.vz), { x, y, z } = b; if (v > 3) ballFx(() => sfx.at({ x, y, z }).wall(clamp(v / 26, 0, 1))); }
     if (Math.abs(b.z) > HL + 6.8) { b.z = Math.sign(b.z) * (HL + 6.8); b.vz = -b.vz * 0.25; }
     if (Math.abs(b.x) > 14.6) { b.x = Math.sign(b.x) * 14.6; b.vx = -b.vx * 0.25; }
   }
@@ -2232,7 +2236,7 @@ function updateJump(p, dt) {
   const j = p.jp; if (!j) return;
   j.t += dt;
   if (j.t >= JUMP_T) {
-    p.jp = null; addDust(p.x, p.z, 1.0); { const x = p.x, z = p.z, k = poseK(p), sf = S.cfg.surface; fxEv(() => pfx.land(sf, x, z, k)); } sfx.at(p).thud();
+    p.jp = null; addDust(p.x, p.z, 1.0); { const x = p.x, z = p.z, k = poseK(p), sf = S.cfg.surface; fxEv(() => pfx.land(sf, x, z, k)); } if (CAT_ED) sfx.at(p).thud(); else sfx.at(p).land(p.i === S.local ? 1 : 0.8);
     if (p.i === S.local) { L.shake = Math.max(L.shake, 0.08); vibrate(12); }
   }
 }
@@ -2521,6 +2525,13 @@ function screenAngle(b) {
 const learnt = { hit: +store.get('nHit', 0), sv: +store.get('nSv', 0), sup: +store.get('nSup', 0), av: +store.get('nAv', 0) };
 if (learnt.hit >= 25) $('#swHint').classList.add('off');
 function learn(k, key, max) { if (learnt[k] < max) store.set(key, ++learnt[k]); if (k === 'hit') $('#swHint').classList.toggle('off', learnt.hit >= max); }
+// a voice comes out only with a hard blow (the player's choice): all there is in a super shot or a jump smash, a dive, a smash, a big serve,
+// now and then a drive with everything behind it. Everybody keeps the same voice all match long.
+function voiceOf(p) { const l = (S.pals && S.pals[p.mi ?? p.i]) || {}, id = CAT_ED ? '' : personOf(l); let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 997; return { f: l.fig === 'f', r: 0.92 + (h % 7) * 0.028 }; }
+function strain(p, type, c, kmh) {
+  if (CAT_ED || S.ball.av || type === 'frame') return; const sup = c > 1.05 || S.ball.heavy > 0.3, big = sup || (type === 'smash' && !!p.jp);
+  const k = sup || type === 'smash' || p.dv ? 1 : type === 'serve' ? clamp((kmh - 105) / 40, 0, 0.75) : (type === 'drive' || type === 'flat') && c > 0.7 && kmh > 92 ? 0.4 : 0; if (Math.random() < k) sfx.at(p).voice(voiceOf(p), big, p.i === S.local ? 1 : 0.85);
+}
 function hitFeedback(p, type, cls, mine, c) {
   if (mine && !S.bot) learn('hit', 'nHit', 25);
   const b = S.ball; c = c || 0;
@@ -2528,7 +2539,7 @@ function hitFeedback(p, type, cls, mine, c) {
   p.cHit = { x: b.x, y: b.y, z: b.z, t: S.time };
   const kmh = Math.hypot(b.vx, b.vy, b.vz) * 3.6 * ballClock();
   const big = type === 'smash' || cls === 'perfect' || c > 0.9 || kmh > 135;
-  sfx.at(b).hit(type, cls, c, kmh); if (p.rkD === 1) sfx.at(b).rattle(p.i === S.local ? 1 : 0.6);
+  sfx.at(b).hit(type, cls, c, kmh); strain(p, type, c, kmh); if (p.rkD === 1) sfx.at(b).rattle(p.i === S.local ? 1 : 0.6);
   const col = cls === 'perfect' ? '#e8ff6a' : cls === 'poor' ? '#ffb070' : '#ffffff';
   void col; fxHit(b, cls, type, big, mine, p);
   if (mine && big) L.fovKick = { t: 0.2, T: 0.2, k: type === 'smash' ? 3.2 : 2.2 };
@@ -2731,7 +2742,7 @@ function startLunge(p, b, d, reach, quiet) {
   const g = lp || mkLunge(p, (b.x - p.x) * rightSign(p), (b.z - p.z) * fwdSign(p), d, reach, poseOf(p), 0);
   p.x += ux * mv * 0.6; p.z += uz * mv * 0.6; clampPlayer(p);
   p.lg = { t: 0, side: g.side, ang: g.ang, leg: g.leg, L: g.L, soft, vx: ux * mv * 0.4 / 0.12, vz: uz * mv * 0.4 / 0.12 };
-  if (!quiet) sfx.skid();
+  if (!quiet) { if (!CAT_ED) sfx.at(p); sfx.skid(0.8); }
 }
 function startDive(p, b, d) {
   const kb = farK(S.local === 1 ? -p.z : p.z), ang = diveDir((b.x - p.x) * rightSign(p), (b.z - p.z) * fwdSign(p)), l = diveLine(p, b, ang, kb);
@@ -2746,7 +2757,7 @@ function updateBody(p, dt) {
     const g = p.dv, l = g.l; g.t += dt;
     if (g.t < DOWN_T) { const q = diveS(g.t, l.K) * g.kb, k = ease(clamp(g.t / 0.32, 0, 1)); p.x = lerp(g.x0, l.x + l.ax * q, k); p.z = lerp(g.z0, l.z + l.az * q, k); clampPlayer(p); }      // you get up where the slide ends
     const at = (s, k) => { addDust(l.x + l.ax * s * g.kb, l.z + l.az * s * g.kb, k); pfx.skid(S.cfg.surface, l.x + l.ax * s * g.kb, l.z + l.az * s * g.kb, l.ax, l.az, k * 12 + 2, 3); }, soft = S.cfg.surface !== 'hard';
-    if (!g.landed && g.t > 0.14) { g.landed = true; sfx.at(p).thud(); at(diveS(g.t, l.K) + 0.45, soft ? 1.3 : 0.7); L.shake = Math.max(L.shake, p.i === S.local ? 0.14 : 0.05); if (soft) sfx.skid(); }
+    if (!g.landed && g.t > 0.14) { g.landed = true; if (CAT_ED) sfx.at(p).thud(); else sfx.at(p).fall(1); at(diveS(g.t, l.K) + 0.45, soft ? 1.3 : 0.7); L.shake = Math.max(L.shake, p.i === S.local ? 0.14 : 0.05); if (soft && CAT_ED) sfx.skid(); }
     else if (g.landed && g.t < 0.5 && (g.dust += dt) > 0.05) { g.dust = 0; at(diveS(g.t, l.K) + 0.2, S.cfg.surface === 'clay' ? 0.5 : soft ? 0.2 : 0.12); }
     p.down = g.t < DOWN_T;
     if (g.t > DIVE_END) { p.dv = null; p.down = false; }
@@ -2896,13 +2907,13 @@ function visState(p, dt, inst) {
   const pb = v.bnc;
   v.bnc = -1;
   if (!L.replay && S.phase === 'serveReady' && srvP() === p && !(p.toss > 0) && !p.sw && !L.meterOn && !rkOut()) { const M = moveOf(p), T = (M && M.bnc && M.bnc[0]) || 0.7, n = (M && M.bnc && M.bnc[1]) ?? 2, t = v.phT - 0.2; if (t > 0 && t < T * n) v.bnc = (t / T) % 1; }   // everyone has their own ritual
-  if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
+  if (pb >= 0 && pb < 0.4 && (v.bnc >= 0.4 || v.bnc < 0)) { if (!CAT_ED) sfx.at(p); sfx.bounce(0.2 * (p.i === S.local ? 1 : 0.6)); }
   // clay: slide into a hard stop
   v.slCd = Math.max(0, v.slCd - dt); v.slide = Math.max(0, v.slide - dt);
   const brakeA = -((p.aX || 0) * (p.vbx || 0) + (p.aD || 0) * (p.vbd || 0));
   const slideHit = p.sw && !p.sw.hit && !p.sw.serve && p.mv > 2.2;
   if (S.cfg.surface !== 'hard' && !L.replay && v.slCd <= 0 && ((p.mv > 2.6 && (p.sliding || brakeA > 5.5)) || slideHit)) {
-    v.slide = 0.55; v.slCd = 0.75; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, S.cfg.surface === 'clay' ? 1.1 : 0.5); fxSkid(p, 16, 3.4); sfx.skid();
+    v.slide = 0.55; v.slCd = 0.75; v.slX = p.vbx; v.slD = p.vbd; addDust(p.x, p.z, S.cfg.surface === 'clay' ? 1.1 : 0.5); fxSkid(p, 16, 3.4); if (!CAT_ED) sfx.at(p); sfx.skid(p.i === S.local ? 1 : 0.8);
   } else if (v.slide > 0.15 && Math.random() < 0.5) { addDust(p.x, p.z, S.cfg.surface === 'clay' ? 0.25 : 0.1); fxSkid(p, 3, 2.6); }
   reachState(p, v, dt);
 }
@@ -3050,7 +3061,7 @@ function aiUpdate(p, dt) {
       // serve type: first serves mostly flat or slice (the big server flat), second serves mostly kick
       const rk = Math.random(), skind = jsv ? 'flat' : S.serveNum === 2 ? (rk < 0.75 ? 'kick' : 'slice') : ST.big ? (rk < 0.7 ? 'flat' : rk < 0.9 ? 'slice' : 'kick') : (rk < 0.5 ? 'flat' : rk < 0.85 ? 'slice' : 'kick');
       const v = serveAction(p.i, pw, (Math.random() * 2 - 1) * 0.9, (0.16 + Math.max(0, pw - 0.7) * 2.3) * ST.errK * (jsv ? 1.25 : 1), 0, jsv, skind);
-      sfx.hit('serve', 'good', 0, Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock()); fxHit(Object.assign({}, v), 'good', 'serve', false, false, p);
+      { const kv = Math.hypot(v.vx, v.vy, v.vz) * 3.6 * ballClock(); if (!CAT_ED) sfx.at(p); sfx.hit('serve', 'good', 0, kv); strain(p, 'serve', 0, kv); } fxHit(Object.assign({}, v), 'good', 'serve', false, false, p);
       p.rush = Math.random() < ST.svv; if (S.brain) { const l = predictLanding(); p.guess = l ? S.brain.guess(l.x * 1.3) : null; }
     }
     return;
@@ -4822,7 +4833,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v121';
+const VERSION_TAG = 'v122';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6486,10 +6497,10 @@ function update3D(dt) {
       p.mv = p.wmv; p.vbx = p.wbx || 0; p.vbd = p.wbd || 0; p.run += dt * Math.PI * runCadence(p.mv) * clamp(p.mv / 0.6, 0, 1); }
     try {
     p._sk = smoothSk(p, skeleton(p, S.time), dt);
-    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) { addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); fxSkid(p, S.cfg.surface === 'hard' ? 1.4 : 2.6, 1.7, true); } p.stN = n; } }
-    p.sqT = Math.max(0, (p.sqT || 0) - dt);
+    { const n = Math.floor(p.run / Math.PI); if (n !== p.stN) { if (p.stN != null && p.mv > 0.9 && !p.down && !p.dv && !L.paused && dt > 0 && !(p.jp && p.jp.t > 0.05) && !CAT_ED) sfx.at(p).step(p.mv, p.i === S.local ? p.mate ? 0.6 : 1 : 0.8); if (p.stN != null && p.mv > 3.3 && !p.down && !p.dv && !L.paused && !L.replay && dt > 0) { addDust(p.x - (p.wvx || 0) * 0.05, p.z - (p.wvz || 0) * 0.05, 0); fxSkid(p, S.cfg.surface === 'hard' ? 1.4 : 2.6, 1.7, true); } p.stN = n; } }
+    p.sqT = Math.max(0, (p.sqT || 0) - dt); p.mvp = Math.max(p.mv, (p.mvp || 0) - dt * 7);
     const hardStop = (p._sk.brake || 0) > 0.55 || (p.lg && !p.lg.soft && p.lg.t < 0.05);
-    if (hardStop && !p.sqT && !L.paused) { p.jk = (p.jk || 0) - 0.9; addDust(p.x, p.z, 0.4); fxSkid(p, 7, 2.4); p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (S.cfg.surface === 'clay') sfx.at(p).skid(); else sfx.at(p).squeak(vol); }
+    if (hardStop && !p.sqT && !L.paused) { p.jk = (p.jk || 0) - 0.9; addDust(p.x, p.z, 0.4); fxSkid(p, 7, 2.4); p.sqT = 0.7; const vol = p.i === S.local ? 1 : 0.5; if (!CAT_ED) sfx.at(p).stop(vol, clamp((p.mvp - 2.6) / 2.6, 0, 1)); else if (S.cfg.surface === 'clay') sfx.at(p).skid(); else sfx.at(p).squeak(vol); }
     const P = playerMeshes[p.mi ?? p.i]; P.g.visible = true;
     const vz = S.local === 1 ? -p.z : p.z;
     updatePlayerMesh(P, p, p._sk, farK(vz), dt);
@@ -7004,7 +7015,7 @@ const SND = new Sound(settings, CAT_ED); if (!CAT_ED) { aud = createCrowd(SND.st
 const UMP = new Umpire(settings, (...a) => SND.duck(...a));
 const oohs = v => aud ? aud.ooh(v) : sfx.gasp(v), applaud = v => aud ? aud.clap(v) : sfx.crowd(v);
 const sfx = (() => {
-  let ac = null, mas = null, low = false, nap = 0, nb = null, amb = null, humO = null, humG = null, dst = null; const FO = new Foley();      // (dst: where the sound that is being made goes)
+  let ac = null, mas = null, low = false, nap = 0, nb = null, amb = null, humO = null, humG = null, dst = null; const FO = new Foley(), CO = CAT_ED ? null : new Court(settings, FO);      // (dst: where the sound that is being made goes)
   const ok = () => settings.sfx === '1' && ac;
   // iPhone: ordinary web sound ('auto') follows the mute switch, but the system cuts it off the moment the app is left, before the page is
   // told - whatever was in the buffer is played again and buzzes (WebKit: AudioContext::shouldOverrideBackgroundPlaybackRestriction and
@@ -7027,7 +7038,7 @@ const sfx = (() => {
         const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.5;
         const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 1400;
         amb = ac.createGain(); amb.gain.value = 0;
-        src.connect(f); f.connect(f2); f2.connect(amb); amb.connect(mas); src.start(); FO.start(ac, nb, mas); SND.start(ac, FO.hall, mas); UMP.start(ac, mas, FO.hall);
+        src.connect(f); f.connect(f2); f2.connect(amb); amb.connect(mas); src.start(); FO.start(ac, nb, mas); SND.start(ac, FO.hall, mas); if (CO) CO.start(ac); UMP.start(ac, mas, FO.hall);
       } catch (e) { ac = null; }
     }
     if (!ac || document.hidden) return; if (ac.state !== 'running') { const q = ac.resume(); if (q && q.catch) q.catch(() => {}); } up();
@@ -7186,6 +7197,12 @@ const sfx = (() => {
   api.at = (o, echo = 0.22) => { if (ok() && o) { const q = proj(o.x, o.y || 0, o.z); if (q && isFinite(q.x) && W) FO.at(clamp((q.x / W - 0.5) * 1.6, -0.85, 0.85), clamp((q.Z - 9) / 24, 0, 1), echo); } return api; };
   // the designed ones (js/foley.js) by name; only the drone goes on until it is told to stop
   api.ui = (k, ...a) => { if (ok()) FO[k](...a); return api; }; let dv = 0; api.drone = v => { if (!ac) return; if (!ok()) v = 0; if (v !== dv) FO.drone(dv = v); };
+  // the court of the human edition: recordings (js/court.js); the synthesised ones stand in until they have arrived, and stay with the cats
+  if (CO) {
+    const old = Object.assign({}, api), sf = () => S ? S.cfg.surface : 'hard', re = (k, f) => { api[k] = (...a) => { if (!ok()) return; if (!CO.ready) { if (old[k]) old[k](...a); FO.nx = null; return; } try { f(...a); } finally { FO.nx = null; } }; };
+    re('hit', (t = 'drive', cls = 'good', c = 0, kmh = 90) => CO.hit(t, cls, c, kmh)); re('bounce', (v = 0.5) => CO.bounce(sf(), v)); re('net', clip => CO.net(clip)); re('wall', v => CO.wall(v)); re('whoosh', (v = 1) => CO.whoosh(v));
+    re('step', (mv, w) => CO.step(sf(), mv, w)); re('stop', (w, k) => CO.stop(sf(), w, k)); re('skid', (w = 1) => CO.slide(sf(), w)); re('land', w => CO.land(sf(), w)); re('fall', w => CO.fall(sf(), w)); re('voice', (who, big, v) => CO.voice(who, big, v)); re('breath', (n, v) => CO.breath(n, v)); api.court = CO;
+  } else for (const k of ['wall', 'step', 'voice', 'breath']) api[k] = () => { FO.nx = null; };
   api.boom = (k = 1, el = -1) => { if (!ok()) return; const at = FO.nx; FO.boom(k); if (!CAT_ED) { FO.nx = at; FO.force(el, k); } SND.duck(0.2, 0.3); }; api.heart = () => { if (ok()) FO.heart(); };
   return api;
 })();
@@ -7794,7 +7811,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 // a question in the game's own style instead of the browser's grey box
 function ask(text, yes, cb, no = '取消', cn) { const d = $('#ask'), [a, b] = text.split('\n'); d.querySelector('p').textContent = a; if (b) { const m = document.createElement('small'); m.textContent = b; d.querySelector('p').append(m); } $('#askYes').textContent = yes; $('#askNo').textContent = no; $('#askYes').onclick = () => { d.classList.remove('on'); cb(); }; $('#askNo').onclick = () => { d.classList.remove('on'); if (cn) cn(); }; d.classList.add('on'); }
 // An iPhone lets a web page either follow the mute switch or finish its sound properly when it is left (see sfx.kind): the player decides, once, before the first sound
-const MUTE_ASK = !!navigator.audioSession && navigator.maxTouchPoints > 1; if (!MUTE_ASK) $('#muteOpt').remove();
+const MUTE_ASK = !!navigator.audioSession && navigator.maxTouchPoints > 1; if (!MUTE_ASK) $('#muteOpt').remove(); if (CAT_ED) $('#gruntOpt').remove();
 function askMute() {
   if (!MUTE_ASK || S || store.get('mute', null) !== null) return; sfx.wait = true; const set = v => () => { settings.mute = v; store.set('mute', v); sfx.wait = false; syncSegs(); sfx.init(); };
   ask('手機開靜音時，遊戲也要有聲音嗎？\n選「有聲」，離開遊戲時才不會「滋」一聲，但會暫停你正在聽的音樂 App。之後可以在「設定」的「聲音」改。', '有聲', set('1'), '安靜', set('0'));
