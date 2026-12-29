@@ -3,7 +3,7 @@
 // When it comes, the threads leave the player's own body and gather into the animal; when it goes, they fly apart and up into the sky.
 // Coordinates are the game's (the scene mirrors x). Bones rest without a turn: a bone's matrix is just its turn about its joint.
 import * as THREE from 'three';
-import { ELS, SIGNS } from './signs.js?v=123';
+import { ELS, SIGNS } from './signs.js?v=124';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, C = c => new THREE.Color(c), NB = 27;
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0)) discard;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const SKIN = `uniform mat4 uB[${NB}]; attribute vec4 aBi, aBw; mat4 bone() { return uB[int(aBi.x)] * aBw.x + uB[int(aBi.y)] * aBw.y + uB[int(aBi.z)] * aBw.z + uB[int(aBi.w)] * aBw.w; }`;

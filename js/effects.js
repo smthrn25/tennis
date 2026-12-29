@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
 // is thrown up and lies down again, chalk, cut grass, splinters. An everyday hit is only a hit: felt and a white tick, whatever the sign (v119: fire round
 // every ball was in the way). The elements belong to the super shots. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=123';
+import { createVfx } from './vfx.js?v=124';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 
@@ -68,6 +68,10 @@ export function createEffects(G) {
     else if (a + b === 1) { ball(SLAG, 110, x, y + 0.2, z, 9, 0.9, k * 1.8); P.job(0.8, dt => { for (let i = n(dt * 40); i > 0; i--) put(B.body, x + gs() * 0.7 * k, 0.2, z + gs() * 0.7 * k, gs() * 0.8, 1.6 + rnd() * 1.6, gs() * 0.8, k); }); }
     if (w) P.job(1.1, (dt, t) => { for (let i = n(dt * 260 * (1 - t / 1.1)); i > 0; i--) { const q = rnd() * TAU, r = (0.6 + 2.2 * t + rnd() * 0.5) * k, c = Math.cos(q), s = Math.sin(q), v = 8 - t * 4, u = rnd(); put(u < 0.45 ? E[2].spark : u < 0.75 ? o.ember : u < 0.88 ? o.spark : o.body, x + c * r, 0.1 + rnd() * 2.4, z + s * r, -s * v, 0.8 + rnd() * 1.6, c * v, k); } });
   }
+  // whoever played a super shot back: the element gets at his feet
+  function hurt(surf, x, z, el, k) { if (P.q <= 0) return; const e = E[el] || E[0]; lay(e.lit, x, z, 2.6 * k, 0.5, 0.45); P.flare(x, 0.5, z, e.lit, 1.6, 0.5); round(el, x, z, 0.62 * k, 0.55); ringOf(surf, x, z, Math.round((el === 1 ? 9 : 5) * P.q), el === 1 ? 3.2 : 2.2, k); }
+  // the hand that was burnt: a few embers off the racket until the next stroke
+  const acB = [0, 0]; function burn(i, R, dt, k, v) { if (P.q <= 0 || v <= 0) return; acB[i] += dt * 34 * v * P.q; while (acB[i] >= 1) { acB[i]--; put(rnd() < 0.75 ? E[0].ember : E[0].spark, R.x + gs() * 0.10 * k, R.y + gs() * 0.12 * k, R.z + gs() * 0.10 * k, gs() * 0.3, 0.3 + rnd() * 0.5, gs() * 0.3, 0.8 * k); } }
   function round(el, x, z, k, me) {
     const e = E[el] || E[0], at = (r, f) => { const a = rnd() * TAU, c = Math.cos(a), s = Math.sin(a); f(x + c * r, z + s * r, c, s); };
     if (el === 0) P.job(0.62, (dt, t) => { const q = 1 - t / 0.62; for (let i = n(dt * 95 * me * q); i > 0; i--) at((0.35 + 4.0 * t + 0.5 * rnd()) * k, (X, Z, c, s) => { put(e.lick, X, 0.0, Z, c * 0.9, 0.7 + rnd() * 1.1, s * 0.9, k * (0.55 + 0.8 * rnd())); if (rnd() < 0.3) put(e.veil, X, 0.3, Z, c * 0.6, 0.8, s * 0.6, k * 0.7); }); for (let i = n(dt * 170 * me * q); i > 0; i--) at((0.35 + 4.0 * t + 0.5 * rnd()) * k, (X, Z, c, s) => put(rnd() < 0.6 ? e.ember : e.spark, X, 0.08, Z, c * 1.8 + gs() * 0.5, 1.4 + rnd() * 3.0, s * 1.8 + gs() * 0.5, k)); });
@@ -176,5 +180,5 @@ export function createEffects(G) {
       put(q, x, y, z, w.x * 0.15 + gs() * 0.08, (rnd() - 0.4) * 0.15, w.z * 0.4 + gs() * 0.12); } });
   }
 
-  const X = { P, hit, clash, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
+  const X = { P, hit, clash, hurt, burn, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
 }
