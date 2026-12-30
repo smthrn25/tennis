@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
 // is thrown up and lies down again, chalk, cut grass, splinters. An everyday hit is only a hit: felt and a white tick, whatever the sign (v119: fire round
 // every ball was in the way). The elements belong to the super shots. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=128';
+import { createVfx } from './vfx.js?v=129';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 
@@ -182,5 +182,5 @@ export function createEffects(G) {
       put(q, x, y, z, w.x * 0.15 + gs() * 0.08, (rnd() - 0.4) * 0.15, w.z * 0.4 + gs() * 0.12); } });
   }
 
-  const X = { P, hit, clash, hurt, burn, drag, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
+  const X = { P, hit, clash, hurt, burn, drag, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, shock, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
 }
