@@ -41,7 +41,7 @@ export function createDrills(G) {
   const { $, store } = G;
   let D = null;                                                            // the running drill
   const ring = new THREE.Group(); ring.visible = false; G.scene.add(ring);
-  const mk = (a, b, c, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.018; ring.add(m); return m; };
+  const mk = (a, b, c, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.018; ring.add(m); return m; };
   const r1 = mk(0, 1, '#ffb400', 0.6), r2 = mk(0.92, 1, '#fff2b0', 1), r3 = mk(1.92, 2, '#ffb400', 0.85); void r2; void r3;
   // a soft column of light so the target can be seen over the net
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2.6, 40, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 } },

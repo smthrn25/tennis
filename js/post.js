@@ -3,12 +3,14 @@
 import * as THREE from 'three';
 
 const VS = 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const LEVELS = [{ dpr: 2, ms: 4, bloom: 5, crowd: 1 }, { dpr: 1.7, ms: 4, bloom: 5, crowd: 0.8 }, { dpr: 1.45, ms: 2, bloom: 4, crowd: 0.65 }, { dpr: 1.2, ms: 2, bloom: 0, crowd: 0.45 }, { dpr: 1.2, ms: 0, bloom: 0, crowd: 0.25 }];
+// q: how much of everything else there is (0 all of it .. 4: the setting for the least). The steps are small, so that one of them is hardly seen; the last one is only taken by hand.
+const LEVELS = [{ dpr: 2, ms: 4, bloom: 5, q: 0, crowd: 1 }, { dpr: 1.8, ms: 4, bloom: 5, q: 0, crowd: 1 }, { dpr: 1.62, ms: 4, bloom: 5, q: 1, crowd: 0.8 }, { dpr: 1.45, ms: 2, bloom: 4, q: 2, crowd: 0.65 }, { dpr: 1.3, ms: 2, bloom: 4, q: 2, crowd: 0.65 }, { dpr: 1.15, ms: 2, bloom: 4, q: 3, crowd: 0.45 }, { dpr: 1.2, ms: 0, bloom: 0, q: 4, crowd: 0.25 }], SLOW = 5;
 
 export class Post {
   constructor(renderer) {
     this.r = renderer; this.ok = !!(renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float'));
-    this.level = 0; this.w = this.h = 0; this.auto = true; this.samples = []; this.onLevel = null; this.settle = 2;
+    this.level = 0; this.w = this.h = 0; this.auto = true; this.onLevel = null; this.settle = 2; this.g = { T: 0, n: 0, c: 0, bad: 0, ok: 0, up: 0, hold: 30, want: 0, probe: -1, cap: 0, t: 0, f: 60 };
+    this.discard();
     this.cam = new THREE.Camera(); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.quad);
     const M = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
     this.bright = M({ t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 1 } }, `uniform sampler2D t; uniform vec2 px; uniform float th; varying vec2 vU;
@@ -49,6 +51,14 @@ export class Post {
     this.dofD = 0; this.dofK = 0; this.lens = undefined;
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
   }
+  // The smoothed picture is drawn into a buffer with four depths for every point, and those are never looked at again: about 20 MB that a phone would carry to its memory with every
+  // picture. Said before the smoothing, while the drawing is still open, they stay in the chip (three.js says it only on one kind of headset, and too late for an iPhone).
+  discard() {
+    const gl = this.r.getContext(), f = gl.blitFramebuffer; this.toss = false; if (!f || !gl.invalidateFramebuffer) return; const D = [gl.DEPTH_ATTACHMENT], K = [gl.COLOR_ATTACHMENT0];
+    gl.blitFramebuffer = (a, b, c, d, e, g, h, i, m, q) => { const t = this.toss && m === gl.COLOR_BUFFER_BIT; if (t) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, D); f.call(gl, a, b, c, d, e, g, h, i, m, q); if (t) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, K); };
+  }
+  get low() { return LEVELS.length - 1; }
+  get q() { return LEVELS[this.level].q; }
   get dpr() { return Math.min(LEVELS[this.level].dpr, window.devicePixelRatio || 1); }
   get crowd() { return LEVELS[this.level].crowd; }
   // d: up to how many metres from the camera everything is sharp; k: how strong (0 = off, the normal case: then none of this costs anything)
@@ -75,7 +85,7 @@ export class Post {
   // a wave in the air: where its middle is (0..1 of the picture), how wide it has become and how strongly it bends (both in picture heights); 0: none
   wave(x, y, R, k) { this.comp.uniforms.sk.value.set(x, y, R, k); }
   setLook(k) { const u = this.comp.uniforms; u.ex.value = k.exp; u.sat.value = k.grade.sat; u.con.value = k.grade.con; u.lift.value.set(...k.grade.lift); u.gain.value.set(...k.grade.gain); this.bright.uniforms.th.value = k.bloom[0]; u.bk.value = this.bk = k.bloom[1]; u.vig.value = k.vig ?? 0.32; }
-  setLevel(n) { n = Math.max(0, Math.min(LEVELS.length - 1, n)); if (n === this.level) return; this.level = n; this.w = 0; if (this.onLevel) this.onLevel(n); }
+  setLevel(n) { n = Math.max(0, Math.min(LEVELS.length - 1, n)); this.g.want = n; if (n === this.level) return; this.level = n; this.w = 0; if (this.onLevel) this.onLevel(n); }
   size(w, h) {
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; const L = LEVELS[this.level]; if (this.rt) this.rt.dispose(); (this.mips || []).forEach(m => m.dispose()); (this.half || []).forEach(m => m.dispose()); this.half = null; if (this.lens === undefined) this.lensTest();
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: L.ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, depthTexture: this.lens && L.bloom ? new THREE.DepthTexture(w, h) : null }); this.mips = []; let a = w, b = h; for (let i = 0; i < L.bloom; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); }
@@ -83,7 +93,7 @@ export class Post {
   pass(m, to) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene, camera) {
     const r = this.r; if (!this.ok) { r.setRenderTarget(null); r.render(scene, camera); return; }
-    const c = r.domElement; this.size(c.width, c.height); const lens = this.dofK > 0.02 && !!this.rt.depthTexture; this.rt.resolveDepthBuffer = lens; r.setRenderTarget(this.rt); r.render(scene, camera);
+    const c = r.domElement; this.size(c.width, c.height); const lens = this.dofK > 0.02 && !!this.rt.depthTexture; this.rt.resolveDepthBuffer = lens; r.setRenderTarget(this.rt); this.toss = true; r.render(scene, camera); this.toss = false;
     const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; const m = this.mips, u = this.comp.uniforms;
     if (lens) this.soften(camera); else { u.dq.value.w = 0; u.dt.value = u.dz.value = null; }
     if (m.length) {
@@ -93,17 +103,24 @@ export class Post {
     } else u.b.value = this.black;
     u.t.value = this.rt.texture; u.asp.value = this.w / this.h; this.pass(this.comp, null); r.shadowMap.autoUpdate = sh;
   }
-  // call once per displayed frame with the real frame time (s)
-  govern(dt) {
-    if (!this.auto || !this.ok) return; if (dt > 0.12) { this.samples.length = 0; return; }
+  // Call once per displayed frame with the real frame time (s); calm: nothing would be disturbed now (no ball in play). The step down is taken between the points unless it is
+  // urgent, because the buffers are made anew. What counts is how many pictures really arrived in a second and a half: the middle one of many frame times says "fine" while every third
+  // picture comes late. When the phone has been quiet for a while the picture gets better again; if that was too early, the next try waits twice as long.
+  govern(dt, calm = true) {
+    if (!this.auto || !this.ok) return; const g = this.g; if (dt > 0.12) { g.T = g.n = g.c = 0; return; }
     if (this.dofK > 0.02) {     // with the lens on the time says nothing about the game itself; too slow with it, and only the lens goes
-      this.samples.length = 0; const q = this.lt || (this.lt = []); q.push(dt); if (q.length >= 90) { if (q.sort((x, y) => x - y)[45] > 0.026) this.lens = false; q.length = 0; } return;
+      g.T = g.n = g.c = 0; const q = this.lt || (this.lt = []); q.push(dt); if (q.length >= 90) { if (q.sort((x, y) => x - y)[45] > 0.026) this.lens = false; q.length = 0; } return;
     }
+    if (calm && g.want !== this.level) { this.setLevel(g.want); this.settle = 0.8; g.T = g.n = g.c = 0; return; }
     if (this.settle > 0) { this.settle -= dt; return; }
-    this.samples.push(dt); if (this.samples.length < 90) return; const a = this.samples.sort((x, y) => x - y)[45]; this.samples.length = 0;
-    if (this.tried !== undefined) {     // did the last step down help? if not, something else caps the rate (low-power mode): go back
-      if (a > this.tried * 0.93) { this.setLevel(this.level - 1); this.auto = false; return; } this.tried = undefined;
+    g.T += dt; g.n++; if (dt > 0.029 && dt < 0.038) g.c++; if (g.T < 1.5) return;
+    const f = g.n / g.T, cap = g.c > g.n * (g.cap > g.t ? 0.75 : 0.93), L = this.level; g.t += g.T; g.f = f; g.T = g.n = g.c = 0;
+    if (g.probe >= 0) {     // steady at 30: is it the picture, or does the phone allow no more (low-power mode)? Half the points for a moment tell.
+      const b = g.probe; g.probe = -1; if (cap) { g.cap = g.t + (g.cap ? 900 : 180); g.want = b; } else g.hold = 20; return;
     }
-    if (a > 0.0205 && this.level < 3) { this.tried = a; this.settle = 0.8; this.setLevel(this.level + 1); }
+    if (cap) { if (g.cap < g.t && calm && L < SLOW) { g.probe = L; g.want = SLOW; } return; }
+    if (f < 54) {
+      g.ok = 0; g.bad++; if (g.up > 0) { g.hold = Math.min(300, g.hold * 2); g.up = 0; } if ((g.bad > 1 || f < 45) && L < SLOW) { g.want = Math.min(SLOW, L + (f < 40 ? 2 : 1)); g.bad = 0; if (f < 45) { this.setLevel(g.want); this.settle = 0.8; } }
+    } else { g.bad = 0; g.up -= 1.5; if (f > 57.5) { g.ok += 1.5; if (g.ok > g.hold && L > 0) { g.want = L - 1; g.ok = 0; g.up = 25; } } }
   }
 }
