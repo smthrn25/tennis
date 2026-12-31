@@ -72,6 +72,11 @@ export class Foley {
     const o = this.out(0.3), m = n * 4, d = T / m; for (const t of [0, 0.055]) { this.metal(o, 2300 + R() * 400, 0.05, 0.05, { t, p: [1, 1.51, 2.3] }); this.ns(o, 3800, 3000, 3, 0.02, 0.22, { t }); }
     for (let i = 0; i < m; i++) this.ns(o, 4800 + R() * 900, 7000, 0.7, d * 1.6, 0.26, { t: 0.09 + i * d, a: d * 0.4 }); this.ns(o, 1100, 1700, 0.8, T, 0.09, { t: 0.09, a: 0.04 });
   }
+  // Virgo: the sound of what has happened, played from its end to its beginning: it swells, runs downhill in little steps and stops dead at the racket
+  rewind(T = 0.5, k = 1) { const o = this.out(0.5), n = 7; this.ns(o, 7600, 2600, 0.7, T, 0.20 * k, { a: T * 0.92 }); this.ns(o, 900, 260, 1.2, T, 0.34 * k, { a: T * 0.9 }); for (let i = 0; i < n; i++) { const u = i / n, t = T * (1 - (1 - u) ** 1.3); this.metal(o, 1760 * Math.pow(2, -u * 1.6), 0.16, (0.028 + 0.05 * u) * k, { t, a: 0.05, p: [1, 2.76, 5.4] }); } for (const d of [1, 1.007]) this.os(o, 'sine', 330 * d, 82 * d, T, 0.13 * k, { a: T * 0.85 }); this.sub(o, 160, 60, 0.4, 0.34 * k, { t: T * 0.98 }); }
+  // Aquarius: a lot of water comes down and runs out over the ground
+  flood(k = 1) { const o = this.out(0.6); this.ns(o, 380, 210, 0.6, 1.5, 0.75 * k, { a: 0.12 }); this.ns(o, 1500, 700, 0.6, 1.9, 0.34 * k, { a: 0.25 }); this.ns(o, 4600, 2600, 0.6, 2.2, 0.10 * k, { a: 0.45 }); this.sub(o, 120, 46, 0.7, 0.4 * k, { gl: 0.2 }); for (let i = 0; i < 9; i++) { const f = 500 + R() * 700; this.os(o, 'sine', f, f * 1.7, 0.07, 0.05 * k, { t: 0.5 + R() * 1.2 }); } }
+  plop(k = 1) { const o = this.out(0.25), f = 260 + R() * 80; this.os(o, 'sine', f, f * 2.3, 0.075, 0.30 * k, { t: 0.02 }); this.ns(o, 1700, 900, 0.8, 0.16, 0.42 * k); this.ns(o, 5200, 3600, 0.6, 0.30, 0.14 * k, { t: 0.015, a: 0.03 }); }
   hiss(T = 0.7) { this.ns(this.out(0.4), 5200, 3000, 0.5, T, 0.06, { type: 'highpass', a: 0.06 }); }
   // the super shot: the breath before it (T seconds), then the blow
   rise(T = 0.45) { const o = this.out(0.35); this.ns(o, 320, 5600, 1.3, T, 0.42, { a: T * 0.94 }); for (const d of [1, 1.013]) this.os(o, 'sawtooth', 98 * d, 392 * d, T, 0.075, { a: T * 0.9 }); this.metal(o, 1480, 0.6, 0.07, { t: T * 0.98 }); this.ns(o, 7200, 9800, 0.7, 0.3, 0.1, { t: T * 0.96, a: 0.02 }); }

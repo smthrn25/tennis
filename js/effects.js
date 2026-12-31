@@ -1,7 +1,7 @@
 // What the particles of the human edition are used for (engine: js/vfx.js; the cats have js/fx.js). Real things first: felt off the ball, clay that
 // is thrown up and lies down again, chalk, cut grass, splinters. An everyday hit is only a hit: felt and a white tick, whatever the sign (v119: fire round
 // every ball was in the way). The elements belong to the super shots. Nothing glows that would not glow, nothing covers the ball. Only pictures: the game never asks.
-import { createVfx } from './vfx.js?v=130';
+import { createVfx } from './vfx.js?v=131';
 
 const rnd = Math.random, TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, UP = { x: 0, y: 1, z: 0 }, pick = a => a[(rnd() * a.length) | 0];
 
@@ -69,6 +69,8 @@ export function createEffects(G) {
     if (w) P.job(1.1, (dt, t) => { for (let i = n(dt * 260 * (1 - t / 1.1)); i > 0; i--) { const q = rnd() * TAU, r = (0.6 + 2.2 * t + rnd() * 0.5) * k, c = Math.cos(q), s = Math.sin(q), v = 8 - t * 4, u = rnd(); put(u < 0.45 ? E[2].spark : u < 0.75 ? o.ember : u < 0.88 ? o.spark : o.body, x + c * r, 0.1 + rnd() * 2.4, z + s * r, -s * v, 0.8 + rnd() * 1.6, c * v, k); } });
   }
   // whoever played a super shot back: the element gets at his feet
+  // something falls into the water that lies on the court (Aquarius): a small crown of drops
+  function splash(x, z, v = 12) { if (P.q <= 0) return; const k = cl(v / 22, 0.45, 1.1); for (let i = n(9 * k), a0 = rnd() * TAU; i > 0; i--) { const a = a0 + i * 2.4, s = (0.7 + 0.9 * rnd()) * k; put(E[3].spark, x + Math.cos(a) * 0.06, 0.05, z + Math.sin(a) * 0.06, Math.cos(a) * s, 1.4 + 1.9 * rnd() * k, Math.sin(a) * s, 0.8); } }
   function hurt(surf, x, z, el, k) { if (P.q <= 0) return; const e = E[el] || E[0]; lay(e.lit, x, z, 3.6 * k, 0.6, 0.6); P.flare(x, 0.5, z, e.lit, 2.2, 0.7); shock(x, 0.15, z, 2.6 * k, 1.0, 0.40); round(el, x, z, 0.80 * k, 0.8); ringOf(surf, x, z, Math.round((el === 1 ? 12 : 7) * P.q), el === 1 ? 3.6 : 2.6, k); }
   // as long as the feet are slow it hangs on to them, no higher than the shins
   const acD = [0, 0]; function drag(i, x, z, dt, k, v, el) { if (P.q <= 0 || v <= 0.02) return; const e = E[el] || E[1]; acD[i] += dt * (el === 1 ? 16 : 40) * v * P.q; while (acD[i] >= 1) { acD[i]--; const a = rnd() * TAU, r = (0.25 + 0.45 * rnd()) * k, c = Math.cos(a), s = Math.sin(a); if (el === 2) put(e.spark, x + c * r, 0.05 + rnd() * 0.4, z + s * r, -s * 3.2, 0.2 + rnd() * 0.5, c * 3.2, 0.8 * k); else if (el === 3) put(rnd() < 0.7 ? e.spark : e.ember, x + c * r, 0.04, z + s * r, c * 1.1, 1.0 + rnd() * 1.3, s * 1.1, 0.8 * k); else put(rnd() < 0.6 ? e.ember : e.mass, x + c * r, 0.05, z + s * r, c * 0.7, 0.4 + rnd() * 0.9, s * 0.7, 0.6 * k); } }
@@ -182,5 +184,5 @@ export function createEffects(G) {
       put(q, x, y, z, w.x * 0.15 + gs() * 0.08, (rnd() - 0.4) * 0.15, w.z * 0.4 + gs() * 0.12); } });
   }
 
-  const X = { P, hit, clash, hurt, burn, drag, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, shock, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
+  const X = { P, hit, clash, hurt, splash, burn, drag, charge, aura, glitter, fly, bounce, mist, chalk, skid, land, net, wreck, fountain, rocket, cannon, rain, shine, air, wave, shock, E, TRAIL, get big() { return big; }, set big(v) { big = v; }, get night() { return dark; }, set night(v) { dark = v; } }; return X;
 }
