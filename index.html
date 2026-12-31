@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f597d13f', 'fonts/sans-500.woff2?v=f597d13f', 'fonts/jost-300.woff2?v=f597d13f', 'fonts/jost-500.woff2?v=f597d13f'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f58ddabe', 'fonts/sans-500.woff2?v=f58ddabe', 'fonts/jost-300.woff2?v=f58ddabe', 'fonts/jost-500.woff2?v=f58ddabe'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f597d13f) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f597d13f) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f597d13f) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f597d13f) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f597d13f) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f597d13f) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f597d13f) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f58ddabe) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -525,6 +525,7 @@ if (CAT_ED) {
   #skyBtn{display:block;position:absolute;right:calc(var(--sr) - 22px);top:calc(var(--st) + 2px);width:min(33vw,280px);aspect-ratio:1.62;border:0;padding:0;background:none;color:#fff} #skyBtn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .fig path{fill:none;stroke:#fff;stroke-opacity:.72;stroke-linecap:round;stroke-width:1.7px;stroke-dasharray:1;stroke-dashoffset:0} .on .fig path{animation:ln .5s calc(.25s + var(--i)*.09s) ease-in-out backwards} @keyframes ln{from{stroke-dashoffset:1}} .fig .gw{fill:url(#stGlow)} .fig .co{fill:#fff} .on .fig :is(.gw,.co){animation:st1 .6s calc(.1s + var(--i)*.07s) ease-out backwards} @keyframes st1{from{opacity:0}}
   #skyBtn span{position:absolute;right:22px;top:100%;margin-top:2px;font:500 13px/1 var(--face);letter-spacing:.16em;opacity:.74;white-space:nowrap} #skyBtn:active span{opacity:1}
   #tryBtn{display:block;position:absolute;right:calc(var(--sr) - 14px);bottom:calc(var(--sb) + 34px);min-height:58px;padding:6px 14px;border:0;background:none;color:rgba(255,255,255,.66);font:500 12px/1.3 var(--face);letter-spacing:.1em;text-align:right} #tryBtn b{display:block;margin-top:3px;font:400 21px/1.2 var(--face);letter-spacing:.06em;color:#fff} #tryBtn:is(:active,.dn) b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+  #trySeg{display:grid;grid-template-columns:repeat(6,max-content);column-gap:clamp(14px,2.6vw,30px);row-gap:0;flex-wrap:nowrap;overflow:visible} #scTry .opt>span{align-self:start;padding-top:12px}
   .tryT{min-height:112px;margin:6px 0 10px} .tryT b{display:block;font:200 46px/1.2 var(--face);letter-spacing:.09em;color:#fff} .tryT p{margin:8px 0 0;font:500 14px/1.7 var(--face);letter-spacing:.05em;color:var(--d)}
   /* ---- the sign ---- */
   #scSign .card{justify-content:space-between} .sgB{flex:1;min-height:0;display:flex;flex-direction:column} .sgN{position:relative;margin:10px 0 0;min-height:112px} .sgN b{display:block;font:200 54px/1.15 var(--face);letter-spacing:.09em} .sgN span{display:block;margin-top:10px} #sgSky{position:absolute;right:0;top:-18px;width:210px;height:130px} #sgSky svg{width:100%;height:100%;overflow:visible} .sgN span{font:500 14px/1.65 var(--face);letter-spacing:.08em;color:var(--el)} .sgL{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;margin:8px 0 0} .sgL button{position:relative;height:44px;padding:0;border:0;background:none;color:#fff;opacity:.46;font:500 14.5px/1 var(--face);letter-spacing:.06em} .sgL button.on{opacity:1} .sgL button.on::after{content:'';position:absolute;left:0;right:0;bottom:8px;height:1px;background:var(--el)}
@@ -664,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -921,7 +922,7 @@ window.BOOT = (function () {
 <div class="screen side" id="scTry"><div class="card sheet">
   <div class="sh"><button class="bkb" data-go="scMenu" aria-label="返回">‹</button><h2>試玩新的大招</h2></div>
   <div class="sbd">
-  <div class="opt"><span>星座</span><div class="seg" data-key="trySg"><button data-v="11">雙魚</button><button data-v="3">巨蟹</button><button data-v="4">獅子</button></div></div>
+  <div class="opt"><span>星座</span><div class="seg" data-key="trySg" id="trySeg"></div></div>
   <div class="tryT"><b id="tryN"></b><p id="tryD"></p></div>
   <div class="opt"><span>難度</span><div class="seg" data-key="diff"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button><button data-v="auto">自動</button></div></div>
   </div>
@@ -1152,45 +1153,45 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=129';
-import { createPower, powerOf, HOLD, FAR, LEAD } from './js/power.js?v=129';
-import { createBond } from './js/bond.js?v=129';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=129';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=129';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=129';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=129';
-import { loadFans } from './js/fans.js?v=129';
-import { createCrowd } from './js/crowd.js?v=129';
-import { Post } from './js/post.js?v=129';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=129';
-import { lacquer } from './js/gloss.js?v=129';
-import { swingFoot } from './js/gait.js?v=129';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=129';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=129';
-import { solveArm } from './js/arms.js?v=129';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=129';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=129';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=129';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=129';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=129';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=129';
-import { CutIn } from './js/cutin.js?v=129';
-import { makeCap, crestTex } from './js/cap.js?v=129';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=129';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=129';
-import { createCareer } from './js/career.js?v=129';
-import { createDrills, COACH } from './js/drills.js?v=129';
-import { Sound } from './js/audio.js?v=129';
-import { Umpire } from './js/umpire.js?v=129';
-import { Foley } from './js/foley.js?v=129';
-import { Court } from './js/court.js?v=129';
-import { farUp } from './js/bowl.js?v=129';
-import { createShow } from './js/show.js?v=129';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=129';
-import { createFx } from './js/fx.js?v=129';
-import { createEffects } from './js/effects.js?v=129';
-import { Paint, WORDS } from './js/paint.js?v=129';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=129';
+import { createElem } from './js/elem.js?v=130';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=130';
+import { createBond } from './js/bond.js?v=130';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=130';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=130';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=130';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=130';
+import { loadFans } from './js/fans.js?v=130';
+import { createCrowd } from './js/crowd.js?v=130';
+import { Post } from './js/post.js?v=130';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=130';
+import { lacquer } from './js/gloss.js?v=130';
+import { swingFoot } from './js/gait.js?v=130';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=130';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=130';
+import { solveArm } from './js/arms.js?v=130';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=130';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=130';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=130';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=130';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=130';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=130';
+import { CutIn } from './js/cutin.js?v=130';
+import { makeCap, crestTex } from './js/cap.js?v=130';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=130';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=130';
+import { createCareer } from './js/career.js?v=130';
+import { createDrills, COACH } from './js/drills.js?v=130';
+import { Sound } from './js/audio.js?v=130';
+import { Umpire } from './js/umpire.js?v=130';
+import { Foley } from './js/foley.js?v=130';
+import { Court } from './js/court.js?v=130';
+import { farUp } from './js/bowl.js?v=130';
+import { createShow } from './js/show.js?v=130';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=130';
+import { createFx } from './js/fx.js?v=130';
+import { createEffects } from './js/effects.js?v=130';
+import { Paint, WORDS } from './js/paint.js?v=130';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=130';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1436,7 +1437,7 @@ function newMatch(cfg, firstServer) {
     const ml = catLooks([mateLook(looks[0]), mateLook(looks[1])].concat([])).map((l, i) => CAT_ED ? Object.assign({}, l, { fig: 'cat', hair: CAT_COATS[(i + 2) % 5] }) : l); S.looks = looks.concat(ml); S.pals = S.looks.map(palFrom);
     if (cfg.coop) { S.looks = catLooks(cfg.looks4); S.pals = S.looks.map((l, i) => Object.assign(palFrom(l), { name: (cfg.who || [])[i] || '' })); }
   }
-  S.sg = S.looks.map(sgOf); if (elem) { elem.stop(); elem.drop(); elem.signs(S.sg[0], S.sg[1]); elem.want(S.sg[S.local]); elem.want(S.sg[1 - S.local]); } if (pw) pw.start(cfg);
+  S.sg = S.looks.map(sgOf); if (elem) { elem.stop(); elem.drop(); elem.signs(S.sg[0], S.sg[1]); elem.want(S.sg[S.local]); elem.want(S.sg[1 - S.local]); } if (cfg.mode === 'ai' && cfg.ab === undefined && !CAT_ED && !cfg.doubles && !cfg.drill) cfg.ab = 1; if (pw) pw.start(cfg);
   document.body.classList.toggle('coop', !!cfg.coop);
   if (cfg.coop) { S.mates[0].remote = true; if (cfg.mode === 'guest') S.players[1].remote = S.mates[1].remote = true; }
   else if (cfg.mode === 'host') S.players[1].remote = true;
@@ -1693,6 +1694,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   if (bent && supIn) { tx = (Math.random() * 2 - 1) * courtW(); depth = lerp(4.5, HL, Math.random()); }      // (a super shot stays in even off a bent racket, but nobody knows where it goes)
   if (X.line && !bent) tx = (Math.abs(tx) > 0.5 ? Math.sign(tx) : -(Math.sign(S.players[1 - p.i].x) || 1)) * (courtW() - X.line); if (X.deep && !bent) depth = HL - X.deep;
   if (supIn) { tx = clamp(tx, -(courtW() - 0.35), courtW() - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
+  if (ab && ab.at && !bent) { tx = clamp(ab.at.x, -(courtW() - 0.1), courtW() - 0.1); depth = clamp(ab.at.z, 3.5, HL - 0.1); }      // (Virgo: exactly there)
   const tz = d * depth;
   if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * pace()); else T /= pace();
   const netMargin = supIn ? Math.max(0.15 - 0.07 * supN, margin) : margin - Math.abs(randn()) * err * 0.18;
@@ -1711,6 +1713,7 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
     const o = Object.assign({ sd: 0, bnc: false, pk: v.y }, v); let t = 0; while (t < 3 && !simStep(o, 1 / 120)) t += 1 / 120;
     ax += tx - o.x; az += tz - o.z; v = Object.assign(ballFrom(b.x, b.y, b.z, ax, az, T, g), { w, heavy: v.heavy, lob: 0, hel: el, sgn: v.sgn }); if (sd) { v.sd = sd; v.vx -= 0.5 * sd * T; }
   }
+  if (ab) v.tl = pw.tilt(p, tx);
   return bent && !supIn ? bentShot(v, type) : v;
 }
 function canHit(p) {
@@ -1735,7 +1738,7 @@ function applyHitBall(i, v, isServe) {
   S.clash = !CAT_ED && b.heavy > 0.3 && v.heavy > 0.3 && b.lh >= 0 && b.lh !== i ? num(b.hel, -1) : -1;
   { const pp = S.players[i], he = pp && !isServe && !(v.heavy > 0.3) ? supBall(pp, 0) : -1; if (he >= 0) hurtBy(pp, he, pp.hk || 0.75); else if (pp && hurtHand(pp)) hurtLess(pp); }
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
-  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.hel = b.heavy > 0 ? num(v.hel, -1) : -1; b.sgn = b.hel >= 0 ? num(v.sgn, -1) : -1; b.lob = num(v.lob, 0); b.hold = null;
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.hel = b.heavy > 0 ? num(v.hel, -1) : -1; b.sgn = b.hel >= 0 ? num(v.sgn, -1) : -1; b.lob = num(v.lob, 0); b.hold = null; b.tl = num(v.tl, 0); b.v0 = Math.hypot(v.vx, v.vy, v.vz); b.ts = 0;
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || ''); b.un = isServe && v.un ? 1 : 0;
   S.hitAt = S.time;
@@ -2081,6 +2084,7 @@ function simStep(o, dt) {
       const hsh = Math.abs(Math.sin(o.x * 12.9898 + o.z * 78.233) * 43758.5453) % 1, worn = clamp((Math.abs(o.z) - 6) / 6, 0.3, 1);
       if (hsh < 0.35) { o.vx += (hsh / 0.35 - 0.5) * sf.rough * 18 * worn; o.vy *= 1 - sf.rough * worn * 1.5 * (hsh * 2.8); }
     }
+    if (!o.bnc && pw && pw.on) { if (o.tl) { o.vx += o.tl; o.tl = 0; } if (pw.wet(o.x, o.z)) { o.vy = Math.min(o.vy, LOW); o.vx *= 0.8; o.vz *= 0.8; } }      // (the ground has tipped over; the pool on the court: js/power.js)
     if (!o.bnc) { o.w *= 0.3; if (o.sd) { o.vx += o.sd * (hv && he === 2 ? 0.19 + (X.kick || 0) : 0.12); o.sd = 0; } }   // ...and kicks it sideways off the bounce
     o.bnc = true;
     return sp;
@@ -2127,7 +2131,7 @@ function localBounce(b) {
   const side = b.z > 0 ? 1 : -1;
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; b.bz = Math.abs(b.z); }
 }
-function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, sd: b.sd || 0, bnc: b.bnc, heavy: b.heavy, hel: b.hel, sgn: b.sgn, pk: b.pk }; }
+function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, sd: b.sd || 0, bnc: b.bnc, heavy: b.heavy, hel: b.hel, sgn: b.sgn, pk: b.pk, tl: b.tl || 0 }; }
 function predictContact(p, maxT, top = 2.95) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
@@ -2214,6 +2218,7 @@ function movePlayer(p, mx, my, speed, dt) {
 // players carry momentum: they speed up and stop at the grip the surface allows. A hard court stops you
 // almost at once; on clay and grass a stop or a change of direction becomes a slide.
 function stepMove(p, tvx, tvz, dt) {
+  if (pw) { const k = pw.slow(p); tvx *= k; tvz *= k; }      // (the poison of Scorpio, the water of Aquarius)
   if (p.hurt) { const k = hurtSlow(p); tvx *= k; tvz *= k; }
   const sf = S.surf, cx = p.mvx || 0, cz = p.mvz || 0, cs = Math.hypot(cx, cz);
   const along = cs > 1e-3 ? (tvx * cx + tvz * cz) / cs : 0;          // target speed in the current direction
@@ -2378,7 +2383,7 @@ function superPress() {
   sfx.init(); const p = S.players[S.local], b = S.ball; if (L.sup || !momOK(p)) return;
   const soon = S.phase === 'inPlay' && b.act && !b.dead && b.lh === p.i;      // a moment before the opponent hits: meant for the ball that is about to come
   if (!(soon || superLive()) || (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) || S.time < (p.recover || 0)) { btnNope('bSuper'); vibrate(5); return inLog('S-nope'); }
-  L.sup = { t: 0, soon }; L.swAim = null; if (p.chg) p.chg.sup = true;      // (the hit button was already held: that swing becomes the super shot)
+  L.sup = { t: 0, soon }; L.swAim = L.swY = null; if (p.chg) p.chg.sup = true;      // (the hit button was already held: that swing becomes the super shot)
   sfx.ui('rise', 0.45); vibrate([10, 20, 10]); inLog('S-press'); LG.c('press');
 }
 function superTick(p, dt) {
@@ -2401,7 +2406,7 @@ function localRelease(side, auto) {
   const p = S.players[S.local];
   if (!p.chg || (p.chg.sup && !auto)) return;      // (a super shot swings by itself)
   side = p.chg.side = autoSide(p);
-  const sup = !!p.chg.sup, sup0 = momOK(p) ? overOf(p.chg) : 0;
+  const free = !!pw && pw.arrow(p) && (p.chg.type === 'drive' || p.chg.type === 'flat' || !!p.chg.sup), sup = !!p.chg.sup || free, sup0 = momOK(p) ? overOf(p.chg) : 0;      // (free: the second arrow of Sagittarius: a super shot that costs nothing)
   const c = sup ? 1.6 : chargeOf(p.chg) + 0.7 * sup0, type = p.chg.type, u0 = poseOf(p).u;   // c above 1 = super shot (costs half the momentum bar)
   p.chg = null;
   const reach = reachOf(p);
@@ -2432,7 +2437,7 @@ function localRelease(side, auto) {
   }
   const kind = jump ? 'js' : high ? 'oh' : tween ? 'tw' : vol ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   if (jump) startJump(p);
-  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, isStroke(kind) ? (vol ? 0.6 : 0.82) : kind === 'tw' ? 0.7 : 0.86), pen, timing, c, amp: AMP[type] || 1, local: true, sup, off: pc ? pc.t - SWING_T - bias : 0 };
+  p.sw = { kind, side, type, t: 0, tc, hit: false, th: 0, u0: tween ? 0 : Math.min(u0, isStroke(kind) ? (vol ? 0.6 : 0.82) : kind === 'tw' ? 0.7 : 0.86), pen, timing, c, amp: AMP[type] || 1, local: true, sup, free, off: pc ? pc.t - SWING_T - bias : 0 };
 }
 // left/right aim for a shot: a sideways swipe on the hit button if there was one, otherwise the stick
 function aimX() { return L.swAim != null ? L.swAim : input.mx; }
@@ -2525,7 +2530,7 @@ function localHit(p, type, q, bias, c, side, awkward, tier) {
   L.whyS = S.hitSeq; hitFeedback(p, type, cls, true, c); if (pw) { if (c > 1.05 && type !== 'frame') pw.hit(p); else pw.drop(p); } smashSlow(p, type, cls);
   if (type === 'frame') addPop(p, '打到框！', '時機太差', '#ffb070', true);
   if (c > 1.05 && type !== 'frame') {
-    addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
+    if (!w.free) addMom(p.i, -0.5); L.lastSuper = S.hitSeq;
     const kk = Math.round(Math.hypot(S.ball.vx, S.ball.vy, S.ball.vz) * 3.6 * ballClock());
     if (CAT_ED) addPop(p, '大招！', `${kk} km/h`, '#ff5a3a', true); L.supK = kk; L.zoom = CAT_ED ? 1 : 0.55; sfx.boom(1, elemOf(p)); oohs(1); L.shake = Math.max(L.shake, 0.28);
     if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop, 0.12);
@@ -2995,7 +3000,7 @@ function mkLunge(p, x, d, dd, rch, ps, t) { return { t, side: Math.sign(x) || 1,
 // how high a player is off the ground (jump smash), for local and remote players alike
 function jumpOf(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? jumpY(t) : 0; } return p.jp ? jumpY(p.jp.t) : 0; }
 function jumpT(p) { if (p.remote) { const t = p.rbd ? num(p.rbd[4], -1) : -1; return t >= 0 ? t : -1; } return p.jp ? p.jp.t : -1; }
-function roundV(v) { return { hv: r3(num(v.heavy, 0)), he: num(v.hel, -1), sn: num(v.sgn, -1), lb: v.lob ? 1 : 0, un: v.un ? 1 : 0, x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)), sd: r3(num(v.sd, 0)) }; }
+function roundV(v) { return { hv: r3(num(v.heavy, 0)), he: num(v.hel, -1), sn: num(v.sgn, -1), lb: v.lob ? 1 : 0, un: v.un ? 1 : 0, x: r3(v.x), y: r3(v.y), z: r3(v.z), vx: r3(v.vx), vy: r3(v.vy), vz: r3(v.vz), g: r3(num(v.g, GRAV)), w: r3(num(v.w, 0)), sd: r3(num(v.sd, 0)), tl: r3(num(v.tl, 0)) }; }
 
 /* ---- 2K-style serve ---- */
 function meterVal() { return Math.pow(L.meterT / METER_T, 1.25); }
@@ -3079,10 +3084,11 @@ function updateLocal(dt) {
 }
 
 /* ---------------- AI ---------------- */
-// the computer and its guardian: the fish when it cannot run to the ball, the claws for a ball that is hard to answer, the lion now and then
+// the computer and its guardian: the fish when it cannot run to the ball, the claws for a ball that is hard to answer, the bull for a hard one, the scales when the other one stands at the side; the rest now and then
+const AI_AB = { fish: (b, np) => np.late > 0.02 ? 0.8 : 0, claw: b => b.heavy > 0.3 ? 0.65 : 0.13, butt: b => (b.v0 || 0) * 3.6 > 85 ? 0.4 : 0.03, tilt: (b, np, o) => Math.abs(o.x) > 1.2 ? 0.24 : 0.05, sting: () => S.rally < 6 ? 0.2 : 0.06 };
 function aiPower(p, D, np) {
-  p.abSeq = S.hitSeq; const k = pw.kind(p), b = S.ball; if (!k || !momOK(p) || p.mate || b.hold) return; const r = Math.random();
-  if (k === 'fish' ? np.late > 0.02 && r < 0.9 : k === 'claw' ? r < (b.heavy > 0.3 ? 0.75 : 0.22) : r < 0.26) { if (pw.begin(p)) p.abGo = S.hitSeq; }
+  p.abSeq = S.hitSeq; const k = pw.kind(p), b = S.ball; if (!k || !momOK(p) || p.mate || b.hold || b.ts || pw.arrow(p)) return;
+  if (Math.random() < (AI_AB[k] ? AI_AB[k](b, np, S.players[1 - p.i]) : 0.15) * (k === 'fish' ? 1 : D.q > 0.7 ? 0.48 : 0.35) && pw.begin(p)) p.abGo = S.hitSeq;
 }
 function aiUpdate(p, dt) {
   p.cpu = true;
@@ -3150,6 +3156,7 @@ function aiUpdate(p, dt) {
     const opp = S.players[1 - p.i];
     if (p.rush) { tx = clamp(b.x * 0.45, -3, 3); tz = p.s * 4.0; spd *= 0.95; }
     else { tx = clamp(-b.x * 0.15 + opp.x * 0.1, -2, 2); tz = p.s * (HL + 0.4 - (S.brain ? Math.min(1.6, S.brain.drop * 6) * (D.learn || 0) : 0)); spd *= 0.75; }
+    if (pw && pw.on && !p.mate && !p.rush) { if (b.ts) { tz = p.s * (HL + 2.4); spd = D.speed; } const d = pw.live(opp) && pw.s[opp.i].dot; if (d) tx = clamp(tx + d.x * 0.35 * D.q, -3, 3); }      // (it sees what the guardian is up to: the ball thrown up for a smash: back; the light on the ground: a little towards it)
     // it leans to where this player usually hits from there (so doing the same thing is read, doing the opposite wrong-foots it)
     if (p.guess && !p.rush) tx = clamp(tx + (p.guess.d - 1) * 1.5 * p.guess.c * (D.learn || 0), -3, 3);
   } else if (S.phase === 'serveReady' && S.server !== p.i) {
@@ -3212,7 +3219,7 @@ function aiSituation(p, tier, kmhIn) {
   return { chance: b.un ? 0.85 : sv ? 0 : clamp((8.2 - bz) / 2.2, 0, 1) * (0.5 + 0.5 * slow) * clamp((b.y - 0.45) / 0.4, 0, 1), press, out: clamp((Math.abs(off) - 0.8) / 2.0, 0, 1), open: off > 0 ? -1 : 1, bx: b.x >= 0 ? 1 : -1 };
 }
 function aiHit(p, D, ST, tier, d) {
-  tier = tier || 0; const ab = pw && p.abGo === S.hitSeq && pw.live(p);      // (its guardian helps with this one: it does not miss)
+  tier = tier || 0; const abn = pw && p.abGo === S.hitSeq && pw.live(p), ab = abn || !!pw && tier < 2 && pw.arrow(p);      // (its guardian helps with this one: it does not miss)
   const b = S.ball, opp = S.players[1 - p.i];
   // not every ball comes back: the weaker the AI, the more it swings through air or catches the frame,
   // more so against fast balls and when it is stretched
@@ -3303,7 +3310,7 @@ function aiHit(p, D, ST, tier, d) {
   if (twk) q = clamp(q - 0.12, 0.3, 0.9);
   const side = (b.x - p.x) * rightSign(p) >= -0.12 ? 'fh' : 'bh';
   let c = (type === 'drive' || type === 'flat') ? clamp(ST.agg * (0.5 + Math.random() * 0.6) * (ST.spin > 1 ? 1.1 : 1), 0, 1) : 0;
-  if (ab && tier < 2 && type !== 'smash') type = 'drive'; if (ab ? type === 'drive' || type === 'smash' : (type === 'drive' || type === 'flat') && tier === 0 && momOK(p) && !(pw && pw.kind(p)) && Math.random() < (ST.big ? 0.3 : 0.12) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; addMom(p.i, -0.5); L.lastSuper = S.hitSeq + 1; if (CAT_ED) addPop(p, '大招！', '', '#ff5a3a', true); }
+  if (ab && tier < 2 && type !== 'smash') type = 'drive'; if (ab ? type === 'drive' || type === 'smash' : (type === 'drive' || type === 'flat') && tier === 0 && momOK(p) && !(pw && pw.kind(p)) && Math.random() < (ST.big ? 0.3 : 0.12) * (D.q > 0.7 ? 1 : 0.4)) { c = 1.6; if (abn || !ab) addMom(p.i, -0.5); L.lastSuper = S.hitSeq + 1; if (CAT_ED) addPop(p, '大招！', '', '#ff5a3a', true); }
   if (plan === 'safe') { c *= 0.3; q = Math.min(1, q + 0.03); } else if (plan === 'attack' && c > 0) c = Math.min(Math.max(c, 0.45 + 0.4 * sit.chance), Math.max(1, c));
   const kind = type === 'smash' ? (p.jp ? 'js' : 'oh') : twk ? 'tw' : (type === 'volley' || (vol && type === 'drop')) ? (side === 'fh' ? 'vfh' : 'vbh') : side;
   const amp = AMP[type] || 1;
@@ -3391,7 +3398,7 @@ function tick(dt) {
     if (L.netT >= 1 / 30) {
       L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
       Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
-        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0, b.hel ?? -1, b.sgn ?? -1], tm: Math.round(performance.now()),
+        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0, b.hel ?? -1, b.sgn ?? -1, r3(b.tl || 0), b.ts ? 1 : 0], tm: Math.round(performance.now()),
         p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)],
         q: S.cfg.coop ? [S.players[1], S.mates[1]].map(a => { const z = poseOf(a); return [r3(a.x), r3(a.z), kenc(z), r3(z.u), r3(z.a), r3(a.toss), ...bodyArr(a)]; }) : undefined });
     }
@@ -3401,7 +3408,7 @@ function tickGuest(dt) {
   updateLocal(dt);
   const me = S.players[S.local]; updateSwing(me, dt); updateBody(me, dt); if (!CAT_ED) carry(me, dt);
   for (const p of S.players) { updateEmote(p, dt); updateRacketDrop(p, dt); }
-  updateKids(dt);
+  updateKids(dt); if (pw) pw.tick(dt);
   if (S.phase !== 'hawk') { stepBall(dt, false); pathAdd(S.time); }
   for (const o of allP()) if (o !== me && o.tx != null) { const k = Math.min(1, dt * 14); o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; }
   L.netT += dt;
@@ -3421,7 +3428,7 @@ function hostRecvHit(m) {
   const b = S.ball, v = m.v, gp = netGuest(), gi = gp.i, no = () => Net.send({ t: 'nohit', hs: S.hitSeq });   // refused: the guest goes back to the host's ball
   if (!v || ![v.x, v.y, v.z, v.vx, v.vy, v.vz].every(n => typeof n === 'number' && isFinite(n))) return;
   if (Math.abs(v.vx) > 110 || Math.abs(v.vy) > 60 || Math.abs(v.vz) > 110) return;   // (a super smash passes 60 m/s and was thrown away here)
-  v.g = clamp(num(v.g, GRAV), 4, 38); v.w = clamp(num(v.w, 0), -1.2, 3.6); v.heavy = clamp(num(v.hv, 0), 0, 1); v.hel = clamp(Math.round(num(v.he, -1)), -1, 3); v.sgn = clamp(Math.round(num(v.sn, -1)), -1, 11); v.lob = v.lb ? 1 : 0; v.un = v.un ? 1 : 0;   // (16 used to be the limit: a super shot falls at ~21, so the guest's sailed out)
+  v.g = clamp(num(v.g, GRAV), 4, 38); v.w = clamp(num(v.w, 0), -1.2, 3.6); v.heavy = clamp(num(v.hv, 0), 0, pw && pw.on ? 1.3 : 1); v.tl = pw && pw.kind(gp) === 'tilt' ? clamp(num(v.tl), -4, 4) : 0; v.hel = clamp(Math.round(num(v.he, -1)), -1, 3); v.sgn = clamp(Math.round(num(v.sn, -1)), -1, 11); v.lob = v.lb ? 1 : 0; v.un = v.un ? 1 : 0;   // (16 used to be the limit: a super shot falls at ~21, so the guest's sailed out)
   v.sd = clamp(num(v.sd, 0), -26, 26);
   const vis = b.act ? ballVis() : null, steps = Math.round(Math.max(0, netAge(m.tm) - netLead()) * 120), tc = S.time - steps / 120;
   if (m.serve) {
@@ -3533,7 +3540,8 @@ function guestSnap(m) {
   S.phase = typeof m.ph === 'string' ? m.ph : S.phase;
   if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
   const b = S.ball, sb = m.b; if (!sb) return;
-  const act = !!sb[6], o2 = { x: sb[0], y: sb[1], z: sb[2], vx: sb[3], vy: sb[4], vz: sb[5], lh: sb[7], bounces: sb[8], serve: !!sb[9], bnc: !!sb[11], g: num(sb[12], GRAV), w: num(sb[13], 0), sd: num(sb[14], 0), heavy: num(sb[15], 0), pk: num(sb[16], sb[1]), hel: num(sb[18], -1), sgn: num(sb[19], -1) };
+  const act = !!sb[6], o2 = { x: sb[0], y: sb[1], z: sb[2], vx: sb[3], vy: sb[4], vz: sb[5], lh: sb[7], bounces: sb[8], serve: !!sb[9], bnc: !!sb[11], g: num(sb[12], GRAV), w: num(sb[13], 0), sd: num(sb[14], 0), heavy: num(sb[15], 0), pk: num(sb[16], sb[1]), hel: num(sb[18], -1), sgn: num(sb[19], -1), tl: num(sb[20], 0) };
+  if (b.act && act && b.lh === o2.lh && (b.hold || b.ts && !sb[21])) return;      // (the claws have it, or the goat has thrown it up, and the host has not heard of it yet)
   const was = b.act, same = was && act && b.lh === o2.lh, vis = was ? ballVis() : ballPos(), bn0 = b.bnc, x0 = b.x, y0 = b.y, z0 = b.z, age = netAge(m.tm) - netLead(), live = act && !sb[10] && S.phase === 'inPlay';
   let hit = null; const path = []; if (!CAT_ED && act && !same) { S.clash = was && b.heavy > 0.3 && o2.heavy > 0.3 && b.lh >= 0 && o2.lh >= 0 ? num(b.hel, -1) : -1; const pp = S.players[o2.lh], he = pp && was && !o2.serve && !(o2.heavy > 0.3) ? supBall(pp, 0) : -1; if (he >= 0) hurtBy(pp, he, 0.85); else if (pp && hurtHand(pp)) hurtLess(pp); }
   if (live && !same) {      // somebody hit it, at most one message ago: where the old path and the new one meet
@@ -3545,7 +3553,7 @@ function guestSnap(m) {
   if (was && act && Math.hypot(o2.x - b.x, o2.y - b.y, o2.z - b.z) > 0.7) LG.c('snap');
   // near the bounce the two copies may be a hair apart in time: wait for the next message instead of bouncing twice
   if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
-  b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z, bu = b.vx, bv = b.vz, sup = b.heavy > 0.3; ballFx(() => { sfx.at({ x: bx, z: bz }).bounce(0.6); addDust(bx, bz, 0.6); fxBounce(bx, bz, bu, bv, sup); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
+  if (!same) { b.hold = null; b.v0 = Math.hypot(o2.vx, o2.vy, o2.vz); } b.ts = sb[21] ? 1 : 0; b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z, bu = b.vx, bv = b.vz, sup = b.heavy > 0.3; ballFx(() => { sfx.at({ x: bx, z: bz }).bounce(0.6); addDust(bx, bz, 0.6); fxBounce(bx, bz, bu, bv, sup); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
   if (hit) { pathCut(...hit); for (const q of path) if (q[0] > hit[0] + 1e-4) L.bh.push(q); pathJoin(was ? vis : null, hit[0]); }
   else if (same) {      // the same flight, put right: the path moves along, what is drawn slides over
     const dx = b.x - x0, dy = b.y - y0, dz = b.z - z0; for (const q of L.bh) { q[1] += dx; q[2] += dy; q[3] += dz; } easeFrom(vis);
@@ -4892,7 +4900,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v129';
+const VERSION_TAG = 'v130';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5998,10 +6006,23 @@ const pfx = CAT_ED ? createFx({ scene }) : createEffects({ scene, lights: [hemi,
 const trOf = i => { const t = S && S.pals[i] && S.pals[i].fx; return t && t.col ? t.id : null; }, tintOf = i => trOf(i) || (S && i === S.local ? 'me' : 'op');
 // the elements and the guardians (js/elem.js); the cats have none
 const elem = CAT_ED ? null : createElem({ scene, load: glbScene, renderer, calm: () => CALM.matches || settings.fx === 'off' }), elCol = i => ELS[SIGNS[S.sg[i]].el].ui;
-if (!CAT_ED) pw = createPower({ S: () => S, scene, tex: SU.uEt, ball: () => S.ball, ballAt: () => ballMesh.visible ? { x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z } : S.ball, cloneBall, simStep, canHit, smashY, rightSign, clampPlayer, HL, G: GRAV, contact: p => predictContact(p, 0.9), replaying: () => !!L.replay, voice: id => sfx.beast(id),
+if (!CAT_ED) pw = createPower({ S: () => S, scene, tex: SU.uEt, fig: () => elem.Z.fig, ball: () => S.ball, ballAt: () => ballMesh.visible ? { x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z } : S.ball, cloneBall, simStep, canHit, smashY, rightSign, clampPlayer, HL, G: GRAV, contact: p => predictContact(p, 0.9), replaying: () => !!L.replay, voice: id => sfx.beast(id),
   // his swing, led by the guardian: it meets the ball in tc seconds
   swing: (p, tc, side, high) => { if (p.cpu) { p.sw = { kind: high ? 'oh' : side, t: 0, tc, hit: false, th: 0, amp: 1, ai: true, u0: Math.min(poseOf(p).u, 0.82) }; return; } const u0 = Math.min(poseOf(p).u, 0.82); L.sup = null; p.chg = null; p.sw = { kind: high ? 'oh' : side, side, type: 'drive', t: 0, tc, hit: false, th: 0, u0, pen: 0, timing: 'ok', c: 1.6, amp: 1, local: true, sup: true, off: 0 }; },
-  onBegin: (p, k) => { const me = p.i === S.local, el = elemOf(p), { x, z } = p; inLog('A-' + k); LG.c('ab_' + k); elem.lit(signOfP(p), S.local === 1 ? -1 : 1); sfx.at(p).ui('hiss', me ? 0.9 : 0.7); if (k === 'fish') { fxEv(() => { pfx.hurt(S.cfg.surface, x, z, el, 0.8); elem.ground(x, z, el, 2.4, 0.8, 1.2); }); sfx.at(p).boom(me ? 0.6 : 0.45, el); } else fxEv(() => elem.ground(x, z, el, 2.0, 0.6, 1.0)); if (me) vibrate([12, 20, 30]); },
+  W: courtW, DRAG: POST_DRAG, clock: ballClock, landing: predictLanding, jump: startJump, aim: () => ({ x: aimX(), y: L.swY ?? input.my }), wait: () => { S.pending = null; }, tell: (p, m) => { if (S.cfg.mode !== 'ai' && !p.remote) Net.send(m); },
+  setBall: o => { const v = ballVis(); Object.assign(S.ball, o); L.bh = []; L.lag = 0; easeFrom(v); },
+  onBegin: (p, k, r) => { const me = p.i === S.local, el = elemOf(p), { x, z } = p; inLog('A-' + k); LG.c('ab_' + k); elem.lit(signOfP(p), S.local === 1 ? -1 : 1); sfx.at(p).ui('hiss', me ? 0.9 : 0.7); if (k === 'butt' || k === 'dash') sfx.at(p).roar('bull', me ? 0.75 : 0.6, k === 'butt' ? 1 : 2);
+    if (k === 'fish' || k === 'dash') { fxEv(() => { pfx.hurt(S.cfg.surface, x, z, el, 0.8); elem.ground(x, z, el, 2.4, 0.8, 1.2); }); sfx.at(p).boom(me ? 0.6 : 0.45, el); } else if (pw.sky(p)) elem.superShot({ sign: signOfP(p), dir: S.local === 1 ? -1 : 1, x, z, hold: Math.max(1.6, (r ? r.t : 1) + 1.2), still: true, dim: 0.62 }); else fxEv(() => elem.ground(x, z, el, 2.0, 0.6, 1.0)); if (me) vibrate([12, 20, 30]); },
+  onToss: (p, b) => { const { x, y, z } = b, el = elemOf(p), sf = S.cfg.surface; L.trail = []; L.shake = Math.max(L.shake, 0.16); sfx.at(b).boom(0.6, el); sfx.at(b).net(false); sfx.at(b, 0.05).roar('bull', 0.6, 2); fxEv(() => { pfx.hurt(sf, x, z, el, 1); elem.ground(x, z, el, 2.2, 0.9, 1.1); }); if (p.i === S.local) vibrate([25, 15, 12]); void y; },
+  onButt: p => sfx.at(p, 0.06).roar('bull', p.i === S.local ? 0.85 : 0.65, 0),
+  onSting: (p, o) => { const me = p.i === S.local; sfx.at(p).ui('hiss', 1); sfx.at(o, 0.5).boom(0.4, 3); addPop(o, '中毒', me ? '' : '會越跑越慢', elCol(p.i), me); if (!me) vibrate([30, 20, 30]); },
+  onPour: (p, w) => { const { x, z } = w, el = elemOf(p), sf = S.cfg.surface; sfx.at(w, 0.3).ui('hiss', 1); fxEv(() => { elem.ground(x, z, el, 2.2, 0.5, 1.2); }); void sf; },
+  onArrow: p => { sfx.at(p).whoosh(1); },
+  onSave: (p, w) => { sfx.at(w).whoosh(0.6); addPop(p, '分身救球', '', elCol(p.i), true); },
+  // the other one of him plays the ball back: an ordinary shot, not at the opponent
+  save: (p, w) => { const b = S.ball, o = S.players[1 - p.i], me = p.i === S.local && !p.cpu, mx = -p.s * (o.x > 0 ? -1 : 1) * (0.25 + 0.35 * Math.random()), side = w.sd > 0 ? 'fh' : 'bh', mv = p.mv; p.mv = 0; let ty = 'drive';
+    if (S.cfg.mode === 'guest') { const v = computeShot(p, 'drive', mx, 0.2, 0.74, 1, 0, 0, side); v.typ = ty; applyHitBall(p.i, v, false); L.myHs = S.hitSeq + 1; S.hitSeq = L.myHs; Net.send({ t: 'hit', hs: L.myHs, v: roundV(v), ty, gq: 'good', tw: 1, tm: Math.round(performance.now()) }); } else ty = doHit(p, 'drive', mx, 0.2, 0.74, 1, 0, 0, side);
+    p.mv = mv; p.chg = null; if (me) L.sup = null; const h = p.cHit; hitFeedback(p, ty, 'good', me, 0); p.cHit = h; L.whyS = -1; LG.c('twin'); pw.onSaved(p, w); },
   onGrab: (p, b) => { const { x, y, z } = b, el = elemOf(p); sfx.at(b).net(false); sfx.at(b, 0.4).boom(0.45, el); fxEv(() => pfx.hurt(S.cfg.surface, x, z, el, 0.45)); L.shake = Math.max(L.shake, 0.12); if (p.i === S.local) vibrate([25, 15, 12]); if (S.cfg.mode === 'ai') L.hitStop = Math.max(L.hitStop || 0, 0.05); void y; },
   onRoar: (p, o) => { const me = p.i === S.local, x = p.x, z = p.z, X1 = o.x, Z1 = o.z; sfx.at(p).roar('lion', me ? 1 : 0.8, 0); fxEv(() => { pfx.shock(x, 1.6, z - p.s * 1.2, 5.5, 1.8, 0.5); elem.ground(X1, Z1, 0, 1.6, 0.6, 0.8); }); L.shake = Math.max(L.shake, 0.3); addPop(o, '震住', me ? '' : '起跑慢半拍', elCol(p.i), me); if (!me) vibrate([40, 20, 60]); }
 });
@@ -6021,9 +6042,9 @@ function dimLights(k) {
 function fxEv(f) { f(); if (S && S.cfg.mode === 'ai' && !L.replay) (L.recEv || (L.recEv = [])).push(f); }
 function fxHit(b, cls, type, big, mine, p) {
   const v = V3(b.vx, b.vy, b.vz), sp = v.length(); if (sp > 1e-3) v.multiplyScalar(1 / sp); else v.set(0, 0, 1);
-  const o = { x: b.x, y: b.y, z: b.z, d: v, sp, cls, type, sup: b.heavy > 0.3, mine, k: poseK(p), id: tintOf(p.i), tr: trOf(p.i), surf: S.cfg.surface, ab: !!pw && pw.live(p) };
+  const o = { x: b.x, y: b.y, z: b.z, d: v, sp, cls, type, sup: b.heavy > 0.3, mine, k: poseK(p), id: tintOf(p.i), tr: trOf(p.i), surf: S.cfg.surface, ab: !!pw && pw.live(p) && !pw.sky(p) };
   if (elem) { o.sg = signOfP(p); o.el = SIGNS[o.sg].el; o.heat = o.sup ? 1 : type === 'serve' || !S.mom ? 0.5 * (S.mom ? S.mom[p.i] : 0) : S.mom[p.i]; o.end = p.s; if (o.sup && S.clash >= 0) { o.clash = S.clash; if (S.cfg.mode === 'ai' && !L.replay) L.hitStop = Math.max(L.hitStop || 0, 0.2); L.shake = Math.max(L.shake, 0.4); sfx.at(b, 0.7).boom(0.8, S.clash); S.clash = -1; } }
-  const f = () => { L.fxB = o; const fr = L.replay && L.replay.front; pfx.hit(fr ? Object.assign({}, o, { front: true }) : o); if (!elem) return; if (o.clash >= 0) pfx.clash(o.x, o.y, o.z, o.clash, o.el, o.k); elem.hit(o.el, o.heat, o.sup); if (o.sup && L.replay && L.replay.front) elem.ground(o.x, o.z, o.el, 3.7, 1, 2.3); else if (o.sup) { elem.superShot({ sign: o.sg, dir: S.local === 1 ? -1 : 1, x: o.x, z: o.z, alone: o.ab }); if (!L.replay && aud) aud.awe(); } };
+  const f = () => { L.fxB = o; const fr = L.replay && L.replay.front; pfx.hit(fr ? Object.assign({}, o, { front: true }) : o); if (!elem) return; if (o.clash >= 0) pfx.clash(o.x, o.y, o.z, o.clash, o.el, o.k); elem.hit(o.el, o.heat, o.sup); if (o.sup && L.replay && L.replay.front) elem.ground(o.x, o.z, o.el, 3.7, 1, 2.3); else if (o.sup) { if (!o.ab && !L.replay && elem.Z.sign === o.sg && elem.Z.t < elem.Z.hold) { elem.Z.hold = elem.Z.t + 1.5; elem.Z.dim = 1; elem.ground(o.x, o.z, o.el, 3.7, 1, 2.3); } else elem.superShot({ sign: o.sg, dir: S.local === 1 ? -1 : 1, x: o.x, z: o.z, alone: o.ab }); if (!L.replay && aud) aud.awe(); } };
   f.sup = o.sup && p.i === S.local; if (!CAT_ED) f.c = [o.x, o.y, o.z, o.sp]; fxEv(f); if (o.sup) lightCue(0.6, p.i === S.local, elem ? SIGNS[o.sg].id.toUpperCase() : 'SUPER', 1.6, elem ? ELS[o.el].ui : undefined);
   if (pfx.P.q > 0) return;      // the drawn ones are for when the particles are turned off
   L.impacts.push({ x: b.x, y: b.y, z: b.z, t: 0, k: (big ? 1.7 : cls === 'perfect' ? 1.3 : 0.9) * (mine ? 1 : 0.85), col: big ? '#ff7a3a' : cls === 'perfect' ? '#ffd23a' : '#dfeaff' });
@@ -6535,6 +6556,26 @@ function drawKids(dt) {
     const d = lit || K.has === 2 ? 2 : K.job.fresh ? 0 : p.rkD === 1 ? 1 : 0, u = rk.userData.bend.userData; if (d !== (u.d || 0) && d === 2) { rkShape(rk, 2, 0, true); u.a[1] = 0.1; u.a[2] = 0.8; } rkShape(rk, d, dt, !!lit);
   }
 }
+/* ---- Gemini: the other one of the player (js/power.js says where it is, js/guards.js what it is made of) ----
+   His own figure, posed like any player, in light instead of skin and cloth. */
+const TWF = [null, null];
+function twinOff(i) { const F = TWF[i]; if (!F) return; TWF[i] = null; F.P.g.traverse(o => { if (o.isMesh && F.old.has(o)) o.material = F.old.get(o); }); F.m.dispose(); disposePlayerMesh(F.P); }
+function twinFig(i, el) {
+  const pal = S.pals[i], F = TWF[i]; if (F && F.pal === pal && F.real === !!REAL.m) return F; if (F) twinOff(i); const P = makePlayerMesh(Object.assign({}, pal)), m = pw.G.body(el), old = new Map(), skip = /^(eyes|brows|mouth|lashes|strands|teeth|tongue)$/;
+  P.g.traverse(o => { if (!o.isMesh) return; old.set(o, o.material); if (o.userData.shell || skip.test(o.userData.part || '') || o.material.name && skip.test(o.material.name)) { o.visible = false; o.userData.off = true; } o.material = m; o.castShadow = o.receiveShadow = false; o.renderOrder = 20; o.layers.enable(1); }); P.g.visible = false; P.chgRing.visible = false;
+  return TWF[i] = { P, m, old, pal, real: !!REAL.m, q: Object.assign(mkPlayer(i, S.players[i].s), { mate: true, mi: i, vs: { relax: 0, mk: 0, ms: 0, bnc: -1, ss: -1, slide: 0, tb: 0, dw: 0, la: 0, cf: 0, u: 0, prep: 0 } }) };
+}
+function drawTwins(dt) {
+  for (const i of [0, 1]) {
+    const w = pw && pw.on && !L.replay && !show3.on ? pw.s[i] : null, want = w && w.k === 'twin', t = want ? w.tw : null; if (!want) { if (TWF[i]) twinOff(i); continue; }
+    if (!t && TWF[i] && TWF[i].warm > 2) { TWF[i].P.g.visible = false; TWF[i].x = null; continue; } const F = twinFig(i, w.el), P = F.P, q = F.q, d = L.paused ? 0 : dt; F.warm = (F.warm || 0) + 1;      // (made and sent to the graphics chip at the start of the match, not when it is needed)
+    P.g.visible = true; if (t) { if (F.x == null) { F.x = 1; q.x = q.px = t.x; q.z = q.pz = t.z; q._sm = null; q.fk = q.fo = null; q.mv = 0; } q.x = t.x; q.z = t.z; } else { q.x = q.px = 0; q.z = q.pz = 30 * q.s; }
+    trackMotion(q, dt); q.run += dt * Math.PI * runCadence(q.mv) * clamp(q.mv / 0.6, 0, 1); const b = S.ball; q.eye = { x: b.x, y: b.y, z: b.z };
+    if (t && t.sw != null) { if (!q.sw) q.sw = { kind: t.sd > 0 ? 'fh' : 'bh', type: 'drive', t: 0, tc: 0.40, hit: false, th: 0, amp: 1, ai: true, u0: 0.05 }; const c = q.sw; if (t.done != null) { if (!c.hit) { c.hit = true; c.th = c.t; } } if (c.hit || c.t < c.tc - 0.01) c.t += d; } else if (!t || t.done == null) q.sw = null;
+    q._sk = smoothSk(q, skeleton(q, S.time), dt); updatePlayerMesh(P, q, q._sk, farK(S.local === 1 ? -q.z : q.z), dt); toonBody(P, q, q._sk, farK(S.local === 1 ? -q.z : q.z), d); P.chgRing.visible = false; P.g.traverse(o => { if (o.userData.off) o.visible = false; });
+    F.m.u.uGo.value = t ? clamp(t.done != null ? 1 - (t.done - 0.25) / 0.6 : t.t / 0.5, 0, 1) : 0;
+  }
+}
 function update3D(dt) {
   if (!S) { hidePlayers(); ballMesh.visible = false; ballBlob.visible = false; streak.m.visible = false; swoosh.forEach(r => r.m.visible = false); landRing.visible = aimRing.visible = aimDot.visible = false; return; }
   ensurePlayerMeshes();
@@ -6571,7 +6612,7 @@ function update3D(dt) {
     if (fast) { tr.push(P.headW.clone()); if (tr.length > 8) tr.shift(); } else if (tr.length) tr.shift();
     } finally { [p.x, p.z, p.mv, p.vbx, p.vbd] = g0; }
   }
-  drawKids(dt);
+  drawKids(dt); if (!CAT_ED) drawTwins(dt);
   // ball
   const bp = ballPos();
   if (bp) {
@@ -7244,9 +7285,9 @@ const sfx = (() => {
   // every sound is made into dst: the place that sfx.at(point) gave it, or straight ahead
   for (const k of Object.keys(api)) if (!['init', 'kind', 'say', 'watch', 'sleep', 'dip', 'bye', 'ambient', 'hum'].includes(k)) { const f = api[k]; api[k] = (...a) => { if (!ok()) return; dst = FO.out(k === 'hit' ? 0.22 : 0.1); try { return f(...a); } finally { dst = null; } }; }
   // the voice of a guardian on the court (audio/b-*.mp3, tools/beasts.py): how loud; what: 0 a long call (there are two), 1 a short one for a blow
-  const BEAST = { lion: [[0, 2.15], [2.6, 1.05], [3.9, 2.0]] }, voice = {}; let calls = 0;
+  const BEAST = { lion: [[0, 2.15], [2.6, 1.05], [3.9, 2.0]], bull: [[0, 2.5], [2.8, 1.05], [4.1, 0.63]] }, voice = {}; let calls = 0;
   api.beast = id => { if (!BEAST[id] || !ac || voice[id]) return; voice[id] = 1; fetch(`audio/b-${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, n) => ac.decodeAudioData(b, y, n))).then(b => { voice[id] = b; }).catch(() => { delete voice[id]; }); };
-  api.roar = (id, v = 1, what = 0) => { const at = FO.nx; if (!ok()) return; api.beast(id); const b = voice[id]; if (!b || b === 1) { FO.nx = null; return; } const [a, d] = BEAST[id][what ? 1 : (calls++ % 2) * 2]; FO.nx = at; FO.piece(b, a, d, 0.85 * v, 0.96 + Math.random() * 0.08, what ? 0.22 : 0.45); SND.duck(what ? 0.12 : 0.3, what ? 0.4 : 1.4); };
+  api.roar = (id, v = 1, what = 0) => { const at = FO.nx; if (!ok()) return; api.beast(id); const b = voice[id]; if (!b || b === 1) { FO.nx = null; return; } const [a, d] = BEAST[id][what || (id === 'lion' ? (calls++ % 2) * 2 : 0)]; FO.nx = at; FO.piece(b, a, d, 0.85 * v, 0.96 + Math.random() * 0.08, what ? 0.22 : 0.45); SND.duck(what ? 0.12 : 0.3, what ? 0.4 : 1.4); };
   api.at = (o, echo = 0.22) => { if (ok() && o) { const q = proj(o.x, o.y || 0, o.z); if (q && isFinite(q.x) && W) FO.at(clamp((q.x / W - 0.5) * 1.6, -0.85, 0.85), clamp((q.Z - 9) / 24, 0, 1), echo); } return api; };
   // the designed ones (js/foley.js) by name; only the drone goes on until it is told to stop
   api.ui = (k, ...a) => { if (ok()) FO[k](...a); return api; }; let dv = 0; api.drone = v => { if (!ac) return; if (!ok()) v = 0; if (v !== dv) FO.drone(dv = v); };
@@ -7410,7 +7451,7 @@ function startHeartbeat() {
 }
 function peerConnected() {
   startHeartbeat();
-  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 3, gt: Net.role === 'host' && settings.coop === '2' ? 1 : 0 });
+  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 4, gt: Net.role === 'host' && settings.coop === '2' ? 1 : 0 });
   if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
   else lobbyStatus('已連線，等待房主開始比賽…');
   $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
@@ -7483,7 +7524,7 @@ function rzOffer() {
   b.textContent = `回到剛才的比賽（${o.m && o.m.cfg && o.m.cfg.coop || o.co ? '和' : '對'} ${o.opp || '對手'} ${o.sc || ''}）`; b.classList.add('on');
   setTimeout(() => { if (!L.rz) b.classList.remove('on'); }, Math.max(1000, RZ_MAX + 30000 - (Date.now() - o.t)));
   b.onclick = () => {
-    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 3;
+    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 4;
     if (o.role === 'host') {
       const m = o.m, c = m.cfg; L.series = c.series || null;
       newMatch({ mode: 'host', gt: c.gt, coop: c.coop, doubles: !!c.coop, diff: c.diff, style: 'all', looks4: c.looks4, who: c.who, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
@@ -7544,6 +7585,7 @@ function onNetMsg(m) {
       }
       break;
     case 'hit': if (role === 'host' && S) hostRecvHit(m); break;
+    case 'ab': if (S && pw) pw.net(m); break;      // what the other one's guardian does
     case 'nohit': if (role === 'guest' && S) { S.hitSeq = L.myHs = L.heardHs = m.hs | 0; } break;
     case 'emo': if (S) remoteEmote(m); break;
     case 'rc': if (S && duo() && !L.replay && REACTS[m.k]) { const p = S.players[1 - S.local]; if (p.vs && !p.emo && !isCat(p)) { react(p, m.k, -0.02, false, clamp(num(m.d, 0), 0, 1.6)); if (role === 'host' && S.phase === 'pointOver' && !S.score.done) S.timer = Math.max(S.timer, clamp(num(m.e, 0), 0, 4.6) - p.vs.phT); } } break;      // how the other player takes the point
@@ -7596,7 +7638,7 @@ function keyCut(k) {
   if (CAT_ED || settings.cine === '0' || !cut.pic[k.w]) return; document.body.classList.add('cutB'); sfx.ui('card', 0.75);
   cut.play(k.w, { done: () => document.body.classList.remove('cutA', 'cutB'), me: k.w === S.local, tone: elCol(k.w), word: k.lb, sub: pname(k.w), T: 1.5 });
 }
-function exitGame() { if (pw && pw.on) { pw.stop(); SIGN.wear(); } sfx.drone(0); clearTimeout(L.umpT); UMP.hush(); SND.hush(); if (aud) aud.off(); cut.clear(); toon.clear(); pfx.P.clear(); show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
+function exitGame() { if (pw && pw.on) { pw.stop(); SIGN.wear(); twinOff(0); twinOff(1); } sfx.drone(0); clearTimeout(L.umpT); UMP.hush(); SND.hush(); if (aud) aud.off(); cut.clear(); toon.clear(); pfx.P.clear(); show3.stop(true); if (drills.on) drills.stop(); document.body.classList.remove('drill'); L.remoteHold = false; L.oriSent = undefined; L.holdT = 0; L.wasHeld = false; S = null; document.body.classList.remove('ingame'); L.paused = false; L.meterOn = false; L.replay = null; L.hawk = null; sfx.ambient(0); }
 /* ---- tournament: four knock-out rounds against the AI, harder each round, one trophy per surface ---- */
 const TOUR_EV = { hard: '硬地大師賽', clay: '紅土公開賽', grass: '草地錦標賽' }, TOUR_RD = ['首輪', '八強', '四強', '決賽'];
 const TOUR_DIFF = ['easy', 'normal', 'normal', 'hard'];
@@ -7720,16 +7762,16 @@ function startAI() {
     names: [settings.name, mimic ? `AI·${mimic.name}·${d.name}` : TOUR_NAMES[Math.floor(Math.random() * TOUR_NAMES.length)]], looks: [myLook, style === 'leg' ? legendOpp(myLook) : Object.assign(contrastLook(myLook), { sg: otherSign() })] }, Math.random() < 0.5 ? 0 : 1);
   enterGame();
 }
-// (v129) what the guardians do in a super shot, to be tried: the player's own sign for this match, the other one gets one of the other two
+// (v129) what the guardians do in a super shot, to be tried: any sign for this match, enough strength in every point (tryAb); the other one gets another sign
 function tryPower(sg = +settings.trySg, o = {}) {
-  const all = [11, 3, 4].filter(i => i !== sg), op = o.op ?? all[Math.floor(Math.random() * all.length)], lk = (l, i) => Object.assign({}, l, { sg: i }); if (elem && SIGN) SIGN.wear(sg);
-  newMatch(Object.assign({ mode: 'ai', ab: 1, diff: settings.diff, style: 'all', format: 'fast4', surface: settings.surface, party: 'none', wind: 0, names: [settings.name, TOUR_NAMES[Math.floor(Math.random() * TOUR_NAMES.length)]], looks: [lk(myLook, sg), lk(contrastLook(myLook), op)] }, o), Math.random() < 0.5 ? 0 : 1); enterGame();
+  const all = SIGNS.map((_, i) => i).filter(i => i !== sg), op = o.op ?? all[Math.floor(Math.random() * all.length)], lk = (l, i) => Object.assign({}, l, { sg: i }); if (elem && SIGN) SIGN.wear(sg);
+  newMatch(Object.assign({ mode: 'ai', ab: 1, tryAb: 1, diff: settings.diff, style: 'all', format: 'fast4', surface: settings.surface, party: 'none', wind: 0, names: [settings.name, TOUR_NAMES[Math.floor(Math.random() * TOUR_NAMES.length)]], looks: [lk(myLook, sg), lk(contrastLook(myLook), op)] }, o), Math.random() < 0.5 ? 0 : 1); enterGame();
 }
 function startHost() {
   const server = Math.random() < 0.5 ? 0 : 1;
   const looks = [myLook, L.oppLook || contrastLook(myLook)];
   if (colDist(looks[0].shirt, looks[1].shirt) < 110) { const cl = contrastLook(myLook); looks[1] = Object.assign({}, looks[1], { shirt: cl.shirt, shorts: cl.shorts }); }
-  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(), names: [settings.name, L.oppName], looks, mid: L.oppRv ? newCode() + newCode() : '' };
+  const cfg = { mode: 'host', format: settings.format, surface: settings.surface, party: settings.party, wind: windSeed(), names: [settings.name, L.oppName], looks, mid: L.oppRv ? newCode() + newCode() : '' };      // (ab: the guardians help in super shots; an older version on the other phone does not know that)
   if (S && S.cfg.gt || !S && settings.coop === '2') {
     if ((L.oppRv | 0) < 3) { lobbyStatus('同學的版本太舊，請他重開 App 更新後再試雙打闖關。', true); return; }
     const g = gaunt.run(L.oppName); startCoop(gtCfg({ mode: 'host', mid: cfg.mid }, g, settings.name, L.oppName, looks[0], L.oppLook || contrastLook(myLook)), server); return;
@@ -7741,7 +7783,7 @@ function startHost() {
   }
   const need = +settings.series || 1;
   if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
-  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid }, server });
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid, ab: cfg.ab = (L.oppRv | 0) >= 4 ? 1 : 0 }, server });
   newMatch(cfg, server); enterGame();
 }
 // both phones build the pair from the stage number: only that and the hearts travel
@@ -7754,7 +7796,7 @@ function startCoop(cfg, server) { L.series = null; Net.send({ t: 'start', cfg: c
 function startGuest(m) {
   const c = m.cfg || {};
   const lk = Array.isArray(c.looks) ? c.looks : [];
-  const cfg = { mode: 'guest', mid: typeof c.mid === 'string' ? c.mid.slice(0, 12) : '', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none', wind: (c.wind >>> 0) || 0,
+  const cfg = { mode: 'guest', mid: typeof c.mid === 'string' ? c.mid.slice(0, 12) : '', format: FORMATS[c.format] ? c.format : 'fast4', surface: SURF[c.surface] ? c.surface : 'hard', party: PARTY[c.party] ? c.party : 'none', wind: (c.wind >>> 0) || 0, ab: c.ab && !c.coop ? 1 : 0,
     names: [String((c.names || [])[0] || '房主').slice(0, 12), String((c.names || [])[1] || settings.name).slice(0, 12)],
     looks: [sanitizeLook(lk[0], contrastLook(myLook)), sanitizeLook(lk[1], myLook)] };
   if (c.coop) {
@@ -7902,6 +7944,7 @@ function syncSegs() {
   if (!CAT_ED) { const q = powerOf(+settings.trySg); if (q) { $('#tryN').textContent = q.n; $('#tryD').innerHTML = `${q.t}。<br>弱點：${q.w}。`; if (pw && stage.scr === 'scTry') pw.fetch(+settings.trySg); } }
   applyLayout(); optSync(syncSegs.key); syncSegs.key = null;
 }
+if (!CAT_ED) $('#trySeg').innerHTML = SIGNS.map((q, i) => `<button data-v="${i}">${q.n.slice(0, 2)}</button>`).join('');
 if (CAT_ED) document.querySelector('.seg[data-key=music]').innerHTML = '<button data-v="1">開</button><button data-v="0">關</button>';
 document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -7944,7 +7987,7 @@ const SIGN = CAT_ED ? null : (() => {
   const emb = i => `${(i % 4) * 100 / 3}% ${(i >> 2) * 50}%`;
   const put = i => { myLook.sg = i; R.setProperty('--el', elOf(i).ui); R.setProperty('--ep', emb(i)); $('#skyBtn').innerHTML = svg(i) + `<span>${SIGNS[i].n}</span>`; if (elem && !BOOTING) elem.want(i); };
   const wear = i => { const k = i ?? myLook.sg; R.setProperty('--el', elOf(k).ui); R.setProperty('--ep', emb(k)); };      // (a match with another sign than one's own: the button has its beast; nothing: one's own again)
-  const draw = () => { const i = myLook.sg, q = SIGNS[i], E = ELS[q.el]; $('#sgName').textContent = q.n; $('#sgEl').innerHTML = `${E.n}　大招「${SUPS[i].n}」 ${SUPS[i].t}<br>特長「${TRAITS[i].n}」 ${TRAITS[i].t}<br><u>${MYTHS[i]}</u>`; $('#sgSky').innerHTML = svg(i, 210, 130, 0.85, 12); [...LI.children].forEach((b, k) => b.classList.toggle('on', k === i)); };
+  const draw = () => { const i = myLook.sg, q = SIGNS[i], E = ELS[q.el]; $('#sgName').textContent = q.n; $('#sgEl').innerHTML = `${E.n}　大招「${powerOf(i).n}」 ${powerOf(i).t}<br>弱點　${powerOf(i).w}<br>特長「${TRAITS[i].n}」 ${TRAITS[i].t}<br><u>${MYTHS[i]}</u>`; $('#sgSky').innerHTML = svg(i, 210, 130, 0.85, 12); [...LI.children].forEach((b, k) => b.classList.toggle('on', k === i)); };
   const pick = (i, keep) => { put(i); draw(); if (keep) { store.set('sign', i); store.set('look', myLook); store.set('fig', starOf(i)); } };
   const fill = (e, n, v) => { e.innerHTML = '<option value="0">－</option>' + Array.from({ length: n }, (_, k) => `<option value="${k + 1}">${k + 1}</option>`).join(''); e.value = v > n ? n : v; };
   { const b = store.get('bday', null) || [0, 0]; fill(M, 12, b[0] | 0); fill(D, MONTH[(b[0] || 1) - 1] || 31, b[1] | 0); }
@@ -8204,11 +8247,11 @@ function controlsWatchdog(dt) {
 }
 const bTaunt = $('#bTaunt'), bSmash = $('#bSmash'), bThrow = $('#bThrow'), SMASH_HOLD = 0.35;
 document.getElementById('bUnder').addEventListener('pointerdown', e => { e.preventDefault(); if (!S || L.paused || L.ended || L.replay) return; sfx.init(); inLog('P-under'); underServe(S.players[S.local]); });
-{ const bs = $('#bSuper'); let pid = null, x0 = 0; const off = e => { if (e.pointerId === pid) { pid = null; bs.classList.remove('down'); } };
+{ const bs = $('#bSuper'); let pid = null, x0 = 0, y0 = 0; const off = e => { if (e.pointerId === pid) { pid = null; bs.classList.remove('down'); } };
   bs.addEventListener('pointerdown', e => { e.preventDefault(); if (pid !== null) return;
     if (!CAT_ED && S && !L.paused && !L.ended && !L.replay && !L.sup && !momOK(S.players[S.local])) { inLog('S-low'); btnNope('bSuper'); if (S.phase === 'inPlay') holdBtns[0].down(e); else vibrate(5); return; }      // not ready yet: an ordinary stroke
-    pid = e.pointerId; x0 = e.clientX; bs.classList.add('down'); try { bs.setPointerCapture(pid); } catch (er) {} superPress(); });
-  bs.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - x0; if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1); });
+    pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; bs.classList.add('down'); try { bs.setPointerCapture(pid); } catch (er) {} superPress(); });
+  bs.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1); if (Math.abs(dy) > 14) L.swY = clamp(-(dy - Math.sign(dy) * 14) / 50, -1, 1); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bs.addEventListener(ev, off); }
 bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));

@@ -4,8 +4,8 @@
 // ball is struck and where it lands. No banner, no other camera, and the ball stays the brightest thing on the court.
 // Coordinates are the game's (the scene mirrors x); the floor and the stands get theirs through U of js/stage.js.
 import * as THREE from 'three';
-import { U } from './stage.js?v=129';
-import { ELS, SIGNS, drawFigure } from './signs.js?v=129';
+import { U } from './stage.js?v=130';
+import { ELS, SIGNS, drawFigure } from './signs.js?v=130';
 
 const C = c => new THREE.Color(c), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
@@ -72,7 +72,7 @@ function figureTo(cv, i) {
   const F = figs(i), m = F.l.length / 2, X = k => S / 2 + F.p[k * 3] * r, Y = k => S / 2 - F.p[k * 3 + 1] * r; g.lineCap = 'round'; g.lineWidth = S * 0.0036; for (let j = 0; j < m; j++) { const a = F.l[j * 2], b = F.l[j * 2 + 1], dx = X(b) - X(a), dy = Y(b) - Y(a), d = Math.hypot(dx, dy) || 1, e = Math.min(0.3, S * 0.020 / d), q = 24; for (let k = 0; k < q; k++) { const t0 = e + (1 - 2 * e) * k / q, t1 = e + (1 - 2 * e) * (k + 1) / q; g.strokeStyle = `rgb(255,${Math.round(255 * (j + (k + 0.5) / q) / m)},0)`; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(a) + dx * t0, Y(a) + dy * t0); g.lineTo(X(a) + dx * t1, Y(a) + dy * t1); g.stroke(); } }
   for (let k = 0; k < F.p.length / 3; k++) { const w = 0.55 + F.p[k * 3 + 2], R = S * 0.030 * w, q = o.createRadialGradient(R, R, 0, R, R, R); o.clearRect(0, 0, R * 2 + 2, R * 2 + 2); q.addColorStop(0, 'rgba(0,0,255,1)'); q.addColorStop(0.13, 'rgba(0,0,255,.95)'); q.addColorStop(0.24, 'rgba(0,0,255,.30)'); q.addColorStop(0.5, 'rgba(0,0,255,.07)'); q.addColorStop(1, 'rgba(0,0,255,0)'); o.fillStyle = q; o.fillRect(0, 0, R * 2, R * 2); g.drawImage(one, 0, 0, R * 2, R * 2, X(k) - R, Y(k) - R, R * 2, R * 2); }
 }
-import { figure as figs } from './signs.js?v=129';
+import { figure as figs } from './signs.js?v=130';
 
 export function createElem({ scene, load, renderer, calm = () => false }) {
   // what the graphics chip has to know about a guardian is sent as soon as it is there (behind the opening of the match), not when it appears: that would be a hitch
@@ -122,7 +122,7 @@ export function createElem({ scene, load, renderer, calm = () => false }) {
   const WHITE = new THREE.Color('#dfe8ff'), tint = E => U.uDkC.value.set(E.l).multiplyScalar(1.7).lerp(WHITE, O.pale * 0.8);
   const Z = { t: 99, sign: 0, hold: 1.5, dir: 1, k: 0 }, O = { dark: 0, pale: 0, hush: 0, el: 0, Z, B, ELS };      // (hush: how dark it is on the page of the signs)
   // sign: whose; dir: +1/-1, the end (z) one looks at; x, z: where the ball was struck
-  function superShot({ sign, dir, x, z, hold = 1.5, still, at, alone }) { const el = SIGNS[sign].el, E = ELS[el]; Object.assign(Z, { t: 0, sign, dir, hold, el, at, gone: !!alone, al: !!alone }); O.el = el; tint(E); far.set(sign); far.u.col.value.set(E.ui); guard.set(sign); if (!still) ground(x, z, el, alone ? 2.6 : 3.7, alone ? 0.6 : 1, alone ? 1.1 : 2.3); }      // (hold: how long it lasts; still: the ground stays quiet; at: the guardian somewhere else, { x, y, z, s }; alone: only the dark: the guardian is on the court itself)
+  function superShot({ sign, dir, x, z, hold = 1.5, still, at, alone, dim = 1 }) { const el = SIGNS[sign].el, E = ELS[el]; Object.assign(Z, { t: 0, sign, dir, hold, el, at, gone: !!alone, al: !!alone, dim, dk: dim }); O.el = el; tint(E); far.set(sign); far.u.col.value.set(E.ui); guard.set(sign); if (!still) ground(x, z, el, alone ? 2.6 : 3.7, alone ? 0.6 : 1, alone ? 1.1 : 2.3); }      // (hold: how long it lasts; still: the ground stays quiet; at: the guardian somewhere else, { x, y, z, s }; alone: only the dark: the guardian is on the court itself; dim: not all of the dark yet: the ball is still on its way to him)
   const lit = (sign, dir) => { tint(ELS[SIGNS[sign].el]); Z.dir = dir; };
   const over = gone => { if (Z.t < Z.hold) Z.hold = Math.max(0.55, Math.min(Z.hold, Z.t + 0.25)); if (gone) Z.gone = true; };      // (gone: the guardian at once, the light slowly)
   const stop = () => { Z.t = 99; };
@@ -131,10 +131,10 @@ export function createElem({ scene, load, renderer, calm = () => false }) {
   let stand = null; function figure(o, d) { if (!o) { if (stand) stand.G.visible = false; return; } if (!stand) stand = beast(); stand.set(o.sign); const v = stand.ready === o.sign; stand.G.visible = v && o.k > 0; if (!v) { stand.u.uUp.value = -0.2; return; } const u = stand.u; u.uT.value += d; u.uUp.value = Math.min(2, u.uUp.value + d * 1.35); u.uK.value = o.k; u.uCut.value = o.cut === undefined ? -0.3 : o.cut; u.uS.value = o.px * o.s * 0.02; stand.G.position.set(o.x, o.y, o.z); stand.G.rotation.set(0, o.yaw || 0, 0); stand.G.scale.setScalar(o.s); }
   // d: seconds; o: ball {x, y, z} or null, px: height of the picture in pixels x the projection, eye: the camera
   function frame(d, o) {
-    groundTick(d); Z.t += d; const c = calm(), t = Z.t, on = t < Z.hold + 1.2, up = c ? 0.35 : 0.10; O.dark = on ? cl(t / up) * (1 - sm((t - Z.hold) / 0.9)) * (c ? 0.5 : 0.90) * (Z.al ? 0.62 : 1) : 0; if (O.hush > O.dark) O.dark = O.hush; U.uDark.value = O.dark;
+    groundTick(d); Z.t += d; const c = calm(), t = Z.t, on = t < Z.hold + 1.2, up = c ? 0.35 : 0.10; Z.dk += ((Z.dim ?? 1) - (Z.dk ?? 1)) * Math.min(1, d * 9); O.dark = on ? (Z.dk ?? 1) * cl(t / up) * (1 - sm((t - Z.hold) / 0.9)) * (c ? 0.5 : 0.90) * (Z.al ? 0.62 : 1) : 0; if (O.hush > O.dark) O.dark = O.hush; U.uDark.value = O.dark;
     if (o.ball) U.uDkB.value.set(-o.ball.x, o.ball.y, o.ball.z, 1.15 * O.dark); else U.uDkB.value.w = 0;
     const g = on && !Z.gone ? sm((t - 0.16) / 0.30) * (1 - sm((t - Z.hold + 0.15) / 0.75)) : 0; U.uDkG.value.set(0, 13, 33 * Z.dir, Math.max(0.95 * g, O.hush)); guard.G.visible = g > 0.002 && guard.ready === Z.sign; far.m.visible = on && t > 0.02;
-    if (guard.G.visible) { const u = guard.u; u.uT.value += d; u.uK.value = 1.25 * g; u.uUp.value = -0.15 + 1.6 * sm((t - 0.16) / 0.55); const A = Z.at || O.at, q = guard.box, w = q.max.x - q.min.x, h = q.max.y - q.min.y, s = Z.at ? A.s : Math.min(Math.sqrt(A.a / (w * h)), A.s / h); u.uZ.value = Z.at ? 0 : 0.006; u.uCut.value = Z.at ? 0.16 : q.min.y + 0.02; u.uS.value = o.px * s * 0.017; guard.G.position.set(Z.at ? A.x : 0, Z.at ? A.y : A.y - q.min.y * s, Z.at ? A.z : A.z * Z.dir); guard.G.rotation.y = Z.dir > 0 ? Math.PI : 0; guard.G.scale.setScalar(s); }      // (thin ones taller, broad ones lower: all of them equally big over the stand)
+    if (guard.G.visible) { const u = guard.u; u.uT.value += d; u.uK.value = 1.25 * g; u.uUp.value = -0.15 + 1.6 * sm((t - 0.16) / 0.55); const A = Z.at || O.at, q = guard.box, w = q.max.x - q.min.x, h = q.max.y - q.min.y, s = Z.at ? A.s : Math.min(Math.sqrt(A.a / (w * h)), A.s / h); u.uZ.value = Z.at ? 0 : 0.006; u.uCut.value = Z.at ? 0.16 : q.min.y + 0.02; u.uS.value = o.px * s * 0.017; guard.G.position.set(Z.at ? A.x : 0, Z.at ? A.y : A.y - q.min.y * s, Z.at ? A.z : A.z * Z.dir); guard.G.rotation.y = Z.dir > 0 ? Math.PI : 0; guard.G.scale.setScalar(s); if (!Z.at) Z.fig = { y: A.y, z: A.z * Z.dir, h: h * s }; }      // (thin ones taller, broad ones lower: all of them equally big over the stand)
     if (far.m.visible) { const u = far.u; u.uT.value += d; u.uP.value = 1.15 * sm((t - 0.03) / 0.42); u.uK.value = 1.5 * sm(t / 0.2) * (1 - sm((t - Z.hold + 0.1) / 0.8)) * (1 - 0.72 * g); far.m.position.set(0, O.at.y + O.at.s * 0.62 + 34, (O.at.z + 76) * Z.dir); far.m.scale.set(74, 74, 74); far.m.rotation.y = Z.dir > 0 ? 0 : Math.PI; }
   }
   O.at = { y: 7.0, z: 31, s: 19.0, a: 340 };      // over the far stand: its foot, how far away, how high at most, how much room (m x m)
