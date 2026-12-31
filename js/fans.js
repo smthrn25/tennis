@@ -2,7 +2,7 @@
 // One picture holds every pose of every movement (tools/crowd: real people sitting and getting up, the arms solved on top);
 // the graphics chip looks the pose up for each person, so nobody costs anything here except when they change their mind.
 import * as THREE from 'three';
-import { inStand } from './stage.js?v=131';
+import { inStand } from './stage.js?v=132';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, STRIDE = 24;
 export const KIND = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4'];
@@ -22,7 +22,8 @@ export async function loadFans(url, job) {
         if (u < 0) for (let e = 0; e < 3; e++) P[e] = pp[s * 3 + e] / 8192; else { const v = u * 9, dx = a[0] - J[u][0], dy = a[1] - J[u][1], dz = a[2] - J[u][2]; for (let e = 0; e < 3; e++) P[g + e] = P[u * 3 + e] + R[v + e * 3] * dx + R[v + e * 3 + 1] * dy + R[v + e * 3 + 2] * dz; }
         for (let e = 0; e < 3; e++) { const q = m + e * 3; px[o++] = half(R[q]); px[o++] = half(R[q + 1]); px[o++] = half(R[q + 2]); px[o++] = half(P[g + e] - R[q] * a[0] - R[q + 1] * a[1] - R[q + 2] * a[2]); } } } f += c.n; } });
   const T = new THREE.DataTexture(px, W, rows, THREE.RGBAFormat, THREE.HalfFloatType); T.minFilter = T.magFilter = THREE.LinearFilter; T.generateMipmaps = false; T.needsUpdate = true;
-  const G = {}; for (const k in H.mesh) { const m = H.mesh[k], g = new THREE.InstancedBufferGeometry(), A = (n, a) => g.setAttribute(n, a); A('aP', new THREE.BufferAttribute(new Int16Array(B, O + m.p, m.n * 4), 4)); A('normal', new THREE.BufferAttribute(new Int8Array(B, O + m.N, m.n * 4), 4, true)); A('aS', new THREE.BufferAttribute(new Uint8Array(B, O + m.s, m.n * 4), 4)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B, O + m.i, m.t), 1)); G[k] = g; }
+  const G = {}; for (const k in H.mesh) { const m = H.mesh[k]; if (m.of) continue; const g = new THREE.InstancedBufferGeometry(), A = (n, a) => g.setAttribute(n, a); A('aP', new THREE.BufferAttribute(new Int16Array(B, O + m.p, m.n * 4), 4)); A('normal', new THREE.BufferAttribute(new Int8Array(B, O + m.N, m.n * 4), 4, true)); A('aS', new THREE.BufferAttribute(new Uint8Array(B, O + m.s, m.n * 4), 4)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B, O + m.i, m.t), 1)); G[k] = g; }
+  for (const k in H.mesh) { const m = H.mesh[k]; if (m.of) G[k] = { attributes: G[m.of].attributes, index: new THREE.BufferAttribute(new Uint16Array(B, O + m.i, m.t), 1) }; }      // (for whoever is far away: the same points, fewer triangles; tools/crowd/lod.mjs)
   fansU.uBones.value = T; fansU.uClip.value = H.clips.map(c => new THREE.Vector4(c.row, c.n, c.fps, c.name === 'slow' ? 2 : c.loop)); fansU.uHow.value = H.clips.map(c => new THREE.Vector2(...(HOW[c.name] || [1, 0])));
   fansU.uHd.value = bod.map(b => new THREE.Vector3(...H.body[b].joints[4])); fansU.uFc.value = bod.map(b => new THREE.Vector4(H.body[b].eye[0], H.body[b].eye[1], H.body[b].mouth[0], H.body[b].eye[2]));
   return D = { clip, clips: H.clips, seat: H.seat, G, T, rows, W };
@@ -102,26 +103,26 @@ export function createFans({ seats, cloth, night, density = 1, rnd = Math.random
     if (s[7]) { const [r, g, b, sn] = s[7], l = 0.3 * r + 0.6 * g + 0.1 * b, u = sn > 0.5 ? 1 : 0, k = u ? 1 : cl(l * (night ? 0.95 : 1.15), night ? 0.09 : 0.24, night ? 0.62 : 3), t = u ? [1, 1, 1] : [r / l, g / l, b / l].map(v => 1 + cl((v - 1) * 0.45, -0.28, 0.24)); P.tint[i] = t; if (l > 0) for (const q of [4, 5, 6, 7, 8]) M[o + q] = tint(M[o + q], t); M[o + 10] = Math.min(3.9, k * rr(0.92, 1.06)) + 4 * (1 + u); } M[o + 11] = rr(0.94, 1.05);
     M[o + 20] = rnd(); M[o + 21] = f; M[o + 22] = rnd() < 0.18 ? rr(-0.7, 0.7) : rr(-0.12, 0.12); M[o + 23] = rnd(); base(i, true); }
   function base(i, now) { const r = rnd(), b = r < 0.34 ? 'sit' : r < 0.56 ? 'sit2' : r < 0.72 ? 'lean' : r < 0.88 ? 'cross' : 'fold'; P.base[i] = K[b].id; if (now) { const o = i * STRIDE, c = K[b], q = -rnd() * c.len; for (const e of [12, 16]) { M[o + e] = c.id; M[o + e + 1] = q; M[o + e + 2] = 1; } M[o + 15] = -9; M[o + 19] = 0.1; M[o + 14] = M[o + 18] = rr(0.8, 1.15); } }
-  // two meshes for each kind: near and far
+  // three meshes for each kind: near, in the stands, and far (hardly thirty points high: there most triangles would be smaller than a point)
   const mk = (t, lod, cap) => { const g0 = D.G[KIND[t] + '_' + lod], g = new THREE.InstancedBufferGeometry(); for (const k of ['aP', 'normal', 'aS']) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); const b = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE); b.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < 6; i++) g.setAttribute('i' + i, new THREE.InterleavedBufferAttribute(b, 4, i * 4)); g.instanceCount = 0; const m = new THREE.Mesh(g, material()); m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; group.add(m); return { m, g, b, a: b.array, cap, n: 0 }; };
-  const NEAR = 40, L0 = KIND.map((_, t) => mk(t, 0, NEAR)), L1 = KIND.map((_, t) => mk(t, 1, Math.max(1, cnt[t]))), VP = new THREE.Matrix4(); let dirty = true, fr = 0, share = 1; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3();
+  const NEAR = 40, L0 = KIND.map((_, t) => mk(t, 0, NEAR)), L1 = KIND.map((_, t) => mk(t, 1, Math.max(1, cnt[t]))), L2 = D.G[KIND[0] + '_2'] ? KIND.map((_, t) => mk(t, 2, Math.max(1, cnt[t]))) : L1, LL = [...new Set([...L0, ...L1, ...L2])], VP = new THREE.Matrix4(); let dirty = true, fr = 0, share = 1; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3();
   const F = {
     P, group, K, dirty() { dirty = true; }, lit: seats.length > 0 && !!seats[0][7], wear: (i, c) => P.tint[i] ? tint(pack(c), P.tint[i]) : pack(c), get share() { return share; }, set share(v) { share = v; dirty = true; }, hide: () => false,      // (lit: in an arena; wear: a colour as it looks in the light of that seat)
     // from now on (or at a time to come) somebody does something else
     go(i, name, at = 0, fade = 0.3, sp = 1, off = 0) { P.plan[i].push([at || U.uNow.value, K[name].id, fade, sp, off]); },
     clear(i) { P.plan[i].length = 0; },
-    update(dt, cam, lodAt = 0.17) {
+    update(dt, cam, lodAt = 0.17, farAt = 0.052) {
       const now = U.uNow.value; fr++;
       for (let i = 0; i < n; i++) { const q = P.plan[i]; while (q.length && q[0][0] <= now) { const s = q.shift(), o = i * STRIDE; M[o + 16] = M[o + 12]; M[o + 17] = M[o + 13]; M[o + 18] = M[o + 14]; M[o + 12] = s[1]; M[o + 13] = now - s[4]; M[o + 14] = s[3]; M[o + 15] = now; M[o + 19] = s[2]; dirty = true; } }
       const e = cam.matrixWorld.elements, cut = Math.hypot(e[12] - lastCam.x, e[13] - lastCam.y, e[14] - lastCam.z) > 1.5 || Math.hypot(e[8] - lastDir.x, e[9] - lastDir.y, e[10] - lastDir.z) > 0.12; if (!dirty && !cut && fr % 5) return; dirty = false; lastCam.set(e[12], e[13], e[14]); lastDir.set(e[8], e[9], e[10]);
-      group.updateWorldMatrix(true, false); VP.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix).multiply(group.matrixWorld); const v = VP.elements, kx = Math.abs(cam.projectionMatrix.elements[0]) * 1.5 + 0.3, ky = cam.projectionMatrix.elements[5] * 1.5 + 0.3; for (let t = 0; t < 8; t++) L0[t].n = L1[t].n = 0;
+      group.updateWorldMatrix(true, false); VP.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix).multiply(group.matrixWorld); const v = VP.elements, kx = Math.abs(cam.projectionMatrix.elements[0]) * 1.5 + 0.3, ky = cam.projectionMatrix.elements[5] * 1.5 + 0.3; for (const L of LL) L.n = 0;
       for (let i = 0; i < n; i++) { if (P.e[i] > 1 || M[i * STRIDE + 20] > share || F.hide(seats[i][4])) continue; const o = i * STRIDE, x = M[o], y = M[o + 1] + 0.8, z = M[o + 2], w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w < 0.2) continue; const X = v[0] * x + v[4] * y + v[8] * z + v[12], Y = v[1] * x + v[5] * y + v[9] * z + v[13]; if (X > w + kx || X < -w - kx || Y > w + ky || Y < -w - ky) continue;
-        const big = 0.65 * cam.projectionMatrix.elements[5] / w > lodAt, t = P.type[i], L = big && L0[t].n < NEAR ? L0[t] : L1[t]; L.a.set(M.subarray(o, o + STRIDE), L.n++ * STRIDE); }
-      for (const L of [...L0, ...L1]) { L.m.visible = L.n > 0; L.g.instanceCount = L.n; if (L.n) { L.b.clearUpdateRanges(); L.b.addUpdateRange(0, L.n * STRIDE); L.b.needsUpdate = true; } }
+        const big = 0.65 * cam.projectionMatrix.elements[5] / w, t = P.type[i], L = big > lodAt && L0[t].n < NEAR ? L0[t] : big > farAt ? L1[t] : L2[t], a = L.a; let k = L.n++ * STRIDE; for (let q = o; q < o + STRIDE; q++) a[k++] = M[q]; }
+      for (const L of LL) { L.m.visible = L.n > 0; L.g.instanceCount = L.n; if (L.n) { L.b.clearUpdateRanges(); L.b.addUpdateRange(0, L.n * STRIDE); L.b.needsUpdate = true; } }
     },
-    warm() { for (const L of [...L0, ...L1]) { L.a.set(M.subarray(0, STRIDE)); L.n = 1; L.m.visible = true; L.g.instanceCount = 1; L.b.needsUpdate = true; } dirty = true; },
-    count: () => [L0.reduce((a, l) => a + l.n, 0), L1.reduce((a, l) => a + l.n, 0)],
-    dispose() { for (const L of [...L0, ...L1]) L.g.dispose(); }
+    warm() { for (const L of LL) { L.a.set(M.subarray(0, STRIDE)); L.n = 1; L.m.visible = true; L.g.instanceCount = 1; L.b.needsUpdate = true; } dirty = true; },
+    count: () => [L0, L1, L2].map(q => q.reduce((a, l) => a + l.n, 0)),
+    dispose() { for (const L of LL) L.g.dispose(); }
   };
   return F;
 }

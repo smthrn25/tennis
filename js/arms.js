@@ -33,11 +33,11 @@ function evalArm(sig, psi, th) {
     hx = d[0] * ct + qx * st; hy = d[1] * ct + qy * st; hz = d[2] * ct + qz * st;
     sx = d[0] * st - qx * ct; sy = d[1] * st - qy * ct; sz = d[2] * st - qz * ct;
     let wx = o.G[0] - hx * o.A - px * o.B - o.sh[0], wy = o.G[1] - hy * o.A - py * o.B - o.sh[1], wz = o.G[2] - hz * o.A - pz * o.B - o.sh[2];
-    const L = Math.hypot(wx, wy, wz) || 1e-6, Lc = cl(L, o.min, o.max), k = Lc / L; if (it) cost += 40 * (L - Lc) * (L - Lc);
+    const L = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1e-6, Lc = cl(L, o.min, o.max), k = Lc / L; if (it) cost += 40 * (L - Lc) * (L - Lc);
     const nx = wx / L, ny = wy / L, nz = wz / L; wx *= k; wy *= k; wz *= k;
     // the elbow
-    let ax = P0[0], ay = P0[1], az = P0[2]; const dn = ax * nx + ay * ny + az * nz; ax -= dn * nx; ay -= dn * ny; az -= dn * nz; let m = Math.hypot(ax, ay, az);
-    if (m < 1e-4) { ax = -o.F[0]; ay = -o.F[1]; az = -o.F[2]; const d2 = ax * nx + ay * ny + az * nz; ax -= d2 * nx; ay -= d2 * ny; az -= d2 * nz; m = Math.hypot(ax, ay, az) || 1; } ax /= m; ay /= m; az /= m;
+    let ax = P0[0], ay = P0[1], az = P0[2]; const dn = ax * nx + ay * ny + az * nz; ax -= dn * nx; ay -= dn * ny; az -= dn * nz; let m = Math.sqrt(ax * ax + ay * ay + az * az);
+    if (m < 1e-4) { ax = -o.F[0]; ay = -o.F[1]; az = -o.F[2]; const d2 = ax * nx + ay * ny + az * nz; ax -= d2 * nx; ay -= d2 * ny; az -= d2 * nz; m = Math.sqrt(ax * ax + ay * ay + az * az) || 1; } ax /= m; ay /= m; az /= m;
     const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax, cs = Math.cos(sig), ss = Math.sin(sig);
     const x = (o.a * o.a + Lc * Lc - o.b * o.b) / (2 * Lc), r = Math.sqrt(Math.max(0, o.a * o.a - x * x));
     const ex = nx * x + (ax * cs + bx * ss) * r, ey = ny * x + (ay * cs + by * ss) * r, ez = nz * x + (az * cs + bz * ss) * r;
@@ -51,7 +51,7 @@ function evalArm(sig, psi, th) {
   cost += pay(ext, o.ext, 1.1) + pay(dev, LIM.dev, 0.9);
   // forearm turn: the thumb side against the way the elbow bends
   cf = ux * fx + uy * fy + uz * fz; const sf = Math.sqrt(Math.max(0, 1 - cf * cf)), wt = cl((sf - 0.12) / 0.3, 0, 1);
-  let gx = -(ux - fx * cf), gy = -(uy - fy * cf), gz = -(uz - fz * cf); { const m = Math.hypot(gx, gy, gz) || 1; gx /= m; gy /= m; gz /= m; }
+  let gx = -(ux - fx * cf), gy = -(uy - fy * cf), gz = -(uz - fz * cf); { const m = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1; gx /= m; gy /= m; gz /= m; }
   const roll = Math.atan2(-(px * gx + py * gy + pz * gz), (sx * gx + sy * gy + sz * gz));
   cost += wt * pay(roll, LIM.roll, 0.8);
   // turn of the upper arm: where the forearm points, against the chest's front carried along with the arm
@@ -120,7 +120,7 @@ export function solveArm(o, st, dt, rate) {
     }
   }
   // remember which way the elbow pointed
-  const nx = Wr[0] - o.sh[0], ny = Wr[1] - o.sh[1], nz = Wr[2] - o.sh[2], nl = Math.hypot(nx, ny, nz) || 1; k = ((E[0] - o.sh[0]) * nx + (E[1] - o.sh[1]) * ny + (E[2] - o.sh[2]) * nz) / nl / nl;
+  const nx = Wr[0] - o.sh[0], ny = Wr[1] - o.sh[1], nz = Wr[2] - o.sh[2], nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; k = ((E[0] - o.sh[0]) * nx + (E[1] - o.sh[1]) * ny + (E[2] - o.sh[2]) * nz) / nl / nl;
   const e = [E[0] - o.sh[0] - nx * k, E[1] - o.sh[1] - ny * k, E[2] - o.sh[2] - nz * k], m = Math.hypot(e[0], e[1], e[2]); if (m > 0.004) st.po = [e[0] / m, e[1] / m, e[2] / m];
   return st;
 }

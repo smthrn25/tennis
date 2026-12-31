@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f17e61ab', 'fonts/sans-500.woff2?v=f17e61ab', 'fonts/jost-300.woff2?v=f17e61ab', 'fonts/jost-500.woff2?v=f17e61ab'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=ff14fd56', 'fonts/sans-500.woff2?v=ff14fd56', 'fonts/jost-300.woff2?v=ff14fd56', 'fonts/jost-500.woff2?v=ff14fd56'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f17e61ab) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=ff14fd56) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -665,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,d09GMgABAAAAAAdwAA8AAAAAEKQAAAcXAAO1wwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBxUBmA/U1RBVEQAZBEICpVEkU0BNgIkA3QLPAAEIAWDegcgG24NUZQw0nCSj4TcROuTqUyKg2AoQ4RSvnf8t2nzFrmEjSiNYRbWWExiQFxoShwqItTlV9SvLsCZCCF0u+0D8iTMMJeI9v/v5+q/eJxoFI2UNDohLmTOuZu/vYnDOz8hKtEl0ajeRbyRCHklYzFzCImH6iTUsVFEJJGufXprAggAkgAYBghpwZUBCBQn7uj117RAAnCBNPD/gMOjKWTDqci6Jw2ORsXTO2Wc2w/Ig0zl1LGQQBH7uRISqvkgAEw/LB0AF8tGBPAAsJVYBwBUw0bQCGCTBZQTwYkj30KA10Gq5aL+WwEuCTTdp0SPeplKm7LtAaNZyCm7TQ+FpyAA+E8migo66E8rKuQhgnBgMYZEzQJGOdXY0jYp5EIDnyYtdZmUil0Jnzotm5nOcE0feP9+3xu7vqs7u1MQwPAIKkpTwdE4OIj5QHqDP+oMcotQbFqBsxwCTADXadgebruQxxVwyZOwv4HQmJCVxpfkiZLVacP4GWlZaa+Oj+X8RDl/T9LoVtz2ZDYp0Jndio8K44FheDJK4jFgjbu4OG86d9o+NJXniuBd1o4MvioahQWvXgkE8G4Uj6NILFbZbjsRjZ68L0PHJw/UD2I3UCS+7fj4eq5z64uYYGWRzrDg+uOo6kz0egmImHOnIM7FeThKCkTiZCvZvrXHWaxtQYWOGuzFw8F2v7elfZHAtYiz0ggeKSy4f+XEyuOvawO5ooB3wBYtvXxP0LnFbRGsij5uhX37ICRYEH0ebU9FAkFSCAPAeYL+Krpq25NR0iF0HHp6t2vOPCUvKNuRSzTe3rQ7uUYs2LH/FbSbviinY3YgmBzGRycFo97HGHzaQmVj5OZT7nro9UcWe3Kjoy32EXSXsNyzV7X1+EPSj1KLhgcO9dhZxf/QCztG1Gwhv2wbC4/fzo4ovnmHRvuPah/V4YIj2NQdOXUJX3VhOrblvGDlxZODntcGw/joVV+FMsu22VbU1oT+8ZhippgnDAGYGDAFWvi1beWm8gLZZetlCF2qyhyIWysy++LwoPbzWu93tafGRpN4/SJzo4IqY1nS2yQ3LzIs8o6i3IHiEnfnKNq7CDruPwR3c8Dg1lfm9Yl9ekpSSr//YHI10a6hSzxu6sWig389DzbobJbWQrqGJek5xeK35lWo3zU6aqq8bHkhUw7Jy84vty4/b9oHA90lueOZZh9FkF5KoqYlFgJPEj7oaCkOOXeMHVFVxSgHhzA5obVtuy5ivRU3gvA90+j/+DMs/XbpMG9hncrq7fOYJlRbXZrOSsaoWdmVmSerKBkJfwU9A4Sr3sgQjS1Gl72NYhqtZkdtdZF+9zdKyc6PT8lFa4qCtKXVzmorfVSbkFLKSzIGE9R6dbFfybCVSkgOnU0n8i9uEEH2Kp5hEZ7Pmb8xcaf1cjb8+6nXPDjc7ij0F0xx/iQ1VAWm/LPpfZWhmiDqzU6iuYGwEOXSSuy7Sk9ph8plaBUVO5WdMPQhSzQ1MFZDLUU2mSxEUz1jMiHCyR+lflbqLKjX+x0jQ84y75BTvomfljSsrpLp9WV5a9iPLSBZtq5smWP4pY+gUagpKBaV5mg07BGpDhqGqWuizWZAfIFPlX9SrdmZr9KMvi6VXh9dTepE5YPVYpoGzyB21JGy8o1VeTodeDZCAz9BeP0aQkbZgaC1Pp+KIADhhnDvTZZobDBYmTqabDRZiOZ62mQChIFttTTk9JaFJmjEMmcu5WRZY/7PZu62y4XleI1gwGNRWVyFndWiWQ5ObjOBm8cmR321R3/6HUGFUquy6sT+KamZhZWvK49vm9ouCyM0oD3XvZ+5U/eq7J9F36uYmlnOJEXvVbqVbIuoJJr7wXpYLV8pjFpsU+uytaXL7N2/um9jrkc7yXV6ld+no2ivTir0hMqnoCmf7gfxtWTjfzL5dxsl4k3fyWX/bTLM/LpiUfmtS+xzwE/b+54zN4lv6dXBVBf9rwmH8wUAeBmRzQQA+DywxSfx/097HosD4ANW0PFbF8J+dmTBa8sAAmosyi8gwsXNKcSE0OJGBvz2SUDkphTMC1ROQlsVIKwSPHXK8wygLQNsE0FaITg1s4GWYRnIoAKygAAL2GgN8G9TdEQj4sebAQF1xmElcABxE4P0IIAOQZ6DOgxS4JaOA1ovBnN9Oj4I/aVNAVPSWiGAJOQFHQ8EqIEUpNK7QHT/ISgz3gQzTTJSSNgUUiyGmVSLCYOkykknp1mDSZqMStB+i5WYKknYZpNMDlRbDe7JBIM50A8+ZKQLvawPVZCNNzaBu+pxBgxWzE8ytUIMwj5jgGQzTVBBuvGN6ZTrNbZDpkYMRhMLmVocXbOcxIuSTu4ImewITkHnzrlzDsC54yfrnxw2wRQkFKPmx6AGfHwIrZ5fjXaDExisUaSSWa8xFt+vaeCkdxflAFn6/8MCAAA=) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -748,7 +748,7 @@ if (!CAT_ED) window.ballWipe = function (o) {
 window.BOOT = (function () {
   var de = document.documentElement, el = document.getElementById('boot'), cat = window.CAT_ED, $ = function (s) { return el.querySelector(s); }, now = function () { return performance.now(); };
   // what has to arrive, in kB as sent; [part of the address, size]
-  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 1113], ['woman.glb?h=2', 964], ['staff.glb?h=1', 618], ['heads/', 1500], ['hair/', 400], ['crowd.bin', 701]]);
+  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 1113], ['woman.glb?h=2', 964], ['staff.glb?h=1', 618], ['heads/', 1500], ['hair/', 400], ['crowd.bin?h=2', 707]]);
   var got = {}, jobs = {}, built = 0, shown = 0, real = 0, t0 = now(), ended = false, live = false, bad = false, tm = 0, sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0);
   var B = { on: true, show: function (v) { ended = true; put(v); }, take: function (u) { var j = jobs[u]; delete jobs[u]; return j || null; }, at: function (k) { live = true; if (k > built) built = k; }, done: done, fail: fail, t0: t0 };
   var AV = '?v=p0bdb459';
@@ -1153,45 +1153,45 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=131';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=131';
-import { createBond } from './js/bond.js?v=131';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=131';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=131';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=131';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=131';
-import { loadFans } from './js/fans.js?v=131';
-import { createCrowd } from './js/crowd.js?v=131';
-import { Post } from './js/post.js?v=131';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=131';
-import { lacquer } from './js/gloss.js?v=131';
-import { swingFoot } from './js/gait.js?v=131';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=131';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=131';
-import { solveArm } from './js/arms.js?v=131';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=131';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=131';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=131';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=131';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=131';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=131';
-import { CutIn } from './js/cutin.js?v=131';
-import { makeCap, crestTex } from './js/cap.js?v=131';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=131';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=131';
-import { createCareer } from './js/career.js?v=131';
-import { createDrills, COACH } from './js/drills.js?v=131';
-import { Sound } from './js/audio.js?v=131';
-import { Umpire } from './js/umpire.js?v=131';
-import { Foley } from './js/foley.js?v=131';
-import { Court } from './js/court.js?v=131';
-import { farUp } from './js/bowl.js?v=131';
-import { createShow } from './js/show.js?v=131';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=131';
-import { createFx } from './js/fx.js?v=131';
-import { createEffects } from './js/effects.js?v=131';
-import { Paint, WORDS } from './js/paint.js?v=131';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=131';
+import { createElem } from './js/elem.js?v=132';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=132';
+import { createBond } from './js/bond.js?v=132';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=132';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=132';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=132';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=132';
+import { loadFans } from './js/fans.js?v=132';
+import { createCrowd } from './js/crowd.js?v=132';
+import { Post } from './js/post.js?v=132';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=132';
+import { lacquer } from './js/gloss.js?v=132';
+import { swingFoot } from './js/gait.js?v=132';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=132';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=132';
+import { solveArm } from './js/arms.js?v=132';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=132';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=132';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=132';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=132';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=132';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=132';
+import { CutIn } from './js/cutin.js?v=132';
+import { makeCap, crestTex } from './js/cap.js?v=132';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=132';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=132';
+import { createCareer } from './js/career.js?v=132';
+import { createDrills, COACH } from './js/drills.js?v=132';
+import { Sound } from './js/audio.js?v=132';
+import { Umpire } from './js/umpire.js?v=132';
+import { Foley } from './js/foley.js?v=132';
+import { Court } from './js/court.js?v=132';
+import { farUp } from './js/bowl.js?v=132';
+import { createShow } from './js/show.js?v=132';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=132';
+import { createFx } from './js/fx.js?v=132';
+import { createEffects } from './js/effects.js?v=132';
+import { Paint, WORDS } from './js/paint.js?v=132';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=132';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -4228,6 +4228,7 @@ const glCanvas = $('#gl');
 const cv = $('#cv'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, powerPreference: 'high-performance' });
+renderer.debug.checkShaderErrors = !!navigator.webdriver;      // (asking whether each one went well means waiting for it)
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // r182+: PCF is already soft
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -4237,7 +4238,7 @@ scene.scale.x = -1;
 scene.background = new THREE.Color('#0b1814');
 scene.fog = new THREE.Fog('#0b1814', 55, 110);
 const post = new Post(renderer), mirror = new Mirror();
-function gfxMode() { post.auto = settings.gfx === 'auto'; post.setLevel(settings.gfx === 'low' ? 4 : 0); sun.shadow.mapSize.setScalar(settings.gfx === 'low' ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+function gfxMode() { post.auto = settings.gfx === 'auto'; post.setLevel(settings.gfx === 'low' ? post.low : 0); sun.shadow.mapSize.setScalar(settings.gfx === 'low' ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
 const camera = new THREE.PerspectiveCamera(35, 1, 0.3, 700);
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hemi = new THREE.HemisphereLight('#e6f0ff', '#33402f', 1.15); scene.add(hemi);
@@ -4326,7 +4327,7 @@ function buildVenueNow(force) {
   venue = buildVenue({ surf, night, HL, DW, scoreTex, cat: CAT_ED, density: 1, arena: A ? { side } : null }); world.add(venue.group);
   endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena) stadiumEnv(night); venueMs = Math.round(performance.now() - t0);
 }
-function crowdQuality() { if (!venue) return; if (venue.fans) venue.fans.share = [1, 1, 0.92, 0.84, 0.72][post.level];      // (a stand with empty seats looks like nobody came)
+function crowdQuality() { if (!venue) return; if (venue.fans) venue.fans.share = [1, 1, 0.92, 0.84, 0.72][post.q];      // (a stand with empty seats looks like nobody came)
   venue.group.traverse(o => { if (o.userData.full) o.count = Math.round(o.userData.full * post.crowd); }); }
 
 /* ---- small helpers ---- */
@@ -4340,6 +4341,7 @@ function canvasTex(w, h, draw, opts = {}) {
   return t;
 }
 const stdMat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.8, metalness: 0 }, o));
+const DEPTHS = [0, 1].map(() => new THREE.MeshDepthMaterial());      // (what throws shadows: one material each for bodies and for faces; with a single one for everything three.js prepares it anew six times for every picture)
 function shadowed(m, cast = true, recv = true) { m.castShadow = cast; m.receiveShadow = recv; return m; }
 const UP = V3(0, 1, 0);
 const _a = V3(0, 0, 0), _b = V3(0, 0, 0), _c = V3(0, 0, 0), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
@@ -4410,16 +4412,18 @@ function netShape() {
   return g;
 }
 let crowd3d = null; const endGroups = [null, null];
-let boardRally = 0, boardWait = 0; const scoreTex = canvasTex(1024, 400, () => {}); scoreTex.repeat.x = -1; scoreTex.offset.x = 1;
+let boardRally = 0, boardWait = 0, rallyTex = null; const scoreTex = canvasTex(1024, 400, () => {}); scoreTex.repeat.x = -1; scoreTex.offset.x = 1;
 function updateScoreboardTex() {
-  const c = scoreTex.userData.canvas.getContext('2d'), w = 1024, h = 400, v = VENUES[courtSurface || 'hard'], F = 'Duel, "Arial Black", "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif';
+  const lng = !CAT_ED && !!S && boardRally > 0; if (lng && !rallyTex) { rallyTex = canvasTex(320, 125, () => {}); rallyTex.generateMipmaps = false; rallyTex.minFilter = THREE.LinearFilter; rallyTex.repeat.x = -1; rallyTex.offset.x = 1; }      // (the big picture took a moment to send with every hit)
+  if (!CAT_ED && venue) for (const m of venue.screens) m.map = lng ? rallyTex : scoreTex;
+  const TX = lng ? rallyTex : scoreTex, c = TX.userData.canvas.getContext('2d'), w = 1024, h = 400, v = VENUES[courtSurface || 'hard'], F = 'Duel, "Arial Black", "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif';
   if (!CAT_ED) {      // the same figures as in the corner of the picture, white on black glass
-    const W2 = '200', M2 = '500', f = (k, px) => `${k} ${px}px ${FACE}`, line = (x, y, w2) => { c.fillStyle = 'rgba(190,210,255,.30)'; c.fillRect(x, y, w2, 3); }; c.textBaseline = 'middle'; c.globalAlpha = 1; c.fillStyle = '#060b18'; c.fillRect(0, 0, w, h);
+    const W2 = '200', M2 = '500', f = (k, px) => `${k} ${px}px ${FACE}`, line = (x, y, w2) => { c.fillStyle = 'rgba(190,210,255,.30)'; c.fillRect(x, y, w2, 3); }; c.setTransform(TX.userData.canvas.width / w, 0, 0, TX.userData.canvas.height / h, 0, 0); c.textBaseline = 'middle'; c.globalAlpha = 1; c.fillStyle = '#060b18'; c.fillRect(0, 0, w, h);
     if (S && boardRally) { const t = String(boardRally), k = f(M2, 330), q = f(M2, 120); c.font = k; const a = c.measureText(t).width; c.font = q; const x = w / 2 - (a + 36 + c.measureText('拍').width) / 2; c.textAlign = 'left'; c.fillStyle = 'rgba(214,226,255,.86)'; c.fillText('拍', x + a + 36, 278); c.fillStyle = '#fff'; c.font = k; c.fillText(t, x, 214); }      // (a long rally: the board counts the shots)
     else if (S && S.cfg.drill) ;      // (the words of the lesson stand in front of it)
     else if (S) { const sc = S.score; line(56, 199, 912); for (let i = 0; i < 2; i++) { const y = 104 + i * 194; if (S.server === i && !sc.done) { c.fillStyle = '#fff'; c.beginPath(); c.arc(74, y, 13, 0, 7); c.fill(); } c.fillStyle = '#eef3ff'; c.textAlign = 'left'; c.font = f(M2, 92); c.fillText(pname(i).slice(0, 10), 118, y + 4, 470); c.textAlign = 'center'; c.fillStyle = 'rgba(214,226,255,.78)'; c.font = f(M2, 98); c.fillText(sc.done ? '' : String(sc.games[i]), 690, y + 5); c.fillStyle = '#fff'; c.font = f(M2, 128); c.fillText(sc.done ? (sc.winner === i ? 'WIN' : '') : ptLabel(i), 866, y + 6, 200); } }
     else { c.fillStyle = '#fff'; c.textAlign = 'left'; c.font = f(W2, 150); const t = [...'STARNET'], g = 46, W = t.map(q => c.measureText(q).width), tw = W.reduce((a, b) => a + b, 0) + (t.length - 1) * g; let x = w / 2 - tw / 2; t.forEach((q, i) => { c.fillText(q, x, 172); x += W[i] + g; }); line(w / 2 - 70, 286, 140); c.textAlign = 'center'; c.fillStyle = 'rgba(214,226,255,.74)'; c.font = f(M2, 40); c.fillText([...v.en].join('\u200a\u200a'), w / 2, 334, 900); }
-    scoreTex.needsUpdate = true; return;
+    TX.needsUpdate = true; return;
   }
   const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, v.board[1]); g.addColorStop(1, v.board[0]); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.globalAlpha = 0.10; c.fillStyle = v.accent; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(620 + i * 90, 0); c.lineTo(660 + i * 90, 0); c.lineTo(480 + i * 90, h); c.lineTo(440 + i * 90, h); c.fill(); } c.globalAlpha = 1;
@@ -4448,7 +4452,7 @@ function buildCourt(surfKey) {
   // net
   // square mesh, two 4.5 cm cells per texture tile (uv tile = 9 cm)
   const netTex = canvasTex(64, 64, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); for (const v of [0, 32, 64]) { c.moveTo(v, 0); c.lineTo(v, h); c.moveTo(0, v); c.lineTo(w, v); } c.stroke(); }, { repeat: true }); netTex.colorSpace = THREE.NoColorSpace;
-  netMesh = new THREE.Mesh(netShape(), new THREE.MeshStandardMaterial({ color: '#0c0f16', alphaMap: netTex, transparent: true, opacity: 1.5, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 })); netMesh.renderOrder = 2;
+  netMesh = new THREE.Mesh(netShape(), new THREE.MeshStandardMaterial({ color: '#0c0f16', alphaMap: netTex, transparent: true, opacity: 1.5, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, roughness: 0.9 })); netMesh.renderOrder = 2;
   netMesh.castShadow = true; courtGroup.add(netMesh);
   netBase = Float32Array.from(netMesh.geometry.attributes.position.array);
   const pts = []; for (let i = 0; i <= 64; i++) { const x = -POST + 2 * POST * i / 64; pts.push(V3(x, netH(x) - 0.028, 0)); }
@@ -4487,7 +4491,7 @@ function syncMarks() {
   markPool.forEach((m, i) => { const mk = L.marks[i]; if (mk && courtSurface === 'clay') { m.visible = true; m.position.set(mk.x, 0.006, mk.z); } else m.visible = false; });
   void n;
 }
-const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });      // (three.js draws what is seen from both sides twice, and prepares the material anew each time; flat things need it once)
 const landRing = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 32), ringMat('#ffffff')); landRing.rotation.x = -Math.PI / 2; landRing.visible = false; scene.add(landRing);
 const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.48, 0.55, 40), ringMat('#d8ef3a')); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
 const aimDot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 16), ringMat('#d8ef3a')); aimDot.rotation.x = -Math.PI / 2; aimDot.visible = false; scene.add(aimDot);
@@ -4773,7 +4777,7 @@ const LG = (() => {
   const KEY = 'tennisduel_log';
   let db; try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
   if (!db || db.v !== 1) db = { v: 1, matches: [], meta: {} };
-  let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, fc = 0, wT = 0, wN = 0, saveT = 0;
+  let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, fc = 0, wT = 0, wN = 0, saveT = 0, fL = 0, fQ = 0;
   const blank = () => ({ t0: Date.now(), mode: '', diff: '', surf: '', fmt: '', assist: '', end: null, dur: 0, pts: 0,
     how: {}, hit: { perfect: 0, good: 0, poor: 0, early: 0, late: 0 }, types: {}, sup: 0, supWin: 0, rally: [], aiWhiff: 0, aiFrame: 0,
     netcord: 0, ctlFix: 0, vpFix: 0, fps: 0, lowPct: 0, won: 0, lost: 0, shots: [], pl: [], v: VERSION_TAG });
@@ -4785,12 +4789,12 @@ const LG = (() => {
     curS = S; cur = blank();
     cur.mode = S.cfg.drill ? 'drill' : S.cfg.mode; if (S.cfg.rival) { cur.rv = S.cfg.rival.id; cur.lv = +(S.cfg.lv ?? 0).toFixed(2); } cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
     cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
-    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = 0;
+    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = fL = fQ = 0;
   }
   function finish(how) {
     if (!cur) return;
     cur.end = how; cur.dur = Math.round((Date.now() - cur.t0) / 1000);
-    cur.fps = fT > 0 ? Math.round(fN / fT) : 0; cur.lowPct = fT > 0 ? Math.round(f30 / fT * 100) : 0; cur.vlowPct = fT > 0 ? Math.round(f20 / fT * 100) : 0; cur.capPct = fT > 0 ? Math.round(fc / fT * 100) : 0; cur.js = wN ? +(wT / wN).toFixed(1) : 0; cur.gq = post.level;
+    cur.fps = fT > 0 ? Math.round(fN / fT) : 0; cur.lowPct = fT > 0 ? Math.round(f30 / fT * 100) : 0; cur.vlowPct = fT > 0 ? Math.round(f20 / fT * 100) : 0; cur.capPct = fT > 0 ? Math.round(fc / fT * 100) : 0; cur.js = wN ? +(wT / wN).toFixed(1) : 0; cur.gq = fT > 0 ? +(fQ / fT).toFixed(1) : post.level; cur.late = fT > 0 ? +(fL / fT * 100).toFixed(1) : 0;
     const hits = cur.hit.perfect + cur.hit.good + cur.hit.poor;
     if (cur.pts > 0 || hits > 0 || how !== 'abandoned') { db.matches.push(cur); if (db.matches.length > 30) db.matches.shift(); }
     cur = null; save();
@@ -4801,7 +4805,7 @@ const LG = (() => {
       if (S && S !== curS) begin();
       if (!S && cur && !cur.end) finish('abandoned');
       if (!cur || L.paused || !(dt > 0)) return;
-      fT += dt; fN++; if (dt > 1 / 30 + 0.004) f30 += dt; else if (dt > 0.029) fc += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
+      fT += dt; fN++; fQ += dt * post.level; if (dt > 0.0225) fL += dt - 1 / 60; if (dt > 1 / 30 + 0.004) f30 += dt; else if (dt > 0.029) fc += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
       dts[dtI++ % 600] = Math.min(65535, Math.round(dt * 1000));
       saveT += dt; if (saveT > 20) { saveT = 0; save(); }
     },
@@ -4857,7 +4861,7 @@ const LG = (() => {
       const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
       const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
       L1.push(`最近 ${ms.length} 場：`);
-      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.js ? `・程式 ${x.js} ms・畫質 ${x.gq || 0}` : ''}）`));
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.js ? `・程式 ${x.js} ms・畫質降 ${x.gq || 0} 級${x.late != null ? `・慢掉 ${x.late}%` : ''}` : ''}）`));
       const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
       ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
       const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -4902,7 +4906,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v131';
+const VERSION_TAG = 'v132';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5201,6 +5205,7 @@ function buildRealBody(P, pal, R) {
   for (const o of keep) {
     const n = o.material.name, k = n + (CAT_ED ? (/^(top_polo|top_|bot_)/.exec(o.userData.part) || [''])[0] : o.userData.part); o.material = mc[k] || (mc[k] = heroMat(o.material, o.userData.part, pal, P.fx, o.userData.ex)); setPlayerEnv(o.material); restAttr(R.byGeo.get(o.geometry) || o); if (n === 'brows') browAttr(o);
     o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth|lashes|strands)$/.test(o.userData.part); o.receiveShadow = GFX.self && (!o.userData.ex || o.userData.part === 'face');      // (the shadow map is far too coarse for a face)
+    if (o.isSkinnedMesh && !(o.material.alphaTest > 0)) o.customDepthMaterial = DEPTHS[o.morphTargetInfluences ? 1 : 0];
     if (n === 'skin') P.skinMat = o.material;
     if (o.userData.part.startsWith('hair_')) hairK = o.userData.part;
     if (o.morphTargetDictionary) morph.push(o);
@@ -5623,7 +5628,7 @@ function makePlayerMesh(pal) {
     frame2: lacquer(pal.frame2, pal.frame, (pal.rk || {}).p, false, (pal.rk || {}).m), grip: stdMat('#efefea', { roughness: 0.95, map: gripTex }), bumper: stdMat('#262626', { roughness: 0.6 }), dark: stdMat('#24170f', { roughness: 0.5 }),
     brow: stdMat(shade(pal.hair, 0.16), { roughness: 0.9 }), mid: stdMat('#ecebe6', { roughness: 0.55 }), out: stdMat('#3b3b3b', { roughness: 0.9 }),
     eyeW: stdMat('#dfd8cc', { roughness: 0.25 }), iris: stdMat('#4a3220', { roughness: 0.15 }), pupil: stdMat('#050505', { roughness: 0.1 }), lash: stdMat('#151010', { roughness: 0.9 }), lip: stdMat(shade(pal.skin, -0.22), { roughness: 0.5 }),
-    strings: new THREE.MeshStandardMaterial({ color: '#f2f2e6', map: stringsOf(pal.sg), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.5 })
+    strings: new THREE.MeshStandardMaterial({ color: '#f2f2e6', map: stringsOf(pal.sg), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, forceSinglePass: true, roughness: 0.5 })
   };
   if (pal.rk && pal.rk.frame) { const q = pal.rk; mats.strings.color.set(q.str); mats.grip.color.set(q.grip); if (q.glow) { mats.strings.emissive.set(q.str); mats.strings.emissiveIntensity = q.glow; } } setPlayerEnv(mats.frame); setPlayerEnv(mats.frame2);
   mats.shirt.side = THREE.DoubleSide; mats.shorts.side = THREE.DoubleSide;
@@ -5990,7 +5995,7 @@ const ballSpin = new THREE.Quaternion();
 trailMeshes.forEach(m => m.material.opacity = 0);   // replaced by the ribbon streak below
 
 /* ---- light effects in the scene: ribbons here, everything small in the particles below ---- */
-const addMat = o => new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }, o));
+const addMat = o => new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false }, o));
 const _tc = new THREE.Color();
 function trailCol(c, k = 0) { return c === 'rainbow' ? _tc.setHSL((performance.now() / 900 + k) % 1, 1, 0.6) : _tc.set(c); }
 // ribbons: a strip of quads whose vertices are rewritten every frame (the ball's streak)
@@ -6100,7 +6105,7 @@ function fxWatch() {
 }
 const _fd = V3();
 function fxFrame(dt) {
-  const q = settings.fx === 'off' ? 0 : settings.fx === 'std' ? 0.5 : 1; pfx.P.q = q * [1, 1, 0.8, 0.6, 0.45][post.level || 0]; pfx.big = q === 1 && !CALM.matches; pfx.P.U.uB.value = isNight() ? 1 : 1.6; if (!CAT_ED) pfx.night = isNight();
+  const q = settings.fx === 'off' ? 0 : settings.fx === 'std' ? 0.5 : 1; pfx.P.q = q * [1, 1, 0.8, 0.6, 0.45][post.q]; pfx.big = q === 1 && !CALM.matches; pfx.P.U.uB.value = isNight() ? 1 : 1.6; if (!CAT_ED) pfx.night = isNight();
   const d = L.paused ? 0 : dt * (L.replay ? L.replay.speed || 1 : 1);
   if (S && !L.paused) fxWatch();
   if (d > 0) { camera.getWorldDirection(_fd); pfx.air(venueSurf(), isNight(), { x: -(camera.position.x + _fd.x * 9), z: camera.position.z + _fd.z * 9 }, S && S.cfg.wind ? WIND : { x: 0.3, z: 0.1 }, d); const c = show3.cupAt; if (c) pfx.shine(c.x, 1.35, c.z, 0.42, d); }
@@ -6217,7 +6222,7 @@ function resize() {
   [W, H] = viewSize(); DPR = Math.min(2, window.devicePixelRatio || 1);
   document.documentElement.style.setProperty('--app-w', W + 'px'); document.documentElement.style.setProperty('--app-h', H + 'px');
   renderer.setPixelRatio(post.dpr); renderer.setSize(W, H, false);
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  { const w = Math.round(W * DPR), h = Math.round(H * DPR); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; }
   camera.aspect = W / Math.max(1, H);
   fitCamera(S && S.local === 1 ? 1 : -1);
   camera.fov = CAM.base.fov; camera.updateProjectionMatrix();
@@ -6232,12 +6237,12 @@ function farK(vz) { return farOff ? 1 : 1 + ({ real: 0, std: 0.55, big: 0.9 }[se
 
 let playerMeshes = [null, null, null, null];
 buildCourt(settings.surface); updateScoreboardTex();
-const peopleIn = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([a, b]) => { const ld = new a.GLTFLoader().setMeshoptDecoder(b.MeshoptDecoder); return Promise.all([glbOf(ld, 'models/people.glb').then(setPeople), CAT_ED ? 0 : glbOf(ld, 'models/staff.glb?h=1').then(setStaff).catch(e => console.warn('staff', e))]); }).catch(() => {}).then(() => CAT_ED ? 0 : loadFans('models/crowd.bin', window.BOOT && BOOT.take('models/crowd.bin')).catch(e => console.warn('crowd', e))).then(() => { venueWait = false; buildVenueNow(true); });
+const peopleIn = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([a, b]) => { const ld = new a.GLTFLoader().setMeshoptDecoder(b.MeshoptDecoder); return Promise.all([glbOf(ld, 'models/people.glb').then(setPeople), CAT_ED ? 0 : glbOf(ld, 'models/staff.glb?h=1').then(setStaff).catch(e => console.warn('staff', e))]); }).catch(() => {}).then(() => CAT_ED ? 0 : loadFans('models/crowd.bin?h=2', window.BOOT && BOOT.take('models/crowd.bin?h=2')).catch(e => console.warn('crowd', e))).then(() => { venueWait = false; buildVenueNow(true); });
 post.onLevel = () => { resize(); crowdQuality(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.userData.shell) o.visible = shellOn(); }); }; gfxMode();
 // soft dark patch under each player: grounds the feet (the sharp shadow-map shadow alone makes them look pasted on)
 const contactTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.45, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
 const contactDecals = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
-const shellOn = () => post.level < 3;      // loose strands: skipped when the phone is struggling
+const shellOn = () => post.q < 3;      // loose strands: skipped when the phone is struggling
 function applyGfx() { dropKids(); applyLighting(); for (const P of playerMeshes) if (P) P.g.traverse(o => { if (o.userData.shell) o.visible = shellOn(); if (o.isMesh && o.material && o.material.userData && o.material.userData.real) o.receiveShadow = GFX.self && ['skin', 'shirt', 'shorts', 'shoes'].includes(o.material.name); }); }
 function ensurePlayerMeshes() {
   for (let i = 0; i < S.pals.length; i++) {
@@ -6727,10 +6732,11 @@ function drawRacketTrails(c) {
 }
 // what the polished floor shows (js/stage.js): only on a hard court, and only while the phone is keeping up
 function mirrorPass() {
-  mirror.on = !!(venue && venue.stage.mirror && post.ok && post.level < 2); if (!mirror.on) { mirror.render(); return; } mirror.n = (mirror.n || 0) + 1;
+  mirror.on = !!(venue && venue.stage.mirror && post.ok && post.q < 2); if (!mirror.on) { mirror.render(); return; } mirror.n = (mirror.n || 0) + 1;
   if (mirror.n % 20 === 1) for (const P of [...playerMeshes, stage.P, stage.P2]) if (P) for (const g of [P.g, P.cat && P.cat.g]) if (g) g.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent && !o.material.alphaTest && !o.isSkinnedMesh)) o.layers.enable(MIRROR); });
   mirror.render(renderer, scene, camera, glCanvas.width, glCanvas.height);
 }
+let cvClean = false;
 const SKIP_DRAW = +store.get('skipDraw', 0) || 0;   // automated tests on machines without a GPU: draw only every n-th frame
 // The lens of the filmed shots: whoever is being filmed is sharp, the stands and the lights behind melt away. While the ball is in play everything stays sharp.
 const lensV = new THREE.Vector3(), LENS = { k: 0, m: '' };
@@ -6772,6 +6778,7 @@ function render(dt) {
   lens(dt); dimBoard(dt); if (aud && venue && venue.fans) { camera.updateMatrixWorld(); venue.fans.update(dt, camera); }      // (who can be seen: asked once the camera stands where it will, or the stands are empty for a moment at every cut)
   if (!SKIP_DRAW || (L.nd = (L.nd || 0) + 1) % SKIP_DRAW === 0) { const un = elem && dimLights(elem.dark); mirrorPass(); scene.matrixWorldAutoUpdate = !mirror.on; post.render(scene, camera); scene.matrixWorldAutoUpdate = true; if (un) un(); }      // (the mirror picture has already put everything in its place)
   const c = ctx;
+  if (!S && !CAT_ED && cvClean) return; cvClean = !S;      // (nothing is written on the picture in the menus)
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!S) { toon.draw(c, dt, headAt, W, H); return; }
@@ -8531,16 +8538,23 @@ function impactFx(dt) {
   L.hbV = Math.max(0, (L.hbV || 0) - dt * 2.4); u.vig.value = 0.32 + 0.34 * L.hbV * L.hbV;
   u.zoom.value = S && !show3.on ? L.zoom * L.zoom * 0.55 : 0; u.flash.value = S && L.zoom > 0.86 ? (L.zoom - 0.86) * 0.5 : 0;
 }
+// When nobody needs sixty pictures a second the phone may cool down: in the pause, while it is held upright (the picture is covered), and in the menus when nothing has been touched
+// for a while. The milliseconds between two pictures; 0: as many as there are. The first touch ends it.
+let awake = 0; for (const e of ['touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { awake = performance.now(); }, { capture: true, passive: true });
+function resting(now) {
+  if (navigator.webdriver && !window.__rest) return 0; if (PORTRAIT.matches || (S && L.paused)) return 45;
+  if (now - awake < 15000 || document.documentElement.classList.contains('booting')) return 0; return !S || (L.ended && !show3.on && !L.replay) ? 30 : 0;
+}
 function frame(now) {
-  requestAnimationFrame(frame); if (bootHold) { last = now; return; } const w0 = performance.now();
-  if (!document.hidden) post.govern((now - last) / 1000);
+  requestAnimationFrame(frame); if (bootHold) { last = now; return; } const rest = resting(now); if (rest && now - last < rest) return; const w0 = performance.now();
+  if (!document.hidden && !rest) post.govern((now - last) / 1000, !S || S.phase !== 'inPlay' || L.paused || !!L.replay);
   const dt0 = Math.min(0.05, (now - last) / 1000); last = now;
   winnerCam(dt0); if (!L.paused) cut.tick(dt0);
   const dt = dt0 * timeScale();
   if (S) { const me = S.players[S.local]; sfx.hum(!!(me && me.chg) && !L.paused, me && me.chg ? chargeOf(me.chg) + (momOK(me) ? 0.8 * overOf(me.chg) : 0) : 0); } else sfx.hum(false);
   if (skyDuo) { if (skyDuo.on && (!S || L.ended || L.meterOn || S.phase !== 'serveReady')) skyDuo.stop(); skyDuo.tick(dt0); if (skyDuo.hid && !skyDuo.on) { skyDuo.hid = false; if (!cut.on) document.body.classList.remove('cutA', 'cutB'); } }
   show3.tick(dt0); farOff = !!show3.on; { const sh = show3.on && show3.on.kind !== 'after'; SND.music(!S || (L.ended && !sh) ? 'menu' : sh ? 'show' : null, L.ended ? 0.6 : 1); } if (show3.on && S) S.aiServeDelay = Math.max(S.aiServeDelay, 1.5);
-  impactFx(dt0); updateRallyTag(); updateSay(dt0); keyPointWatch(dt0); LG.tick(dt0);
+  impactFx(dt0); updateRallyTag(); updateSay(dt0); keyPointWatch(dt0); if (!rest) LG.tick(dt0);
   const h = 1 / 120; let alpha = 1;
   const held = !!S && !L.paused && !L.replay && holdState(dt0);
   if (S && !L.paused && !L.replay && !held) {
@@ -8560,6 +8574,11 @@ requestAnimationFrame(frame);
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 // Everything costs a moment the first time it is drawn: its shader is made, its pictures go to the graphics chip. So all there is gets drawn once where
 // nobody sees it (behind the loading screen; behind the ball at the start of a match), and the shaders are kept - three.js drops one with the last thing that used it.
+// The shaders are all handed over at once and made side by side while the picture of the loading screen goes on; asked for one after the other, each would be waited for.
+async function shadersIn(max = 9000) {
+  if (CAT_ED || SKIP_DRAW > 1 || !post.ok) return; const t0 = performance.now(), old = renderer.getRenderTarget(); try { post.size(glCanvas.width, glCanvas.height); renderer.setRenderTarget(post.rt); renderer.compile(scene, camera); } catch (e) { console.warn('shaders', e); } renderer.setRenderTarget(old);
+  while (performance.now() - t0 < max && (renderer.info.programs || []).some(q => !q.isReady())) await new Promise(ok => setTimeout(ok, 30));
+}
 function warmDraw() {
   if (SKIP_DRAW > 1) return; const hid = [], cul = []; if (venue && venue.fans) venue.fans.warm();
   scene.traverse(o => { if (!o.visible && !o.isLight) { o.visible = true; hid.push(o); } if (o.frustumCulled) { o.frustumCulled = false; cul.push(o); } });
@@ -8581,7 +8600,7 @@ async function openUp() {
     resize(); updateStage(0); updateCamera(1); at(0.74); await beat();
     // a player of the other build, dressed differently, and the two ball kids: with them every kind of material is there
     const o = makePlayerMesh(palFrom(sanitizeLook(Object.assign({}, contrastLook(myLook), { fig: myLook.fig === 'f' ? 'm' : 'f', hs: 'pony', bot: 'skirt' }), LOOK_DEF))), q = stagePlayer(); q.x = 1.6; stagePose(o, q, 1, 1, 0); at(0.8); await beat();
-    kidFig(-1); kidFig(1); at(0.85); await beat(); warmDraw(); at(0.96); await beat();
+    kidFig(-1); kidFig(1); at(0.85); await beat(); await shadersIn(); warmDraw(); at(0.96); await beat();
     disposePlayerMesh(o); contactDecals[1].visible = false; warmDraw();
   } catch (e) { console.warn('warm-up', e); }
   at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); LG.meta('boot', st.filter((x, i) => !i || x[0] !== st[i - 1][0])); const fm = filmDue ? await filmReady() : null; if (fm) { await BOOT.wait('開始'); store.set('film', 1); sfx.init(); await filmPlay(fm, { sound: sfx.clip, over: async () => { BOOT.done(); await BOOT.over; } }); } else BOOT.done(); facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });

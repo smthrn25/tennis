@@ -181,7 +181,7 @@ export function createVfx(scene, G = {}) {
   const U = { uT: { value: 0 }, uH: { value: 800 }, uB: { value: 1 }, uA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, -5, 0)) }, uWd: { value: new THREE.Vector3() }, map: { value: null }, uGw: { value: GROW.map(q => new THREE.Vector2(...q)) },
     uLd: { value: [0, 1, 2].map(() => new THREE.Vector3(0, 1, 0)) }, uLc: { value: [0, 1, 2].map(() => new THREE.Color(0)) }, uSk: { value: new THREE.Color(1, 1, 1) }, uGr: { value: new THREE.Color(0.3, 0.3, 0.3) }, uFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFc: { value: new THREE.Color(1, 1, 1) }, uPl: { value: 1 }, uBl: { value: new THREE.Vector4(0, 0, 0, 0) } };
   loadSheet(U, G.sheet || 'img/puffs.webp?v=p0bdb459');
-  let T = 0, Q = 1; const pools = [], OVER = { transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+  let T = 0, Q = 1; const pools = [], OVER = { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   // the lamps as they are at this moment (js: the lights of the stadium go down for a super shot)
   const _a = new THREE.Vector3(); function lamps() {
     const L = G.lights; if (!L) return; const h = L[0]; U.uSk.value.copy(h.color).multiplyScalar(h.intensity); U.uGr.value.copy(h.groundColor).multiplyScalar(h.intensity);

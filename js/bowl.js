@@ -1,14 +1,14 @@
 // What fills a stadium that runs all the way round (v116): the seats, the people on the upper tiers, the town behind it and the stars over it.
 // Everything takes its light from the picture the stadium was baked into, so nothing here needs a lamp of its own.
 import * as THREE from 'three';
-import { U, GL, MIRROR } from './stage.js?v=131';
+import { U, GL, MIRROR } from './stage.js?v=132';
 
 const C = c => new THREE.Color(c), V = (x, y, z) => new THREE.Vector3(x, y, z), OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const WAVES = 'if (uWvK.y > 0.0) { vec2 wp = vec2(-vP.x, vP.z); c += (0.04 + a) * uWvC * uWvK.y * (1.0 - 0.75 * uShot) * (0.40 * wave(wp) + 1.0 * waveRim(wp)); }';
 
 /* ---------------- seats ---------------- */
 function shell(far) {      // a moulded seat: back and pan in one sweep, a little hollow; far: only what can be told from a distance
-  const nx = far ? 1 : 5, P = far ? [[0.30, 0.44], [0.0, 0.42], [-0.05, 0.82]] : [[0.36, 0.425], [0.33, 0.445], [0.18, 0.425], [0.05, 0.425], [-0.02, 0.46], [-0.05, 0.56], [-0.075, 0.70], [-0.10, 0.83], [-0.115, 0.835]], pos = [], col = [], ix = [], hw = 0.235;
+  const nx = far ? 1 : 3, P = far ? [[0.30, 0.44], [0.0, 0.42], [-0.05, 0.82]] : [[0.36, 0.425], [0.31, 0.445], [0.06, 0.422], [-0.03, 0.48], [-0.075, 0.70], [-0.11, 0.835]], pos = [], col = [], ix = [], hw = 0.235;
   P.forEach(([z, y], j) => { for (let i = 0; i <= nx; i++) { const u = i / nx * 2 - 1, back = j / (P.length - 1), edge = far ? 0 : 0.035 * u * u; pos.push(u * hw * (back > 0.9 && !far && Math.abs(u) > 0.9 ? 0.93 : 1), y + (back < 0.5 ? edge : 0), z + (back >= 0.5 ? edge : 0)); const k = back < 0.45 ? 0.80 + 0.2 * back : 0.55 + 0.45 * (y - 0.42) / 0.42; col.push(k, k, k); } });
   for (let j = 0; j < P.length - 1; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;

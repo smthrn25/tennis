@@ -2,8 +2,8 @@
 // and it thins out where the ball flies behind it. The other five keep the figure of their constellation over the far stand (js/elem.js) and do one thing on the court, made of threads of
 // light like the animals: the way of the ball while time runs back, under stars that turn the wrong way (Virgo), the ground that tips over (Libra), a bow (Sagittarius), water over the whole half (Aquarius), another one of the player (Gemini; index.html moves it).
 import * as THREE from 'three';
-import { createBeast } from './beast.js?v=131';
-import { ELS } from './signs.js?v=131';
+import { createBeast } from './beast.js?v=132';
+import { ELS } from './signs.js?v=132';
 export const FILE = { fish: ['fish', 'fish'], claw: ['claw', 'claw'], roar: ['lion'], dash: ['ram'], butt: ['bull'], leap: ['goat'], sting: ['scorpion'] };
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), to = (a, b, k, dt) => a + (b - a) * Math.min(1, dt * k), hyp = Math.hypot;
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0)) discard;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
