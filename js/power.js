@@ -1,155 +1,182 @@
-// What the guardian of a sign does when its player plays a super shot (v129). Until now it only stood in the sky; now it comes down for two seconds and helps,
-// every sign in its own way, and every way has something it is not good at. The press of the button decides when (js/index: superPress), never the program.
-//   fish   Pisces   two fish carry the player to a ball he could not run to; the return is deep and safe, but not fast
-//   claw   Cancer   two claws catch the ball and hold it for half a second beside him: time to stand and to aim; the other one has that time too
-//   roar   Leo      the lion roars as the ball leaves the racket: the other player sets off late; no use if he stands where the ball goes
-// Both sides, the same rules. The feet belong to the stick at all times but one: while the fish carry him.
-// This file: what they do and how they are shown (the animals themselves: js/beast.js). The game hands over what it needs as X. So far only in a trial (cfg.ab).
-import * as THREE from 'three';
-import { createBeast, fetchBeast } from './beast.js?v=129';
-import { SIGNS } from './signs.js?v=129';
+// What the guardian of a sign does when its player plays a super shot (v129: three to try; v130: all twelve, in real matches and online). Until v128 it only stood in the
+// sky; now it helps, every sign in its own way, and every way has something it is not good at. The press of the button decides when (index.html: superPress), never the program.
+//   dash  Aries        the ram carries him forward: he takes the ball as it comes up                butt  Taurus       the harder the ball came, the harder it goes back
+//   twin  Gemini       another one of him keeps the empty half and saves one ball                   claw  Cancer       two claws hold the ball beside him: time to stand and to aim
+//   roar  Leo          the other one sets off late                                                  guide Virgo        a light on the ground over there: the ball lands on it
+//   tilt  Libra        after the bounce the ball slides away from the other one                     sting Scorpio      the other one gets slower and slower until the point is over
+//   bow   Sagittarius  this ball and his next one are both super shots                              leap  Capricorn    the sea-goat throws the ball up, he jumps and smashes it
+//   pour  Aquarius     a pool on the other side: balls stay low in it, feet are slow                fish  Pisces       two fish carry him to a ball he could not run to
+// Both sides, the same rules; not in doubles. The feet belong to the stick at all times but three: while the fish, the ram or the sea-goat carry him.
+// Online everybody plays his own power and tells the other phone what it does (tell, O.net). This file: the rules. How it looks: js/guards.js. The game hands over what it needs as X.
+import { createGuards, FILE } from './guards.js?v=130';
+import { fetchBeast } from './beast.js?v=130';
+import { SIGNS } from './signs.js?v=130';
 export const POWERS = {
-  pisces: { id: 'fish', n: '逐流', t: '兩條魚托著你游過去，很遠的球也救得到', w: '救回去的球不快' },
-  cancer: { id: 'claw', n: '鉗住', t: '蟹螯夾住來球半秒，讓你站好、瞄準再打', w: '對手也多了時間站好' },
-  leo: { id: 'roar', n: '獅吼', t: '擊球時獅子吼一聲，對手起跑慢半拍', w: '對手已經站好就沒用' }
+  aries: { id: 'dash', n: '衝鋒', t: '公羊帶你往前衝，球一彈起就打，對手少半拍時間', w: '身後的球幫不上忙' },
+  taurus: { id: 'butt', n: '頂回', t: '對手打得越重，公牛頂回去越重，大招也接得穩', w: '對手打輕球就不強' },
+  gemini: { id: 'twin', n: '分身', t: '另一個你守住空的半場，替你救一球', w: '只救一次，回球普通' },
+  cancer: { id: 'claw', n: '鉗住', t: '蟹螯夾住來球，讓你站好、瞄準再打', w: '對手也多了時間站好' },
+  leo: { id: 'roar', n: '獅吼', t: '擊球時獅子吼一聲，對手起跑慢半拍', w: '對手已經站好就沒用' },
+  virgo: { id: 'guide', n: '指引', t: '對面地上出現光點，移到哪，球就落在哪，壓線也不出界', w: '球速普通' },
+  libra: { id: 'tilt', n: '傾斜', t: '球落地後往離對手遠的那邊滑走', w: '落在對手腳邊時滑得少' },
+  scorpio: { id: 'sting', n: '毒尾', t: '蠍尾一刺，對手越跑越慢，直到這一分結束', w: '不會馬上得分，要打長' },
+  sagittarius: { id: 'bow', n: '雙箭', t: '這一球和你的下一球都是大招', w: '每一支比平常弱一點' },
+  capricorn: { id: 'leap', n: '登躍', t: '海羊把落地的球頂高，你跳起來殺下去', w: '對手看得到，會先退後' },
+  aquarius: { id: 'pour', n: '傾瓶', t: '在對面倒一灘水：球落進去彈很低，踩到會變慢', w: '要把球打進那灘水' },
+  pisces: { id: 'fish', n: '逐流', t: '兩條魚托著你游過去，很遠的球也救得到', w: '救回去的球不快' }
 };
 export const powerOf = sg => POWERS[SIGNS[sg] && SIGNS[sg].id] || null;
-export const SWIM = 10.5, HOLD = 0.52, FAR = 3.2, STUN = 0.30, LEAD = 0.16;      // how fast the fish carry him on the average (m/s); how long the claws hold the ball (s), how far they reach (m); how much later the other one sets off (s)
-const FILE = { fish: ['fish', 'fish'], claw: ['claw', 'claw'], roar: ['lion'] };      // (LEAD: from the start of the swing to the ball)
-const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), to = (a, b, k, dt) => a + (b - a) * Math.min(1, dt * k);
+// how strong they are (s, m, m/s). HOLD: how long the claws have the ball, FAR: how far they reach; LEAD: from the start of the swing to the ball; TOP: how high the goat throws it; POOL, WADE: how wide the water is, how fast one is in it; SLOW: the poison, at first and at the end, after how long
+export const SWIM = 10.5, DASH = 9.5, HOLD = 0.85, FAR = 3.2, STUN = 0.22, LEAD = 0.16, TOP = 3.2, POOL = 1.9, WADE = 0.5, LOW = 2.5, SLOW = [0.92, 0.62, 4], TWIN = 5.6, SLIDE = 3.7;
+// what they make of the shot (computeShot): how fast, how sure, how much of the element; deep: how far from the line; wide: more to the side; arrow: the second one
+export const SHOT = { fish: { sp: 0.76, deep: 1.0, err: 0.35, heavy: 0.9 }, claw: { sp: 1.36, err: 0.10, heavy: 1.45, wide: 1.27 }, roar: { sp: 1, err: 1, heavy: 1 }, dash: { sp: 1.17, err: 0.4, heavy: 1.15 }, butt: { sp: 1, err: 0.35, heavy: 1 }, twin: { sp: 0.95, err: 1, heavy: 0.95 }, guide: { sp: 0.62, err: 0, heavy: 0.6 }, tilt: { sp: 1.02, err: 0.8, heavy: 1.05 }, sting: { sp: 0.92, err: 1, heavy: 0.9 }, bow: { sp: 0.84, err: 1, heavy: 0.75 }, arrow: { sp: 0.84, err: 1, heavy: 0.75 }, leap: { sp: 0.62, err: 0.7, heavy: 0.5 }, pour: { sp: 1.12, err: 0.8, heavy: 1.05, wide: 1.08 } };
+const LAST = { roar: 0.95, claw: 0.10, fish: 0.02, dash: 0.10, butt: 0.22, twin: 0.25, guide: 0.9, tilt: 1.5, sting: 0.45, bow: 0.5, leap: 0.05, pour: 1.3 };      // how long it stays after the shot
+const VOICE = { roar: 'lion', butt: 'bull', dash: 'bull', leap: 'bull' };
+export const CARRY = { fish: 1, dash: 1, leap: 1 }, INSKY = { guide: 1, tilt: 1, bow: 1, pour: 1 };      // INSKY: a figure, not an animal: it stays over the far stand and works from there
+const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d, r3 = v => Math.round(v * 1000) / 1000;
 
 export function createPower(X) {
-  const S = () => X.S(), pl = i => S().players[i], side = i => ({ i, k: null, el: 0, ph: 'off', t: 0, hit: false, A: [], v: {}, dark: 0 });
-  const O = { on: false, s: [side(0), side(1)], POWERS, powerOf };
+  const S = () => X.S(), pl = i => S().players[i], side = i => ({ i, k: null, el: 0, ph: 'off', t: 0, hit: false, v: {}, r: null, dark: 0, dot: null, arrow: 0, tw: null, pud: null, tl: null });
+  const O = { on: false, s: [side(0), side(1)], POWERS, powerOf, SHOT, CARRY }, G = createGuards(X, O);
   O.start = cfg => {
     O.stop(); O.on = !!cfg.ab; O.pt = -1; if (!O.on) return;
-    for (const q of O.s) {
-      const A = q.A, sg = S().sg[q.i], P = powerOf(sg); Object.assign(q, side(q.i), { A, el: SIGNS[sg].el, k: P ? P.id : null }); if (!P) continue;
-      FILE[P.id].forEach((f, j) => { const a = A[j] || (A[j] = createBeast({ scene: X.scene, tex: X.tex })); a.set(f, q.el).then(ok => { if (ok) { a.u.uGo.value = 0; q.warm = 3; } }); }); if (P.id === 'roar') X.voice('lion');
-    }
+    for (const q of O.s) { const sg = S().sg[q.i], P = powerOf(sg); Object.assign(q, side(q.i), { el: SIGNS[sg].el, k: P ? P.id : null }); G.wear(q); const V = VOICE[q.k]; if (V) X.voice(V); }
   };
-  O.stop = () => { if (!O.on) return; O.on = false; for (const q of O.s) { q.ph = 'off'; q.dark = 0; q.A.forEach(a => { a.G.visible = false; }); } const s = S(); if (s) for (const p of s.players) p.ride = null; };
-  O.fetch = sg => { const P = powerOf(sg); if (P) fetchBeast(FILE[P.id][0]); };
-  const mine = p => { const q = O.on && p && !p.mate ? O.s[p.i] : null; return q && q.k ? q : null; };
+  O.stop = () => { if (!O.on) return; O.on = false; for (const q of O.s) { q.ph = 'off'; q.dark = 0; } G.hide(); const s = S(); if (s) for (const p of s.players) p.ride = null; };
+  O.fetch = sg => { const P = powerOf(sg); if (P) (FILE[P.id] || []).slice(0, 1).forEach(fetchBeast); };
+  const mine = p => { const q = O.on && p && !p.mate ? O.s[p.i] : null; return q && q.k ? q : null; }, far = p => !!p.remote, tell = (p, e, o) => X.tell(p, Object.assign({ t: 'ab', i: p.i, e }, o));
   O.kind = p => { const q = mine(p); return q ? q.k : null; };
   O.live = p => { const q = mine(p); return !!q && q.ph === 'on'; };
   O.any = () => O.on && (O.s[0].ph !== 'off' || O.s[1].ph !== 'off');
+  O.sky = p => { const q = mine(p); return !!q && !!INSKY[q.k]; };
+  O.arrow = p => { const q = mine(p); return !!q && !!q.arrow && q.ph !== 'on'; };      // (Sagittarius: the second one is ready)
 
-  /* ---- what they do ---- */
-  // the best place on the way of the ball to be carried to: at a good height, after the bounce, and there in time
-  function plan(p) {
-    const b = X.ball(), o = X.cloneBall(), s = p.s, dt = 1 / 90, rs = X.rightSign(p); let bn = b.bounces, sv = b.serve, best = null;
-    for (let t = dt; t < 3.2; t += dt) {
-      if (X.simStep(o, dt) && o.z * s > 0) { if (sv) { sv = false; bn = 1; } else bn++; if (bn >= 2) break; } if (o.z * s < 0.55 || (sv && bn === 0) || o.y < 0.22 || o.y > 2.6) continue; if (Math.abs(o.x) > 11 || Math.abs(o.z) > X.HL + 5.8) break;
-      const sd = (o.x - p.x) * rs >= -0.3 ? 1 : -1, x = o.x - sd * rs * 0.74, z = o.z + s * 0.30, d = Math.hypot(x - p.x, z - p.z), v = d / Math.max(0.06, t - 0.05), late = Math.max(0, v - SWIM);
-      const cost = Math.abs(o.y - 0.95) * 1.3 + (bn ? 0 : 1.4) + t * 0.25 + Math.max(0, v - 6) * 0.10 + late * 3; if (!best || cost < best.cost) best = { cost, t, x, z, d, v, sd, bx: o.x, by: o.y, bz: o.z, bn };
-    }
-    return best;
+  /* ---- where they carry him ---- */
+  // every place at which the ball can be met on its way, handed to f(o, t, how often it has bounced): the best (smallest) wins
+  function along(p, T, f) { const b = X.ball(), o = X.cloneBall(), s = p.s, dt = 1 / 90; let bn = b.bounces, sv = b.serve, best = null; for (let t = dt; t < T; t += dt) { if (X.simStep(o, dt) && o.z * s > 0) { if (sv) { sv = false; bn = 1; } else bn++; if (bn >= 2) break; } if (o.z * s < 0.55 || (sv && bn === 0)) continue; if (Math.abs(o.x) > 11 || Math.abs(o.z) > X.HL + 5.8) break; const c = f(o, t, bn); if (c && (!best || c.cost < best.cost)) best = c; } return best; }
+  const stand = (p, o, t, bn) => { const rs = X.rightSign(p), sd = (o.x - p.x) * rs >= -0.3 ? 1 : -1, x = o.x - sd * rs * 0.74, z = o.z + p.s * 0.30, d = Math.hypot(x - p.x, z - p.z); return { t, x, z, d, v: d / Math.max(0.06, t - 0.05), sd, bx: o.x, by: o.y, bz: o.z, bn }; };
+  // the fish: at a good height, after the bounce, and there in time
+  const swim = p => along(p, 3.2, (o, t, bn) => { if (o.y < 0.22 || o.y > 2.6) return null; const c = stand(p, o, t, bn), late = Math.max(0, c.v - SWIM); c.cost = Math.abs(o.y - 0.95) * 1.3 + (bn ? 0 : 1.4) + t * 0.25 + Math.max(0, c.v - 6) * 0.10 + late * 3; return c; });
+  // the ram: as early as can be after the bounce, and only forward: what is behind him it does not see
+  const rush = p => along(p, 2.6, (o, t, bn) => { if (!bn || o.y < 0.42 || o.y > 1.9 || (p.z - o.z) * p.s < -0.2) return null; const c = stand(p, o, t, bn); if (c.v > DASH) return null; c.cost = t + Math.abs(o.y - 0.85) * 0.12; return c; });
+  // the sea-goat: comes up where the ball lands (or, if it has landed, where it is in a moment) and throws it up between there and him; he is carried under it
+  function leap(p) {
+    const b = X.ball(), o = X.cloneBall(), s = p.s, dt = 1 / 120, now = b.bounces >= 1 && !b.serve; let t = 0, B = null;
+    if (now) { for (; t < 0.16; t += dt) if (X.simStep(o, dt)) return null; if (o.z * s < 0.4) return null; B = { x: o.x, y: o.y, z: o.z, t }; } else for (; t < 2.8; t += dt) if (X.simStep(o, dt) && o.z * s > 0) { B = { x: o.x, y: o.y, z: o.z, t }; break; }
+    if (!B || Math.abs(B.z) > X.HL + 4.5 || Math.abs(B.x) > 8.5) return null; const dx = p.x - B.x, dz = p.z - B.z, d = Math.hypot(dx, dz), m = Math.min(d, 1.5) / Math.max(d, 0.01), up = rise(B.y), bx = B.x + dx * m, bz = cl(Math.abs(B.z + dz * m) - 0.7, 2.6, X.HL + 0.4) * s, x = bx - X.rightSign(p) * 0.30, z = bz + s * 0.42, D = Math.hypot(x - p.x, z - p.z), T = B.t + up; if (D / Math.max(0.1, T - 0.30) > SWIM) return null;
+    return { t: T, x, z, d: D, sd: 1, bx, by: TOP, bz, bn: 1, now: now ? 1 : 0, tt: B.t, tx: B.x, tz: B.z };
   }
+  const rise = y => Math.sqrt(2 * Math.max(0.3, TOP - y) / X.G) / X.clock();
+  function toss(q, p) {      // the ball goes up from its horns; whoever sent it sees it, too
+    const b = X.ball(), r = q.r, up = rise(b.y), c = X.clock(), T = up * c, D = (1 - Math.exp(-X.DRAG * T)) / X.DRAG; r.up = S().time; Object.assign(b, { vx: (r.bx - b.x) / D, vz: (r.bz - b.z) / D, vy: X.G * T, g: X.G, w: 0, sd: 0, tl: 0, heavy: 0, hel: -1, sgn: -1, bounces: 1, serve: false, bnc: true, pk: b.y, ts: 1 }); if (p.ride) p.ride.at = S().time + up; X.onToss(p, b); tell(p, 't', { b: [b.x, b.y, b.z, b.vx, b.vy, b.vz].map(r3) });
+  }
+  function ride(q, p, r) { const lead = q.k === 'leap' ? 0.34 : 0.28, T = Math.min(Math.max(0.05, r.t - 0.05), Math.max(0.34, r.d / 8, Math.min(r.d / 5.5, r.t - lead))); q.r = Object.assign(r, { a: 0, at: S().time + r.t, T: Math.max(T, r.d / SWIM) }); if (!far(p)) p.ride = Object.assign(r, { x0: p.x, z0: p.z, vx: p.mvx || 0, vz: p.mvz || 0, seq: S().hitSeq, chk: 0.12 }); }
+  // along a smooth way, fast in the middle, and he stands when the ball comes. True as long as he is carried
+  O.move = (p, dt) => {
+    const r = p.ride; if (!r) return false; const s = S(), b = X.ball(), q = O.s[p.i], k = q.k; if (!O.on || s.phase !== 'inPlay' || !b.act || b.dead || b.lh === p.i || r.seq !== s.hitSeq || p.down || s.time > r.at + 0.25) { p.ride = null; return false; }
+    if (k !== 'leap' && (r.chk -= dt) < 0 && r.at - s.time > 0.22) { r.chk = 0.12; const n = k === 'dash' ? rush(p) : swim(p); if (n && Math.hypot(n.x - r.x, n.z - r.z) > 0.25 && (k === 'dash' || n.cost < r.cost + 2)) ride(q, p, n); }      // (it has touched the net, or the wind has it)
+    const w = p.ride, left = w.at - s.time; if (k === 'leap' && left < 0.34 && !p.jp) X.jump(p);
+    w.a += dt; const u = cl(w.a / w.T), dx = w.x - w.x0, dz = w.z - w.z0, x0 = p.x, z0 = p.z, h1 = u * u * (3 - 2 * u), h0 = u * (1 - u) * (1 - u), h2 = u * u * (u - 1);
+    p.x = w.x0 + dx * h1 + (0.35 * w.vx * w.T + 0.75 * dx) * h0 + 0.12 * dx * h2; p.z = w.z0 + dz * h1 + (0.35 * w.vz * w.T + 0.75 * dz) * h0 + 0.12 * dz * h2; X.clampPlayer(p); p.mvx = (p.x - x0) / dt; p.mvz = (p.z - z0) / dt; if (u >= 1) p.mvx = p.mvz = 0; return true;
+  };
+
+  /* ---- the press ---- */
+  function open(q, p, r) { Object.assign(q, { ph: 'on', t: 0, hit: false, miss: false, late: 0, seq: S().hitSeq, v: {}, x: p.x, z: p.z, r: null, dot: null, tl: null }); if (r) ride(q, p, r); X.onBegin(p, q.k, r); }
   // the button has been pressed and the ball is on its way: what is his helps from now on. Gives back its name (or null: he has none, or it cannot help here)
   O.begin = p => {
-    const q = mine(p), s = S(); if (!q) return null; let r = null; if (q.k === 'fish' && !(r = plan(p))) return null;
-    Object.assign(q, { ph: 'on', t: 0, hit: false, seq: s.hitSeq, v: {}, x: p.x, z: p.z }); if (r) ride(q, p, r); X.onBegin(p, q.k, r); return q.k;
-  };
-  function ride(q, p, r) { const T = Math.min(Math.max(0.05, r.t - 0.05), Math.max(0.34, r.d / 8, Math.min(r.d / 5.5, r.t - 0.28))); p.ride = Object.assign(r, { a: 0, at: S().time + r.t, T: Math.max(T, r.d / SWIM), x0: p.x, z0: p.z, vx: p.mvx || 0, vz: p.mvz || 0, seq: S().hitSeq, chk: 0.12 }); }
-  // the fish carry him: along a smooth way, fast in the middle, and he stands when the ball comes. True as long as they do
-  O.move = (p, dt) => {
-    const r = p.ride; if (!r) return false; const s = S(), b = X.ball(), q = O.s[p.i]; if (!O.on || s.phase !== 'inPlay' || !b.act || b.dead || b.lh === p.i || r.seq !== s.hitSeq || p.down || s.time > r.at + 0.25) { p.ride = null; return false; }
-    if ((r.chk -= dt) < 0 && r.at - s.time > 0.22) { r.chk = 0.12; const n = plan(p); if (n && Math.hypot(n.x - r.x, n.z - r.z) > 0.25 && n.cost < r.cost + 2) ride(q, p, n); }      // (it has touched the net, or the wind has it)
-    const w = p.ride; w.a += dt; const u = cl(w.a / w.T), dx = w.x - w.x0, dz = w.z - w.z0, x0 = p.x, z0 = p.z, h1 = u * u * (3 - 2 * u), h0 = u * (1 - u) * (1 - u), h2 = u * u * (u - 1);
-    p.x = w.x0 + dx * h1 + (0.35 * w.vx * w.T + 0.75 * dx) * h0 + 0.12 * dx * h2; p.z = w.z0 + dz * h1 + (0.35 * w.vz * w.T + 0.75 * dz) * h0 + 0.12 * dz * h2; X.clampPlayer(p); p.mvx = (p.x - x0) / dt; p.mvz = (p.z - z0) / dt; if (u >= 1) p.mvx = p.mvz = 0; return true;
+    const q = mine(p); if (!q || q.arrow) return null; let r = null; if (CARRY[q.k] && !(r = (q.k === 'fish' ? swim : q.k === 'dash' ? rush : leap)(p))) return null;
+    open(q, p, r); if (q.k === 'guide' && p.cpu) { const o = pl(1 - p.i); q.dot = { x: (o.x > 0 ? -1 : 1) * (X.W() - 0.12), z: 8.2 + 3.4 * Math.random() }; } tell(p, 'b', r ? { r: Object.fromEntries(['t', 'x', 'z', 'd', 'sd', 'bx', 'by', 'bz', 'now', 'tt', 'tx', 'tz'].filter(k => r[k] !== undefined).map(k => [k, r3(r[k])])) } : null); return q.k;
   };
   // the swing of the local player when his guardian leads it. True: nothing else has to be done in this step
   O.lead = (p, dt) => {
     const q = mine(p), s = S(), b = X.ball(); if (!q || q.ph !== 'on') return false;
-    if (q.k === 'fish') { const r = p.ride; if (!r) return false; const left = r.at - s.time; p.chg.side = r.sd > 0 ? 'fh' : 'bh'; if (left <= LEAD) X.swing(p, Math.max(0.03, left), p.chg.side, r.by > X.smashY(p)); return true; }
+    if (CARRY[q.k]) { const r = p.ride; if (!r) return false; const left = r.at - s.time, hi = q.k === 'leap'; p.chg.side = r.sd > 0 ? 'fh' : 'bh'; if (hi && !r.up) return true; if (left <= (hi ? 0.26 : LEAD)) X.swing(p, Math.max(0.03, left), p.chg.side, hi ? 'js' : r.by > X.smashY(p) ? 'oh' : ''); return true; }
     if (q.k === 'claw') { if (b.hold) return true; const c = X.contact(p); if (!c || c.d > FAR) return false; const d = Math.hypot(b.x - p.x, b.z - p.z); if (X.canHit(p) && (c.t <= dt * 1.5 || d < 1.7 || (d < FAR && b.bounces && b.vy < 0 && b.y < 0.4))) O.grab(p); return true; }      // (as soon as it is near: they pull it in)
     return false;
   };
-  // the claws have the ball
-  O.grab = p => {
-    const b = X.ball(), q = O.s[p.i], sd = (b.x - p.x) * X.rightSign(p) >= -0.12 ? 1 : -1; b.hold = { i: p.i, t: 0, x: b.x, y: b.y, z: b.z, sd, sp: Math.hypot(b.vx, b.vz) }; b.vx = b.vy = b.vz = 0; b.g = b.w = b.sd = b.heavy = 0; b.hel = -1; b.sgn = -1; b.bounces = 1; b.serve = false; b.bnc = true; q.th = 0; X.onGrab(p, b);
-  };
+  /* ---- the claws have the ball ---- */
+  function seize(p, h) { const b = X.ball(), q = O.s[p.i]; b.hold = Object.assign({ i: p.i, t: 0 }, h); b.vx = b.vy = b.vz = 0; b.g = b.w = b.sd = b.tl = b.heavy = 0; b.hel = -1; b.sgn = -1; b.bounces = 1; b.serve = false; b.bnc = true; q.th = 0; X.onGrab(p, b); }
+  O.grab = p => { const b = X.ball(), h = { x: r3(b.x), y: r3(b.y), z: r3(b.z), sd: (b.x - p.x) * X.rightSign(p) >= -0.12 ? 1 : -1 }; seize(p, h); tell(p, 'g', { h }); };
   // where they hold it: beside him, at the height of his hip, a little in front. It goes along when he moves
   const spot = (p, h) => [p.x + h.sd * X.rightSign(p) * 0.72, 1.04, p.z - p.s * 0.42];
   // one step of a ball that is held (instead of its flight)
   O.hold = dt => {
     const b = X.ball(), h = b.hold, s = S(), p = h && pl(h.i); if (!h) return; if (!O.on || !p || s.phase !== 'inPlay' || b.dead || p.down) { O.free(); return; }
     h.t += dt; const u = sm(h.t / 0.20), t = spot(p, h); b.x = lerp(h.x, t[0], u); b.y = lerp(h.y, t[1], u) + 0.012 * Math.sin(h.t * 60) * (1 - cl(h.t / 0.25)); b.z = lerp(h.z, t[2], u);
-    if (!h.sw && h.t >= HOLD - LEAD) { h.sw = true; X.swing(p, HOLD - h.t, h.sd > 0 ? 'fh' : 'bh', false); } if (h.t > HOLD + 0.2) O.free();
+    if (!far(p) && !h.sw && h.t >= HOLD - LEAD) { h.sw = true; X.swing(p, HOLD - h.t, h.sd > 0 ? 'fh' : 'bh', ''); } if (h.t > HOLD + (far(p) ? 0.7 : 0.2)) O.free();
   };
   O.free = () => { const b = X.ball(); if (b.hold) { b.hold = null; b.g = X.G; b.vy = 1; } };      // (nobody has struck it: it falls down)
-  // the shot has left the racket
-  O.hit = p => {
-    const q = mine(p), s = S(); X.ball().hold = null; if (!q || q.ph !== 'on') return; q.hit = true; q.th = 0; p.ride = null; const o = pl(1 - p.i);
-    if (q.k === 'roar') { o.stun = s.time + STUN; o.stunAt = s.time; X.onRoar(p, o); } q.out = q.k === 'roar' ? 0.95 : q.k === 'claw' ? 0.10 : 0.02;
-  };
-  O.drop = p => { const q = mine(p); if (p) p.ride = null; const b = X.ball(); if (b && b.hold && p && b.hold.i === p.i) O.free(); if (q && q.ph === 'on' && !q.hit) { q.hit = true; q.th = 0; q.out = 0; } };
-  // what it makes of the shot (computeShot): k: how fast, how deep, how sure, how much of the element
-  const SHOT = { fish: { sp: 0.76, deep: 1.0, err: 0.35, heavy: 0.9 }, claw: { sp: 1.18, err: 0.12, heavy: 1.25, wide: 1.16 }, roar: { sp: 1, err: 1, heavy: 1 } };
-  O.shot = p => { const q = mine(p); return q && q.ph === 'on' ? SHOT[q.k] : null; };
-  O.SHOT = SHOT;
-  O.tick = dt => {
-    if (!O.on) return; const s = S(); if (O.pt !== s.ptN) { O.pt = s.ptN; s.mom = [0, 1].map(i => Math.max((s.mom && s.mom[i]) || 0, i === s.local ? 1 : 0.5)); }      // (the trial: enough strength for it in every point)
-    for (const q of O.s) {
-      if (q.ph === 'off') continue; q.t += dt; if (q.ph === 'on') { if (q.hit) { q.th += dt; if (q.th >= q.out) { q.ph = 'out'; q.t = 0; } } else if (s.phase !== 'inPlay' || s.hitSeq !== q.seq || X.ball().dead) O.drop(pl(q.i)); } else if (q.t > 1.15) q.ph = 'off';
-    }
-  };
 
-  /* ---- how it looks ---- */
-  const at = p => ({ x: p.wx ?? p.x, z: p.wz ?? p.z }), show = (q, v) => q.A.forEach(a => { a.G.visible = v && !!a.ready; });
-  const CHAIN = [['head', -0.12, 0.6], ['b1', 0.10, 0], ['b2', 0.18, -0.7], ['b3', 0.24, -1.4], ['t1', 0.30, -2.1], ['t2', 0.30, -2.9], ['t3', 0.26, -3.7]];
-  // the two fish: beside him while they carry him, round him when he is there, and on their way when the ball is gone
-  function fish(q, dt) {
-    const p = pl(q.i), v = q.v, P = at(p), r = p.ride, out = q.ph === 'out'; if (!v.on) { const h = r ? Math.atan2(r.x - p.x, r.z - p.z) : p.s < 0 ? 0 : Math.PI; Object.assign(v, { on: 1, h, w: 0, a: 0, sp: 6, go: 0, T: q.t, px: P.x, pz: P.z, f: q.A.map((_, j) => ({ ph: j * 2.2, x: P.x, y: 0.5, z: P.z, yaw: h, pi: 0, ro: 0 })) }); }
-    v.go = Math.min(1, v.go + dt / 0.30); v.T += dt; const mx = P.x - v.px, mz = P.z - v.pz, sp = dt > 0 ? Math.min(16, Math.hypot(mx, mz) / dt) : 0; v.px = P.x; v.pz = P.z; v.sp = to(v.sp, sp, 9, dt); if (sp > 2.5) v.h += wrap(Math.atan2(mx, mz) - v.h) * Math.min(1, dt * 12); const run = r && r.a < r.T && r.d > 0.7 ? 1 : 0; v.w = to(v.w, run ? 0 : 1, 6, dt); if (r) v.sd = r.sd * X.rightSign(p);
-    const fw = p.s < 0 ? 0 : Math.PI, sd = v.sd || 1;
-    v.f.forEach((f, j) => {
-      const A = q.A[j], k = j ? 1 : -1, c = Math.cos(v.h), n = Math.sin(v.h); let x, y, z, yaw, pi = 0, ro = 0;
-      if (out || q.hit) { if (!f.o) { const e = f.x > P.x ? 1 : -1; f.o = { yaw: f.yaw, v: 4.0, e, to: e * Math.PI / 2 - e * Math.cos(fw) * 0.45 }; } f.o.v = Math.max(2.6, f.o.v - dt * 2); f.o.yaw += wrap(f.o.to - f.o.yaw) * Math.min(1, dt * 5); f.pi = to(f.pi, -0.30, 3, dt);      // (off to the sides: never up in front of the camera)
-        x = f.x + Math.sin(f.o.yaw) * f.o.v * Math.cos(f.pi) * dt; z = f.z + Math.cos(f.o.yaw) * f.o.v * Math.cos(f.pi) * dt; y = f.y - Math.sin(f.pi) * f.o.v * dt; f.yaw = f.o.yaw; f.ro = to(f.ro, -k * 0.3, 4, dt); }
-      else {
-        const L = k * (0.78 + 0.07 * Math.sin(v.T * 5 + j * 2)), F = 0.30 + 0.16 * Math.sin(v.T * 3.3 + j * 2.4), x1 = P.x + c * L + n * F, z1 = P.z - n * L + c * F, y1 = 0.56 + 0.10 * Math.sin(v.T * 4.4 + j * 1.8), o = (Math.cos(v.h) * k > 0 ? 1 : -1) === sd, x2 = P.x + sd * (o ? 0.42 : -1.12) + 0.05 * Math.sin(v.T * 2.6 + j), z2 = P.z + p.s * (o ? 1.02 : -0.10) + 0.10 * Math.sin(v.T * 2.1 + j * 2), y2 = (o ? 0.34 : 0.50) + 0.07 * Math.sin(v.T * 3.1 + j * 2.6);      // (he waits for the ball: one lies behind his feet, one on the side where the racket is not)
-        const w = sm(v.w); x = lerp(x1, x2, w); z = lerp(z1, z2, w); y = lerp(y1, y2, w); yaw = v.h + k * 0.06 * Math.sin(v.T * 6 + j) + wrap(fw + (o ? sd : -sd) * Math.sign(Math.cos(fw)) * (o ? 0.75 : 0.10) - v.h) * w; ro = -k * 0.30 * (1 - w); pi = 0.10 * Math.cos(v.T * 4.4 + j * 1.8); f.yaw += wrap(yaw - f.yaw) * Math.min(1, dt * 14); f.pi = to(f.pi, pi, 8, dt); f.ro = to(f.ro, ro, 8, dt);
-      }
-      f.x = x; f.y = y; f.z = z; const sw = out || q.hit ? 6 : lerp(v.sp, 4.5, v.w); f.ph += dt * (5 + 1.15 * sw); const am = 0.75 + 0.035 * sw;
-      A.turns(t => { for (const [b, a, o] of CHAIN) t(b, 0, a * am * Math.sin(f.ph + o)); const s1 = Math.sin(f.ph * 0.5 + 1); t('finL', 0.10 * s1, 0, -0.18 - 0.22 * s1); t('finR', 0.10 * s1, 0, 0.18 + 0.22 * s1); t('tipL', 0.2 * s1, 0, -0.3 * Math.sin(f.ph * 0.5)); t('tipR', 0.2 * s1, 0, 0.3 * Math.sin(f.ph * 0.5)); t('dor', 0, 0, 0.12 * Math.sin(f.ph - 1)); t('dot', 0, 0.22 * Math.sin(f.ph - 1.6), 0.16 * Math.sin(f.ph - 1.8)); }, dt);
-      A.place(f.x, f.y, f.z, f.yaw, f.pi, f.ro, 0.80); A.u.uWind.value.set(0, 0, -0.03 * sw); A.u.uGo.value = sm(v.go); A.u.uHot.value = to(A.u.uHot.value, r && r.a < r.T ? 0.55 : 0.2, 6, dt);
-    });
+  /* ---- the shot has left the racket ---- */
+  // what follows from it: for the other one, or for the rest of the point. m: how it was on the other phone
+  function effect(q, p, m) {
+    const s = S(), o = pl(1 - p.i), k = q.k;
+    if (k === 'roar') { o.stun = s.time + STUN; o.stunAt = s.time; X.onRoar(p, o); }
+    if (k === 'butt') { const u = m ? cl(num(m.u)) : q.u || 0; if (u > 0.1) { o.stun = s.time + 0.24 * u; o.stunAt = s.time; } X.onButt(p); return { u: r3(u) }; }      // (as heavy as it came: the ground shakes under him, he sets off later)
+    if (k === 'sting' && o.psn == null) { o.psn = s.time; X.onSting(p, o); }
+    if (k === 'twin') q.tw = { t: 0, x: p.x, z: p.z, x0: p.x, seq: -1 };
+    if (k === 'bow') q.arrow = 1;
+    if (k === 'pour') { const l = m ? null : X.landing(), sd = l && Math.abs(l.x) > 0.3 ? -Math.sign(l.x) : o.x > 0 ? -1 : 1; q.pud = { t: 0, x: m ? cl(num(m.x), -5, 5) : sd * 2.35, z: m ? cl(num(m.z), -12, 12) : o.s * (7.2 + 1.8 * Math.random()), r: POOL }; X.onPour(p, q.pud); }      // (never under the shot that brings it: it has to be used)
+    return q.pud && k === 'pour' ? { x: r3(q.pud.x), z: r3(q.pud.z) } : null;
   }
-  // the two claws: open at his shoulders, then at the ball from both sides, then off
-  function claw(q, dt) {
-    const p = pl(q.i), v = q.v, P = at(p), b = X.ball(), h = b.hold && b.hold.i === q.i ? b.hold : null, B = X.ballAt(), f = -p.s, done = q.hit || q.ph === 'out'; if (!v.on) Object.assign(v, { on: 1, go: 0, g: 0, op: 0.62, t: 0, r: 0, c: q.A.map(() => ({})) });
-    v.go = Math.min(1, v.go + dt / 0.26); v.t += dt; v.g = done ? v.g : to(v.g, h ? 1 : 0, h ? 24 : 8, dt); if (done) v.r = Math.min(1, v.r + dt / 0.5); const shut = h ? cl(1 - (h.t - 0.02) / 0.07) : 1; v.op = done ? to(v.op, 0.7, 18, dt) : h ? 0.115 + 0.50 * shut + 0.014 * Math.sin(v.t * 55) : to(v.op, 0.70 + 0.10 * Math.sin(v.t * 7), 10, dt);
-    if (!done || !v.B) v.B = [B.x, B.y, B.z];
-    q.A.forEach((A, j) => {
-      const k = j ? 1 : -1, c = v.c[j], K = 1.06, sd = h ? h.sd * X.rightSign(p) : v.sd || 1; v.sd = sd; const o = k === Math.sign(sd) ? 1 : 0;      // (o: the one on the outer side; the other comes over his shoulder)
-      const hx = P.x + k * 1.22, hy = 1.02 + 0.06 * Math.sin(v.t * 5 + j * 2), hz = P.z - f * 0.35, aim = (x, y, z) => { const dx = v.B[0] - x, dy = v.B[1] - y, dz = v.B[2] - z; return [Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz))]; };
-      const fy = f > 0 ? 0 : Math.PI, near = cl(1 - (Math.hypot(v.B[0] - P.x, v.B[2] - P.z) - 2.5) / 5), yw = fy - k * f * (0.10 + 0.30 * near), pi = -1.02 + 0.55 * near + 0.05 * Math.sin(v.t * 3 + j);      // waiting: raised at his sides, open, the way a crab threatens; they come down as the ball comes near
-      const ex = k * (o ? 0.90 : 0.55), ey = o ? 0.10 : 0.72, ez = f * (o ? -0.25 : 0.42), m = Math.hypot(ex, ey, ez), D = 1.13 * K, gx = v.B[0] + ex / m * D, gy = v.B[1] + ey / m * D, gz = v.B[2] + ez / m * D, [y2, p2] = aim(gx, gy, gz);      // at the ball: its two points meet there
-      const w = sm(v.g), bk = sm(v.r) * 0.75; let x = lerp(hx, gx, w), y = lerp(hy, gy, w), z = lerp(hz, gz, w); const yaw = yw + wrap(y2 - yw) * w, pit = lerp(pi, p2, w); x -= Math.sin(yaw) * Math.cos(pit) * bk; z -= Math.cos(yaw) * Math.cos(pit) * bk; y += Math.sin(pit) * bk + 0.5 * bk; c.ro = to(c.ro || 0, w > 0.5 ? k * (o ? 0.25 : -0.2) : k * 1.45, 9, dt);
-      A.turns(t => { t('fing', -v.op, 0); t('wrist', 0.10 * Math.sin(v.t * 4 + j), k * 0.12); t('arm', -0.30 - 0.05 * Math.sin(v.t * 3 + j), k * 0.55); }, dt); A.place(x, y, z, yaw, pit, c.ro, K, k); A.u.uGo.value = sm(v.go); A.u.uHot.value = to(A.u.uHot.value, h ? 0.75 : 0.25, 12, dt);
-    });
-  }
-  // the lion: beside him, on the side where the ball is not
-  function lion(q, dt) {
-    const p = pl(q.i), v = q.v, P = at(p), A = q.A[0], b = X.ball(), f = -p.s, fy = f > 0 ? 0 : Math.PI; if (!v.on) { const c = X.contact(p), x = c ? c.x : b.x, sd = x >= P.x ? -1 : 1; Object.assign(v, { on: 1, go: 0, sd, x: P.x + sd * 2.05, z: P.z + f * 0.75 }); A.ST.act.length = 0; A.G.scale.set(1, 1, 1); }
-    v.go = Math.min(1, v.go + dt / (q.hit ? 0.16 : 0.42)); if (q.hit && !v.ro) { v.ro = 1; A.play('roar', { at: 0.42, rate: 1.15, fin: 0.10, out: 0.3 }); }
-    if (!q.hit) { v.x = to(v.x, P.x + v.sd * 2.05, 6, dt); v.z = to(v.z, P.z + f * 0.75, 6, dt); } const o = pl(1 - q.i); A.step(dt, { x: v.x, y: 0, z: v.z, yaw: fy - v.sd * f * 1.18, sp: 0, look: q.hit ? [o.x, 1.4, o.z] : [b.x, b.y, b.z], lk: q.hit ? 0.35 : 0.8 }); A.u.uGo.value = sm(v.go); A.u.uHot.value = to(A.u.uHot.value, q.hit ? 0.9 : 0.35, 10, dt);
-  }
-  const DRAW = { fish, claw, roar: lion };
-  // one picture. Gives back how dark it is and where their light falls
-  O.frame = dt => {
-    if (!O.on || !S()) return null; let dark = 0, lamp = null; const rp = X.replaying();
-    for (const q of O.s) {
-      if (q.warm > 0 && q.A.every(a => a.ready)) { q.warm--; if (q.ph === 'off') { q.A.forEach(a => { a.u.uGo.value = 1; a.u.uK.value = 0; a.place(0, -20, 0, 0); a.G.visible = q.warm > 0; }); continue; } }      // (what the graphics chip has to know about them is sent before they are needed)
-      if (rp) continue; const on = q.ph !== 'off' && q.A.length > 0; if (!on) { q.dark = to(q.dark, 0, 5, dt); show(q, false); dark = Math.max(dark, q.dark); continue; }
-      const c = at(pl(q.i)), out = q.ph === 'out'; q.dark = to(q.dark, out ? 0 : 0.52, out ? 3 : 9, dt); dark = Math.max(dark, q.dark); show(q, true);
-      for (const a of q.A) { a.u.uK.value = 1; a.u.uOff.value = out ? cl(q.t / 1.1) : 0; a.u.uFrom.value.set(-c.x, q.k === 'fish' ? 0.45 : 1.25, c.z); } DRAW[q.k](q, dt); const g = q.A[0].G.position, g2 = (q.A[1] || q.A[0]).G.position; lamp = { x: (g.x + g2.x) / 2, z: (g.z + g2.z) / 2, i: q.i, k: out ? 1 - cl(q.t / 1.1) : 1 };
-    }
-    return { dark, lamp };
+  O.hit = p => {
+    const q = mine(p); X.ball().hold = null; if (!q) return; if (q.ph !== 'on') { if (q.arrow) { q.arrow = 0; q.v.fly = 2; X.onArrow(p); tell(p, 'a'); } return; }
+    q.hit = true; q.th = 0; p.ride = null; q.out = LAST[q.k]; if (q.k === 'tilt') q.tl = { s: Math.sign(X.ball().tl) || 1, t: 0 }; tell(p, 'h', effect(q, p) || (q.tl ? { s: q.tl.s } : null));
   };
-  O.rec = () => { if (!O.on) return null; const a = O.s.map(q => q.ph !== 'off' ? q.A.map(b => b.G.visible ? b.snap() : null) : null); return a[0] || a[1] ? a : null; };
-  O.replay = (a, b, w) => { if (!O.on) return; O.s.forEach((q, i) => q.A.forEach((A, j) => { const f = a && a[i] && a[i][j], g = b && b[i] && b[i][j]; A.G.visible = !!(f || g) && !!A.ready; if (f || g) A.show(f || g, f && g ? g : null, w); })); };
+  O.drop = p => { const q = mine(p); if (p) p.ride = null; const b = X.ball(); if (b && b.hold && p && b.hold.i === p.i) O.free(); if (q && q.ph === 'on' && !q.hit) { q.hit = true; q.th = 0; q.out = 0; q.miss = true; if (!far(p)) tell(p, 'd'); } };
+  // what it makes of the shot (computeShot)
+  O.shot = p => {
+    const q = mine(p); if (!q) return null; if (q.ph !== 'on') return q.arrow ? SHOT.arrow : null; const a = SHOT[q.k], b = X.ball();
+    if (q.k === 'butt') { const u = cl((num(b.v0) * 3.6 - 50) / 60); q.u = u; return Object.assign({}, a, { sp: lerp(1.0, 1.50, u), heavy: lerp(1.0, 1.7, u), wide: lerp(1.05, 1.40, u) }); }      // (v0: how fast the other one sent it)
+    if (q.k === 'guide' && q.dot) return Object.assign({ at: q.dot }, a); return a;
+  };
+  // Libra: how far to the side the ball will slide: away from him, and little if it comes down at his feet
+  O.tilt = (p, x) => { const q = mine(p); if (!q || q.k !== 'tilt' || q.ph !== 'on') return 0; const d = x - pl(1 - p.i).x; return (Math.sign(d) || 1) * SLIDE * cl(0.35 + Math.abs(d) / 4); };
+  // Aquarius: is this place in the water? and how fast can he run where he is, with what he has in his blood
+  O.wet = (x, z) => { if (!O.on) return false; for (const q of O.s) if (q.pud && !q.pud.off && Math.hypot(x - q.pud.x, z - q.pud.z) < q.pud.r) return true; return false; };
+  O.slow = p => { if (!O.on || S().phase !== 'inPlay' || p.mate) return 1; let k = 1; if (p.psn != null) k = lerp(SLOW[0], SLOW[1], cl((S().time - p.psn) / SLOW[2])); if (O.wet(p.x, p.z)) k *= WADE; return k; };
+
+  /* ---- Gemini: the other one of him ---- */
+  // it waits in the half he does not cover; a ball that he cannot get to it plays back, as late as it can (he has the first right to it), once
+  function twin(q, p, dt) {
+    const w = q.tw, s = S(), b = X.ball(); w.t += dt; if (w.done != null) { w.done += dt; if (w.done > 0.9) q.tw = null; return; } if (s.phase !== 'inPlay') { w.done = 0; return; }
+    let tx = cl(p.x + (p.x > 0 ? -4.6 : 4.6), -3.4, 3.4), tz = p.s * (X.HL + 0.3); const come = b.act && !b.dead && b.lh === 1 - p.i && !b.hold;
+    if (come && w.seq !== s.hitSeq) { w.seq = s.hitSeq; w.pl = null; w.chk = 0; }
+    if (come && (w.chk -= dt) <= 0) { w.chk = 0.1; w.pl = along(p, 3, (o, t, bn) => { if (!bn || o.y < 0.42 || o.y > 1.5) return null; const rs = X.rightSign(p), sd = (o.x - w.x) * rs >= -0.2 ? 1 : -1, x = o.x - sd * rs * 0.70, z = o.z + p.s * 0.25, d = Math.hypot(x - w.x, z - w.z); if (d / Math.max(0.05, t) > TWIN + 0.4) return null; return { cost: -t, x, z, sd, at: s.time + t, bx: o.x, bz: o.z }; }); }
+    const c = come ? w.pl : null; if (c) { tx = c.x; tz = c.z; } const dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), v = Math.min(TWIN, d * 7) * dt; if (d > 1e-3) { w.x += dx / d * Math.min(d, v); w.z += dz / d * Math.min(d, v); } w.mv = v / Math.max(dt, 1e-4);
+    if (!c) { w.sw = null; return; } const left = c.at - s.time, his = Math.hypot(b.x - p.x, b.z - p.z) < 2.3 || !!p.ride || !!(p.sw && !p.sw.hit), near = Math.hypot(b.x - w.x, b.z - w.z);
+    if (left < 0.42 && !his && w.sw == null) { w.sw = -left; w.sd = c.sd; } if (w.sw != null) { if (his) w.sw = null; else w.sw += dt; }
+    if (!far(p) && left <= 0.012 && !his && near < 1.5 && X.canHit(p)) { w.done = 0; w.sw = 0; w.sd = c.sd; tell(p, 'w', { x: r3(w.x), z: r3(w.z), s: w.sd }); X.save(p, w); }
+  }
+
+  O.tick = dt => {
+    if (!O.on) return; const s = S(), b = X.ball(), live = s.phase === 'inPlay';
+    if (O.pt !== s.ptN || s.phase === 'serveReady' && O.was !== 'serveReady') { O.pt = s.ptN; if (s.cfg.tryAb) s.mom = [0, 1].map(i => Math.max((s.mom && s.mom[i]) || 0, i === s.local ? 1 : 0.5)); for (const p of s.players) p.psn = p.stun = null; for (const q of O.s) { q.arrow = 0; q.tw = null; if (q.pud && !q.pud.off) q.pud.off = 1e-3; } } O.was = s.phase;      // (tryAb: the trial: enough strength for it in every point)
+    for (const q of O.s) {
+      const p = pl(q.i); if (q.pud) { q.pud.t += dt; if (!live && !q.pud.off) q.pud.off = 1e-3; if (q.pud.off && (q.pud.off += dt) > 1.2) q.pud = null; } if (!live) q.arrow = 0; if (q.tl) q.tl.t += dt; if (q.tw) twin(q, p, dt);
+      if (q.ph === 'off') continue; q.t += dt;
+      if (q.ph === 'on') {
+        if (q.r && far(p)) q.r.a += dt; if (q.k === 'leap' && q.r && !q.r.up && !q.hit && !far(p) && live && b.act && !b.dead && b.lh !== q.i && (q.r.now ? q.t >= q.r.tt : b.bounces >= 1)) toss(q, p);
+        if (q.k === 'guide' && !q.hit && !p.cpu && !far(p)) { const a = X.aim(), x = -p.s * cl(a.x, -1, 1) * (X.W() - 0.10), z = lerp(5.0, X.HL - 0.10, cl(a.y * 0.5 + 0.5)), k = Math.min(1, dt * 13); if (!q.dot) q.dot = { x: 0, z: 8.4 }; q.dot.x += (x - q.dot.x) * k; q.dot.z += (z - q.dot.z) * k; }
+        if (q.hit) { q.th += dt; if (q.th >= q.out) { q.ph = 'out'; q.t = 0; } } else if (!live || b.dead || (s.hitSeq !== q.seq && (!far(p) || (q.late = (q.late || 0) + dt) > 0.4))) O.drop(p);      // (far: his hit is here before the word of what his guardian did)
+      } else if (q.t > 1.15) q.ph = 'off';
+    }
+  };
+  /* ---- the other phone says what its player's guardian does ---- */
+  O.net = m => {
+    if (!O.on) return; const p = pl(m.i === 1 ? 1 : 0), q = mine(p), b = X.ball(), P5 = v => cl(num(v), -14, 14); if (!q || !far(p)) return;
+    switch (m.e) {
+      case 'b': { const r = m.r && CARRY[q.k] ? { t: cl(num(m.r.t, 0.5), 0.05, 4), x: P5(m.r.x), z: P5(m.r.z), d: cl(num(m.r.d), 0, 20), sd: m.r.sd < 0 ? -1 : 1, bx: P5(m.r.bx), by: cl(num(m.r.by, 1), 0, 4), bz: P5(m.r.bz), now: m.r.now ? 1 : 0, tt: cl(num(m.r.tt), 0, 4), tx: P5(m.r.tx), tz: P5(m.r.tz) } : null; if (!CARRY[q.k] || r) open(q, p, r); break; }
+      case 'g': if (q.k === 'claw' && s0() && m.h) { X.wait(); seize(p, { x: P5(m.h.x), y: cl(num(m.h.y, 1), 0, 3), z: P5(m.h.z), sd: m.h.sd < 0 ? -1 : 1 }); } break;
+      case 't': if (q.k === 'leap' && s0() && Array.isArray(m.b)) { X.wait(); const c = m.b.map(v => cl(num(v), -20, 20)); if (q.r) q.r.up = S().time; X.setBall({ x: c[0], y: Math.max(0.03, c[1]), z: c[2], vx: c[3], vy: c[4], vz: c[5], g: X.G, w: 0, sd: 0, tl: 0, heavy: 0, hel: -1, sgn: -1, bounces: 1, serve: false, bnc: true, pk: c[1], ts: 1 }); X.onToss(p, b); } break;
+      case 'h': if (q.ph !== 'on') open(q, p, null); q.hit = true; q.th = 0; q.out = LAST[q.k]; if (q.k === 'tilt') q.tl = { s: m.s < 0 ? -1 : 1, t: 0 }; effect(q, p, m); break;
+      case 'a': q.arrow = 0; X.onArrow(p); break;
+      case 'w': if (q.k === 'twin') { q.tw = Object.assign(q.tw || { t: 1, seq: -1 }, { x: P5(m.x), z: P5(m.z), sd: m.s < 0 ? -1 : 1, done: 0, sw: 0 }); X.onSave(p, q.tw); } break;
+      case 'd': O.drop(p); break;
+    }
+  };
+  const s0 = () => { const b = X.ball(); return S().phase === 'inPlay' && b.act && !b.dead; };
+  O.onSaved = (p, w) => X.onSave(p, w);
+  O.frame = G.frame; O.rec = G.rec; O.replay = G.replay; O.G = G;
   return O;
 }
