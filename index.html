@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f58ddabe', 'fonts/sans-500.woff2?v=f58ddabe', 'fonts/jost-300.woff2?v=f58ddabe', 'fonts/jost-500.woff2?v=f58ddabe'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f17e61ab', 'fonts/sans-500.woff2?v=f17e61ab', 'fonts/jost-300.woff2?v=f17e61ab', 'fonts/jost-500.woff2?v=f17e61ab'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f58ddabe) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f58ddabe) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f17e61ab) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f17e61ab) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -665,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -1153,45 +1153,45 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=130';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=130';
-import { createBond } from './js/bond.js?v=130';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=130';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=130';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=130';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=130';
-import { loadFans } from './js/fans.js?v=130';
-import { createCrowd } from './js/crowd.js?v=130';
-import { Post } from './js/post.js?v=130';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=130';
-import { lacquer } from './js/gloss.js?v=130';
-import { swingFoot } from './js/gait.js?v=130';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=130';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=130';
-import { solveArm } from './js/arms.js?v=130';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=130';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=130';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=130';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=130';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=130';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=130';
-import { CutIn } from './js/cutin.js?v=130';
-import { makeCap, crestTex } from './js/cap.js?v=130';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=130';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=130';
-import { createCareer } from './js/career.js?v=130';
-import { createDrills, COACH } from './js/drills.js?v=130';
-import { Sound } from './js/audio.js?v=130';
-import { Umpire } from './js/umpire.js?v=130';
-import { Foley } from './js/foley.js?v=130';
-import { Court } from './js/court.js?v=130';
-import { farUp } from './js/bowl.js?v=130';
-import { createShow } from './js/show.js?v=130';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=130';
-import { createFx } from './js/fx.js?v=130';
-import { createEffects } from './js/effects.js?v=130';
-import { Paint, WORDS } from './js/paint.js?v=130';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=130';
+import { createElem } from './js/elem.js?v=131';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=131';
+import { createBond } from './js/bond.js?v=131';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=131';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=131';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=131';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=131';
+import { loadFans } from './js/fans.js?v=131';
+import { createCrowd } from './js/crowd.js?v=131';
+import { Post } from './js/post.js?v=131';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=131';
+import { lacquer } from './js/gloss.js?v=131';
+import { swingFoot } from './js/gait.js?v=131';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=131';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=131';
+import { solveArm } from './js/arms.js?v=131';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=131';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=131';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=131';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=131';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=131';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=131';
+import { CutIn } from './js/cutin.js?v=131';
+import { makeCap, crestTex } from './js/cap.js?v=131';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=131';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=131';
+import { createCareer } from './js/career.js?v=131';
+import { createDrills, COACH } from './js/drills.js?v=131';
+import { Sound } from './js/audio.js?v=131';
+import { Umpire } from './js/umpire.js?v=131';
+import { Foley } from './js/foley.js?v=131';
+import { Court } from './js/court.js?v=131';
+import { farUp } from './js/bowl.js?v=131';
+import { createShow } from './js/show.js?v=131';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=131';
+import { createFx } from './js/fx.js?v=131';
+import { createEffects } from './js/effects.js?v=131';
+import { Paint, WORDS } from './js/paint.js?v=131';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=131';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1670,9 +1670,10 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   // and in spending the momentum bar, not in the result)
   let supN = 0; const sup = clamp((c - 1) / 0.7, 0, 1), supIn = sup > 0 && (type === 'drive' || type === 'flat' || type === 'smash' || type === 'volley'), el = supIn ? elemOf(p) : -1, E = SUPER[el] || SUPER[4], X = supIn && el >= 0 ? SUPS[signOfP(p)] : NOSUP;
   // a ball of earth is so heavy that whatever comes back from it is short and slow (only another super shot is strong enough)
-  const he = supIn ? -1 : supBall(p, 0), hk = he < 0 ? 0 : b.heavy * hurtK(q), burn = he < 0 && !supIn ? hurtHand(p) : 0, soft = supIn ? 0 : he === 1 ? Math.min(1.35, 1.3 * hk * (supOf(b).soft || 1)) : 0; p.hk = hk; const ab = supIn && pw ? pw.shot(p) : null;      // (ab: what the guardian of his sign makes of it, js/power.js)
+  const he = supIn ? -1 : supBall(p, 0), hk = he < 0 ? 0 : b.heavy * hurtK(q), ven = he < 0 && !supIn && pw ? pw.numb(p) : 0, burn = Math.max(he < 0 && !supIn ? hurtHand(p) : 0, ven), soft = supIn ? 0 : he === 1 ? Math.min(1.35, 1.3 * hk * (supOf(b).soft || 1)) : 0; p.hk = hk; const ab = supIn && pw ? pw.shot(p) : null;      // (ab: what the guardian of his sign makes of it, js/power.js)
   if (soft) { if (sp) sp *= 1 - 0.34 * soft; else T *= 1 + 0.12 * soft; depth -= (type === 'drop' ? 0.3 : 2.6) * soft; margin += 0.35 * soft; tx *= 1 - 0.35 * soft; w *= 1 - 0.4 * soft; }
-  if (he === 0) { if (sp) sp *= 1 - 0.22 * hk; tx += randn() * 1.15 * hk; depth += randn() * 1.5 * hk; } else if (burn) { if (sp) sp *= 1 - 0.20 * burn; tx += randn() * 0.85 * burn; depth += randn() * 1.05 * burn; }
+  if (he === 0) { if (sp) sp *= 1 - 0.22 * hk; tx += randn() * 1.15 * hk; depth += randn() * 1.5 * hk; } else if (burn) { if (sp) sp *= 1 - 0.20 * burn; tx += randn() * 0.85 * burn; depth += randn() * 1.05 * burn - 1.3 * ven; }      // (ven: the poison of Scorpio: no strength in the arm, the ball comes short)
+ 
   else if (he === 2) { if (sp) sp *= 1 - 0.28 * hk; tx = lerp(tx, clamp(S.players[1 - p.i].x, -2.8, 2.8), 0.9 * hk) + randn() * 0.7 * hk; depth -= 2.2 * hk; }
   else if (he === 3 && type !== 'lob' && type !== 'drop' && !up) { sp = 0; T = 1.2 + 0.35 * hk; margin = 0.6 + 0.6 * hk; depth = lerp(depth, 4.2 + 1.2 * fwd, hk); tx *= 1 - 0.3 * hk; w = 0.1; }
   if (supIn) {
@@ -1692,9 +1693,8 @@ function computeShot(p, type, mx, my, q, errScale, bias, c, side) {
   const bent = p.rkD === 1;
   if (bent && !supIn && Math.random() < 0.12) return frameShot(p);
   if (bent && supIn) { tx = (Math.random() * 2 - 1) * courtW(); depth = lerp(4.5, HL, Math.random()); }      // (a super shot stays in even off a bent racket, but nobody knows where it goes)
-  if (X.line && !bent) tx = (Math.abs(tx) > 0.5 ? Math.sign(tx) : -(Math.sign(S.players[1 - p.i].x) || 1)) * (courtW() - X.line); if (X.deep && !bent) depth = HL - X.deep;
+  if (X.line && !bent) tx = (Math.abs(tx) > 0.5 ? Math.sign(tx) : -(Math.sign(S.players[1 - p.i].x) || 1)) * (courtW() - (ab && ab.line || X.line)); if (X.deep && !bent) depth = HL - X.deep;
   if (supIn) { tx = clamp(tx, -(courtW() - 0.35), courtW() - 0.35); depth = clamp(depth, 3.5, HL - 0.45); }
-  if (ab && ab.at && !bent) { tx = clamp(ab.at.x, -(courtW() - 0.1), courtW() - 0.1); depth = clamp(ab.at.z, 3.5, HL - 0.1); }      // (Virgo: exactly there)
   const tz = d * depth;
   if (sp) T = Math.hypot(tx - b.x, tz - b.z) / (sp * pace()); else T /= pace();
   const netMargin = supIn ? Math.max(0.15 - 0.07 * supN, margin) : margin - Math.abs(randn()) * err * 0.18;
@@ -1738,7 +1738,7 @@ function applyHitBall(i, v, isServe) {
   S.clash = !CAT_ED && b.heavy > 0.3 && v.heavy > 0.3 && b.lh >= 0 && b.lh !== i ? num(b.hel, -1) : -1;
   { const pp = S.players[i], he = pp && !isServe && !(v.heavy > 0.3) ? supBall(pp, 0) : -1; if (he >= 0) hurtBy(pp, he, pp.hk || 0.75); else if (pp && hurtHand(pp)) hurtLess(pp); }
   b.x = v.x; b.y = v.y; b.z = v.z; b.vx = v.vx; b.vy = v.vy; b.vz = v.vz;
-  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.hel = b.heavy > 0 ? num(v.hel, -1) : -1; b.sgn = b.hel >= 0 ? num(v.sgn, -1) : -1; b.lob = num(v.lob, 0); b.hold = null; b.tl = num(v.tl, 0); b.v0 = Math.hypot(v.vx, v.vy, v.vz); b.ts = 0;
+  b.g = num(v.g, GRAV); b.w = num(v.w, 0); b.sd = num(v.sd, 0); b.heavy = num(v.heavy, 0); b.hel = b.heavy > 0 ? num(v.hel, -1) : -1; b.sgn = b.hel >= 0 ? num(v.sgn, -1) : -1; b.lob = num(v.lob, 0); b.hold = null; b.tl = num(v.tl, 0); b.v0 = Math.hypot(v.vx, v.vy, v.vz); b.ts = b.rw = 0;
   b.act = true; b.dead = false; b.lh = i; b.bounces = 0; b.netHit = false; b.bnc = false; b.pk = v.y;
   b.serve = !!isServe; b.wasServe = !!isServe; b.typ = isServe ? 'serve' : (v.typ || ''); b.un = isServe && v.un ? 1 : 0;
   S.hitAt = S.time;
@@ -2131,7 +2131,7 @@ function localBounce(b) {
   const side = b.z > 0 ? 1 : -1;
   if (side !== S.players[b.lh].s) { if (b.serve) { b.serve = false; b.bounces = 1; } else b.bounces++; b.bz = Math.abs(b.z); }
 }
-function cloneBall() { const b = S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, sd: b.sd || 0, bnc: b.bnc, heavy: b.heavy, hel: b.hel, sgn: b.sgn, pk: b.pk, tl: b.tl || 0 }; }
+function cloneBall() { const h = S.ball.hold, b = h && h.rw ? h.b : S.ball; return { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, g: b.g, w: b.w, sd: b.sd || 0, bnc: b.bnc, heavy: b.heavy, hel: b.hel, sgn: b.sgn, pk: b.pk, tl: b.tl || 0 }; }
 function predictContact(p, maxT, top = 2.95) {
   const b = S.ball;
   if (!b.act || b.dead || S.phase !== 'inPlay' || b.lh === p.i || b.lh < 0) return null;
@@ -2383,7 +2383,7 @@ function superPress() {
   sfx.init(); const p = S.players[S.local], b = S.ball; if (L.sup || !momOK(p)) return;
   const soon = S.phase === 'inPlay' && b.act && !b.dead && b.lh === p.i;      // a moment before the opponent hits: meant for the ball that is about to come
   if (!(soon || superLive()) || (p.sw && !(p.sw.hit && p.sw.t - p.sw.th > 0.2)) || S.time < (p.recover || 0)) { btnNope('bSuper'); vibrate(5); return inLog('S-nope'); }
-  L.sup = { t: 0, soon }; L.swAim = L.swY = null; if (p.chg) p.chg.sup = true;      // (the hit button was already held: that swing becomes the super shot)
+  L.sup = { t: 0, soon }; L.swAim = null; if (p.chg) p.chg.sup = true;      // (the hit button was already held: that swing becomes the super shot)
   sfx.ui('rise', 0.45); vibrate([10, 20, 10]); inLog('S-press'); LG.c('press');
 }
 function superTick(p, dt) {
@@ -3058,7 +3058,7 @@ function serveCatch() {
 // Where the player goes is the stick's business alone: nothing pulls him, turns him or stops him (v120 and v121 did, and it felt wrong in the hands).
 // Only this: with the racket back and the ball about to come within easy reach the stick mostly aims, so the feet slow down. Never a direction.
 function feet(p) {
-  if (S.ball.hold && S.ball.hold.i === p.i) return 0.35; if (S.time < (p.stun || 0)) return 0.25;      // (the ball is held for him: he stands and aims; or the lion has roared at him)
+  if (S.ball.hold && S.ball.hold.i === p.i && !S.ball.hold.rw) return 0.35; if (S.time < (p.stun || 0)) return 0.25;      // (the ball is held for him: he stands and aims; or the lion has roared at him)
   if (!p.chg || p.chg.sup) return 1; const c = predictContact(p, 0.5); if (!c) return 1;
   return 1 - 0.7 * clamp((0.5 - c.t) / 0.12, 0, 1) * (1 - clamp((c.d / reachOf(p) - 0.62) / 0.25, 0, 1));
 }
@@ -3085,10 +3085,10 @@ function updateLocal(dt) {
 
 /* ---------------- AI ---------------- */
 // the computer and its guardian: the fish when it cannot run to the ball, the claws for a ball that is hard to answer, the bull for a hard one, the scales when the other one stands at the side; the rest now and then
-const AI_AB = { fish: (b, np) => np.late > 0.02 ? 0.8 : 0, claw: b => b.heavy > 0.3 ? 0.65 : 0.13, butt: b => (b.v0 || 0) * 3.6 > 85 ? 0.4 : 0.03, tilt: (b, np, o) => Math.abs(o.x) > 1.2 ? 0.24 : 0.05, sting: () => S.rally < 6 ? 0.2 : 0.06 };
+const AI_AB = { fish: (b, np) => np.late > 0.02 ? 0.8 : 0, claw: b => b.heavy > 0.3 ? 0.65 : 0.13, butt: b => (b.v0 || 0) * 3.6 > 85 ? 0.4 : 0.03, tilt: (b, np, o) => Math.abs(o.x) > 1.2 ? 0.24 : 0.05, sting: (b, np, o) => (o.ill || 0) < 2 ? 0.2 : 0.03, back: (b, np) => np.late > 0.02 ? 0.55 : 0 };
 function aiPower(p, D, np) {
   p.abSeq = S.hitSeq; const k = pw.kind(p), b = S.ball; if (!k || !momOK(p) || p.mate || b.hold || b.ts || pw.arrow(p)) return;
-  if (Math.random() < (AI_AB[k] ? AI_AB[k](b, np, S.players[1 - p.i]) : 0.15) * (k === 'fish' ? 1 : D.q > 0.7 ? 0.48 : 0.35) && pw.begin(p)) p.abGo = S.hitSeq;
+  if (Math.random() < (AI_AB[k] ? AI_AB[k](b, np, S.players[1 - p.i]) : 0.15) * (k === 'fish' || k === 'back' ? 1 : D.q > 0.7 ? 0.48 : 0.35)) { if (k === 'back') p.bk = S.hitSeq; else if (pw.begin(p)) p.abGo = S.hitSeq; }
 }
 function aiUpdate(p, dt) {
   p.cpu = true;
@@ -3156,7 +3156,7 @@ function aiUpdate(p, dt) {
     const opp = S.players[1 - p.i];
     if (p.rush) { tx = clamp(b.x * 0.45, -3, 3); tz = p.s * 4.0; spd *= 0.95; }
     else { tx = clamp(-b.x * 0.15 + opp.x * 0.1, -2, 2); tz = p.s * (HL + 0.4 - (S.brain ? Math.min(1.6, S.brain.drop * 6) * (D.learn || 0) : 0)); spd *= 0.75; }
-    if (pw && pw.on && !p.mate && !p.rush) { if (b.ts) { tz = p.s * (HL + 2.4); spd = D.speed; } const d = pw.live(opp) && pw.s[opp.i].dot; if (d) tx = clamp(tx + d.x * 0.35 * D.q, -3, 3); }      // (it sees what the guardian is up to: the ball thrown up for a smash: back; the light on the ground: a little towards it)
+    if (pw && pw.on && !p.mate && !p.rush) { if (b.ts) { tz = p.s * (HL + 2.4); spd = D.speed; } const ln = b.hold && !b.hold.rw && b.hold.i !== p.i ? pw.s[b.hold.i].lean : null; if (ln != null) { tx = ln * 0.5 * D.q; } }      // (it sees what the guardian is up to: the ball thrown up for a smash: back; the claws lean to one side: over there)
     // it leans to where this player usually hits from there (so doing the same thing is read, doing the opposite wrong-foots it)
     if (p.guess && !p.rush) tx = clamp(tx + (p.guess.d - 1) * 1.5 * p.guess.c * (D.learn || 0), -3, 3);
   } else if (S.phase === 'serveReady' && S.server !== p.i) {
@@ -3168,7 +3168,7 @@ function aiUpdate(p, dt) {
   if (S.cfg.rival && S.phase === 'inPlay') S.en = Math.max(0, S.en - Math.hypot(p.mvx || 0, p.mvz || 0) * dt * 0.012 * (1 - S.cfg.rival.stam));
   const dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz);
   if (pw && pw.move(p, dt)) { if (p.ride && S.time >= p.ride.at - 0.008 && canHit(p)) aiHit(p, D, ST, Math.hypot(b.x - p.x, b.z - p.z) < 1.6 ? 0 : 1, Math.hypot(b.x - p.x, b.z - p.z)); return; }
-  if (b.hold && b.hold.i === p.i || S.time < (p.stun || 0)) stepMove(p, 0, 0, dt);
+  if (b.hold && b.hold.i === p.i && !b.hold.rw || S.time < (p.stun || 0)) stepMove(p, 0, 0, dt);
   else if (p.jp) stepMove(p, p.mvx || 0, p.mvz || 0, dt);
   else if (!p.down) {
     // the AI moves with the same momentum as a player (it slides on clay and grass too)
@@ -3176,7 +3176,8 @@ function aiUpdate(p, dt) {
     const sp = dist > 0.05 ? Math.min(spd * swingSlow(p) * (back ? 0.72 : 1), dist * 4) : 0;
     stepMove(p, dist > 0.05 ? dx / dist * sp : 0, dist > 0.05 ? dz / dist * sp : 0, dt);
   } else { p.mvx = p.mvz = 0; }
-  if (b.hold) { if (b.hold.i === p.i && b.hold.t >= HOLD - 0.004) aiHit(p, D, ST, 0, 0.8); return; }
+  if (p.bk === S.hitSeq && incoming && !b.hold && b.bounces >= 1 && b.vy < 0 && !(p.sw && p.sw.hit) && Math.hypot(b.x - p.x, b.z - p.z) > 1.6 && canHit(p)) { p.bk = -1; if (momOK(p) && pw.begin(p)) { p.abGo = S.hitSeq; p.sw = p.plan = null; p.planT = 0; p.missSeq = -1; } }      // (it will not get there: time runs back)
+  if (b.hold) { if (b.hold.i === p.i && !b.hold.rw && b.hold.t >= HOLD - 0.004) aiHit(p, D, ST, 0, 0.8); return; }
   if (incoming && !p.letGo && !p.down && canHit(p) && !b.serve && p.missSeq !== S.hitSeq && !noRk(p) && !(p.twPlan && b.bounces === 0)) {
     { const m = p.vs && p.vs.pc, tt = m && ttHit(p); if (m && tt < 0.5 && m.px != null && m.d > 2.25 && m.d < 3.2) aiDives(p, D, Math.abs(p.z) < 7 && b.bounces === 0 && Math.hypot(b.vx, b.vz) > 22); }      // it sees that running will not be enough
     const d = Math.hypot(b.x - p.x, b.z - p.z);
@@ -3242,7 +3243,7 @@ function aiHit(p, D, ST, tier, d) {
     p.missSeq = S.hitSeq; p.sw = { kind: side0, t: 0, tc: 0, hit: true, th: 0, amp: 1, ai: true, type: 'drive' };
     addPop(p, '揮空', '', '#ff8a6b', true); sfx.whoosh(0.7); LG.c('aiWhiff'); return;
   }
-  const hv = supBall(p, 0); if (!ab && tier < 2 && r0 < ((D.whiff || 0) + (D.shank || 0)) * press + (hv < 0 ? 0 : [0.16, 0.24, 0.30, 0.29][hv] * clamp(1.9 - D.q, 0.8, 1.4))) {
+  const hv = supBall(p, 0); if (!ab && tier < 2 && r0 < ((D.whiff || 0) + (D.shank || 0)) * press + (hv < 0 ? 0 : [0.16, 0.24, 0.30, 0.29][hv] * clamp(1.9 - D.q, 0.8, 1.4)) + (pw ? 0.06 * pw.numb(p) : 0)) {
     p.sw = { kind: side0, t: 0, tc: 0, hit: true, th: 0, amp: 1, ai: true, type: 'frame' };
     doHit(p, 'frame', 0, 0, 0.3, 1, 0, 0, side0); hitFeedback(p, 'frame', 'poor', false, 0);
     if (hv < 0) addPop(p, '打到框！', '', '#ffb070', true); LG.c('aiFrame'); return;      // (hurtBy has a word of its own: never two on top of each other)
@@ -3295,6 +3296,7 @@ function aiHit(p, D, ST, tier, d) {
   }
   // later in a match it goes for the wing that breaks down more
   if (S.brain && plan !== 'safe' && !(sit && sit.out > 0.5) && myP !== -0.75 && Math.random() < 0.55 * (D.learn || 0)) { const wk = S.brain.weaker(); if (wk) { const sg = rightSign(opp) * (wk === 'fh' ? 1 : -1); aimW = sg * (0.45 + Math.random() * 0.4); } }
+  if (abn && pw.kind(p) === 'claw' && pw.s[p.i].lean != null) aimW = pw.s[p.i].lean;      // (where the claws have pointed)
   const mx = -p.s * aimW * (1 - 0.6 * (lowV || 0)), my = myP != null ? myP : Math.random() * 1.6 - 0.4;
   let q = clamp(D.q + ST.cons + randn() * 0.07, 0.3, 1);
   let wkErr = 1;
@@ -3398,7 +3400,7 @@ function tick(dt) {
     if (L.netT >= 1 / 30) {
       L.netT = 0; const b = S.ball, p0 = S.players[0], ps = poseOf(p0);
       Net.send({ t: 's', ph: S.phase, srv: S.server, sn: S.serveNum, hs: S.hitSeq,
-        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0, b.hel ?? -1, b.sgn ?? -1, r3(b.tl || 0), b.ts ? 1 : 0], tm: Math.round(performance.now()),
+        b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.act ? 1 : 0, b.lh, b.bounces, b.serve ? 1 : 0, b.dead ? 1 : 0, b.bnc ? 1 : 0, r3(b.g), r3(b.w), r3(b.sd || 0), r3(b.heavy || 0), r3(b.pk || 0), b.lob ? 1 : 0, b.hel ?? -1, b.sgn ?? -1, r3(b.tl || 0), b.ts ? 1 : 0, b.hold && b.hold.rw ? -1 : b.rw || 0], tm: Math.round(performance.now()),
         p: [r3(p0.x), r3(p0.z), kenc(ps), r3(ps.u), r3(ps.a), r3(p0.toss), ...bodyArr(p0)],
         q: S.cfg.coop ? [S.players[1], S.mates[1]].map(a => { const z = poseOf(a); return [r3(a.x), r3(a.z), kenc(z), r3(z.u), r3(z.a), r3(a.toss), ...bodyArr(a)]; }) : undefined });
     }
@@ -3541,7 +3543,7 @@ function guestSnap(m) {
   if (prev !== 'serveReady' && S.phase === 'serveReady') L.meterOn = false;
   const b = S.ball, sb = m.b; if (!sb) return;
   const act = !!sb[6], o2 = { x: sb[0], y: sb[1], z: sb[2], vx: sb[3], vy: sb[4], vz: sb[5], lh: sb[7], bounces: sb[8], serve: !!sb[9], bnc: !!sb[11], g: num(sb[12], GRAV), w: num(sb[13], 0), sd: num(sb[14], 0), heavy: num(sb[15], 0), pk: num(sb[16], sb[1]), hel: num(sb[18], -1), sgn: num(sb[19], -1), tl: num(sb[20], 0) };
-  if (b.act && act && b.lh === o2.lh && (b.hold || b.ts && !sb[21])) return;      // (the claws have it, or the goat has thrown it up, and the host has not heard of it yet)
+  if (b.act && act && b.lh === o2.lh && (b.hold || b.ts && !sb[21] || num(sb[22], 0) !== (b.rw || 0))) return;      // (the claws have it, or time runs back, or the goat has thrown it up, and the host has not heard of it yet)
   const was = b.act, same = was && act && b.lh === o2.lh, vis = was ? ballVis() : ballPos(), bn0 = b.bnc, x0 = b.x, y0 = b.y, z0 = b.z, age = netAge(m.tm) - netLead(), live = act && !sb[10] && S.phase === 'inPlay';
   let hit = null; const path = []; if (!CAT_ED && act && !same) { S.clash = was && b.heavy > 0.3 && o2.heavy > 0.3 && b.lh >= 0 && o2.lh >= 0 ? num(b.hel, -1) : -1; const pp = S.players[o2.lh], he = pp && was && !o2.serve && !(o2.heavy > 0.3) ? supBall(pp, 0) : -1; if (he >= 0) hurtBy(pp, he, 0.85); else if (pp && hurtHand(pp)) hurtLess(pp); }
   if (live && !same) {      // somebody hit it, at most one message ago: where the old path and the new one meet
@@ -3553,7 +3555,7 @@ function guestSnap(m) {
   if (was && act && Math.hypot(o2.x - b.x, o2.y - b.y, o2.z - b.z) > 0.7) LG.c('snap');
   // near the bounce the two copies may be a hair apart in time: wait for the next message instead of bouncing twice
   if (!(same && bn0 !== o2.bnc && Math.hypot(o2.x - b.x, o2.z - b.z) < 1.2 && b.y < 0.6 && !sb[10])) Object.assign(b, o2);
-  if (!same) { b.hold = null; b.v0 = Math.hypot(o2.vx, o2.vy, o2.vz); } b.ts = sb[21] ? 1 : 0; b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z, bu = b.vx, bv = b.vz, sup = b.heavy > 0.3; ballFx(() => { sfx.at({ x: bx, z: bz }).bounce(0.6); addDust(bx, bz, 0.6); fxBounce(bx, bz, bu, bv, sup); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
+  if (!same) { b.hold = null; b.rw = Math.max(0, num(sb[22], 0)); b.v0 = Math.hypot(o2.vx, o2.vy, o2.vz); } b.ts = sb[21] ? 1 : 0; b.act = act; b.dead = !!sb[10]; b.lob = num(sb[17], 0); if (!bn0 && b.bnc && same) { const bx = b.x, bz = b.z, bu = b.vx, bv = b.vz, sup = b.heavy > 0.3; ballFx(() => { sfx.at({ x: bx, z: bz }).bounce(0.6); addDust(bx, bz, 0.6); fxBounce(bx, bz, bu, bv, sup); L.squash = { t: 0, k: 0.6, up: 1 }; }); }
   if (hit) { pathCut(...hit); for (const q of path) if (q[0] > hit[0] + 1e-4) L.bh.push(q); pathJoin(was ? vis : null, hit[0]); }
   else if (same) {      // the same flight, put right: the path moves along, what is drawn slides over
     const dx = b.x - x0, dy = b.y - y0, dz = b.z - z0; for (const q of L.bh) { q[1] += dx; q[2] += dy; q[3] += dz; } easeFrom(vis);
@@ -4900,7 +4902,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v130';
+const VERSION_TAG = 'v131';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6009,14 +6011,19 @@ const elem = CAT_ED ? null : createElem({ scene, load: glbScene, renderer, calm:
 if (!CAT_ED) pw = createPower({ S: () => S, scene, tex: SU.uEt, fig: () => elem.Z.fig, ball: () => S.ball, ballAt: () => ballMesh.visible ? { x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z } : S.ball, cloneBall, simStep, canHit, smashY, rightSign, clampPlayer, HL, G: GRAV, contact: p => predictContact(p, 0.9), replaying: () => !!L.replay, voice: id => sfx.beast(id),
   // his swing, led by the guardian: it meets the ball in tc seconds
   swing: (p, tc, side, high) => { if (p.cpu) { p.sw = { kind: high ? 'oh' : side, t: 0, tc, hit: false, th: 0, amp: 1, ai: true, u0: Math.min(poseOf(p).u, 0.82) }; return; } const u0 = Math.min(poseOf(p).u, 0.82); L.sup = null; p.chg = null; p.sw = { kind: high ? 'oh' : side, side, type: 'drive', t: 0, tc, hit: false, th: 0, u0, pen: 0, timing: 'ok', c: 1.6, amp: 1, local: true, sup: true, off: 0 }; },
-  W: courtW, DRAG: POST_DRAG, clock: ballClock, landing: predictLanding, jump: startJump, aim: () => ({ x: aimX(), y: L.swY ?? input.my }), wait: () => { S.pending = null; }, tell: (p, m) => { if (S.cfg.mode !== 'ai' && !p.remote) Net.send(m); },
+  W: courtW, DRAG: POST_DRAG, clock: ballClock, landing: predictLanding, jump: startJump, aim: aimX, age: netAge, wait: () => { S.pending = null; }, tell: (p, m) => { if (S.cfg.mode !== 'ai' && !p.remote) { m.tm = Math.round(performance.now()); Net.send(m); } },
   setBall: o => { const v = ballVis(); Object.assign(S.ball, o); L.bh = []; L.lag = 0; easeFrom(v); },
   onBegin: (p, k, r) => { const me = p.i === S.local, el = elemOf(p), { x, z } = p; inLog('A-' + k); LG.c('ab_' + k); elem.lit(signOfP(p), S.local === 1 ? -1 : 1); sfx.at(p).ui('hiss', me ? 0.9 : 0.7); if (k === 'butt' || k === 'dash') sfx.at(p).roar('bull', me ? 0.75 : 0.6, k === 'butt' ? 1 : 2);
     if (k === 'fish' || k === 'dash') { fxEv(() => { pfx.hurt(S.cfg.surface, x, z, el, 0.8); elem.ground(x, z, el, 2.4, 0.8, 1.2); }); sfx.at(p).boom(me ? 0.6 : 0.45, el); } else if (pw.sky(p)) elem.superShot({ sign: signOfP(p), dir: S.local === 1 ? -1 : 1, x, z, hold: Math.max(1.6, (r ? r.t : 1) + 1.2), still: true, dim: 0.62 }); else fxEv(() => elem.ground(x, z, el, 2.0, 0.6, 1.0)); if (me) vibrate([12, 20, 30]); },
   onToss: (p, b) => { const { x, y, z } = b, el = elemOf(p), sf = S.cfg.surface; L.trail = []; L.shake = Math.max(L.shake, 0.16); sfx.at(b).boom(0.6, el); sfx.at(b).net(false); sfx.at(b, 0.05).roar('bull', 0.6, 2); fxEv(() => { pfx.hurt(sf, x, z, el, 1); elem.ground(x, z, el, 2.2, 0.9, 1.1); }); if (p.i === S.local) vibrate([25, 15, 12]); void y; },
   onButt: p => sfx.at(p, 0.06).roar('bull', p.i === S.local ? 0.85 : 0.65, 0),
-  onSting: (p, o) => { const me = p.i === S.local; sfx.at(p).ui('hiss', 1); sfx.at(o, 0.5).boom(0.4, 3); addPop(o, '中毒', me ? '' : '會越跑越慢', elCol(p.i), me); if (!me) vibrate([30, 20, 30]); },
-  onPour: (p, w) => { const { x, z } = w, el = elemOf(p), sf = S.cfg.surface; sfx.at(w, 0.3).ui('hiss', 1); fxEv(() => { elem.ground(x, z, el, 2.2, 0.5, 1.2); }); void sf; },
+  onSting: (p, o) => { const me = p.i === S.local; sfx.at(p).ui('hiss', 1); sfx.at(o, 0.5).boom(0.4, 3); addPop(o, '中毒', me ? '' : '腳慢、手沒力，還會留兩分', elCol(p.i), me); if (!me) vibrate([30, 20, 30]); },
+  onPour: (p, o) => { const me = p.i === S.local; sfx.at(o, 0.15).ui('flood', me ? 0.9 : 0.75); addPop(o, '淹水', me ? '' : '跑不快、球彈得低', elCol(p.i), me); if (!me) vibrate([20, 20, 40]); },
+  onLand: (p, w) => { if (p.i === S.local) fxEv(() => pfx.hurt('hard', 0, w.s * (HL + 1.2), 3, 1.5)); },
+  onSplash: (x, z, v) => { sfx.at({ x, z }).ui('plop', clamp(0.35 + v * 0.02, 0.4, 0.9)); fxEv(() => pfx.splash && pfx.splash(x, z, v)); },
+  // Virgo: time runs back, and then the other one strikes it once more
+  onBack: (p, b, T) => { const { x, y, z } = b, me = p.i === S.local; L.trail = []; L.fxq = []; sfx.at(p).ui('rewind', T, me ? 1 : 0.75); fxEv(() => pfx.shock(x, y, z, 3.2, 1.3, 0.45)); if (me) vibrate([10, 15, 10, 15, 25]); },
+  onAgain: (p, b) => { const o = S.players[1 - p.i], { x, y, z } = b; L.trail = []; S.hitAt = S.time; sfx.at(o).hit('drive', 'good', 0, Math.hypot(b.vx, b.vz) * 3.6); fxEv(() => pfx.shock(x, y, z, 2.4, 1.1, 0.35)); if (p.i === S.local && p.chg) p.chg.side = autoSide(p); },
   onArrow: p => { sfx.at(p).whoosh(1); },
   onSave: (p, w) => { sfx.at(w).whoosh(0.6); addPop(p, '分身救球', '', elCol(p.i), true); },
   // the other one of him plays the ball back: an ordinary shot, not at the opponent
@@ -7451,7 +7458,7 @@ function startHeartbeat() {
 }
 function peerConnected() {
   startHeartbeat();
-  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 4, gt: Net.role === 'host' && settings.coop === '2' ? 1 : 0 });
+  Net.send({ t: 'hello', name: settings.name, look: myLook, rv: 5, gt: Net.role === 'host' && settings.coop === '2' ? 1 : 0 });
   if (Net.role === 'host') { lobbyStatus('對手已加入！'); $('#goStart').style.display = 'block'; }
   else lobbyStatus('已連線，等待房主開始比賽…');
   $('#netTag').textContent = Net.kind === 'p2p' ? 'P2P' : 'Server';
@@ -7524,7 +7531,7 @@ function rzOffer() {
   b.textContent = `回到剛才的比賽（${o.m && o.m.cfg && o.m.cfg.coop || o.co ? '和' : '對'} ${o.opp || '對手'} ${o.sc || ''}）`; b.classList.add('on');
   setTimeout(() => { if (!L.rz) b.classList.remove('on'); }, Math.max(1000, RZ_MAX + 30000 - (Date.now() - o.t)));
   b.onclick = () => {
-    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 4;
+    sfx.init(); Net.close(); Net.role = o.role; Net.code = o.code; Net.kind = o.kind; L.oppName = o.opp; L.oppRv = 5;
     if (o.role === 'host') {
       const m = o.m, c = m.cfg; L.series = c.series || null;
       newMatch({ mode: 'host', gt: c.gt, coop: c.coop, doubles: !!c.coop, diff: c.diff, style: 'all', looks4: c.looks4, who: c.who, format: c.format, surface: c.surface, party: c.party, wind: c.wind, names: c.names, looks: c.looks, mid: c.mid }, m.server);
@@ -7783,7 +7790,7 @@ function startHost() {
   }
   const need = +settings.series || 1;
   if (!L.series || L.series.done || L.series.need !== need) L.series = { need, s: [0, 0], done: false };
-  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid, ab: cfg.ab = (L.oppRv | 0) >= 4 ? 1 : 0 }, server });
+  Net.send({ t: 'start', cfg: { format: cfg.format, surface: cfg.surface, party: cfg.party, wind: cfg.wind, names: cfg.names, looks, series: L.series, mid: cfg.mid, ab: cfg.ab = (L.oppRv | 0) >= 5 ? 1 : 0 }, server });
   newMatch(cfg, server); enterGame();
 }
 // both phones build the pair from the stage number: only that and the hearts travel
@@ -8251,7 +8258,7 @@ document.getElementById('bUnder').addEventListener('pointerdown', e => { e.preve
   bs.addEventListener('pointerdown', e => { e.preventDefault(); if (pid !== null) return;
     if (!CAT_ED && S && !L.paused && !L.ended && !L.replay && !L.sup && !momOK(S.players[S.local])) { inLog('S-low'); btnNope('bSuper'); if (S.phase === 'inPlay') holdBtns[0].down(e); else vibrate(5); return; }      // not ready yet: an ordinary stroke
     pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; bs.classList.add('down'); try { bs.setPointerCapture(pid); } catch (er) {} superPress(); });
-  bs.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1); if (Math.abs(dy) > 14) L.swY = clamp(-(dy - Math.sign(dy) * 14) / 50, -1, 1); });
+  bs.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - x0; if (Math.abs(dx) > 14) L.swAim = clamp((dx - Math.sign(dx) * 14) / 60, -1, 1); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bs.addEventListener(ev, off); }
 bTaunt.addEventListener('pointerdown', e => { e.preventDefault(); bTaunt.classList.add('down'); vibrate(5); emote('tnt'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bTaunt.addEventListener(ev, () => bTaunt.classList.remove('down'));
