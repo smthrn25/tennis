@@ -112,10 +112,10 @@ export function led(m, len, h, flip, cat) {
 /* ---------------- the floor's mirror picture ---------------- */
 // the players, the ball, the boards and the lamps, drawn once more from under the floor into a small picture with mipmaps
 export class Mirror {
-  constructor() { this.cam = new THREE.PerspectiveCamera(); this.rt = null; this.on = false; this.clear = new THREE.Color(); this.cam.layers.set(MIRROR); this.a = V(0, 0, 0); this.b = V(0, 0, 0); }
+  constructor(kind) { this.kind = kind || { type: THREE.HalfFloatType }; this.cam = new THREE.PerspectiveCamera(); this.rt = null; this.on = false; this.clear = new THREE.Color(); this.cam.layers.set(MIRROR); this.a = V(0, 0, 0); this.b = V(0, 0, 0); }
   render(r, scene, camera, w, h) {
     if (!this.on) { U.uMirK.value.y = 0; return; } const W = Math.max(64, w >> 1), H = Math.max(64, h >> 1);
-    if (!this.rt || this.rt.width !== W || this.rt.height !== H) { if (this.rt) { this.rt.depthTexture.dispose(); this.rt.dispose(); } this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true, depthTexture: new THREE.DepthTexture(W, H) }); }
+    if (!this.rt || this.rt.width !== W || this.rt.height !== H) { if (this.rt) { this.rt.depthTexture.dispose(); this.rt.dispose(); } this.rt = new THREE.WebGLRenderTarget(W, H, Object.assign({ generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true, depthTexture: new THREE.DepthTexture(W, H) }, this.kind)); }
     const v = this.cam, a = this.a, b = this.b; camera.updateMatrixWorld(); camera.getWorldPosition(a); camera.getWorldDirection(b); v.position.set(a.x, -a.y, a.z); v.lookAt(a.x + b.x, -(a.y + b.y), a.z + b.z); v.updateMatrixWorld(); v.projectionMatrix.copy(camera.projectionMatrix); v.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
     U.uMirM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
     const bg = scene.background, sh = r.shadowMap.autoUpdate, old = r.getRenderTarget(), al = r.getClearAlpha(); r.getClearColor(this.clear); scene.background = null; r.shadowMap.autoUpdate = false; r.setClearColor(0x000000, 0); const k = U.uMirK.value.y; U.uMirK.value.y = 0; U.uMir.value = U.uMirD.value = null;
