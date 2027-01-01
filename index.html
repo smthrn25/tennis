@@ -37,6 +37,55 @@ if (CAT_ED) {
   document.querySelectorAll('link[rel=apple-touch-startup-image]').forEach(function (e) { e.remove(); });      // (those pictures carry the other name)
 }
 </script>
+<script type="importmap">{"imports":{"three":"./js/three.js?h=1","three/addons/loaders/GLTFLoader.js":"./js/three.js?h=1","three/addons/utils/SkeletonUtils.js":"./js/three.js?h=1","three/addons/libs/meshopt_decoder.module.js":"./js/three.js?h=1"}}</script>
+<!-- every program file is asked for at once, not one after the other as they name each other (the list: tools/preload.py). After the map above, or older browsers ignore it -->
+<link rel="modulepreload" href="js/three.js?h=1">
+<link rel="modulepreload" href="js/elem.js?v=134">
+<link rel="modulepreload" href="js/stage.js?v=134">
+<link rel="modulepreload" href="js/signs.js?v=134">
+<link rel="modulepreload" href="js/power.js?v=134">
+<link rel="modulepreload" href="js/guards.js?v=134">
+<link rel="modulepreload" href="js/beast.js?v=134">
+<link rel="modulepreload" href="js/bond.js?v=134">
+<link rel="modulepreload" href="js/human.js?v=134">
+<link rel="modulepreload" href="js/hero.js?v=134">
+<link rel="modulepreload" href="js/venues.js?v=134">
+<link rel="modulepreload" href="js/arena.js?v=134">
+<link rel="modulepreload" href="js/bowl.js?v=134">
+<link rel="modulepreload" href="js/fans.js?v=134">
+<link rel="modulepreload" href="js/tones.js?v=134">
+<link rel="modulepreload" href="js/crowd.js?v=134">
+<link rel="modulepreload" href="js/post.js?v=134">
+<link rel="modulepreload" href="js/gloss.js?v=134">
+<link rel="modulepreload" href="js/gait.js?v=134">
+<link rel="modulepreload" href="js/serve.js?v=134">
+<link rel="modulepreload" href="js/strokes.js?v=134">
+<link rel="modulepreload" href="js/arms.js?v=134">
+<link rel="modulepreload" href="js/reach.js?v=134">
+<link rel="modulepreload" href="js/kid.js?v=134">
+<link rel="modulepreload" href="js/cheer.js?v=134">
+<link rel="modulepreload" href="js/react.js?v=134">
+<link rel="modulepreload" href="js/toon.js?v=134">
+<link rel="modulepreload" href="js/words.js?v=134">
+<link rel="modulepreload" href="js/cutin.js?v=134">
+<link rel="modulepreload" href="js/cap.js?v=134">
+<link rel="modulepreload" href="js/gauntlet.js?v=134">
+<link rel="modulepreload" href="js/rivals.js?v=134">
+<link rel="modulepreload" href="js/career.js?v=134">
+<link rel="modulepreload" href="js/drills.js?v=134">
+<link rel="modulepreload" href="js/audio.js?v=134">
+<link rel="modulepreload" href="js/umpire.js?v=134">
+<link rel="modulepreload" href="js/foley.js?v=134">
+<link rel="modulepreload" href="js/court.js?v=134">
+<link rel="modulepreload" href="js/show.js?v=134">
+<link rel="modulepreload" href="js/film.js?v=134">
+<link rel="modulepreload" href="js/fx.js?v=134">
+<link rel="modulepreload" href="js/spark.js?v=134">
+<link rel="modulepreload" href="js/effects.js?v=134">
+<link rel="modulepreload" href="js/vfx.js?v=134">
+<link rel="modulepreload" href="js/paint.js?v=134">
+<link rel="modulepreload" href="js/gear.js?v=134">
+<!-- /preload -->
 <meta name="claude:search" content="A mobile landscape 3D tennis game played with a virtual joystick and forehand and backhand buttons. Play a match against an AI opponent on hard, clay or grass courts with official tennis scoring, timing-based serves and shots, and Hawk-eye challenges. Called Starnet (formerly Tennis Duel), a browser sports game.">
 <style>
   :root{--acc:#d8ef3a;--bg:#0b1a14;--card:rgba(10,24,18,.92);--line:rgba(255,255,255,.14);--bs:1}
@@ -748,7 +797,7 @@ if (!CAT_ED) window.ballWipe = function (o) {
 window.BOOT = (function () {
   var de = document.documentElement, el = document.getElementById('boot'), cat = window.CAT_ED, $ = function (s) { return el.querySelector(s); }, now = function () { return performance.now(); };
   // what has to arrive, in kB as sent; [part of the address, size]
-  var LIST = [['three.core', 292], ['three.module', 130], ['GLTFLoader', 26], ['/js/', 110], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 1113], ['woman.glb?h=2', 964], ['staff.glb?h=1', 618], ['heads/', 1500], ['hair/', 400], ['crowd.bin?h=2', 707]]);
+  var LIST = [['js/three.js', 179], ['/js/', 475], ['people.glb', 164]].concat(cat ? [['hero_m.glb', 1698], ['hero_f.glb', 1601], ['cat.glb', 261]] : [['man.glb?h=2', 1113], ['woman.glb?h=2', 964], ['staff.glb?h=1', 618], ['heads/', 1500], ['hair/', 400], ['crowd.bin?h=2', 707]]);
   var got = {}, jobs = {}, built = 0, shown = 0, real = 0, t0 = now(), ended = false, live = false, bad = false, tm = 0, sum = LIST.reduce(function (a, q) { return a + q[1]; }, 0);
   var B = { on: true, show: function (v) { ended = true; put(v); }, take: function (u) { var j = jobs[u]; delete jobs[u]; return j || null; }, at: function (k) { live = true; if (k > built) built = k; }, done: done, fail: fail, t0: t0 };
   var AV = '?v=p0bdb459';
@@ -766,7 +815,7 @@ window.BOOT = (function () {
     if (!r.ok) throw new Error(u + ' ' + r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer();
     var rd = r.body.getReader(), parts = [], n = 0; return (function next() { return rd.read().then(function (x) { if (x.done) { var a = new Uint8Array(n), p = 0; parts.forEach(function (c) { a.set(c, p); p += c.length; }); return a.buffer; } parts.push(x.value); n += x.value.length; got[q[0]] = Math.min(0.98, n / 1024 / q[1]); return next(); }); })();
   }).then(function (b) { got[q[0]] = 1; return b; }); jobs[u].catch(function () { got[q[0]] = 1; }); });
-  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 41) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 46) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
   // one tip at a time
   var TIPS = ['按住蓄力，指針到綠區就放開', '蓄力時往下滑是切球，滑到底是小球', '對手站在網前？往上滑到底，高吊過去', cat ? '氣勢過半會出現紅色鍵，按下去就是大招' : '守護獸亮起來時按下去，就是大招', '發球按住時往上滑，會跳起來發', cat ? '對手站很後面時，試試藍色的「下手」發球' : '對手站很後面時，試試「下手」發球', '一直打同一邊會被看穿，記得換方向', '丟出去的球拍，球童會跑去撿回來', '歪掉的球拍會亂飛，要斷掉才能換新的', '在紅土和草地跑快一點，會滑步去救球', '贏了一分，可以按「炫耀」逗對手', '球在頭頂時蓄滿再放開，會跳起來殺球'];
   var k = Math.floor(Math.random() * TIPS.length), tip = $('.tip span'); function nextTip() { if (bad) return; tip.textContent = TIPS[k++ % TIPS.length]; tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in'); } nextTip(); var tipT = setInterval(nextTip, 3400);
@@ -1136,7 +1185,7 @@ window.BOOT = (function () {
   </div>
 </div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 /* 程式錯誤與載入失敗記在手機上（最多 12 筆），數據報告會附上，方便找出只在 iPhone 發生的問題 */
 (function () {
@@ -1150,48 +1199,47 @@ window.BOOT = (function () {
   addEventListener('unhandledrejection', function (e) { const r = e.reason; add({ m: 'promise: ' + String(r && r.message || r).slice(0, 160), st: r && r.stack ? String(r.stack).slice(0, 300) : '' }); });
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=133';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=133';
-import { createBond } from './js/bond.js?v=133';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=133';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=133';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=133';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=133';
-import { loadFans } from './js/fans.js?v=133';
-import { createCrowd } from './js/crowd.js?v=133';
-import { Post } from './js/post.js?v=133';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=133';
-import { lacquer } from './js/gloss.js?v=133';
-import { swingFoot } from './js/gait.js?v=133';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=133';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=133';
-import { solveArm } from './js/arms.js?v=133';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=133';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=133';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=133';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=133';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=133';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=133';
-import { CutIn } from './js/cutin.js?v=133';
-import { makeCap, crestTex } from './js/cap.js?v=133';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=133';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=133';
-import { createCareer } from './js/career.js?v=133';
-import { createDrills, COACH } from './js/drills.js?v=133';
-import { Sound } from './js/audio.js?v=133';
-import { Umpire } from './js/umpire.js?v=133';
-import { Foley } from './js/foley.js?v=133';
-import { Court } from './js/court.js?v=133';
-import { farUp } from './js/bowl.js?v=133';
-import { createShow } from './js/show.js?v=133';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=133';
-import { createFx } from './js/fx.js?v=133';
-import { createEffects } from './js/effects.js?v=133';
-import { Paint, WORDS } from './js/paint.js?v=133';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=133';
+import { createElem } from './js/elem.js?v=134';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=134';
+import { createBond } from './js/bond.js?v=134';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=134';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=134';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=134';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=134';
+import { loadFans } from './js/fans.js?v=134';
+import { createCrowd } from './js/crowd.js?v=134';
+import { Post } from './js/post.js?v=134';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=134';
+import { lacquer } from './js/gloss.js?v=134';
+import { swingFoot } from './js/gait.js?v=134';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=134';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=134';
+import { solveArm } from './js/arms.js?v=134';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=134';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=134';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=134';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=134';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=134';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=134';
+import { CutIn } from './js/cutin.js?v=134';
+import { makeCap, crestTex } from './js/cap.js?v=134';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=134';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=134';
+import { createCareer } from './js/career.js?v=134';
+import { createDrills, COACH } from './js/drills.js?v=134';
+import { Sound } from './js/audio.js?v=134';
+import { Umpire } from './js/umpire.js?v=134';
+import { Foley } from './js/foley.js?v=134';
+import { Court } from './js/court.js?v=134';
+import { farUp } from './js/bowl.js?v=134';
+import { createShow } from './js/show.js?v=134';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=134';
+import { createFx } from './js/fx.js?v=134';
+import { createEffects } from './js/effects.js?v=134';
+import { Paint, WORDS } from './js/paint.js?v=134';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=134';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -4238,8 +4286,17 @@ const scene = new THREE.Scene();
 scene.scale.x = -1;
 scene.background = new THREE.Color('#0b1814');
 scene.fog = new THREE.Fog('#0b1814', 55, 110);
-const post = new Post(renderer), mirror = new Mirror();
+const post = new Post(renderer), mirror = new Mirror(post.kind);
 function gfxMode() { post.auto = settings.gfx === 'auto'; post.setLevel(settings.gfx === 'low' ? post.low : 0); sun.shadow.mapSize.setScalar(settings.gfx === 'low' ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+// The sun's shadows: three.js keeps 32 bits of depth and a coloured picture next to it that nobody ever looks at, 34 MB of a phone's memory written for every picture. 16 bits tell the
+// heights here to a millimetre, and the coloured one is thrown away in the chip.
+{
+  const SH = renderer.shadowMap, draw = SH.render, gl = renderer.getContext(), K = [gl.COLOR_ATTACHMENT0];
+  SH.render = (lights, sc, cam) => {
+    const q = sun.shadow, on = SH.enabled && (SH.autoUpdate || SH.needsUpdate) && lights.length > 0; if (on && !q.map) { const w = q.mapSize.x, h = q.mapSize.y, t = new THREE.DepthTexture(w, h, THREE.UnsignedShortType); t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; q.map = new THREE.WebGLRenderTarget(w, h, { format: THREE.RedFormat, depthTexture: t }); q.camera.updateProjectionMatrix(); }
+    draw.call(SH, lights, sc, cam); if (on && q.map && gl.invalidateFramebuffer) { const now = renderer.getRenderTarget(); renderer.setRenderTarget(q.map); gl.invalidateFramebuffer(gl.FRAMEBUFFER, K); renderer.setRenderTarget(now); }
+  };
+}
 const camera = new THREE.PerspectiveCamera(35, 1, 0.3, 700);
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hemi = new THREE.HemisphereLight('#e6f0ff', '#33402f', 1.15); scene.add(hemi);
@@ -4907,7 +4964,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v133';
+const VERSION_TAG = 'v134';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -7363,6 +7420,19 @@ function gtLobby(on) {
   const b = $('#gtBox'), h = Net.role === 'host'; b.textContent = ''; $('#gtReset').style.display = 'none'; $('#goStart').textContent = '開始比賽'; $('#scLobby').classList.toggle('gt', !!on); if (!on) return;
   const g = gaunt.run(L.oppName); gaunt.map(b, g); if (h) { $('#goStart').textContent = `開始第 ${g.st + 1} 關`; $('#gtReset').style.display = g.st || g.lives < 3 ? 'block' : 'none'; }
 }
+// the program for playing online comes in beside the game (<script async>), so that the game does not wait for it: a quick hand waits here instead. What failed to come is asked for once more
+let peerJob = null;
+function peerIn() {
+  if (typeof Peer !== 'undefined') return Promise.resolve(true); if (peerJob) return peerJob;
+  return peerJob = new Promise(ok => {
+    const end = v => { clearInterval(w); clearTimeout(t); peerJob = null; ok(v); }, had = () => typeof Peer !== 'undefined', w = setInterval(() => { if (had()) end(true); }, 60), t = setTimeout(() => end(had()), 12000);
+    setTimeout(() => { if (had()) return; const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'; e.onerror = () => end(had()); document.head.appendChild(e); }, document.readyState === 'complete' ? 0 : 3000);
+  });
+}
+function withPeer(code, t, go) {
+  if (typeof Peer !== 'undefined') return go(code); const r = Net.role; lobbyStatus(t);
+  peerIn().then(ok => { if (Net.code !== code || Net.role !== r || Net.peer) return; if (ok) go(code); else lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true); });
+}
 function hostRoom() {
   Net.close(); Net.role = 'host'; L.oppName = '對手'; L.oppLook = null; L.series = null;
   const code = newCode(); Net.code = code;
@@ -7371,8 +7441,7 @@ function hostRoom() {
   $('#goStart').style.display = 'none'; gtLobby(false);
   show('scLobby');
   if (settings.net === 'ws') return wsConnect('host', code);
-  if (typeof Peer === 'undefined') return lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true);
-  hostPeer(code);
+  withPeer(code, '正在連到配對服務…', hostPeer);
 }
 function hostPeer(code) {
   Net.kind = 'p2p'; lobbyStatus('正在連到配對服務…');
@@ -7405,8 +7474,7 @@ function joinRoom(code) {
   $('#goStart').style.display = 'none';
   show('scLobby');
   if (settings.net === 'ws') return wsConnect('guest', code);
-  if (typeof Peer === 'undefined') return lobbyStatus('P2P 函式庫載入失敗（網路被擋？）請改用伺服器模式。', true);
-  joinPeer(code);
+  withPeer(code, '正在尋找房間…', joinPeer);
 }
 function joinPeer(code) {
   Net.kind = 'p2p'; lobbyStatus('正在尋找房間…');

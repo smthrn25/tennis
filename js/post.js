@@ -10,7 +10,7 @@ export class Post {
   constructor(renderer) {
     this.r = renderer; this.ok = !!(renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float'));
     this.level = 0; this.w = this.h = 0; this.auto = true; this.onLevel = null; this.settle = 2; this.g = { T: 0, n: 0, c: 0, bad: 0, ok: 0, up: 0, hold: 30, want: 0, probe: -1, cap: 0, t: 0, f: 60 };
-    this.discard();
+    this.thin = this.canThin(); this.alpha = false; this.discard();
     this.cam = new THREE.Camera(); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.quad);
     const M = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
     this.bright = M({ t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 1 } }, `uniform sampler2D t; uniform vec2 px; uniform float th; varying vec2 vU;
@@ -21,7 +21,7 @@ export class Post {
     this.up = M({ t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, `uniform sampler2D t; uniform vec2 px; uniform float k; varying vec2 vU; vec3 s(float x, float y) { return texture2D(t, vU + vec2(x, y) * px).rgb; }
       void main() { gl_FragColor = vec4((s(0., 0.) * 4.0 + (s(-1., 0.) + s(1., 0.) + s(0., 1.) + s(0., -1.)) * 2.0 + s(-1., -1.) + s(1., -1.) + s(-1., 1.) + s(1., 1.)) / 16.0 * k, 1.0); }`);
     this.up.blending = THREE.CustomBlending; this.up.blendSrc = THREE.OneFactor; this.up.blendDst = THREE.OneFactor; this.up.transparent = true;
-    this.comp = M({ t: { value: null }, b: { value: null }, bk: { value: 0.4 }, ex: { value: 1 }, sat: { value: 1.1 }, con: { value: 1.05 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: 0.32 }, zoom: { value: 0 }, asp: { value: 2 }, flash: { value: 0 }, lines: { value: 0 }, seed: { value: 0 }, al: { value: 0 }, dt: { value: null }, dz: { value: null }, dq: { value: new THREE.Vector4() }, dx: { value: new THREE.Vector2() }, sk: { value: new THREE.Vector4() } }, `uniform sampler2D t, b, dt; uniform highp sampler2D dz; uniform vec4 dq, sk; uniform vec2 dx; uniform float bk, ex, sat, con, vig, zoom, asp, flash, lines, seed, al; uniform vec3 lift, gain; varying vec2 vU;
+    this.comp = M({ t: { value: null }, b: { value: null }, bk: { value: 0.4 }, ex: { value: 1 }, sat: { value: 1.1 }, con: { value: 1.05 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: 0.32 }, zoom: { value: 0 }, asp: { value: 2 }, flash: { value: 0 }, lines: { value: 0 }, seed: { value: 0 }, al: { value: 0 }, dt: { value: null }, dz: { value: null }, dq: { value: new THREE.Vector4() }, dx: { value: new THREE.Vector2() }, sk: { value: new THREE.Vector4() }, lo: { value: new THREE.Vector3(1, 1, 1) } }, `uniform sampler2D t, b, dt; uniform vec3 lo; uniform highp sampler2D dz; uniform vec4 dq, sk; uniform vec2 dx; uniform float bk, ex, sat, con, vig, zoom, asp, flash, lines, seed, al; uniform vec3 lift, gain; varying vec2 vU;
       // filmic shoulder that keeps hues clean (peak compressed first, then a gentle toe)
       vec3 curve(vec3 c) { float p = max(c.r, max(c.g, c.b)); const float s = 0.62; if (p > s) { float d = 1.0 - s, q = 1.0 - d * d / (p + d - s); c *= q / p; float g = 1.0 - 1.0 / (0.16 * (p - q) + 1.0); c = mix(c, vec3(q), g); } return c; }
       vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -29,7 +29,7 @@ export class Post {
       float behind(float x, float y) { return clamp(1.0 - dq.x * (dq.z - texture2D(dz, P + dx * vec2(x, y)).r * (dq.z - dq.y)) / (dq.y * dq.z), 0.0, 1.0); }
       void main() { P = vU; if (sk.w > 0.0) { vec2 e = (vU - sk.xy) * vec2(asp, 1.0); float r = length(e), w = max(0.016, sk.z * 0.30), q = (r - sk.z) / w; P -= e / max(r, 1e-4) / vec2(asp, 1.0) * sk.w * q * exp(-q * q); }      // (a wave in the air: the picture behind its edge is bent)
         vec2 d = P - 0.5; vec3 c;
-        if (zoom > 0.001) { c = vec3(0.0); float w = 0.0; for (int i = 0; i < 7; i++) { float f = float(i) / 6.0; vec2 q = P - d * f * zoom * dot(d, d) * 2.2; float k = 1.0 - f * 0.6; c += texture2D(t, q).rgb * k; w += k; } c /= w; } else c = texture2D(t, P).rgb;
+        if (zoom > 0.001) { c = vec3(0.0); float w = 0.0; for (int i = 0; i < 7; i++) { float f = float(i) / 6.0; vec2 q = P - d * f * zoom * dot(d, d) * 2.2; float k = 1.0 - f * 0.6; c += texture2D(t, q).rgb * k; w += k; } c /= w; } else c = texture2D(t, P).rgb; c *= lo;
         if (dq.w > 0.0) c = mix(c, texture2D(dt, P).rgb, smoothstep(0.0, 1.0, (behind(0., 0.) * 2.0 + behind(1., 0.) + behind(-1., 0.) + behind(0., 1.) + behind(0., -1.)) / 6.0 * dq.w));
         c += texture2D(b, P).rgb * bk; c *= ex; c = curve(c); c = srgb(c);
         c = (c - 0.45) * con + 0.45; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat); c = c * gain + lift * (1.0 - c);
@@ -53,10 +53,32 @@ export class Post {
   }
   // The smoothed picture is drawn into a buffer with four depths for every point, and those are never looked at again: about 20 MB that a phone would carry to its memory with every
   // picture. Said before the smoothing, while the drawing is still open, they stay in the chip (three.js says it only on one kind of headset, and too late for an iPhone).
+  // The buffer that the smoothed picture goes into is all written anew, so what was in it need not be fetched first, and its own depths are only wanted by the lens.
   discard() {
-    const gl = this.r.getContext(), f = gl.blitFramebuffer; this.toss = false; if (!f || !gl.invalidateFramebuffer) return; const D = [gl.DEPTH_ATTACHMENT], K = [gl.COLOR_ATTACHMENT0];
-    gl.blitFramebuffer = (a, b, c, d, e, g, h, i, m, q) => { const t = this.toss && m === gl.COLOR_BUFFER_BIT; if (t) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, D); f.call(gl, a, b, c, d, e, g, h, i, m, q); if (t) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, K); };
+    const gl = this.r.getContext(), f = gl.blitFramebuffer; this.toss = false; if (!f || !gl.invalidateFramebuffer) return; const D = [gl.DEPTH_ATTACHMENT], K = [gl.COLOR_ATTACHMENT0], B = [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT];
+    gl.blitFramebuffer = (a, b, c, d, e, g, h, i, m, q) => {
+      const t = this.toss && m === gl.COLOR_BUFFER_BIT, z = t && this.rt.depthTexture ? B : K; if (t) { gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, D); gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER, z); }
+      f.call(gl, a, b, c, d, e, g, h, i, m, q); if (t) { if (z === B) gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER, D); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, K); }
+    };
+    this.endD = [gl.DEPTH];
   }
+  // Light with 11, 11 and 10 bits for red, green and blue instead of 16 for each: half of what has to be carried to the memory and back, four times over for the smoothing, and the same
+  // picture to the eye. Not every device can draw into it, so it is tried once. (No room for how much is covered: see alpha.)
+  // cut: what does not fit is cut off, not rounded; then everything would come out a trace too dark, which is made up for in the last pass (lo).
+  canThin() {
+    const gl = this.r.getContext(); if (!this.ok || !gl.renderbufferStorageMultisample || !this.r.extensions.has('EXT_color_buffer_float')) return false; const old = gl.getParameter(gl.FRAMEBUFFER_BINDING), b = gl.createRenderbuffer(), t = gl.createTexture(), f = gl.createFramebuffer(), h = gl.createFramebuffer(), o = gl.createTexture(), e = gl.createFramebuffer(); let ok = false;
+    try {
+      while (gl.getError() && !gl.isContextLost()); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.R11F_G11F_B10F, 4, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, b); ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.clearColor(3, 0.5, 0.25, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R11F_G11F_B10F, 4, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, h); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); ok = ok && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      if (ok) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, h); gl.blitFramebuffer(0, 0, 4, 4, 0, 0, 4, 4, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, h); const p = new Float32Array(4); gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.FLOAT, p); ok = !gl.getError() && Math.abs(p[0] - 3) < 0.1 && Math.abs(p[1] - 0.5) < 0.02 && Math.abs(p[2] - 0.25) < 0.02; }
+    } catch (x) { ok = false; }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, old); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null); for (const q of [f, h, e]) gl.deleteFramebuffer(q); gl.deleteRenderbuffer(b); gl.deleteTexture(t); gl.deleteTexture(o); this.r.state.reset(); return ok;
+  }
+  cutTest() {
+    this.cut = false; if (!this.thin) return; const r = this.r, old = r.getRenderTarget(), gl = r.getContext(), a = new THREE.WebGLRenderTarget(4, 4, Object.assign({ depthBuffer: false }, this.kind)), m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'void main() { gl_FragColor = vec4(0.50625); }', depthTest: false, depthWrite: false, toneMapped: false }), p = new Float32Array(4);
+    try { this.pass(m, a); gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.FLOAT, p); this.cut = p[0] > 0.49 && p[0] < 0.504; } catch (e) { console.warn('cut', e); } r.setRenderTarget(old); a.dispose(); m.dispose();
+  }
+  get kind() { return this.thin && !this.alpha ? { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } : { type: THREE.HalfFloatType }; }
   get low() { return LEVELS.length - 1; }
   get q() { return LEVELS[this.level].q; }
   get dpr() { return Math.min(LEVELS[this.level].dpr, window.devicePixelRatio || 1); }
@@ -87,9 +109,11 @@ export class Post {
   setLook(k) { const u = this.comp.uniforms; u.ex.value = k.exp; u.sat.value = k.grade.sat; u.con.value = k.grade.con; u.lift.value.set(...k.grade.lift); u.gain.value.set(...k.grade.gain); this.bright.uniforms.th.value = k.bloom[0]; u.bk.value = this.bk = k.bloom[1]; u.vig.value = k.vig ?? 0.32; }
   setLevel(n) { n = Math.max(0, Math.min(LEVELS.length - 1, n)); this.g.want = n; if (n === this.level) return; this.level = n; this.w = 0; if (this.onLevel) this.onLevel(n); }
   size(w, h) {
-    if (w === this.w && h === this.h) return; this.w = w; this.h = h; const L = LEVELS[this.level]; if (this.rt) this.rt.dispose(); (this.mips || []).forEach(m => m.dispose()); (this.half || []).forEach(m => m.dispose()); this.half = null; if (this.lens === undefined) this.lensTest();
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: L.ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, depthTexture: this.lens && L.bloom ? new THREE.DepthTexture(w, h) : null }); this.mips = []; let a = w, b = h; for (let i = 0; i < L.bloom; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); }
+    const L = LEVELS[this.level]; if (w === this.w && h === this.h) { if (this.rt.al !== this.alpha && this.thin) { const z = this.rt.depthTexture; this.rt.dispose(); this.rt = this.main(w, h, L, z); } return; } this.w = w; this.h = h; if (this.rt) this.rt.dispose(); (this.mips || []).forEach(m => m.dispose()); (this.half || []).forEach(m => m.dispose()); this.half = null; if (this.lens === undefined) { this.lensTest(); this.cutTest(); }
+    this.rt = this.main(w, h, L, this.lens && L.bloom ? new THREE.DepthTexture(w, h) : null); this.mips = []; let a = w, b = h; for (let i = 0; i < L.bloom; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); }
   }
+  // the picture of the scene itself. alpha: how much of every point is covered is kept too (only for cutting a figure out)
+  main(w, h, L, z) { const t = new THREE.WebGLRenderTarget(w, h, Object.assign({ samples: L.ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, depthTexture: z }, this.kind)); t.al = this.alpha; return t; }
   pass(m, to) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene, camera) {
     const r = this.r; if (!this.ok) { r.setRenderTarget(null); r.render(scene, camera); return; }
@@ -101,7 +125,8 @@ export class Post {
       for (let i = 1; i < m.length; i++) { this.down.uniforms.t.value = m[i - 1].texture; this.down.uniforms.px.value.set(1 / m[i - 1].width, 1 / m[i - 1].height); this.pass(this.down, m[i]); }
       r.autoClear = false; for (let i = m.length - 1; i > 0; i--) { this.up.uniforms.t.value = m[i].texture; this.up.uniforms.px.value.set(1 / m[i].width, 1 / m[i].height); this.up.uniforms.k.value = 0.85; this.pass(this.up, m[i - 1]); } r.autoClear = ac; u.b.value = m[0].texture;
     } else u.b.value = this.black;
-    u.t.value = this.rt.texture; u.asp.value = this.w / this.h; this.pass(this.comp, null); r.shadowMap.autoUpdate = sh;
+    if (this.cut && this.thin && !this.rt.al) u.lo.value.set(1.0055, 1.0055, 1.011); else u.lo.value.set(1, 1, 1);
+    u.t.value = this.rt.texture; u.asp.value = this.w / this.h; this.pass(this.comp, null); r.shadowMap.autoUpdate = sh; if (this.endD) { const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, this.endD); }      // (the screen has depths of its own, which nobody asks for)
   }
   // Call once per displayed frame with the real frame time (s); calm: nothing would be disturbed now (no ball in play). The step down is taken between the points unless it is
   // urgent, because the buffers are made anew. What counts is how many pictures really arrived in a second and a half: the middle one of many frame times says "fine" while every third

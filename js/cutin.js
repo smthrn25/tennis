@@ -2,7 +2,7 @@
 // with a few thin words. (Never at a super shot: nothing may cover the ball.) The faces are taken once, at the start of a match while nothing can be seen, from the figures of the match: same hair, same clothes,
 // same light. (People only; the cats have no such thing.)
 import * as THREE from 'three';
-import { outE, FACE, rule, spell } from './words.js?v=133';
+import { outE, FACE, rule, spell } from './words.js?v=134';
 
 const PW = 1000, PH = 360, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, es = t => { t = cl(t); return t * t * (3 - 2 * t); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -41,7 +41,7 @@ export class CutIn {
       for (const m of Q.morph) { const d = m.morphTargetDictionary, f = m.morphTargetInfluences, o = f.slice(); undo.push(() => o.forEach((v, j) => { f[j] = v; })); for (const e in d) f[d[e]] = mood[e] || 0; if (m.material.name === 'mouth') { copy(m.material.color); m.material.color.setScalar(0.88); } }      // (the light of a studio does not get far into a mouth)
       keep(scene, 'background'); scene.background = null; const ca = r.getClearAlpha(), cc = r.getClearColor(new THREE.Color()); undo.push(() => r.setClearColor(cc, ca)); r.setClearColor(0x000000, 0); for (const e of ['zoom', 'flash', 'lines', 'vig', 'al']) { keep(u[e], 'value'); u[e].value = 0; }
       const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const x = cv.getContext('2d', { willReadFrequently: true }), get = () => { x.clearRect(0, 0, PW, PH); x.drawImage(dom, 0, 0, PW, PH); return x.getImageData(0, 0, PW, PH); };
-      post.focus(0, 0); post.render(scene, cam); const A = get(), p = A.data; u.al.value = 1; post.pass(post.comp, null); const m = get().data; for (let j = 0; j < p.length; j += 4) p[j + 3] = m[j];
+      post.focus(0, 0); undo.push(() => { post.alpha = false; }); post.alpha = true; post.render(scene, cam); const A = get(), p = A.data; u.al.value = 1; post.pass(post.comp, null); const m = get().data; for (let j = 0; j < p.length; j += 4) p[j + 3] = m[j];
       x.putImageData(A, 0, 0); pic = document.createElement('canvas'); pic.width = PW; pic.height = PH; { const y = pic.getContext('2d'); y.drawImage(cv, 0, 0); if (O === STRIP) { y.globalCompositeOperation = 'destination-out'; const g = y.createLinearGradient(0, PH * 0.62, 0, PH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); y.fillStyle = g; y.fillRect(0, PH * 0.6, PW, PH * 0.4 + 1); } }      // (the shoulders melt into the dark; a second one that stays with the graphics chip: it is drawn every frame)
       const px = v => w(v).project(cam).x; pic.fx = px(at.clone().addScaledVector(across, O.side * k)) * 0.5 + 0.5; pic.lk = Math.sign(px(h.clone().add(look)) - px(h.clone()));      // (where the face is in it, and which way it looks)
     } finally { while (undo.length) undo.pop()(); hb.updateMatrixWorld(true); } return pic;

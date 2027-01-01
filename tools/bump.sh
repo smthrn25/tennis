@@ -8,4 +8,5 @@ R="s/\.js\?v=[0-9]+/.js?v=$v/g; s/\.(webp|glb)\?v=[0-9a-z]+/.\1?v=$p/g; s/\.woff
 sed -i -E "s/tennis-duel-v[0-9]+/tennis-duel-v$v/; $R" sw.js
 sed -i -E "s/VERSION_TAG = 'v[0-9]+'/VERSION_TAG = 'v$v'/; s/AV = '\?v=[0-9a-z]+'/AV = '?v=$p'/; $R" index.html
 sed -i -E "$R" js/*.js
+python3 tools/preload.py
 grep -n "tennis-duel-v\|?v=" sw.js; grep -n "VERSION_TAG = \|?v=" index.html js/*.js
