@@ -1,10 +1,10 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { buildArena, crowdColour } from './arena.js?v=132';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=132';
-import { createFans, fansReady } from './fans.js?v=132';
-import { TONES, BALL } from './tones.js?v=132';
+import { buildArena, crowdColour } from './arena.js?v=133';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=133';
+import { createFans, fansReady } from './fans.js?v=133';
+import { TONES, BALL } from './tones.js?v=133';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -192,7 +192,7 @@ function haloTex() { return canvas(128, 128, (g, w) => { const q = g.createRadia
 // arena: { side } - the stands, walls and the town of js/arena.js instead of the ones built here (its files have to be there)
 export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, arena = null }) {
   seed = { hard: 11, clay: 23, grass: 37 }[surf] || 5;
-  const v = VENUES[surf], k = night ? v.night : v.day, group = new THREE.Group(), ends = [new THREE.Group(), new THREE.Group()], screens = [], ZB = HL + 7, XS = 15, anim = [], sections = [[], [], [], []];
+  const v = VENUES[surf], k = night ? v.night : v.day, group = new THREE.Group(), ends = [new THREE.Group(), new THREE.Group()], screens = [], chairs = [], ZB = HL + 7, XS = 15, anim = [], sections = [[], [], [], []];
   group.add(ends[0], ends[1]); const A = arena ? buildArena({ surf, night, side: arena.side, ends }) : null; if (A) group.add(A.group);
   const lit = inStand(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), glowM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), farM = new THREE.MeshLambertMaterial({ vertexColors: true });
   const bag = () => ({ L: new Bag(), E: new Bag() }), main = bag(), eb = [bag(), bag()], far = new Bag(), farE = new Bag();
@@ -216,7 +216,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, ar
     // people
     const T = { crowd_m1: [], crowd_m2: [], crowd_f1: [], crowd_f2: [] }, keys = Object.keys(T), used = [];
     for (const s of seats) if (rnd() < 0.86 * density) { T[keys[Math.floor(rnd() * 4)]].push([s[0], s[1] + 0.42, s[2], s[3] + rr(-0.12, 0.12), { shirt: pick(cloth), k: night ? rr(0.62, 0.85) : rr(0.82, 1.0) }]); used.push([s[0], s[1] + 0.42, s[2], s[3]]); if (fan) { const q = [s[0], s[1], s[2], s[3], S.length + (side ? 1 : 0)]; if (A) { q[6] = crowdColour(surf, s[6], rnd); q[7] = s[7] || A.seat(s2, side, s[5]); } FS.push(q); } }
-    if (A) { const m = A.seats(seats.map(s => [s[0], s[1], s[2], s[3], s[7]])); m.userData.keep = true; (side ? group : ends[s2 > 0 ? 1 : 0]).add(m); }
+    if (A) { const m = A.seats(seats.map(s => [s[0], s[1], s[2], s[3], s[7]])); m.userData.keep = true; chairs.push(m); (side ? group : ends[s2 > 0 ? 1 : 0]).add(m); }
     const grp = A ? [] : [sm]; for (const t of keys) { for (let i = T[t].length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [T[t][i], T[t][j]] = [T[t][j], T[t][i]]; } if (fan) { for (let i = T[t].length * 6; i > 0; i--) rnd(); continue; } const m = people(t, T[t]); if (m) grp.push(m); }      // (the same draws as ever, so that the scenery stays where it is)
     const H = 1.25 + ROWS * sh; if (A) return { M, H, grp, used };
     // front wall with an LED ribbon, a rail, and the back wall
@@ -347,7 +347,7 @@ export function buildVenue({ surf, night, HL, DW, scoreTex, cat, density = 1, ar
   const stage = createStage({ surf, night, group, crowd: S, XS, ZB, H, back, cat, arena: !!A });
   let T = 0;
   return { group, ends, k, v, kids, stage, fans, crowd: { sections: S, jump: 0 }, update(dt, ball, live) { T += dt; crowdU.uT.value += dt; if (ball) crowdU.uBall.value.lerp(ball, Math.min(1, dt * 5)); crowdU.uLive.value += ((live ? 1 : 0) - crowdU.uLive.value) * Math.min(1, dt * 2); for (const f of anim) f(T, dt); stage.update(dt, live); },
-    arena: A, screens, dispose() { if (A) A.dispose(); if (fans) { group.remove(fans.group); fans.dispose(); } stage.dispose(); const tx = new Set(); group.traverse(o => { if (o.userData.keep) return; if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
+    arena: A, screens, near(cam) { for (const m of chairs) m.userData.near(cam); }, dispose() { if (A) A.dispose(); if (fans) { group.remove(fans.group); fans.dispose(); } stage.dispose(); const tx = new Set(); group.traverse(o => { if (o.userData.keep) return; if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { const m = o.material; if (m.map && m.map !== scoreTex && m.map !== HALO) tx.add(m.map); if (m.alphaMap) tx.add(m.alphaMap); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); tx.forEach(t => t.dispose()); bt.dispose(); } };
 }
 let HALO = null;
 const SWL = dw => dw - 1.37;

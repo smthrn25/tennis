@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=ff14fd56', 'fonts/sans-500.woff2?v=ff14fd56', 'fonts/jost-300.woff2?v=ff14fd56', 'fonts/jost-500.woff2?v=ff14fd56'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f4fa422a', 'fonts/sans-500.woff2?v=f4fa422a', 'fonts/jost-300.woff2?v=f4fa422a', 'fonts/jost-500.woff2?v=f4fa422a'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -477,13 +477,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=ff14fd56) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=ff14fd56) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f4fa422a) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -665,7 +665,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -1023,7 +1023,7 @@ window.BOOT = (function () {
   <div class="opt"><span>按鍵位置</span><div class="seg" data-key="layout"><button data-v="std">按鍵在右</button><button data-v="mir">按鍵在左</button></div></div>
   </div>
   <div class="tab" data-t="pic">
-  <div class="opt"><span>畫質</span><div class="seg" data-key="gfx"><button data-v="auto">自動</button><button data-v="high">最高</button><button data-v="low">省電</button></div></div>
+  <div class="opt"><span>畫質<small>自動：卡時才降</small></span><div class="seg" data-key="gfx"><button data-v="high">最高</button><button data-v="auto">自動</button><button data-v="low">省電</button></div></div>
   <div class="opt"><span>粒子特效<small>火花、球軌、煙火</small></span><div class="seg" data-key="fx"><button data-v="full">華麗</button><button data-v="std">精簡</button><button data-v="off">關</button></div></div>
   <div class="opt"><span>視角</span><div class="seg" data-key="cam"><button data-v="behind">身後</button><button data-v="tv">轉播</button></div></div>
   <div class="opt"><span>遠端球員<small>看清楚對手動作</small></span><div class="seg" data-key="far"><button data-v="real">真實</button><button data-v="std">標準</button><button data-v="big">放大</button></div></div>
@@ -1153,45 +1153,45 @@ window.BOOT = (function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=132';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=132';
-import { createBond } from './js/bond.js?v=132';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=132';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=132';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=132';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=132';
-import { loadFans } from './js/fans.js?v=132';
-import { createCrowd } from './js/crowd.js?v=132';
-import { Post } from './js/post.js?v=132';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=132';
-import { lacquer } from './js/gloss.js?v=132';
-import { swingFoot } from './js/gait.js?v=132';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=132';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=132';
-import { solveArm } from './js/arms.js?v=132';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=132';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=132';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=132';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=132';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=132';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=132';
-import { CutIn } from './js/cutin.js?v=132';
-import { makeCap, crestTex } from './js/cap.js?v=132';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=132';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=132';
-import { createCareer } from './js/career.js?v=132';
-import { createDrills, COACH } from './js/drills.js?v=132';
-import { Sound } from './js/audio.js?v=132';
-import { Umpire } from './js/umpire.js?v=132';
-import { Foley } from './js/foley.js?v=132';
-import { Court } from './js/court.js?v=132';
-import { farUp } from './js/bowl.js?v=132';
-import { createShow } from './js/show.js?v=132';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=132';
-import { createFx } from './js/fx.js?v=132';
-import { createEffects } from './js/effects.js?v=132';
-import { Paint, WORDS } from './js/paint.js?v=132';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=132';
+import { createElem } from './js/elem.js?v=133';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=133';
+import { createBond } from './js/bond.js?v=133';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=133';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=133';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=133';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=133';
+import { loadFans } from './js/fans.js?v=133';
+import { createCrowd } from './js/crowd.js?v=133';
+import { Post } from './js/post.js?v=133';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=133';
+import { lacquer } from './js/gloss.js?v=133';
+import { swingFoot } from './js/gait.js?v=133';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=133';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=133';
+import { solveArm } from './js/arms.js?v=133';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=133';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=133';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=133';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=133';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=133';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=133';
+import { CutIn } from './js/cutin.js?v=133';
+import { makeCap, crestTex } from './js/cap.js?v=133';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=133';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=133';
+import { createCareer } from './js/career.js?v=133';
+import { createDrills, COACH } from './js/drills.js?v=133';
+import { Sound } from './js/audio.js?v=133';
+import { Umpire } from './js/umpire.js?v=133';
+import { Foley } from './js/foley.js?v=133';
+import { Court } from './js/court.js?v=133';
+import { farUp } from './js/bowl.js?v=133';
+import { createShow } from './js/show.js?v=133';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=133';
+import { createFx } from './js/fx.js?v=133';
+import { createEffects } from './js/effects.js?v=133';
+import { Paint, WORDS } from './js/paint.js?v=133';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=133';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1216,8 +1216,9 @@ const settings = {
   name: store.get('name', '玩家'), sfx: store.get('sfx', '1'), grunt: store.get('grunt', '1'), music: (m => m === '0' ? m : window.CAT_ED ? '1' : m === '1' ? 'funk' : m)(store.get('music', '1')), mute: store.get('mute', '0'), cine: store.get('cine', '1'), vib: store.get('vib', '1'), guides: store.get('guides', '1'),
   voice: store.get('voiceMig', 0) ? store.get('voice', 'en') : 'en', light: store.get('light', 'night'), cam: store.get('cam', 'behind'), far: store.get('far', 'std'), meter: store.get('meter', '1'), bsize: store.get('bsize', 'm'), layout: store.get('layout', 'std'),
   net: store.get('net', 'p2p'), ws: qs.get('ws') || store.get('ws', DEFAULT_WS_URL),
-  trySg: store.get('trySg', '11'), coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), fx: store.get('fx', 'full'), gfx: store.get('gfx', 'auto')
+  trySg: store.get('trySg', '11'), coop: store.get('coop', '0'), assist: store.get('assist', 'std'), tcal: store.get('tcal', '1'), series: store.get('series', '1'), hl: store.get('hl', '1'), diff: store.get('diff', 'normal'), style: store.get('style', 'rand'), format: store.get('format', 'fast4'), surface: store.get('surface', 'hard'), party: store.get('party', 'none'), doubles: store.get('doubles', '0'), wind: store.get('wind', '0'), fx: store.get('fx', 'full'), gfx: store.get('gfxMig', 0) || store.get('gfx', '') === 'low' ? store.get('gfx', 'high') : 'high'
 };
+if (!store.get('gfxMig', 0)) { store.set('gfxMig', 1); store.set('gfx', settings.gfx); }      // (v133: the best picture unless somebody asks for less)
 if (!store.get('voiceMig', 0)) { store.set('voice', 'en'); store.set('voiceMig', 1); }   // v34: the umpire speaks English by default
 const HEX = /^#[0-9a-f]{6}$/i;
 const LOOK_OPTS = {
@@ -4906,7 +4907,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v132';
+const VERSION_TAG = 'v133';
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -6775,7 +6776,7 @@ function render(dt) {
   updateCamera(dt); fxFrame(dt);
   // test hook only (set from the console / automated checks): fixed camera in game coordinates
   if (L.devCam) { const d = L.devCam; camera.position.set(-d.pos[0], d.pos[1], d.pos[2]); camera.lookAt(-d.tgt[0], d.tgt[1], d.tgt[2]); camera.fov = d.fov || 30; camera.updateProjectionMatrix(); }
-  lens(dt); dimBoard(dt); if (aud && venue && venue.fans) { camera.updateMatrixWorld(); venue.fans.update(dt, camera); }      // (who can be seen: asked once the camera stands where it will, or the stands are empty for a moment at every cut)
+  lens(dt); dimBoard(dt); if (aud && venue && venue.fans) { camera.updateMatrixWorld(); venue.fans.update(dt, camera); venue.near(camera); }      // (who can be seen: asked once the camera stands where it will, or the stands are empty for a moment at every cut)
   if (!SKIP_DRAW || (L.nd = (L.nd || 0) + 1) % SKIP_DRAW === 0) { const un = elem && dimLights(elem.dark); mirrorPass(); scene.matrixWorldAutoUpdate = !mirror.on; post.render(scene, camera); scene.matrixWorldAutoUpdate = true; if (un) un(); }      // (the mirror picture has already put everything in its place)
   const c = ctx;
   if (!S && !CAT_ED && cvClean) return; cvClean = !S;      // (nothing is written on the picture in the menus)
