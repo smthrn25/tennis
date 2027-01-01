@@ -1,14 +1,14 @@
 // What fills a stadium that runs all the way round (v116): the seats, the people on the upper tiers, the town behind it and the stars over it.
 // Everything takes its light from the picture the stadium was baked into, so nothing here needs a lamp of its own.
 import * as THREE from 'three';
-import { U, GL, MIRROR } from './stage.js?v=132';
+import { U, GL, MIRROR } from './stage.js?v=133';
 
 const C = c => new THREE.Color(c), V = (x, y, z) => new THREE.Vector3(x, y, z), OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const WAVES = 'if (uWvK.y > 0.0) { vec2 wp = vec2(-vP.x, vP.z); c += (0.04 + a) * uWvC * uWvK.y * (1.0 - 0.75 * uShot) * (0.40 * wave(wp) + 1.0 * waveRim(wp)); }';
 
 /* ---------------- seats ---------------- */
-function shell(far) {      // a moulded seat: back and pan in one sweep, a little hollow; far: only what can be told from a distance
-  const nx = far ? 1 : 3, P = far ? [[0.30, 0.44], [0.0, 0.42], [-0.05, 0.82]] : [[0.36, 0.425], [0.31, 0.445], [0.06, 0.422], [-0.03, 0.48], [-0.075, 0.70], [-0.11, 0.835]], pos = [], col = [], ix = [], hw = 0.235;
+function shell(far, mid) {      // a moulded seat: back and pan in one sweep, a little hollow; mid: as seen from across the court, far: only what can be told from a distance
+  const nx = far ? 1 : mid ? 3 : 5, P = far ? [[0.30, 0.44], [0.0, 0.42], [-0.05, 0.82]] : mid ? [[0.36, 0.425], [0.31, 0.445], [0.06, 0.422], [-0.03, 0.48], [-0.075, 0.70], [-0.11, 0.835]] : [[0.36, 0.425], [0.33, 0.445], [0.18, 0.425], [0.05, 0.425], [-0.02, 0.46], [-0.05, 0.56], [-0.075, 0.70], [-0.10, 0.83], [-0.115, 0.835]], pos = [], col = [], ix = [], hw = 0.235;
   P.forEach(([z, y], j) => { for (let i = 0; i <= nx; i++) { const u = i / nx * 2 - 1, back = j / (P.length - 1), edge = far ? 0 : 0.035 * u * u; pos.push(u * hw * (back > 0.9 && !far && Math.abs(u) > 0.9 ? 0.93 : 1), y + (back < 0.5 ? edge : 0), z + (back >= 0.5 ? edge : 0)); const k = back < 0.45 ? 0.80 + 0.2 * back : 0.55 + 0.45 * (y - 0.42) / 0.42; col.push(k, k, k); } });
   for (let j = 0; j < P.length - 1; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
@@ -21,8 +21,15 @@ void main() { vec3 a = vC, n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), e 
   c = mix(c, fogC, smoothstep(fogR.x, fogR.y, vD)); gl_FragColor = vec4(c, 1.0);${OUT}`;
 // list: [x, y, z, facing, [light]]; colour: of the plastic
 export function seats(list, colour, fog, far) {
-  const g = shell(far), m = new THREE.ShaderMaterial({ vertexColors: true, side: THREE.DoubleSide, uniforms: Object.assign({}, U, fog), vertexShader: SVS, fragmentShader: SFS }), M = new THREE.InstancedMesh(g, m, list.length), o = new THREE.Object3D(), c = C(colour), q = new THREE.Color();
-  list.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); M.setMatrixAt(i, o.matrix); const l = s[4]; M.setColorAt(i, q.setRGB(c.r * l[0], c.g * l[1], c.b * l[2])); }); M.frustumCulled = false; return M;
+  const g = shell(far, true), m = new THREE.ShaderMaterial({ vertexColors: true, side: THREE.DoubleSide, uniforms: Object.assign({}, U, fog), vertexShader: SVS, fragmentShader: SFS }), M = new THREE.InstancedMesh(g, m, list.length), o = new THREE.Object3D(), c = C(colour), q = new THREE.Color();
+  list.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); M.setMatrixAt(i, o.matrix); const l = s[4]; M.setColorAt(i, q.setRGB(c.r * l[0], c.g * l[1], c.b * l[2])); }); M.frustumCulled = false; if (far) return M;
+  // whoever is close to the camera gets the seat with all its curves; asked again when the camera has moved (near(camera))
+  const n = list.length, F = new THREE.InstancedMesh(shell(), m, n), A = M.instanceMatrix.array.slice(), B = M.instanceColor.array.slice(), p = V(0, 0, 0), at = V(1e9, 0, 0), is = new Uint8Array(n); let P = 0; F.setColorAt(0, q); F.frustumCulled = false; F.visible = false; F.count = 0; F.userData.keep = true; M.add(F); M.userData.fine = F.geometry; M.userData.near = cam => {
+    p.setFromMatrixPosition(cam.matrixWorld); M.worldToLocal(p); const k = cam.projectionMatrix.elements[5]; if (p.distanceTo(at) < 0.6 && Math.abs(k / P - 1) < 0.04) return; at.copy(p); P = k; const r = (4.5 * k) ** 2; let ch = false;
+    for (let i = 0; i < n; i++) { const x = A[i * 16 + 12] - p.x, y = A[i * 16 + 13] - p.y, z = A[i * 16 + 14] - p.z, v = x * x + y * y + z * z < r ? 1 : 0; if (v !== is[i]) { is[i] = v; ch = true; } } if (!ch) return;
+    let a = 0, b = 0; for (let i = 0; i < n; i++) { const T = is[i] ? F : M, j = is[i] ? a++ : b++; T.instanceMatrix.array.set(A.subarray(i * 16, i * 16 + 16), j * 16); T.instanceColor.array.set(B.subarray(i * 3, i * 3 + 3), j * 3); }
+    F.count = a; F.visible = a > 0; M.count = b; for (const T of [F, M]) T.instanceMatrix.needsUpdate = T.instanceColor.needsUpdate = true; };
+  return M;
 }
 
 /* ---------------- the people far away: pictures of people (img/crowd.webp, made by tools/crowd/far.js), turned to whoever looks ---------------- */
