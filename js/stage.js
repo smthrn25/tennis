@@ -35,6 +35,13 @@ const DARK = `uniform float uDark; uniform vec3 uDkC; uniform vec4 uDkG, uDkB;
       vec3 dark(vec3 c, vec3 p) { if (uDark <= 0.0) return c; vec3 a = p - uDkG.xyz, b = p - uDkB.xyz; float k = uDkG.w / (1.0 + dot(a, a) * 0.0022) + uDkB.w / (1.0 + dot(b, b) * 0.22); return mix(c, c * 0.06 + mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))), 0.35) * uDkC * k, uDark); }
       `;
 export const GL = WAVE + SPOTS + DARK;      // (for materials that are written out in full: js/arena.js)
+// A picture that changes during a match (the score, the count of a rally, the word on the boards). It is painted by the processor and sent as plain figures: an iPhone that is asked to take
+// a canvas as a texture first has to wait for the canvas, which lives with the graphics chip, and the chip is busy just then (v138).
+export function sheet(w, h, space, aniso = 1, mips = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), px = new Uint8Array(w * h * 4), t = new THREE.DataTexture(px, w, h);
+  t.colorSpace = space; t.magFilter = THREE.LinearFilter; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips; t.anisotropy = aniso; t.userData.canvas = c;
+  t.userData.send = () => { const s = g.getImageData(0, 0, w, h).data, r = w * 4; for (let y = 0; y < h; y++) px.set(s.subarray(y * r, y * r + r), (h - 1 - y) * r); t.needsUpdate = true; }; t.userData.send(); return t;
+}
 export const MIRROR = 1;      // the layer of everything that is seen in the floor
 
 /* ---------------- materials ---------------- */
@@ -160,8 +167,8 @@ export function createStage({ surf, night, group, crowd, XS, ZB, H, back, cat, a
     pool = new THREE.Mesh(dg, dm); pool.position.y = 0.03; pool.renderOrder = 2; pool.visible = false; group.add(pool); own.push(dg, dm);
   }
   // what the boards say
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; own.push(tx); let said = null;
-  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = (cat ? '900 italic 46px Duel,"Arial Black",' : '500 34px Jost,Sans,') + '"Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; try { g.letterSpacing = cat ? '0px' : '12px'; } catch (e) { }; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; U.uEvN.value = n; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); tx.needsUpdate = true; }
+  const tx = cat ? new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width: 1024, height: 64 })) : sheet(1024, 64, THREE.NoColorSpace, 8), cv = cat ? tx.image : tx.userData.canvas; tx.wrapS = THREE.RepeatWrapping; if (cat) { tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; } own.push(tx); let said = null;
+  function say(w) { if (w === said) return; said = w; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#fff'; g.font = (cat ? '900 italic 46px Duel,"Arial Black",' : '500 34px Jost,Sans,') + '"Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif'; try { g.letterSpacing = cat ? '0px' : '12px'; } catch (e) { }; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = g.measureText(w).width > 300 ? 2 : 3; U.uEvN.value = n; for (let i = 0; i < n; i++) g.fillText(w, (i + 0.5) * 1024 / n, 34, 1024 / n - 60); if (cat) tx.needsUpdate = true; else tx.userData.send(); }
   U.uEvT.value = tx; U.uEv.value.set(0, 0, 0, 0); U.uPool.value = arena ? (night ? K.pool : 0) : night ? K.pool : surf === 'hard' ? 0.16 : 0.10; U.uHouse.value = S.house = arena ? 1 : night ? K.house : 0.80; for (const c of U.uSC.value) c.set(0, 0, 0); U.uMirK.value.set(K.mir[0] * (night ? 1 : arena ? 0 : 0.45), K.mir[1] * (night ? 1 : arena ? 0 : 0.42), 0);
   if (arena && !U.uSw.value) new THREE.TextureLoader().load('img/sweep.webp', t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; U.uSw.value = t; });
   const O = {

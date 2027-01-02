@@ -1,6 +1,6 @@
 // Works out the simpler figures for js/lod.js, on its own so that the game never waits for it. One message in: the points of a mesh as they lie in memory and what else belongs to them (which way
 // the surface looks, which bones hold it, colours, where it lies in its photograph); one message out for every mesh: lists of triangles, each simpler than the last, over the same points.
-import { MeshoptSimplifier as MS } from './simplify.js?v=137';
+import { MeshoptSimplifier as MS } from './simplify.js?v=138';
 const num = (a, i, k) => { const v = a.b[i * a.s + a.o + k]; return a.n ? v / a.n : v; };
 onmessage = async e => {
   const { id, n, at, rest, idx, E } = e.data; await MS.ready; const L = [];
