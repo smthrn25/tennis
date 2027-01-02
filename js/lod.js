@@ -7,7 +7,7 @@ export const LOD = { on: true, tol: 0.2, all: 0, done: 0, full: false, err: '', 
 const jobs = new Map(); let W = null, id = 0, T = null;
 const q = []; function send() {
   T = null; const g = q.shift(); if (!g) return; if (!LOD.on) { q.length = 0; return; }
-  if (!W) { try { W = new Worker(new URL('./lodwork.js?v=137', import.meta.url), { type: 'module' }); } catch (e) { LOD.on = false; LOD.err = 'no worker'; return; } W.onerror = e => { LOD.on = false; LOD.err = String(e && e.message || 'worker'); }; W.onmessage = e => take(e.data); }
+  if (!W) { try { W = new Worker(new URL('./lodwork.js?v=138', import.meta.url), { type: 'module' }); } catch (e) { LOD.on = false; LOD.err = 'no worker'; return; } W.onerror = e => { LOD.on = false; LOD.err = String(e && e.message || 'worker'); }; W.onmessage = e => take(e.data); }
   const at = {}, bufs = new Map(); for (const k of ['position', 'normal', 'color', 'uv', 'skinIndex', 'skinWeight']) { const a = g.g.attributes[k]; if (!a || (k === 'color' && a.itemSize < 3)) continue; const src = a.isInterleavedBufferAttribute ? a.data.array : a.array; if (!bufs.has(src)) bufs.set(src, src.slice()); at[k] = { b: bufs.get(src), s: a.isInterleavedBufferAttribute ? a.data.stride : a.itemSize, o: a.isInterleavedBufferAttribute ? a.offset : 0, n: a.normalized ? (src instanceof Int8Array ? 127 : src instanceof Uint8Array ? 255 : src instanceof Int16Array ? 32767 : src instanceof Uint16Array ? 65535 : 0) : 0 }; }
   const i = ++id, u = g.g.userData.lod; jobs.set(i, g.g); W.postMessage({ id: i, n: g.g.attributes.position.count, at, rest: g.rest, idx: Uint32Array.from(g.g.index.array.subarray(0, u.len[0])), E }, [...bufs.values()].map(b => b.buffer));
   if (q.length) T = setTimeout(send, 60);
