@@ -4,7 +4,7 @@
 // The lion, the ram and the bull move by clips (b-lion-moves.bin, ...); the fish, the claw, the sea-goat and the scorpion have none: turns() bends them.
 // The ball has to be seen at all times: where a body stands between it and the camera it thins out (uBall: where the ball is, how much).
 import * as THREE from 'three';
-import { ELS } from './signs.js?v=139';
+import { ELS } from './signs.js?v=140';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, C = c => new THREE.Color(c), NB = 27;
 const OVER = { transparent: true, depthWrite: false, toneMapped: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, END = '\n if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0)) discard;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const HOLE = `uniform vec4 uBall; float hole(vec3 w) { vec3 b = uBall.xyz - cameraPosition; float L = length(b), a = dot(w, b) / L, r = length(w - b * (a / L)) / max(a, 0.3) * L; return uBall.w * (1.0 - smoothstep(0.30, 0.95, r)) * step(a, L - 0.10); }`;
