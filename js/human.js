@@ -1,8 +1,9 @@
 // The people of the game (human edition): bodies, clothes and faces from photographs of real people.
 // models/man.glb, models/woman.glb hold a body with everything it can wear, models/heads/*.glb one face each (tools/people, from Microsoft Rocketbox, MIT licence).
 // The cat edition keeps the older figures of js/hero.js.
+import { spareDrop } from './spare.js?v=140';
 import * as THREE from 'three';
-import * as H from './hero.js?v=139';
+import * as H from './hero.js?v=140';
 const CAT = !!window.CAT_ED, { noiseTex, microTex, V_HEAD, F_HEAD, F_FN, FOLD, WRAP, LIGHTS, CLOTH_VTX } = H.BITS;
 export const { heroLight, printIcon, trimOf, swingTail, shareSkeleton, restAttr: _ra, browAttr } = H;
 export function heroFx() { const f = H.heroFx(); if (!CAT) { f.uHm = { value: new Float32Array(24).fill(9) }; f.uSt = { value: 0 }; } return f; }      // (uHm: how low the shirt hangs, all round)
@@ -153,7 +154,7 @@ function strandMesh(B, o) {
         if (j < m - 1) { const k = a * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aR', new THREE.BufferAttribute(R, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('aT', new THREE.BufferAttribute(T, 4, true)); g.setAttribute('aS', new THREE.BufferAttribute(S, 4)); g.setAttribute('skinIndex', new THREE.BufferAttribute(X, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true)); g.setIndex(I); g.userData.shared = true; return g; };
-  o.hair = how => G[how] || (G[how] = build(how));
+  o.hair = how => G[how] || (G[how] = build(how)); o.hairs = G;
 }
 const STR = { uHt: { value: 393 } };
 function strandMat(pal, fx, ex) {
@@ -178,14 +179,21 @@ function strandMat(pal, fx, ex) {
 }
 // closer than this many pixels of head they are all there; at half of it there are none (then the photograph does it)
 function strandLod(r, scene, cam) { const g = this.geometry, t = r.getRenderTarget(), ht = t ? t.height : r.domElement.height, e = this.skeleton.bones.find(b => b.name === 'head').matrixWorld.elements, d = Math.hypot(e[12] - cam.matrixWorld.elements[12], e[13] - cam.matrixWorld.elements[13], e[14] - cam.matrixWorld.elements[14]), px = 0.24 * cam.projectionMatrix.elements[5] * ht / 2 / Math.max(0.1, d), k = Math.min(1, Math.max(0, (px - 70) / 160)); STR.uHt.value = ht; const f = this.material.userData.fx; if (f && f.uSt) f.uSt.value = k; g.setDrawRange(0, Math.floor(g.index.count / 36 * k) * 36); }
-const HEADS = {}; let fetchHead = null, onHead = () => {};
+const HEADS = {}; let fetchHead = null, onHead = () => {}, useN = 0;
 export function headLoader(load, done) { fetchHead = load; onHead = done || onHead; }
 export function wantHead(id) {      // -> the face, or null while it is on its way
   const h = HEADS[id]; if (h) return h.ready ? h : null; if (!fetchHead) return null; const o = HEADS[id] = { id, ready: false };
-  o.p = Promise.all([fetchHead(id), fetchHair(id)]).then(([root, hair]) => { root.updateMatrixWorld(true); const M = {}; root.traverse(q => { if (q.isMesh) { M[nameOf(q)] = q; q.geometry.userData.shared = true; for (const k of ['map', 'normalMap']) if (q.material[k]) q.material[k].userData.shared = true; } }); o.root = root; o.meshes = M; for (const k in M) restPos(M[k]); o.ex = Object.assign({}, root.userData, M.face.userData, M.face.geometry.userData); o.bones = {}; root.traverse(q => { if (q.isBone) o.bones[q.name] = q; }); { const a = M.face.geometry.attributes.aR; let n = 9; for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.02 && a.getZ(i) > 0) n = Math.min(n, a.getY(i) + 0.42 * a.getZ(i)); o.ex.nk = n; } if (hair) try { strandMesh(hair, o); } catch (e) { console.warn('hair', id, e.message); } o.ready = true; onHead(id); return o; }).catch(e => { console.warn('face', id, e); delete HEADS[id]; return null; });
+  o.p = Promise.all([fetchHead(id), fetchHair(id)]).then(([root, hair]) => { root.updateMatrixWorld(true); const M = {}; root.traverse(q => { if (q.isMesh) { M[nameOf(q)] = q; q.geometry.userData.shared = true; q.geometry.userData.hid = id; for (const k of ['map', 'normalMap']) if (q.material[k]) q.material[k].userData.shared = true; } }); o.root = root; o.meshes = M; for (const k in M) restPos(M[k]); o.ex = Object.assign({}, root.userData, M.face.userData, M.face.geometry.userData); o.bones = {}; root.traverse(q => { if (q.isBone) o.bones[q.name] = q; }); { const a = M.face.geometry.attributes.aR; let n = 9; for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.02 && a.getZ(i) > 0) n = Math.min(n, a.getY(i) + 0.42 * a.getZ(i)); o.ex.nk = n; } if (hair) try { strandMesh(hair, o); } catch (e) { console.warn('hair', id, e.message); } o.ready = true; onHead(id); return o; }).catch(e => { console.warn('face', id, e); delete HEADS[id]; return null; });
   return null;
 }
-export const headReady = id => HEADS[id] && HEADS[id].ready ? HEADS[id] : wantHead(id);
+export const headReady = id => { const h = HEADS[id]; if (h) h.use = ++useN; return h && h.ready ? h : wantHead(id); };
+// Faces nobody wears any more are given back (v140): each one is about 80 MB with its hair, and they used to stay for good, so that after half a dozen opponents the phone ran out of memory.
+// worn: the faces that are on somebody now; the last `more` besides stay, for whoever goes back and forth
+export const headCount = () => Object.keys(HEADS).length;
+export function dropHeads(worn, more = 2) {
+  const L = Object.values(HEADS).filter(h => h.ready && !worn.has(h.id)).sort((a, b) => (b.use || 0) - (a.use || 0)).slice(more);
+  for (const h of L) { delete HEADS[h.id]; for (const k in h.meshes) { const m = h.meshes[k]; m.geometry.dispose(); for (const q in m.material) if (m.material[q] && m.material[q].isTexture) spareDrop(m.material[q]); m.material.dispose(); } for (const k in h.hairs || {}) h.hairs[k].dispose(); } return L.length;
+}
 export const headSoon = id => { const h = headReady(id); return h ? Promise.resolve(h) : HEADS[id] ? HEADS[id].p : Promise.resolve(null); };
 export const anyHead = fem => Object.values(HEADS).find(h => h.ready && (h.id[0] === 'f') === fem) || null;
 // the points of the head that a cap or a band lies on (hair pressed flat), from the head joint
