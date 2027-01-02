@@ -1,10 +1,11 @@
 // The three venues, each by day and by night: sky, light, stands, crowd, scenery. Everything static is merged into a
 // few vertex-coloured meshes (painted light-to-dark gradients instead of textures), so a venue costs ~40 draw calls.
 import * as THREE from 'three';
-import { buildArena, crowdColour } from './arena.js?v=136';
-import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=136';
-import { createFans, fansReady } from './fans.js?v=136';
-import { TONES, BALL } from './tones.js?v=136';
+import { buildArena, crowdColour } from './arena.js?v=137';
+import { inStand, onFloor, led, createStage, MIRROR } from './stage.js?v=137';
+import { simpler } from './lod.js?v=137';
+import { createFans, fansReady } from './fans.js?v=137';
+import { TONES, BALL } from './tones.js?v=137';
 
 const C = c => new THREE.Color(c), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
@@ -154,17 +155,18 @@ function capped(type) {
   for (const k in D) g.setAttribute(k, new THREE.Float32BufferAttribute(D[k], k === 'aPart' ? 2 : 3)); g.setIndex(ix); g.userData = u; PEOPLE[key] = g; return key;
 }
 // the people beside the court as they really look (models/staff.glb, made by tools/people/staff.py): one picture for all of them. who: which of them stand where the simple figures stood
-const STAFF = {}; let staffM = null;
+const STAFF = {}; let staffM = null, staffMat = null;
 const WHO = { ump: ['ump'], coach: ['coach', 'coach2'], kid: ['kid', 'kid'], kid2: ['kid2', 'kid3'], judge: ['judge', 'judge2', 'judge3'], photo: ['photo', 'photo2', 'photo'] };
 export function setStaff(gltf) {
   gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, u = g.attributes.uv, v = V(0, 0, 0), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld), p = [], n = [], t = [], tr = o.material.map; tr.updateMatrix && tr.updateMatrix();
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); const w = new THREE.Vector2(u.getX(i), u.getY(i)).applyMatrix3(tr.matrix); t.push(w.x, w.y); }
-    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); q.setIndex(Array.from(g.index.array)); q.userData.shared = true; STAFF[o.name] = q;
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); q.setIndex(Array.from(g.index.array)); q.userData.shared = true; STAFF[o.name] = simpler(q);
     if (!staffM) { const m = tr.clone(); m.offset.set(0, 0); m.repeat.set(1, 1); m.rotation = 0; m.anisotropy = 4; m.userData.shared = true; m.needsUpdate = true; staffM = m; } });
 }
 function staff(type, list) {      // -> a group of instanced figures, and set(i, matrix) to move one of them
   const G = new THREE.Group(), o = new THREE.Object3D(), at = []; const by = {}; list.forEach((s, i) => { const w = WHO[type], n = w[(s[4] && s[4].who != null ? s[4].who : i) % w.length]; (by[n] || (by[n] = [])).push(i); });
-  for (const n in by) { const m = new THREE.InstancedMesh(STAFF[n], inStand(new THREE.MeshLambertMaterial({ map: staffM, emissiveMap: staffM, emissive: '#ffffff', emissiveIntensity: 0.16 })), by[n].length); m.castShadow = false; m.frustumCulled = false; by[n].forEach((i, j) => { const s = list[i]; o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.scale.setScalar(1); o.updateMatrix(); m.setMatrixAt(j, o.matrix); at[i] = [m, j]; }); G.add(m); }
+  staffMat = staffMat || inStand(new THREE.MeshLambertMaterial({ map: staffM, emissiveMap: staffM, emissive: '#ffffff', emissiveIntensity: 0.16 }));      // (one for all of them: with one each, all the lights were sent to the chip again for every one)
+  for (const n in by) { const m = new THREE.InstancedMesh(STAFF[n], staffMat, by[n].length); m.castShadow = false; m.frustumCulled = false; by[n].forEach((i, j) => { const s = list[i]; o.position.set(s[0], s[1], s[2]); o.rotation.set(0, s[3], 0); o.scale.setScalar(1); o.updateMatrix(); m.setMatrixAt(j, o.matrix); at[i] = [m, j]; }); G.add(m); }
   G.getMatrixAt = (i, M) => at[i][0].getMatrixAt(at[i][1], M); G.setMatrixAt = (i, M) => { at[i][0].setMatrixAt(at[i][1], M); at[i][0].instanceMatrix.needsUpdate = true; }; G.instanceMatrix = {}; return G;
 }
 // list: [x, y, z, rotY, {shirt, pants, k}]

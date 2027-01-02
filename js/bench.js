@@ -40,8 +40,8 @@ export async function measure(X) {
   return out;
 }
 // in words, for the report
-const NM = { mirror: '地板倒影', shadow: '影子', fans: '觀眾', seats: '座椅與看台', arena: '球場建築', hair: '頭髮', people: '兩位球員', floor: '地面', sky: '天空與遠景', bloom: '光暈', fat: '光改用另一種格式', ms2: '抗鋸齒 4→2', ms0: '抗鋸齒關掉', d16: '解析度 2→1.6', d1: '解析度 2→1', plain: '光線與材質', none: '整個場景（人、球場、觀眾）' };
+const NM = { mirror: '地板倒影', shadow: '影子', fans: '觀眾', seats: '座椅與看台', arena: '球場建築', hair: '頭髮', people: '兩位球員', floor: '地面', sky: '天空與遠景', bloom: '光暈', ms2: '抗鋸齒 4→2', ms0: '抗鋸齒關掉', d1: '解析度 2→1', plain: '光線與材質', none: '整個場景（人、球場、觀眾）' };
 export function words(b, boot) {
-  if (!b || !b.ms || !b.ms.all) return ''; const a = b.ms.all, L = Object.keys(b.ms).filter(k => k !== 'all').map(k => [k, r1(a - b.ms[k])]).sort((x, y) => y[1] - x[1]);
-  return `手機自己量的（${b.at || ''}）：一張比賽畫面 ${a} 毫秒（60 格要低於 16.6）、送出指令 ${b.cpu}、誤差約 ${b.swing}${b.run ? `、量的時候從 ${b.run[0]} 變成 ${b.run[1]}` : ''}\n  各部分要花：${L.map(x => `${NM[x[0]] || x[0]} ${x[1]}`).join('、')}\n  真的播放：${Object.keys(b.live).map(k => `${{ all: '照常', one: '只有畫面', js: '加上遊戲程式、一個接一個（舊）', ah: '加上遊戲程式、同時做（新）' }[k] || k} ${Math.round(1000 / b.live[k])} 格`).join('、')}；閒著 ${Math.round(1000 / b.idle)} 格${b.idle > 28 ? '（省電模式或系統限速）' : ''}\n  繪圖晶片速度：剛打開 ${boot || '-'}、現在 ${b.pace}，忙起來 ${b.pace2}（毫秒，越大越慢${boot && b.pace2 > boot * 1.25 ? '，手機正在降速' : ''}）`;
+  if (!b || !b.ms || !b.ms.all) return ''; const a = b.ms.all, L = Object.keys(b.ms).filter(k => k !== 'all' && k !== 'full').map(k => [k, r1(a - b.ms[k])]).sort((x, y) => y[1] - x[1]);
+  return `手機自己量的（${b.at || ''}）：一張比賽畫面 ${a} 毫秒（60 格要低於 16.6）、送出指令 ${b.cpu}、誤差約 ${b.swing}${b.run ? `、量的時候從 ${b.run[0]} 變成 ${b.run[1]}` : ''}\n  各部分要花：${L.map(x => `${NM[x[0]] || x[0]} ${x[1]}`).join('、')}${b.ms.full != null ? `\n  遠處的人用簡化模型，省 ${r1(b.ms.full - a)}` : ''}\n  真的播放：${Object.keys(b.live).map(k => `${{ all: '照常', one: '只有畫面', js: '加上遊戲程式、一個接一個（舊）', ah: '加上遊戲程式、同時做（新）' }[k] || k} ${Math.round(1000 / b.live[k])} 格`).join('、')}；閒著 ${Math.round(1000 / b.idle)} 格${b.idle > 28 ? '（省電模式或系統限速）' : ''}\n  繪圖晶片速度：剛打開 ${boot || '-'}、現在 ${b.pace}，忙起來 ${b.pace2}（毫秒，越大越慢${boot && b.pace2 > boot * 1.25 ? '，手機正在降速' : ''}）`;
 }
