@@ -118,6 +118,13 @@ export class Post {
   pass(m, to) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene, camera) {
     const r = this.r; if (!this.ok) { r.setRenderTarget(null); r.render(scene, camera); return; }
+    this.draw(scene, camera); this.show(); this.ready = false;
+  }
+  // The two halves of a picture. draw(): everything that is work, kept in buffers of our own; show(): the last pass, which puts it on the screen. A match takes them apart (see AHEAD in
+  // index.html): the screen gets a picture that is already finished, and the next one is made while that one is shown. ready: a finished one is waiting.
+  get fits() { const c = this.r.domElement; return this.ready && !!this.rt && c.width === this.w && c.height === this.h; }
+  draw(scene, camera) {
+    const r = this.r;
     const c = r.domElement; this.size(c.width, c.height); const lens = this.dofK > 0.02 && !!this.rt.depthTexture; this.rt.resolveDepthBuffer = lens; r.setRenderTarget(this.rt); this.toss = true; r.render(scene, camera); this.toss = false;
     const ac = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; const m = this.mips, u = this.comp.uniforms;
     if (lens) this.soften(camera); else { u.dq.value.w = 0; u.dt.value = u.dz.value = null; }
@@ -127,7 +134,11 @@ export class Post {
       r.autoClear = false; for (let i = m.length - 1; i > 0; i--) { this.up.uniforms.t.value = m[i].texture; this.up.uniforms.px.value.set(1 / m[i].width, 1 / m[i].height); this.up.uniforms.k.value = 0.85; this.pass(this.up, m[i - 1]); } r.autoClear = ac; u.b.value = m[0].texture;
     } else u.b.value = this.black;
     if (this.cut && this.thin && !this.rt.al) u.lo.value.set(1.0055, 1.0055, 1.011); else u.lo.value.set(1, 1, 1);
-    u.t.value = this.rt.texture; u.asp.value = this.w / this.h; this.pass(this.comp, null); r.shadowMap.autoUpdate = sh; if (this.endD) { const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, this.endD); }      // (the screen has depths of its own, which nobody asks for)
+    u.t.value = this.rt.texture; u.asp.value = this.w / this.h; r.shadowMap.autoUpdate = sh; this.ready = true;
+  }
+  show() {
+    const r = this.r, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; this.pass(this.comp, null); r.shadowMap.autoUpdate = sh;
+    if (this.endD) { const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, this.endD); }      // (the screen has depths of its own, which nobody asks for)
   }
   // Call once per displayed frame with the real frame time (s); calm: nothing would be disturbed now (no ball in play). The step down is taken between the points unless it is
   // urgent, because the buffers are made anew. What counts is how many pictures really arrived in a second and a half: the middle one of many frame times says "fine" while every third

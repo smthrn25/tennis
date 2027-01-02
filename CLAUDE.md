@@ -38,6 +38,7 @@
   - 場景和倒影的光是 32 位元（v134，`post.kind`；`R11F_G11F_B10F`，**沒有透明度**）：要用畫面的透明度時（大頭照）先設 `post.alpha = true`，用完關掉。`lo` 補回捨去造成的偏暗，不要拿掉。影子圖是自己做的（16 位元深度，`gfxMode()` 後面那段），`discard()` 決定哪些不用寫回記憶體；新加的畫面目標用完也要照做。
   - 守護獸的新零件寫在 `js/guards.js` 的 `NEW`，並列進 `NEED`（開場燈暗時先做好），不要在比賽中才建立。測「會不會臨時準備」要用 `?boot=1` 開（自動測試平常會跳過暖機）。
   - **開場**（v135）：選單先出來（`BOOT.early()`，封面圖當背景），球場在後面準備（`gfxReady()`）；準備好之前 `drawHold` 是 true，不可以畫 3D，要用 3D 的事先 `await gfxIn`；`syncLight()` 這時不做事。貓咪版和第一次開場片照舊等全部做好。
+  - **畫面先做好再顯示**（v136，`AHEAD`）：iPhone 的瀏覽器等上一張完全做好才開始下一張，程式＋繪圖會加在一起；所以比賽中 `frame()` 先 `post.show()` 交出做好的那張，再用 `turn`（MessageChannel）跑 `step()` 算、畫下一張。新的繪圖一律走 `drawAll()`，不要在比賽中直接呼叫 `post.render()`；比賽中不要另外對畫布（`null`）畫東西。自動測試預設關，要測加 `window.__ahead = 1`。骨頭由 `BONES.send()` 開畫前一次送完，畫到一半不要再改骨頭。
   - **省效能先看手機量的數字**（`js/bench.js`，打開數據報告時自動量；報告裡「手機自己量的」）：v134 用算的省了 110 MB，手機上卻沒有變 60 張。沒有手機的數字，不要再用猜的改。v134 在最高畫質約 37～43 張；以前看到的 59 張是自動降到最低解析度時的。
   - **第一次用到某個 `THREE.什麼` 時要重新打包**：`tools/three/build.sh <有 node_modules 的資料夾>`，並把 `index.html`（五處）和 `sw.js` 的 `js/three.js?h=` 加一（忘了的話 bump 會報錯）。新的 `js/` 模組由 `tools/preload.py`（bump 會跑）自動列進 `modulepreload`。
   - PeerJS 是 `<script async>`：用 `Peer` 之前先走 `withPeer()`。

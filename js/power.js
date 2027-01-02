@@ -8,9 +8,9 @@
 //   pour  Aquarius     the whole other half under water for five seconds: balls stay low, feet are slow                fish  Pisces       two fish carry him to a ball he could not run to
 // Both sides, the same rules; not in doubles. The feet belong to the stick at all times but three: while the fish, the ram or the sea-goat carry him.
 // Online everybody plays his own power and tells the other phone what it does (tell, O.net). This file: the rules. How it looks: js/guards.js. The game hands over what it needs as X.
-import { createGuards, FILE } from './guards.js?v=135';
-import { fetchBeast } from './beast.js?v=135';
-import { SIGNS } from './signs.js?v=135';
+import { createGuards, FILE } from './guards.js?v=136';
+import { fetchBeast } from './beast.js?v=136';
+import { SIGNS } from './signs.js?v=136';
 export const POWERS = {
   aries: { id: 'dash', n: '衝鋒', t: '公羊帶你往前衝，球一彈起就打，對手少半拍時間', w: '身後的球幫不上忙' },
   taurus: { id: 'butt', n: '頂回', t: '對手打得越重，公牛頂回去越重，大招也接得穩', w: '對手打輕球就不強' },
