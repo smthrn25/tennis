@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f2d9e825', 'fonts/sans-500.woff2?v=f2d9e825', 'fonts/jost-300.woff2?v=f2d9e825', 'fonts/jost-500.woff2?v=f2d9e825'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=fd91d5cc', 'fonts/sans-500.woff2?v=fd91d5cc', 'fonts/jost-300.woff2?v=fd91d5cc', 'fonts/jost-500.woff2?v=fd91d5cc'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -40,51 +40,52 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"./js/three.js?h=1","three/addons/loaders/GLTFLoader.js":"./js/three.js?h=1","three/addons/utils/SkeletonUtils.js":"./js/three.js?h=1","three/addons/libs/meshopt_decoder.module.js":"./js/three.js?h=1"}}</script>
 <!-- every program file is asked for at once, not one after the other as they name each other (the list: tools/preload.py). After the map above, or older browsers ignore it -->
 <link rel="modulepreload" href="js/three.js?h=1">
-<link rel="modulepreload" href="js/elem.js?v=136">
-<link rel="modulepreload" href="js/stage.js?v=136">
-<link rel="modulepreload" href="js/signs.js?v=136">
-<link rel="modulepreload" href="js/power.js?v=136">
-<link rel="modulepreload" href="js/guards.js?v=136">
-<link rel="modulepreload" href="js/beast.js?v=136">
-<link rel="modulepreload" href="js/bond.js?v=136">
-<link rel="modulepreload" href="js/human.js?v=136">
-<link rel="modulepreload" href="js/hero.js?v=136">
-<link rel="modulepreload" href="js/venues.js?v=136">
-<link rel="modulepreload" href="js/arena.js?v=136">
-<link rel="modulepreload" href="js/bowl.js?v=136">
-<link rel="modulepreload" href="js/fans.js?v=136">
-<link rel="modulepreload" href="js/tones.js?v=136">
-<link rel="modulepreload" href="js/crowd.js?v=136">
-<link rel="modulepreload" href="js/post.js?v=136">
-<link rel="modulepreload" href="js/gloss.js?v=136">
-<link rel="modulepreload" href="js/gait.js?v=136">
-<link rel="modulepreload" href="js/serve.js?v=136">
-<link rel="modulepreload" href="js/strokes.js?v=136">
-<link rel="modulepreload" href="js/arms.js?v=136">
-<link rel="modulepreload" href="js/reach.js?v=136">
-<link rel="modulepreload" href="js/kid.js?v=136">
-<link rel="modulepreload" href="js/cheer.js?v=136">
-<link rel="modulepreload" href="js/react.js?v=136">
-<link rel="modulepreload" href="js/toon.js?v=136">
-<link rel="modulepreload" href="js/words.js?v=136">
-<link rel="modulepreload" href="js/cutin.js?v=136">
-<link rel="modulepreload" href="js/cap.js?v=136">
-<link rel="modulepreload" href="js/gauntlet.js?v=136">
-<link rel="modulepreload" href="js/rivals.js?v=136">
-<link rel="modulepreload" href="js/career.js?v=136">
-<link rel="modulepreload" href="js/drills.js?v=136">
-<link rel="modulepreload" href="js/audio.js?v=136">
-<link rel="modulepreload" href="js/umpire.js?v=136">
-<link rel="modulepreload" href="js/foley.js?v=136">
-<link rel="modulepreload" href="js/court.js?v=136">
-<link rel="modulepreload" href="js/show.js?v=136">
-<link rel="modulepreload" href="js/film.js?v=136">
-<link rel="modulepreload" href="js/fx.js?v=136">
-<link rel="modulepreload" href="js/spark.js?v=136">
-<link rel="modulepreload" href="js/effects.js?v=136">
-<link rel="modulepreload" href="js/vfx.js?v=136">
-<link rel="modulepreload" href="js/paint.js?v=136">
-<link rel="modulepreload" href="js/gear.js?v=136">
+<link rel="modulepreload" href="js/elem.js?v=137">
+<link rel="modulepreload" href="js/stage.js?v=137">
+<link rel="modulepreload" href="js/signs.js?v=137">
+<link rel="modulepreload" href="js/power.js?v=137">
+<link rel="modulepreload" href="js/guards.js?v=137">
+<link rel="modulepreload" href="js/beast.js?v=137">
+<link rel="modulepreload" href="js/bond.js?v=137">
+<link rel="modulepreload" href="js/human.js?v=137">
+<link rel="modulepreload" href="js/hero.js?v=137">
+<link rel="modulepreload" href="js/venues.js?v=137">
+<link rel="modulepreload" href="js/arena.js?v=137">
+<link rel="modulepreload" href="js/bowl.js?v=137">
+<link rel="modulepreload" href="js/lod.js?v=137">
+<link rel="modulepreload" href="js/fans.js?v=137">
+<link rel="modulepreload" href="js/tones.js?v=137">
+<link rel="modulepreload" href="js/crowd.js?v=137">
+<link rel="modulepreload" href="js/post.js?v=137">
+<link rel="modulepreload" href="js/gloss.js?v=137">
+<link rel="modulepreload" href="js/gait.js?v=137">
+<link rel="modulepreload" href="js/serve.js?v=137">
+<link rel="modulepreload" href="js/strokes.js?v=137">
+<link rel="modulepreload" href="js/arms.js?v=137">
+<link rel="modulepreload" href="js/reach.js?v=137">
+<link rel="modulepreload" href="js/kid.js?v=137">
+<link rel="modulepreload" href="js/cheer.js?v=137">
+<link rel="modulepreload" href="js/react.js?v=137">
+<link rel="modulepreload" href="js/toon.js?v=137">
+<link rel="modulepreload" href="js/words.js?v=137">
+<link rel="modulepreload" href="js/cutin.js?v=137">
+<link rel="modulepreload" href="js/cap.js?v=137">
+<link rel="modulepreload" href="js/gauntlet.js?v=137">
+<link rel="modulepreload" href="js/rivals.js?v=137">
+<link rel="modulepreload" href="js/career.js?v=137">
+<link rel="modulepreload" href="js/drills.js?v=137">
+<link rel="modulepreload" href="js/audio.js?v=137">
+<link rel="modulepreload" href="js/umpire.js?v=137">
+<link rel="modulepreload" href="js/foley.js?v=137">
+<link rel="modulepreload" href="js/court.js?v=137">
+<link rel="modulepreload" href="js/show.js?v=137">
+<link rel="modulepreload" href="js/film.js?v=137">
+<link rel="modulepreload" href="js/fx.js?v=137">
+<link rel="modulepreload" href="js/spark.js?v=137">
+<link rel="modulepreload" href="js/effects.js?v=137">
+<link rel="modulepreload" href="js/vfx.js?v=137">
+<link rel="modulepreload" href="js/paint.js?v=137">
+<link rel="modulepreload" href="js/gear.js?v=137">
 <!-- /preload -->
 <meta name="claude:search" content="A mobile landscape 3D tennis game played with a virtual joystick and forehand and backhand buttons. Play a match against an AI opponent on hard, clay or grass courts with official tennis scoring, timing-based serves and shots, and Hawk-eye challenges. Called Starnet (formerly Tennis Duel), a browser sports game.">
 <style>
@@ -526,13 +527,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f2d9e825) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f2d9e825) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f2d9e825) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f2d9e825) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f2d9e825) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f2d9e825) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f2d9e825) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=fd91d5cc) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=fd91d5cc) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=fd91d5cc) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=fd91d5cc) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=fd91d5cc) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=fd91d5cc) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=fd91d5cc) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -714,7 +715,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -816,7 +817,7 @@ window.BOOT = (function () {
     if (!r.ok) throw new Error(u + ' ' + r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer();
     var rd = r.body.getReader(), parts = [], n = 0; return (function next() { return rd.read().then(function (x) { if (x.done) { var a = new Uint8Array(n), p = 0; parts.forEach(function (c) { a.set(c, p); p += c.length; }); return a.buffer; } parts.push(x.value); n += x.value.length; got[q[0]] = Math.min(0.98, n / 1024 / q[1]); return next(); }); })();
   }).then(function (b) { got[q[0]] = 1; return b; }); jobs[u].catch(function () { got[q[0]] = 1; }); });
-  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 46) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  var nJs = 0; try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { LIST.forEach(function (q) { if (/\.(glb|bin)(\?|$)/.test(q[0]) || e.name.indexOf(q[0]) < 0) return; got[q[0]] = q[0] === '/js/' ? Math.min(1, ++nJs / 47) : 1; }); }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
   // one tip at a time
   var TIPS = ['按住蓄力，指針到綠區就放開', '蓄力時往下滑是切球，滑到底是小球', '對手站在網前？往上滑到底，高吊過去', cat ? '氣勢過半會出現紅色鍵，按下去就是大招' : '守護獸亮起來時按下去，就是大招', '發球按住時往上滑，會跳起來發', cat ? '對手站很後面時，試試藍色的「下手」發球' : '對手站很後面時，試試「下手」發球', '一直打同一邊會被看穿，記得換方向', '丟出去的球拍，球童會跑去撿回來', '歪掉的球拍會亂飛，要斷掉才能換新的', '在紅土和草地跑快一點，會滑步去救球', '贏了一分，可以按「炫耀」逗對手', '球在頭頂時蓄滿再放開，會跳起來殺球'];
   var k = Math.floor(Math.random() * TIPS.length), tip = $('.tip span'); function nextTip() { if (bad) return; tip.textContent = TIPS[k++ % TIPS.length]; tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in'); } nextTip(); var tipT = setInterval(nextTip, 3400);
@@ -1204,45 +1205,46 @@ window.BOOT = (function () {
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=136';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=136';
-import { createBond } from './js/bond.js?v=136';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=136';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=136';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=136';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=136';
-import { loadFans } from './js/fans.js?v=136';
-import { createCrowd } from './js/crowd.js?v=136';
-import { Post } from './js/post.js?v=136';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=136';
-import { lacquer } from './js/gloss.js?v=136';
-import { swingFoot } from './js/gait.js?v=136';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=136';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=136';
-import { solveArm } from './js/arms.js?v=136';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=136';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=136';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=136';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=136';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=136';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=136';
-import { CutIn } from './js/cutin.js?v=136';
-import { makeCap, crestTex } from './js/cap.js?v=136';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=136';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=136';
-import { createCareer } from './js/career.js?v=136';
-import { createDrills, COACH } from './js/drills.js?v=136';
-import { Sound } from './js/audio.js?v=136';
-import { Umpire } from './js/umpire.js?v=136';
-import { Foley } from './js/foley.js?v=136';
-import { Court } from './js/court.js?v=136';
-import { farUp } from './js/bowl.js?v=136';
-import { createShow } from './js/show.js?v=136';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=136';
-import { createFx } from './js/fx.js?v=136';
-import { createEffects } from './js/effects.js?v=136';
-import { Paint, WORDS } from './js/paint.js?v=136';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=136';
+import { createElem } from './js/elem.js?v=137';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=137';
+import { createBond } from './js/bond.js?v=137';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=137';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=137';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=137';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=137';
+import { loadFans } from './js/fans.js?v=137';
+import { createCrowd } from './js/crowd.js?v=137';
+import { Post } from './js/post.js?v=137';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=137';
+import { LOD, simpler, install as lodInstall } from './js/lod.js?v=137';
+import { lacquer } from './js/gloss.js?v=137';
+import { swingFoot } from './js/gait.js?v=137';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=137';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=137';
+import { solveArm } from './js/arms.js?v=137';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=137';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=137';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=137';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=137';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=137';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=137';
+import { CutIn } from './js/cutin.js?v=137';
+import { makeCap, crestTex } from './js/cap.js?v=137';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=137';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=137';
+import { createCareer } from './js/career.js?v=137';
+import { createDrills, COACH } from './js/drills.js?v=137';
+import { Sound } from './js/audio.js?v=137';
+import { Umpire } from './js/umpire.js?v=137';
+import { Foley } from './js/foley.js?v=137';
+import { Court } from './js/court.js?v=137';
+import { farUp } from './js/bowl.js?v=137';
+import { createShow } from './js/show.js?v=137';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=137';
+import { createFx } from './js/fx.js?v=137';
+import { createEffects } from './js/effects.js?v=137';
+import { Paint, WORDS } from './js/paint.js?v=137';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=137';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -4852,12 +4854,16 @@ const LG = (() => {
     curS = S; cur = blank();
     cur.mode = S.cfg.drill ? 'drill' : S.cfg.mode; if (S.cfg.rival) { cur.rv = S.cfg.rival.id; cur.lv = +(S.cfg.lv ?? 0).toFixed(2); } cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
     cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
-    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = fL = fQ = mT = mN = 0;
+    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = fL = fQ = mT = mN = mW = mK = 0; for (const k in kT) kT[k] = kN[k] = 0;
   }
+  // four kinds of moments: the ball is in play, in between, filmed close up or played again, a super shot (the stadium dark, the animals there)
+  const kT = { play: 0, rest: 0, film: 0, sup: 0 }, kN = { play: 0, rest: 0, film: 0, sup: 0 }; let mW = 0, mK = 0;
+  const kindNow = () => L.replay || L.bc || (show3 && show3.on) || (cut && cut.on) ? 'film' : elem && elem.dark > 0.05 ? 'sup' : S && S.phase === 'inPlay' ? 'play' : 'rest';
   function finish(how) {
     if (!cur) return;
     cur.end = how; cur.dur = Math.round((Date.now() - cur.t0) / 1000);
     cur.fps = fT > 0 ? Math.round(fN / fT) : 0; cur.lowPct = fT > 0 ? Math.round(f30 / fT * 100) : 0; cur.vlowPct = fT > 0 ? Math.round(f20 / fT * 100) : 0; cur.capPct = fT > 0 ? Math.round(fc / fT * 100) : 0; cur.js = wN ? +(wT / wN).toFixed(1) : 0; cur.gq = fT > 0 ? +(fQ / fT).toFixed(1) : post.level; cur.late = fT > 0 ? +(fL / fT * 100).toFixed(1) : 0;
+    cur.kf = {}; for (const k in kT) if (kT[k] > 3) cur.kf[k] = [Math.round(kN[k] / kT[k]), Math.round(kT[k] / fT * 100)]; cur.sm = LOD.done;
     const hits = cur.hit.perfect + cur.hit.good + cur.hit.poor;
     if (cur.pts > 0 || hits > 0 || how !== 'abandoned') { db.matches.push(cur); if (db.matches.length > 30) db.matches.shift(); }
     cur = null; save();
@@ -4868,13 +4874,13 @@ const LG = (() => {
       if (S && S !== curS) begin();
       if (!S && cur && !cur.end) finish('abandoned');
       if (!cur || L.paused || !(dt > 0)) return;
-      fT += dt; fN++; if ((mT += dt) > 60) { (cur.fm = cur.fm || []).push(Math.round((mN + 1) / mT)); mT = mN = 0; } else mN++; fQ += dt * post.level;      // (fm: minute by minute; does it get slower while the phone gets warm?)
+      fT += dt; fN++; if ((mT += dt) > 60) { (cur.fm = cur.fm || []).push(Math.round((mN + 1) / mT)); (cur.jm = cur.jm || []).push(mK ? +(mW / mK).toFixed(1) : 0); mT = mN = mW = mK = 0; } else mN++; { const k = kindNow(); kT[k] += dt; kN[k]++; } fQ += dt * post.level;      // (fm: minute by minute; does it get slower while the phone gets warm?)
       if (dt > 0.0225) fL += dt - 1 / 60; if (dt > 1 / 30 + 0.004) f30 += dt; else if (dt > 0.029) fc += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
       dts[dtI++ % 600] = Math.min(65535, Math.round(dt * 1000));
       saveT += dt; if (saveT > 20) { saveT = 0; save(); }
     },
     c(k, n = 1) { if (cur) cur[k] = (cur[k] || 0) + n; },
-    work(ms) { if (cur && !L.paused && ms < 200) { wT += ms; wN++; } },      // (what a frame costs before it goes to the graphics chip)
+    work(ms) { if (cur && !L.paused && ms < 200) { wT += ms; wN++; mW += ms; mK++; } },      // (what a frame costs before it goes to the graphics chip)
     point(w, reason) {
       if (!cur) return; cur.pts++; cur.how[reason || 'other'] = (cur.how[reason || 'other'] || 0) + 1; cur.rally.push(S.rally);
       if (w === S.local) cur.won++; else cur.lost++;
@@ -4925,7 +4931,7 @@ const LG = (() => {
       const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
       const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
       L1.push(`最近 ${ms.length} 場：`);
-      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps${x.fm && x.fm.length > 1 ? `〔每分鐘 ${x.fm.slice(0, 14).join(' ')}〕` : ''}（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.way ? `・先做好再顯示 ${x.way[0]}${x.way[1] ? `（舊做法 ${x.way[1]}）` : ''}` : ''}${x.js ? `・程式 ${x.js} ms・畫質降 ${x.gq || 0} 級${x.late != null ? `・慢掉 ${x.late}%` : ''}` : ''}）`));
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps${x.fm && x.fm.length > 1 ? `〔每分鐘 ${x.fm.slice(0, 20).join(' ')}${x.jm && x.jm.length > 3 ? `・程式 ${x.jm[0]} → ${x.jm[x.jm.length - 1]} ms` : ''}〕` : ''}${x.kf ? `〔${Object.entries(x.kf).map(([k, v]) => `${{ play: '打球', rest: '兩分之間', film: '特寫重播', sup: '大招' }[k]} ${v[0]}`).join('・')}〕` : ''}（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.way ? `・先做好再顯示 ${x.way[0]}${x.way[1] ? `（舊做法 ${x.way[1]}）` : ''}` : ''}${x.js ? `・程式 ${x.js} ms・畫質降 ${x.gq || 0} 級${x.late != null ? `・慢掉 ${x.late}%` : ''}` : ''}）`));
       const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
       ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
       const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -4970,7 +4976,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v136'; window.TDV = VERSION_TAG;
+const VERSION_TAG = 'v137'; window.TDV = VERSION_TAG;
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -5271,6 +5277,7 @@ function buildRealBody(P, pal, R) {
     o.frustumCulled = false; o.castShadow = !/^(eyes|brows|mouth|lashes|strands)$/.test(o.userData.part); o.receiveShadow = GFX.self && (!o.userData.ex || o.userData.part === 'face');      // (the shadow map is far too coarse for a face)
     if (o.isSkinnedMesh && !(o.material.alphaTest > 0)) o.customDepthMaterial = DEPTHS[o.morphTargetInfluences ? 1 : 0];
     if (n === 'skin') P.skinMat = o.material;
+    if (!CAT_ED && o.isSkinnedMesh && o.userData.part !== 'strands' && !(o.material.alphaTest > 0)) simpler(o.geometry, o.skeleton, /^(skin|socks|face|eyes|mouth)$/.test(o.userData.part) ? 2 : 1);
     if (o.userData.part.startsWith('hair_')) hairK = o.userData.part;
     if (o.morphTargetDictionary) morph.push(o);
   }
@@ -5339,7 +5346,7 @@ function buildRealBody(P, pal, R) {
     const g = makeCap({ skin: RH.pts.skin, hair: RH.pts[hairK], front: RH.bandY - 0.021, zc: sk0.zc, colour: pal.acc, trim: trimOf(pal), mat });
     hb.add(g); P.headwear = g;
   }
-  if (P.headwear) { P.headwear.quaternion.copy(inv); P.headwear.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+  if (P.headwear) { P.headwear.quaternion.copy(inv); P.headwear.traverse(o => { if (o.isMesh) { o.castShadow = CAT_ED || o.geometry.attributes.position.count > 60; if (!CAT_ED) simpler(o.geometry); } }); }      // (the badge on a cap throws no shadow of its own)
 }
 // facial expressions: blinking, gritted teeth through the stroke, smile / frown after the point, shouting in a taunt
 function updateFace(P, p, sk, dt) {
@@ -5621,7 +5628,10 @@ const strSg = {}; function stringsOf(i) {
   if (CAT_ED || !Number.isInteger(i)) return stringTex2; if (strSg[i]) return strSg[i];
   const t = canvasTex(256, 320, (c, w, h) => { c.drawImage(stringTex2.image, 0, 0); c.globalCompositeOperation = 'source-atop'; drawFigure(c, i, w / 2, h / 2, w * 0.34, { col: elOf(i).l, w: 13, line: 1, star: 15 }); }); t.userData.shared = true; return strSg[i] = t;
 }
+// Every racket has the same shape, so the pieces are made once. small: pieces of a centimetre or two; they are in the picture, but not in the shadow and the mirror (a point there is bigger than they are)
+const RKG = {}, rkGeo = (k, f) => { if (CAT_ED) return f(); if (!RKG[k]) { RKG[k] = simpler(f()); RKG[k].userData.shared = true; } return RKG[k]; };
 function makeRacket(mats) {
+  const small = m => { if (!CAT_ED) { m.castShadow = false; m.userData.small = true; } return m; };
   const rk = new THREE.Group();
   const sh = m => { shadowed(m, true, false); rk.add(m); return m; };
   // the head hangs from a pivot at the throat, so a smashed racket can show a bent frame
@@ -5629,10 +5639,10 @@ function makeRacket(mats) {
   const sht = m => { shadowed(m, true, false); top.add(m); return m; };
   // head: one closed beam (the yoke at the bottom is part of it)
   const head = []; for (let i = 0; i < 72; i++) head.push(headPt(i / 72 * Math.PI * 2));
-  sht(new THREE.Mesh(beamGeo(head, true, 0.013, 0.024), mats.frame));
+  sht(new THREE.Mesh(rkGeo('head', () => beamGeo(head, true, 0.013, 0.024)), mats.frame));
   // bumper guard over the top of the head
   const bump = []; for (let i = -18; i <= 18; i++) { const p = headPt(i / 72 * Math.PI * 2, 0.0075); bump.push(p); }
-  sht(new THREE.Mesh(beamGeo(bump, false, 0.004, 0.02), mats.bumper));
+  small(sht(new THREE.Mesh(rkGeo('bump', () => beamGeo(bump, false, 0.004, 0.02)), mats.bumper)));
   // open throat: two arms from the shaft out to the sides of the head
   for (const sx of [-1, 1]) {
     const arm = [];
@@ -5642,24 +5652,24 @@ function makeRacket(mats) {
       const x = sx * 0.011 + (end.x - sx * 0.011) * (t * t * (3 - 2 * t)) , y = 0.255 + (end.y - 0.255) * t;
       arm.push({ x, y, w: 1 - 0.15 * t, d: 0.92 + 0.08 * t });
     }
-    sht(new THREE.Mesh(beamGeo(arm, false, 0.012, 0.022), mats.frame2));
+    sht(new THREE.Mesh(rkGeo('arm' + sx, () => beamGeo(arm, false, 0.012, 0.022)), mats.frame2));
   }
   // shaft between the handle and the throat
   sh(new THREE.Mesh(beamGeo([{ x: 0, y: 0.165 }, { x: 0, y: 0.21 }, { x: 0, y: 0.262 }], false, 0.026, 0.024), mats.frame));
   // handle: octagonal, overgrip, butt cap
   const hdl = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0165, 0.24, 8, 1), mats.grip)); hdl.position.y = 0.05; hdl.rotation.y = Math.PI / 8;
-  const butt = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0175, 0.016, 8), mats.frame2)); butt.position.y = -0.074; butt.rotation.y = Math.PI / 8;
-  const coll = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.016, 0.02, 8), mats.frame)); coll.position.y = 0.178; coll.rotation.y = Math.PI / 8;
+  const butt = small(sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0175, 0.016, 8), mats.frame2))); butt.position.y = -0.074; butt.rotation.y = Math.PI / 8;
+  const coll = small(sh(new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.016, 0.02, 8), mats.frame))); coll.position.y = 0.178; coll.rotation.y = Math.PI / 8;
   // strings: a textured oval filling the inside of the head
   const sg = new THREE.CircleGeometry(1, 48); const strings = sht(new THREE.Mesh(sg, mats.strings));
   strings.scale.set(RK.rx * 0.93, RK.ry * 0.95, 1); strings.position.y = RK.cy; strings.castShadow = false;
-  const damp = sht(new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.012, 4, 8), mats.frame2)); damp.position.set(0, RK.cy - RK.ry * 0.82, 0.002); damp.rotation.z = Math.PI / 2; damp.scale.z = 0.6;
+  const damp = small(sht(new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.012, 4, 8), mats.frame2))); damp.position.set(0, RK.cy - RK.ry * 0.82, 0.002); damp.rotation.z = Math.PI / 2; damp.scale.z = 0.6;
   return rk;
 }
 // How a damaged racket looks. Bent: the head leans out of line, its hoop twisted and dented. Broken: it has snapped at the throat, hangs by
 // a few fibres and dangles.
 function rkWarp(o, d) {
-  const g = o.geometry.clone(), P = g.attributes.position, S = o.scale, T = o.position, rz = o.rotation.z;
+  const g = o.geometry.clone(); g.userData = Object.assign({}, g.userData, { shared: false }); const P = g.attributes.position, S = o.scale, T = o.position, rz = o.rotation.z;
   for (let i = 0; i < P.count; i++) {
     const x0 = P.getX(i) * S.x, y0 = P.getY(i) * S.y, z0 = P.getZ(i) * S.z, X = x0 * Math.cos(rz) - y0 * Math.sin(rz) + T.x, Y = x0 * Math.sin(rz) + y0 * Math.cos(rz) + T.y, Z = z0 + T.z, h = clamp((Y - 0.27) / 0.36, 0, 1.05);
     const dent = Math.exp(-(((Y - 0.53) / 0.07) ** 2)) * Math.max(0, X / RK.rx) * (d === 2 ? 0.055 : 0.035), sq = Math.exp(-(((Y - 0.6) / 0.06) ** 2)) * (d === 2 ? 0.05 : 0.018), a = (d === 2 ? 0.75 : 0.5) * h * h, x = X - dent, z = Z + 0.05 * h * h * Math.sin(X * 14), y = Y - sq * (0.6 + 0.4 * Math.cos(X * 30));
@@ -6798,8 +6808,13 @@ function drawRacketTrails(c) {
 function mirrorPass() {
   mirror.on = !!(venue && venue.stage.mirror && post.ok && post.q < 2); if (!mirror.on) { mirror.render(); return; } mirror.n = (mirror.n || 0) + 1;
   if (mirror.n % 20 === 1) for (const P of [...playerMeshes, stage.P, stage.P2]) if (P) for (const g of [P.g, P.cat && P.cat.g]) if (g) g.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent && !o.material.alphaTest && !o.isSkinnedMesh)) o.layers.enable(MIRROR); });
-  mirror.render(renderer, scene, camera, glCanvas.width, glCanvas.height);
+  // (the floor is rough: what is smaller than a point or two there is left out, as long as nobody is filmed close up; and the hair is the photograph, not single hairs)
+  const off = [], st = []; if (!CAT_ED) for (const P of [...playerMeshes, stage.P, stage.P2]) if (P && P.g.visible && P.real && P.real.bones.head) { const c = camera.position, e = P.real.bones.head.matrixWorld.elements, px = 0.24 * Math.hypot(e[0], e[1], e[2]) * camera.projectionMatrix.elements[5] * glCanvas.height / 4 / Math.max(0.3, Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) - 0.4); if (px > 40) continue;      // (px: how high the head is there)
+    if (mirror.n % 20 === 1 || !P.tiny) { P.tiny = []; P.g.traverse(o => { if (o.isMesh && (o.userData.small || /^(eyes|mouth|strands)$/.test(o.userData.part || ''))) P.tiny.push(o); }); }
+    for (const o of P.tiny) if (o.visible) { o.visible = false; off.push(o); } if (P.fx && P.fx.uSt) { st.push([P.fx.uSt, P.fx.uSt.value]); P.fx.uSt.value = 0; } }
+  LOD.tol = 0.6; try { mirror.render(renderer, scene, camera, glCanvas.width, glCanvas.height); } finally { LOD.tol = 0.2; for (const o of off) o.visible = true; for (const [u, v] of st) u.value = v; }
 }
+if (!CAT_ED) lodInstall(THREE); else LOD.on = false;      // (js/lod.js)
 // Everybody's bones go to the graphics chip once, before anything is drawn. Left alone three.js works them out again for every pass (mirror, shadow, picture) and sends them in the middle of
 // it; each time the chip has to put away what it has drawn so far and fetch it back.
 const BONES = { n: 0, on: false, all: new Set() };
@@ -8434,7 +8449,7 @@ const packed = { report: null, clips: [] };
 // The phone measures itself (js/bench.js): the view of a match with both players, drawn without being shown. Only from the menus, and not again within three minutes.
 let benchAt = -1e9, benchOn = null;
 async function benchRun() {
-  if (S || CAT_ED || drawHold || bootHold || !post.ok || !venue) return; await beatDom(); const keep = { lv: post.level, auto: post.auto, dof: post.dofK }, B = await import('./js/bench.js?v=136'); let free = null; gfxIn = new Promise(ok => { free = ok; }); drawHold = true; post.auto = false; post.dofK = 0; let P2 = null;
+  if (S || CAT_ED || drawHold || bootHold || !post.ok || !venue) return; await beatDom(); const keep = { lv: post.level, auto: post.auto, dof: post.dofK }, B = await import('./js/bench.js?v=137'); let free = null; gfxIn = new Promise(ok => { free = ok; }); drawHold = true; post.auto = false; post.dofK = 0; let P2 = null;
   const fig = stage.P, vis = []; try {
     P2 = makePlayerMesh(palFrom(sanitizeLook(contrastLook(myLook), LOOK_DEF))); const q = stagePlayer(); q.z = -11.5; stagePose(P2, q, 1, 1, 0); if (fig) { fig.g.position; } const q1 = stagePlayer(); q1.z = 11.8; if (fig) stagePose(fig, q1, 0, 0, 0); syncLight(); resize(); [W, H] = [Math.max(W, H), Math.min(W, H)]; camera.aspect = W / H; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); fitCamera(-1);      // (a match is held sideways, the report is often read upright)
     camera.position.copy(CAM.base.pos); camera.lookAt(CAM.base.tgt); camera.fov = CAM.base.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); if (venue.fans) venue.fans.update(0, camera); venue.near(camera); for (const g of endGroups) if (g) { vis.push([g, g.visible]); } if (endGroups[0]) endGroups[0].visible = endGroups[1].visible = true;
@@ -8446,8 +8461,8 @@ async function benchRun() {
     const pen = () => { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 0.02; ctx.strokeStyle = ctx.fillStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.8, 40, 0, 7); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.6); ctx.stroke(); ctx.font = uiFont(500, 14); ctx.fillText('0', W * 0.5, H * 0.5); ctx.globalAlpha = 1; }, think = () => { const t = performance.now() + 7; while (performance.now() < t); }, next = new MessageChannel(); let shown = 0; const part = () => { drawAll(true); pen(); };
     next.port1.onmessage = () => { think(); AHEAD.task = true; try { part(); } finally { AHEAD.task = false; } };
     const one = () => drawAll(false), m0 = V.mirror;
-    benchSay = B.words; const res = await B.measure({ renderer, stop: () => !!S || document.hidden || !$('#scData').classList.contains('on'), draw: one, parts: [...(mirror.on || m0 ? [['mirror', () => { V.mirror = 0; }, () => { V.mirror = m0; }]] : []), ['shadow', () => { renderer.shadowMap.autoUpdate = false; }, () => { renderer.shadowMap.autoUpdate = true; }], hide('fans'), hide('seats'), hide('arena'), hide('people'), hide('hair'), hide('floor'), hide('sky'),
-      ['bloom', lv({ bloom: 0 }), back], ...(post.thin ? [['fat', () => { post.thin = false; post.w = 0; }, () => { post.thin = true; post.w = 0; }]] : []), ['ms2', lv({ ms: 2 }), back], ['ms0', lv({ ms: 0 }), back], ['d16', lv({ dpr: 1.6 }), back], ['d1', lv({ dpr: 1 }), back], ['plain', () => { scene.overrideMaterial = plain; }, () => { scene.overrideMaterial = null; }], ['none', () => { scene.visible = false; }, () => { scene.visible = true; }]],
+    benchSay = B.words; const res = await B.measure({ renderer, stop: () => !!S || document.hidden || !$('#scData').classList.contains('on'), draw: one, parts: [...(mirror.on || m0 ? [['mirror', () => { V.mirror = 0; }, () => { V.mirror = m0; }]] : []), ['shadow', () => { renderer.shadowMap.autoUpdate = false; }, () => { renderer.shadowMap.autoUpdate = true; }], ['full', () => { LOD.full = true; }, () => { LOD.full = false; }], hide('fans'), hide('seats'), hide('arena'), hide('people'), hide('hair'), hide('floor'), hide('sky'),
+      ['bloom', lv({ bloom: 0 }), back], ['ms2', lv({ ms: 2 }), back], ['ms0', lv({ ms: 0 }), back], ['d1', lv({ dpr: 1 }), back], ['plain', () => { scene.overrideMaterial = plain; }, () => { scene.overrideMaterial = null; }], ['none', () => { scene.visible = false; }, () => { scene.visible = true; }]],
       // as in a match: 7 ms of the game's own work for every picture, one after the other (the old way) and at the same time (see AHEAD)
       live: [['one', () => one()], ['js', () => { think(); one(); pen(); }], ['ah', () => { if (post.fits) { post.show(); shown++; } next.port2.postMessage(0); }]], after: () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } });
     plain.dispose(); if (!res) return; res.shown = shown; next.port1.close(); res.at = new Date().toTimeString().slice(0, 5); res.v = VERSION_TAG; res.px = [glCanvas.width, glCanvas.height]; res.thin = post.thin ? 1 : 0; res.cut = post.cut ? 1 : 0; res.lens = post.lens ? 1 : 0; res.surf = venueSurf(); LG.meta('bench', res); benchAt = performance.now();
@@ -8749,7 +8764,7 @@ async function gfxReady(step = () => {}) {
   scene.traverse(m => { if (m.isLight) m.layers.disable(WARM); }); lap('warm'); tr.k = k;
   // the light of the stadium on the people
   if (envDue) { envDue = false; stadiumEnv(isNight()); await done(3000); } lap('env'); step(0.9);
-  warmDraw(); await done(3000); lap('all'); disposePlayerMesh(o); contactDecals[1].visible = false; updateStage(0); mirrorPass(); warmDraw(); await done(3000); lap('end'); if (!CAT_ED) { const B = await import('./js/bench.js?v=136'); benchSay = B.words; LG.meta('pace', B.pace(renderer)); } step(1); return tr;
+  warmDraw(); await done(3000); lap('all'); disposePlayerMesh(o); contactDecals[1].visible = false; updateStage(0); mirrorPass(); warmDraw(); await done(3000); lap('end'); if (!CAT_ED) { const B = await import('./js/bench.js?v=137'); benchSay = B.words; LG.meta('pace', B.pace(renderer)); } step(1); return tr;
 }
 async function openUp() {
   if (!BOOTING) { loadRealModels(); rzOffer(); return; }
@@ -8784,7 +8799,7 @@ function botPlay(sec, lv, style) {
   }
   return S ? { w: S.score.winner, sets: S.score.sets, pts: S.st.map(x => x.pts), st: S.st, longest: S.longest, ob: L.ob, en: S.en, mood: S.mood, reads: S.brain && S.brain.reads, fooled: S.brain && S.brain.fooled, t: S.time } : null;
 }
-window.__tennis = { AHEAD, BONES, drawAll, drawOld: () => { BONES.on = false; mirrorPass(); scene.matrixWorldAutoUpdate = !mirror.on; post.render(scene, camera); scene.matrixWorldAutoUpdate = true; }, hurtBy, standSpot, timingBias, get pw() { return pw; }, tryPower, SIGN, skyDuo, duoStart, hitFeedback, UMP, umpire, umpireScore, aud, crowdU, reactLen, LENS, camera, studio, duel, watch: (lv, style) => { S.bot = { st: botMind(style), lv }; }, sfx, cut, elem, SIGNS, ELS, SUPER, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { tick: dt => tick(dt), award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
+window.__tennis = { AHEAD, LOD, BONES, drawAll, drawOld: () => { BONES.on = false; mirrorPass(); scene.matrixWorldAutoUpdate = !mirror.on; post.render(scene, camera); scene.matrixWorldAutoUpdate = true; }, hurtBy, standSpot, timingBias, get pw() { return pw; }, tryPower, SIGN, skyDuo, duoStart, hitFeedback, UMP, umpire, umpireScore, aud, crowdU, reactLen, LENS, camera, studio, duel, watch: (lv, style) => { S.bot = { st: botMind(style), lv }; }, sfx, cut, elem, SIGNS, ELS, SUPER, takeFaces, get venue() { return venue; }, mirror, stg: stage, tryLook: l => { myLook = sanitizeLook(Object.assign({}, LOOK_DEF, l), LOOK_DEF); }, pfx, fireworks, fxWatch, fxPoint, scene, warmDraw, toon, showMsg, toonFx: { hit: fxHit, dust: addDust, pop: addPop, stars: addStars, impact: (x, y, z, k = 1.3, col = '#ffd23a') => L.impacts.push({ x, y, z, col, t: 0, k }) }, startCheer, cheerLen, jelly, show, aiEmote, KF, noRk, rkNow, CLIPS, REAL, predictLanding, superPress, endMatch, gaunt, gtCfg, STAGES, srvP, iServe, ballPos, underServe, planShots, computeShot, netAge, moves: MOVES, net: Net, rzOffer, smashSlow, meshes: () => playerMeshes, stage: () => stage, show3, SND, career, drills, gear, vsStart: () => startVersus(), bot: botPlay, rivals: RIVALS, rivalMatch: (id, o) => { const r = rivalById[id]; newMatch(Object.assign({ mode: 'ai', diff: 'normal', style: 'all', rival: r, format: 'fast4', surface: r.home, party: 'none', names: [settings.name, r.name], looks: [myLook, sanitizeLook(r.look, LOOK_DEF)] }, o), Math.random() < 0.5 ? 0 : 1); }, enterGame: () => enterGame(), post, perf: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(scene, camera); const o = { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures, build: venueMs, level: post.level }; i.autoReset = true; return o; }, WIND, gfx: { GFX, apply: applyGfx }, playClip, saveClip, clipsGet, packText, simStep: (o, dt) => simStep(o, dt), LG, dbg: { tick: dt => tick(dt), award: (w, r) => awardPoint(w, r), skel: (p, t) => skeleton(p, t), cadence: v => runCadence(v), applyHitBall: (...a) => applyHitBall(...a), computeShot: (...a) => computeShot(...a), computeServe: (...a) => computeServe(...a), netH: x => netH(x), stepMove: (...a) => stepMove(...a), tauntAllowed: () => tauntAllowed() }, emote, cancelCharge, get S() { return S; }, get PM() { return playerMeshes; }, REAL, fx: { fxHit, fxFrame }, TRAILS, L, input, localPress, localRelease, setChargeType, serveRelease, Net, planIntercept, predictContact, DIFF, awardPoint, scorePoint, poseOf, startChallenge, startReplay, chargeOf };
 </script>
 </body>
 </html>

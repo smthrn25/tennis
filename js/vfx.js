@@ -192,7 +192,7 @@ export function createVfx(scene, G = {}) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(geo.P), 3)); if (geo.N) g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(geo.N), 3)); g.setIndex(geo.I); ['aP', 'aV', 'aC', 'aD', 'aS', 'aM', 'aW'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(buf, 4, i * 4))); g.instanceCount = max;
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: vs, fragmentShader: fs }, OVER, mat))); m.frustumCulled = false; m.renderOrder = order; m.name = 'fx-' + name; m.visible = false; if (mirror) m.layers.enable(1); scene.add(m);
     m.onBeforeRender = (r, s, cam) => { const t = r.getRenderTarget(); U.uH.value = cam.projectionMatrix.elements[5] * (t ? t.height : r.domElement.height) * 0.5; lamps(); m.material.uniformsNeedUpdate = true; };
-    const R = [{ o: 0, n: long, at: 0, first: -1, count: 0 }, { o: long, n: max - long, at: 0, first: -1, count: 0 }], q = { name, max, A, buf, m, R, last: -1, all: false }; buf.onUpload(() => { q.all = false; for (const r of R) { r.first = -1; r.count = 0; } }); pools.push(q); return q;
+    const lf = name === 'dot', R = [{ o: lf ? 0 : max - long, n: long, at: 0, s: 0, a: -1, b: -1 }, { o: lf ? long : 0, n: max - long, at: 0, s: 0, a: -1, b: -1 }], q = { name, max, A, buf, m, g, R, last: -1, all: false, hi: 0 }; g.instanceCount = 1; buf.onUpload(() => { q.all = false; for (const r of R) r.a = r.b = -1; }); pools.push(q); return q;
   }
   const POOL = {
     chunk: pool('chunk', 420, 0, stone(), CHUNK_V, CHUNK_F, { transparent: false, depthWrite: true, blending: THREE.NoBlending, side: THREE.FrontSide }, 0, false),
@@ -210,9 +210,11 @@ export function createVfx(scene, G = {}) {
     if (!(gr < 0)) return NONE; const h = y - FLOOR; if (h <= 0) return 0.001; let t = (vy + Math.sqrt(vy * vy - 2 * gr * h)) / -gr; if (!d) return t;
     for (let i = 0; i < 7; i++) { const x = Math.exp(-d * t), e = (1 - x) / d, f = h + vy * e + gr / d * (t - e), v = vy * x + gr * e; if (v > -1e-3) { t += 0.1; continue; } t = Math.max(0.001, t - f / v); if (t > life + 1) break; } return t;
   }
+  // the first place where nobody lives any more (v137: before, they went round in a ring, and the chip worked through all places for a handful of sparks); if all are taken, one after the other
+  const slot = (P, R) => { const A = P.A; let k = P.name === 'puff' ? R.n : R.s; for (; k < R.n; k++) { const e = (R.o + k) * ST; if (A[e + 3] + A[e + 7] <= T) { R.s = k + 1; return k; } } R.s = R.n; k = R.at; R.at = (k + 1) % R.n; return k; };      // (smoke still goes round: who comes later lies over who was there before)
   // one particle; k: scales its size; ago: it was born that long before now; mode: -1..-4 drawn in to anchor 0..3, -11..-14 goes along with it; col: a colour of its own (linear, three numbers)
   function put(q, x, y, z, vx = 0, vy = 0, vz = 0, k = 1, ago = 0, mode = 0, col = null) {
-    if (Q <= 0) return; const P = q.P, life = q.l[0] + (q.l[1] - q.l[0]) * rnd(), R = P.R[0].n && life > 2.4 ? P.R[0] : P.R[1], A = P.A, i = (R.o + R.at) * ST, c = col || q.C[(rnd() * q.C.length) | 0], e = q.E ? q.E[(rnd() * q.E.length) | 0] : c, sz = k * (1 + (rnd() * 2 - 1) * q.sr), dead = T - ago + life, seed = rnd(), sp = q.sp ? q.sp * (rnd() < 0.5 ? -1 : 1) * (0.5 + rnd()) : 0;
+    if (Q <= 0) return; const P = q.P, life = q.l[0] + (q.l[1] - q.l[0]) * rnd(), R = P.R[0].n && life > 2.4 ? P.R[0] : P.R[1], A = P.A, j = R.o + slot(P, R), i = j * ST, c = col || q.C[(rnd() * q.C.length) | 0], e = q.E ? q.E[(rnd() * q.E.length) | 0] : c, sz = k * (1 + (rnd() * 2 - 1) * q.sr), dead = T - ago + life, seed = rnd(), sp = q.sp ? q.sp * (rnd() < 0.5 ? -1 : 1) * (0.5 + rnd()) : 0;
     A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = T - ago; A[i + 4] = vx; A[i + 5] = vy; A[i + 6] = vz; A[i + 7] = life; A[i + 8] = c[0]; A[i + 9] = c[1]; A[i + 10] = c[2]; A[i + 11] = q.k; A[i + 12] = e[0]; A[i + 13] = e[1]; A[i + 14] = e[2]; A[i + 15] = q.h;
     let a = q.s[0] * sz, b = q.s[1] * sz, u = q.x, w = q.y;
     if (q.p === 'puff') { A[i + 11] = q.k + (rnd() < 0.5 ? 8 : 0) + 16 * Math.round(2 * (q.far || 0)); w = sp; if (q.k === 3) { A[i + 12] = q.heat ?? 1; A[i + 13] = q.soot ?? 1; A[i + 14] = q.tint ?? 0; A[i + 15] = q.wide ?? 1; } else if (!q.E) A[i + 12] = A[i + 13] = A[i + 14] = 0; }
@@ -220,7 +222,7 @@ export function createVfx(scene, G = {}) {
     else if (q.p === 'leaf') { u = q.x * (0.5 + rnd()); w = sp; if (!q.E) { A[i + 12] = c[0] * 0.5; A[i + 13] = c[1] * 0.5; A[i + 14] = c[2] * 0.5; } }
     else if (q.p === 'dot') w = sp;
     A[i + 16] = a; A[i + 17] = b; A[i + 18] = u; A[i + 19] = w; A[i + 20] = q.g; A[i + 21] = q.d; A[i + 22] = mode || (q.b && q.p !== 'puff' ? floorAt(y, vy, q.g, q.d, life) : NONE); A[i + 23] = seed; A[i + 24] = q.w ? q.w[0] * (0.5 + rnd()) : 0; A[i + 25] = q.w ? q.w[1] * (0.7 + 0.6 * rnd()) : 0; A[i + 26] = q.b; A[i + 27] = q.f;
-    if (R.first < 0) R.first = R.at; R.count++; R.at = (R.at + 1) % R.n; if (dead > P.last) P.last = dead;
+    if (R.a < 0 || j < R.a) R.a = j; if (j > R.b) R.b = j; if (j >= P.hi) P.hi = j + 1; if (dead > P.last) P.last = dead;
   }
   const n = x => { x *= Q; return x <= 0 ? 0 : (x | 0) + (rnd() < x % 1 ? 1 : 0); };      // how many, at the present quality
   const gs = () => (rnd() + rnd() + rnd()) * 2 / 1.5 - 2;      // about -2..2, mostly near 0
@@ -237,17 +239,17 @@ export function createVfx(scene, G = {}) {
     flare(x, y, z, col, k, T_) { const now = FLR.k * Math.max(0, 1 - FLR.t / FLR.T); if (Q <= 0 || k < now * 0.8) return; Object.assign(FLR, { t: 0, T: T_, k }); U.uFl.value.set(-x, y, z, k); U.uFc.value.set(col); },
     // f(dt, age) is called every frame for a while: fountains, rockets
     job(life, f, wait = 0) { if (jobs.length < 40) jobs.push({ t: -wait, life, f }); },
-    clear() { jobs.length = 0; FLR.t = 9; U.uFl.value.w = 0; for (const P of pools) { for (let i = 0; i < P.max; i++) P.A[i * ST + 3] = -99; P.all = true; P.last = -1; P.m.visible = false; } },
+    clear() { jobs.length = 0; FLR.t = 9; U.uFl.value.w = 0; for (const P of pools) { for (let i = 0; i < P.max; i++) P.A[i * ST + 3] = -99; P.all = true; P.last = -1; P.hi = 0; P.R[0].s = P.R[1].s = 0; P.m.visible = false; } },
     tick(dt) {
       if (dt > 0) { T += dt; for (let i = jobs.length - 1; i >= 0; i--) { const j = jobs[i]; j.t += dt; if (j.t >= j.life) { jobs.splice(i, 1); continue; } if (j.t >= 0) j.f(dt, j.t); } FLR.t += dt; const u = Math.max(0, 1 - FLR.t / FLR.T); U.uFl.value.w = FLR.k * u * u * (0.88 + 0.12 * Math.sin(T * 47)); }
       if (T > 600) { for (const P of pools) { for (let i = 0; i < P.max; i++) P.A[i * ST + 3] -= T; P.last -= T; P.all = true; } seen -= T; T = 0; }      // start the clock again before it gets coarse
-      U.uBl.value.w = Math.min(1, Math.max(0, 1 - (T - seen - 0.08) / 0.2)); U.uT.value = T; for (const P of pools) P.m.visible = P.last > T;
+      U.uBl.value.w = Math.min(1, Math.max(0, 1 - (T - seen - 0.08) / 0.2)); U.uT.value = T; for (const P of pools) { P.m.visible = P.last > T; P.R[0].s = P.R[1].s = 0; if (!P.m.visible) P.hi = 0; else { const A = P.A; while (P.hi > 0 && A[(P.hi - 1) * ST + 3] + A[(P.hi - 1) * ST + 7] <= T) P.hi--; } }
     },
-    // what was born since the last picture goes to the graphics chip, one piece from each ring (two where the ring closes)
+    // what was born since the last picture goes to the graphics chip, one piece from each half
     send() {
       for (const P of pools) {
-        const { buf, R, max } = P; if (!P.all && R[0].first < 0 && R[1].first < 0) continue; buf.clearUpdateRanges(); if (P.all) buf.addUpdateRange(0, max * ST);
-        else for (const r of R) if (r.first >= 0) { if (r.count >= r.n) buf.addUpdateRange(r.o * ST, r.n * ST); else { const e = r.first + r.count; buf.addUpdateRange((r.o + r.first) * ST, (Math.min(e, r.n) - r.first) * ST); if (e > r.n) buf.addUpdateRange(r.o * ST, (e - r.n) * ST); } }
+        const { buf, R, max } = P; P.g.instanceCount = Math.max(1, P.hi); if (!P.all && R[0].a < 0 && R[1].a < 0) continue; buf.clearUpdateRanges(); if (P.all) buf.addUpdateRange(0, max * ST);
+        else for (const r of R) if (r.a >= 0) buf.addUpdateRange(r.a * ST, (r.b - r.a + 1) * ST);
         buf.needsUpdate = true;
       }
     }
