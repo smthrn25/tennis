@@ -37,6 +37,8 @@
   - 觀眾有三層模型：近、看台、遠（`crowd.bin` 的 `_0`、`_1`、`_2`）；重跑 `tools/crowd/pack.py` 之後要再跑 `node tools/crowd/lod.mjs models/crowd.bin`，並把 `crowd.bin?h=` 加一（`index.html` 兩處、`sw.js`）。減面時頭不要動，頭一變尖就看得出來。
   - 場景和倒影的光是 32 位元（v134，`post.kind`；`R11F_G11F_B10F`，**沒有透明度**）：要用畫面的透明度時（大頭照）先設 `post.alpha = true`，用完關掉。`lo` 補回捨去造成的偏暗，不要拿掉。影子圖是自己做的（16 位元深度，`gfxMode()` 後面那段），`discard()` 決定哪些不用寫回記憶體；新加的畫面目標用完也要照做。
   - 守護獸的新零件寫在 `js/guards.js` 的 `NEW`，並列進 `NEED`（開場燈暗時先做好），不要在比賽中才建立。測「會不會臨時準備」要用 `?boot=1` 開（自動測試平常會跳過暖機）。
+  - **開場**（v135）：選單先出來（`BOOT.early()`，封面圖當背景），球場在後面準備（`gfxReady()`）；準備好之前 `drawHold` 是 true，不可以畫 3D，要用 3D 的事先 `await gfxIn`；`syncLight()` 這時不做事。貓咪版和第一次開場片照舊等全部做好。
+  - **省效能先看手機量的數字**（`js/bench.js`，打開數據報告時自動量；報告裡「手機自己量的」）：v134 用算的省了 110 MB，手機上卻沒有變 60 張。沒有手機的數字，不要再用猜的改。v134 在最高畫質約 37～43 張；以前看到的 59 張是自動降到最低解析度時的。
   - **第一次用到某個 `THREE.什麼` 時要重新打包**：`tools/three/build.sh <有 node_modules 的資料夾>`，並把 `index.html`（五處）和 `sw.js` 的 `js/three.js?h=` 加一（忘了的話 bump 會報錯）。新的 `js/` 模組由 `tools/preload.py`（bump 會跑）自動列進 `modulepreload`。
   - PeerJS 是 `<script async>`：用 `Peer` 之前先走 `withPeer()`。
   - 比賽中不要上傳大張貼圖（看板數拍數用小張的 `rallyTex`）。`resting()`：暫停、直拿、選單閒置時少畫幾張。

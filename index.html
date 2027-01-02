@@ -28,7 +28,7 @@
 /* 貓咪網球 (cat/ → index.html?ed=cat): the same game, every player a cat. Name and icon for the home screen. */
 window.CAT_ED = new URLSearchParams(location.search).get('ed') === 'cat';
 window.NO_BOOT = navigator.webdriver && !/[?&]boot=1/.test(location.search);      // automated tests start without the loading screen
-if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f4fa422a', 'fonts/sans-500.woff2?v=f4fa422a', 'fonts/jost-300.woff2?v=f4fa422a', 'fonts/jost-500.woff2?v=f4fa422a'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
+if (!CAT_ED) [NO_BOOT ? '' : innerHeight > innerWidth ? 'img/cover-tall.webp?v=p0bdb459' : 'img/cover.webp?v=p0bdb459', 'fonts/sans-200.woff2?v=f84248eb', 'fonts/sans-500.woff2?v=f84248eb', 'fonts/jost-300.woff2?v=f84248eb', 'fonts/jost-500.woff2?v=f84248eb'].forEach(function (u) { if (!u) return; var l = document.createElement('link'), f = /^fonts/.test(u); l.rel = 'preload'; l.as = f ? 'font' : 'image'; if (f) { l.type = 'font/woff2'; l.crossOrigin = ''; } l.href = u; document.head.appendChild(l); });
 if (CAT_ED) {
   document.title = '貓咪網球 Cat Tennis'; document.querySelector('meta[name=theme-color]').content = '#0b1a14';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = '貓咪網球';
@@ -40,51 +40,51 @@ if (CAT_ED) {
 <script type="importmap">{"imports":{"three":"./js/three.js?h=1","three/addons/loaders/GLTFLoader.js":"./js/three.js?h=1","three/addons/utils/SkeletonUtils.js":"./js/three.js?h=1","three/addons/libs/meshopt_decoder.module.js":"./js/three.js?h=1"}}</script>
 <!-- every program file is asked for at once, not one after the other as they name each other (the list: tools/preload.py). After the map above, or older browsers ignore it -->
 <link rel="modulepreload" href="js/three.js?h=1">
-<link rel="modulepreload" href="js/elem.js?v=134">
-<link rel="modulepreload" href="js/stage.js?v=134">
-<link rel="modulepreload" href="js/signs.js?v=134">
-<link rel="modulepreload" href="js/power.js?v=134">
-<link rel="modulepreload" href="js/guards.js?v=134">
-<link rel="modulepreload" href="js/beast.js?v=134">
-<link rel="modulepreload" href="js/bond.js?v=134">
-<link rel="modulepreload" href="js/human.js?v=134">
-<link rel="modulepreload" href="js/hero.js?v=134">
-<link rel="modulepreload" href="js/venues.js?v=134">
-<link rel="modulepreload" href="js/arena.js?v=134">
-<link rel="modulepreload" href="js/bowl.js?v=134">
-<link rel="modulepreload" href="js/fans.js?v=134">
-<link rel="modulepreload" href="js/tones.js?v=134">
-<link rel="modulepreload" href="js/crowd.js?v=134">
-<link rel="modulepreload" href="js/post.js?v=134">
-<link rel="modulepreload" href="js/gloss.js?v=134">
-<link rel="modulepreload" href="js/gait.js?v=134">
-<link rel="modulepreload" href="js/serve.js?v=134">
-<link rel="modulepreload" href="js/strokes.js?v=134">
-<link rel="modulepreload" href="js/arms.js?v=134">
-<link rel="modulepreload" href="js/reach.js?v=134">
-<link rel="modulepreload" href="js/kid.js?v=134">
-<link rel="modulepreload" href="js/cheer.js?v=134">
-<link rel="modulepreload" href="js/react.js?v=134">
-<link rel="modulepreload" href="js/toon.js?v=134">
-<link rel="modulepreload" href="js/words.js?v=134">
-<link rel="modulepreload" href="js/cutin.js?v=134">
-<link rel="modulepreload" href="js/cap.js?v=134">
-<link rel="modulepreload" href="js/gauntlet.js?v=134">
-<link rel="modulepreload" href="js/rivals.js?v=134">
-<link rel="modulepreload" href="js/career.js?v=134">
-<link rel="modulepreload" href="js/drills.js?v=134">
-<link rel="modulepreload" href="js/audio.js?v=134">
-<link rel="modulepreload" href="js/umpire.js?v=134">
-<link rel="modulepreload" href="js/foley.js?v=134">
-<link rel="modulepreload" href="js/court.js?v=134">
-<link rel="modulepreload" href="js/show.js?v=134">
-<link rel="modulepreload" href="js/film.js?v=134">
-<link rel="modulepreload" href="js/fx.js?v=134">
-<link rel="modulepreload" href="js/spark.js?v=134">
-<link rel="modulepreload" href="js/effects.js?v=134">
-<link rel="modulepreload" href="js/vfx.js?v=134">
-<link rel="modulepreload" href="js/paint.js?v=134">
-<link rel="modulepreload" href="js/gear.js?v=134">
+<link rel="modulepreload" href="js/elem.js?v=135">
+<link rel="modulepreload" href="js/stage.js?v=135">
+<link rel="modulepreload" href="js/signs.js?v=135">
+<link rel="modulepreload" href="js/power.js?v=135">
+<link rel="modulepreload" href="js/guards.js?v=135">
+<link rel="modulepreload" href="js/beast.js?v=135">
+<link rel="modulepreload" href="js/bond.js?v=135">
+<link rel="modulepreload" href="js/human.js?v=135">
+<link rel="modulepreload" href="js/hero.js?v=135">
+<link rel="modulepreload" href="js/venues.js?v=135">
+<link rel="modulepreload" href="js/arena.js?v=135">
+<link rel="modulepreload" href="js/bowl.js?v=135">
+<link rel="modulepreload" href="js/fans.js?v=135">
+<link rel="modulepreload" href="js/tones.js?v=135">
+<link rel="modulepreload" href="js/crowd.js?v=135">
+<link rel="modulepreload" href="js/post.js?v=135">
+<link rel="modulepreload" href="js/gloss.js?v=135">
+<link rel="modulepreload" href="js/gait.js?v=135">
+<link rel="modulepreload" href="js/serve.js?v=135">
+<link rel="modulepreload" href="js/strokes.js?v=135">
+<link rel="modulepreload" href="js/arms.js?v=135">
+<link rel="modulepreload" href="js/reach.js?v=135">
+<link rel="modulepreload" href="js/kid.js?v=135">
+<link rel="modulepreload" href="js/cheer.js?v=135">
+<link rel="modulepreload" href="js/react.js?v=135">
+<link rel="modulepreload" href="js/toon.js?v=135">
+<link rel="modulepreload" href="js/words.js?v=135">
+<link rel="modulepreload" href="js/cutin.js?v=135">
+<link rel="modulepreload" href="js/cap.js?v=135">
+<link rel="modulepreload" href="js/gauntlet.js?v=135">
+<link rel="modulepreload" href="js/rivals.js?v=135">
+<link rel="modulepreload" href="js/career.js?v=135">
+<link rel="modulepreload" href="js/drills.js?v=135">
+<link rel="modulepreload" href="js/audio.js?v=135">
+<link rel="modulepreload" href="js/umpire.js?v=135">
+<link rel="modulepreload" href="js/foley.js?v=135">
+<link rel="modulepreload" href="js/court.js?v=135">
+<link rel="modulepreload" href="js/show.js?v=135">
+<link rel="modulepreload" href="js/film.js?v=135">
+<link rel="modulepreload" href="js/fx.js?v=135">
+<link rel="modulepreload" href="js/spark.js?v=135">
+<link rel="modulepreload" href="js/effects.js?v=135">
+<link rel="modulepreload" href="js/vfx.js?v=135">
+<link rel="modulepreload" href="js/paint.js?v=135">
+<link rel="modulepreload" href="js/gear.js?v=135">
 <!-- /preload -->
 <meta name="claude:search" content="A mobile landscape 3D tennis game played with a virtual joystick and forehand and backhand buttons. Play a match against an AI opponent on hard, clay or grass courts with official tennis scoring, timing-based serves and shots, and Hawk-eye challenges. Called Starnet (formerly Tennis Duel), a browser sports game.">
 <style>
@@ -526,13 +526,13 @@ if (CAT_ED) {
   /* ================= the look of the human edition (v110): the stadium at night =================
      The picture is the game itself (pageCam in the module): the stadium, the player, the stars of the sign. On it stands as little as possible: thin tall words and hairlines, white on
      deep blue, no boxes. One white block per page is the thing to press; a word that is chosen is bright and underlined. The colour of the element (--el) belongs to the sign alone. */
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f4fa422a) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
-  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
-  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
-  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
-  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f4fa422a) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f84248eb) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:200;font-display:swap;src:url(fonts/sans-200.woff2?v=f84248eb) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f84248eb) format('woff2');unicode-range:U+20-2AF,U+2010-203A,U+2190-21FF}
+  @font-face{font-family:Game;font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2?v=f84248eb) format('woff2');unicode-range:U+3000-9FFF,U+FF00-FFEF}
+  @font-face{font-family:Name;font-weight:200;font-display:swap;src:url(fonts/jost-300.woff2?v=f84248eb) format('woff2');unicode-range:U+20-2AF,U+2010-203A}      /* (names: anything may be in them, so all of their characters come from the phone's own font) */
+  @font-face{font-family:Name;font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2?v=f84248eb) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
+  @font-face{font-family:Duel;font-weight:900;font-display:swap;src:url(fonts/duel.woff2?v=f84248eb) format('woff2');unicode-range:U+20-2AF,U+2010-203A}
   :root{--face:Game,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--el:#a9c8ff;--ink:#081226;--d:rgba(255,255,255,.66);--f:rgba(255,255,255,.44);--ln:rgba(255,255,255,.18);--out:cubic-bezier(.16,1,.3,1);
     --acc:#fff;--accD:#fff;--txt2:var(--d);--glass:rgba(5,11,24,.86);--glass2:transparent;--hair:var(--ln);--hair2:rgba(255,255,255,.5);--line:var(--ln);--card:none;--blur:none;--ball:none,#fff;--seam:none;
     --sl:max(30px,calc(env(safe-area-inset-left) + 7px));--sr:max(30px,calc(env(safe-area-inset-right) + 7px));--st:max(20px,env(safe-area-inset-top));--sb:max(20px,calc(env(safe-area-inset-bottom) + 1px));--fig:clamp(210px,36.500vw,330px)}
@@ -676,7 +676,7 @@ if (CAT_ED) {
   html.booting,html.booting body{background:#1f3fc4}
   #boot{position:fixed;left:0;top:0;width:var(--app-w,100%);height:var(--app-h,100%);z-index:200;overflow:hidden;color:#fff;background:linear-gradient(180deg,#4a7dff 0,#3562f0 46%,#1f3fc4 100%);touch-action:none;user-select:none;-webkit-user-select:none;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-  html:not(.booting) #boot:not(.out){display:none}
+  html:not(.booting) #boot:not(.out):not(.bg){display:none}
   #boot .dots{position:absolute;left:-90px;top:-90px;right:-90px;bottom:-90px;opacity:.13;animation:btDrift 7s linear infinite;
     background:radial-gradient(circle,#fff 0 13px,transparent 14px) 0 0/90px 90px,radial-gradient(circle,#fff 0 7px,transparent 8px) 45px 45px/90px 90px}
   @keyframes btDrift{to{transform:translate(90px,90px)}}
@@ -714,7 +714,7 @@ if (CAT_ED) {
   #wipe div{position:absolute;will-change:transform}
   @media (prefers-reduced-motion:reduce){#boot .dots,#boot .ttl i,.faceBall .ey{animation:none}}
   /* ---- the human edition: the cover: a ball on the line at night, far behind it the lights of the stadium. While the game arrives, the constellation of the player is drawn out of the ball ---- */
-  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
+  /*T1*/@font-face{font-family:SansT;font-weight:200;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+20-7E}/*T2*/
   html.booting.cov,html.booting.cov body{background:#050a16}
   #boot.cov{--bx:max(7.4%,calc(env(safe-area-inset-left) + 7px));--by:calc(max(env(safe-area-inset-bottom),14px) + 40px);background:#050a16;font-family:SansT,Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-weight:500;overflow:hidden;color:#fff}
   #boot.cov .pic{position:absolute;inset:0;background:radial-gradient(36% 38% at 30% 24%,rgba(4,8,18,.80),rgba(4,8,18,.52) 50%,transparent),linear-gradient(112deg,rgba(4,8,18,.86) 12%,rgba(4,8,18,.62) 26%,transparent 46%),linear-gradient(0deg,rgba(5,10,22,.86),rgba(5,10,22,.30) 26%,transparent 46%),url(img/cover.webp?v=p0bdb459) 100% 62%/cover no-repeat;transition:transform .9s cubic-bezier(.2,.6,.2,1)}
@@ -723,6 +723,7 @@ if (CAT_ED) {
   #boot.cov .trk{left:var(--bx);right:var(--bx);top:auto;bottom:var(--by);width:auto;margin:0} #boot.cov .bar{height:1px;border-radius:0;background:rgba(255,255,255,.24);overflow:visible} #boot.cov .bar u{height:1px;border-radius:0;background:#fff;box-shadow:0 0 8px rgba(190,214,255,.9)}
   #boot.cov .tip{left:var(--bx);right:var(--bx);top:auto;bottom:calc(var(--by) - 30px);height:20px;width:auto;text-align:left;padding:0;font-family:Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif} #boot.cov .tip b{position:absolute;right:0;top:-42px;font:200 26px/1 Game,-apple-system,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#fff} #boot.cov .tip span{margin:0;font-size:13px;line-height:20px;font-weight:500;letter-spacing:.04em;color:rgba(255,255,255,.72)} #boot.cov .tip span.in{animation:btTip .5s ease-out} @keyframes btTip{from{opacity:0}}
   #boot.cov button{position:absolute;right:0;bottom:64px;border-radius:0;background:#fff;color:#081226;box-shadow:none;margin:0;border:0;padding:12px 30px;font:500 15px/1.3 Game,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:.12em} #boot.cov button:active{opacity:.8;transform:none;box-shadow:none}
+  #boot.cov.bg{z-index:2;pointer-events:none}      /* (the menu is open already; the stadium comes in from behind this picture when it is ready) */
   #boot.cov.end .ttl,#boot.cov.end .trk,#boot.cov.end .tip{opacity:0;transition:opacity .24s} #boot.cov.end .pic{transform:scale(1.05)} #boot.cov.out{opacity:0;transition:opacity .52s ease-out}
   @media (prefers-reduced-motion:reduce){#boot.cov .tip span.in{animation:none!important}#boot.cov .pic{transition:none}}
   @media (orientation:portrait){#boot.cov{--bx:8%} #boot.cov .pic{background-image:linear-gradient(180deg,rgba(5,10,22,.30),transparent 30%),linear-gradient(0deg,rgba(5,10,22,.86),transparent 24%),url(img/cover-tall.webp?v=p0bdb459);background-position:50% 74%;background-size:auto,auto,cover} #boot.cov .ttl{top:max(9%,calc(env(safe-area-inset-top) + 24px))} #boot.cov .ttl b{font-size:14vw} #boot.cov .tip span{font-size:14px}}
@@ -790,7 +791,7 @@ if (!CAT_ED) window.ballWipe = function (o) {
   function draw(dark, k, a, z) { x.setTransform(dp, 0, 0, dp, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(4,9,20,' + dark.toFixed(3) + ')'; x.fillRect(0, 0, W, H); if (a > 0) starDraw(x, f, T, [W / 2 - ww * z / 2, H * 0.49 - h * z / 2, ww * z, h * z], k, a, m * 0.0062 * (0.7 + 0.3 * z), (performance.now() - t0) / 1000); }
   function run(T, f) { return new Promise(function (ok) { var t0 = performance.now(), end = false, fin = function () { if (!end) { end = true; f(1); ok(); } }; (function tick() { if (end) return; var u = Math.min(1, (performance.now() - t0) / T); if (u >= 1 || id !== bw.n) return fin(); f(u); requestAnimationFrame(tick); })(); setTimeout(fin, T + 120); }); }
   var ss = function (u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, kk = 0.55; if (window.wipeSnd) wipeSnd('shut');
-  return run(o.t1 || 300, function (u) { draw(ss(u / 0.8), kk * u, ss(u / 0.4), 0.94 + 0.04 * u); }).then(function () { if (id !== bw.n) return; draw(1, kk, 1, 0.98); var r = mid(), on = true, h0 = performance.now(); if (!r || !r.then) return r; (function hold() { if (on && id === bw.n) { kk = Math.max(kk, Math.min(1, 0.55 + (performance.now() - h0) / 900)); draw(1, kk, 1, 0.98); requestAnimationFrame(hold); } })(); return r.then(function () { on = false; }, function (e) { on = false; throw e; }); }).catch(function (e) { console.error(e); })
+  return run(o.t1 || 300, function (u) { draw(ss(u / 0.8), kk * u, ss(u / 0.4), 0.94 + 0.04 * u); }).then(function () { if (id !== bw.n) return; draw(1, kk, 1, 0.98); var r = mid(), on = true, h0 = performance.now(); if (!r || !r.then) return r; (function hold() { if (on && id === bw.n) { kk = Math.max(kk, Math.min(1, 0.55 + (performance.now() - h0) / 900)); draw(1, kk, 1, 0.98); if (window.gfxPart < 1 && performance.now() - h0 > 500) { var lw = W * 0.24; x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(W / 2 - lw / 2, H * 0.86, lw, 1); x.fillStyle = '#fff'; x.fillRect(W / 2 - lw / 2, H * 0.86, lw * window.gfxPart, 1); } requestAnimationFrame(hold); } })(); return r.then(function () { on = false; }, function (e) { on = false; throw e; }); }).catch(function (e) { console.error(e); })
     .then(function () { return new Promise(function (ok) { var n = 0, f = function () { if (!n++) ok(); }; requestAnimationFrame(function () { requestAnimationFrame(f); }); setTimeout(f, 400); }); })
     .then(function () { if (id !== bw.n || kk >= 1) return; var k0 = kk; return run(90 + 260 * (1 - k0), function (u) { kk = k0 + (1 - k0) * u; draw(1, kk, 1, 0.98 + 0.02 * u); }); })
     .then(function () { if (id !== bw.n) return; if (window.wipeSnd) wipeSnd('open'); return run(440, function (u) { draw(1 - ss(u / 0.86), 1, 1 - ss(u / 0.62), 1 + 0.10 * u * u); }).then(function () { if (id === bw.n) { w.classList.remove('on'); document.body.classList.remove('wiping'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, q.width, q.height); } }); }); };
@@ -837,6 +838,8 @@ window.BOOT = (function () {
   function fail(why) { if (ended || live || bad) return; bad = true; clearInterval(tipT); el.classList.add('bad'); if (cat) $('.faceBall').classList.add('hit'); tip.textContent = why || '載入失敗，請檢查網路再試一次'; ask('重新載入', function () { location.reload(); }); }
   // a file of the game that cannot be loaded, or an error before the game is running, would leave a dead screen
   addEventListener('error', function (e) { var g = e.target; if (live || ended) return; if (g && g.type === 'module') fail(); else if (e instanceof ErrorEvent) setTimeout(function () { if (!live) fail('遊戲打不開：' + String(e.message || '').slice(0, 60)); }, 1500); }, true);
+  // the menu opens over the picture as soon as it can be used; show() lets the picture go once there is something behind it
+  B.early = function () { ended = true; if (B.onDone) B.onDone(); clearInterval(tipT); B.t = Math.round(now() - t0); put(1); el.classList.add('end', 'bg'); de.classList.remove('booting', 'cov'); if (B.onOpen) B.onOpen(); var ok; B.over = new Promise(function (r) { ok = r; }); B.show3d = function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 560); ok(); }; };
   function done() {
     if (ended) return; ended = true; if (B.onDone) B.onDone(); clearInterval(tipT); btn.classList.remove('on'); B.t = Math.round(now() - t0);
     var bb = $('.bb'), rk = $('.rk'), menu = document.querySelector('#scMenu.on h1 .ball'); fill.style.transition = go.style.transition = 'transform .3s cubic-bezier(.3,0,.3,1)'; put(1);
@@ -1190,7 +1193,7 @@ window.BOOT = (function () {
 /* 程式錯誤與載入失敗記在手機上（最多 12 筆），數據報告會附上，方便找出只在 iPhone 發生的問題 */
 (function () {
   const KEY = 'tennisduel_errs';
-  function add(o) { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); o.t = new Date().toISOString().slice(5, 19); a.push(o); while (a.length > 12) a.shift(); localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  function add(o) { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); o.t = new Date().toISOString().slice(5, 19); o.v = window.TDV || ''; a.push(o); while (a.length > 12) a.shift(); localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
   addEventListener('error', function (e) {
     const tg = e.target;
     if (tg && tg !== window && (tg.src || tg.href)) { add({ m: 'load fail', at: String(tg.src || tg.href).slice(0, 120) }); return; }
@@ -1201,45 +1204,45 @@ window.BOOT = (function () {
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { createElem } from './js/elem.js?v=134';
-import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=134';
-import { createBond } from './js/bond.js?v=134';
-import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=134';
-import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=134';
-import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=134';
-import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=134';
-import { loadFans } from './js/fans.js?v=134';
-import { createCrowd } from './js/crowd.js?v=134';
-import { Post } from './js/post.js?v=134';
-import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=134';
-import { lacquer } from './js/gloss.js?v=134';
-import { swingFoot } from './js/gait.js?v=134';
-import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=134';
-import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=134';
-import { solveArm } from './js/arms.js?v=134';
-import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=134';
-import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=134';
-import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=134';
-import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=134';
-import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=134';
-import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=134';
-import { CutIn } from './js/cutin.js?v=134';
-import { makeCap, crestTex } from './js/cap.js?v=134';
-import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=134';
-import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=134';
-import { createCareer } from './js/career.js?v=134';
-import { createDrills, COACH } from './js/drills.js?v=134';
-import { Sound } from './js/audio.js?v=134';
-import { Umpire } from './js/umpire.js?v=134';
-import { Foley } from './js/foley.js?v=134';
-import { Court } from './js/court.js?v=134';
-import { farUp } from './js/bowl.js?v=134';
-import { createShow } from './js/show.js?v=134';
-import { filmLoad, filmReady, filmPlay } from './js/film.js?v=134';
-import { createFx } from './js/fx.js?v=134';
-import { createEffects } from './js/effects.js?v=134';
-import { Paint, WORDS } from './js/paint.js?v=134';
-import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=134';
+import { createElem } from './js/elem.js?v=135';
+import { createPower, powerOf, HOLD, FAR, LEAD, LOW } from './js/power.js?v=135';
+import { createBond } from './js/bond.js?v=135';
+import { ELS, SIGNS, SUPS, TRAITS, MYTHS, bond, drawFigure, MONTH, signOf, elOf, figure } from './js/signs.js?v=135';
+import { HERO_OPTS, printIcon, heroLight, heroFx, heroMarks, heroTick, hairShells, restAttr, hemFollows, browAttr, trimOf, heroParts, heroMat, partName, shareSkeleton, swingTail, FACES as PEOPLE, faceOf as personOf, headLoader, headReady, headSoon, anyHead, headPoints, wearHead } from './js/human.js?v=135';
+import { VENUES, bakeSky, buildVenue, setPeople, setStaff, crowdU, detailTex } from './js/venues.js?v=135';
+import { arenaColours, arenaSide, arenaLoader, arenaNeed, arenaReady, arenaFree } from './js/arena.js?v=135';
+import { loadFans } from './js/fans.js?v=135';
+import { createCrowd } from './js/crowd.js?v=135';
+import { Post } from './js/post.js?v=135';
+import { Mirror, onFloor, MIRROR, U as SU } from './js/stage.js?v=135';
+import { lacquer } from './js/gloss.js?v=135';
+import { swingFoot } from './js/gait.js?v=135';
+import { serveJoints, tossU, TOSS_HIT, smashU, smashSpot } from './js/serve.js?v=135';
+import { READY as RDY, strokeAt, idealContact, gripOf, faceOf, isStroke, preU } from './js/strokes.js?v=135';
+import { solveArm } from './js/arms.js?v=135';
+import { DIVE_T0, DIVE_END, LUNGE_T0, diveS, diveReach, diveJoints, lungeAt, lungeSize, lungeLeg } from './js/reach.js?v=135';
+import { newKid, kidJob, kidStep, kidPick, kidLow, pickW, PICK_T, PICK_AT, takeW, KID_K, TAKE_T } from './js/kid.js?v=135';
+import { CLIPS, cheerAt, cheerW, cheerLen, applyCheer } from './js/cheer.js?v=135';
+import { REACTS, reactLen, reactOut, reactW, reactRoot, reactFace, reactPose, applyReact, FEET, BONES as MV_B, FINGERS_L as MV_F } from './js/react.js?v=135';
+import { createToon, boing, puff, star, burst, banner, jelly } from './js/toon.js?v=135';
+import { call, flare, pop as popWord, outE, gauge, note, panel, shade as dusk, rule, FACE, GOOD, BAD } from './js/words.js?v=135';
+import { CutIn } from './js/cutin.js?v=135';
+import { makeCap, crestTex } from './js/cap.js?v=135';
+import { STAGES, CUPS, pairOf, pairName, createGauntlet } from './js/gauntlet.js?v=135';
+import { RIVALS, MOVES, FACES, rivalById, WEAK, levelD, weakOf, Brain, WEAR } from './js/rivals.js?v=135';
+import { createCareer } from './js/career.js?v=135';
+import { createDrills, COACH } from './js/drills.js?v=135';
+import { Sound } from './js/audio.js?v=135';
+import { Umpire } from './js/umpire.js?v=135';
+import { Foley } from './js/foley.js?v=135';
+import { Court } from './js/court.js?v=135';
+import { farUp } from './js/bowl.js?v=135';
+import { createShow } from './js/show.js?v=135';
+import { filmLoad, filmReady, filmPlay } from './js/film.js?v=135';
+import { createFx } from './js/fx.js?v=135';
+import { createEffects } from './js/effects.js?v=135';
+import { Paint, WORDS } from './js/paint.js?v=135';
+import { createGear, RACKETS, SHOES, TRAILS, PRINTS, TITLES } from './js/gear.js?v=135';
 const CAT_ED = !!window.CAT_ED; if (!CAT_ED) arenaColours(VENUES);
 /* 部署備援伺服器後，可把網址填在這裡（也可以在遊戲「設定」裡填） */
 const DEFAULT_WS_URL = '';
@@ -1247,6 +1250,7 @@ const PEER_PREFIX = 'tennisduel-nchu-';
 
 /* ================= utilities ================= */
 const BOOTING = !!(window.BOOT && BOOT.on);      // the loading screen is up: build behind it, show nothing yet
+let drawHold = false, gfxIn = null, envDue = false;      // (the menu is open, but the stadium behind it is not ready yet: nothing may be drawn)
 let bootHold = BOOTING; if (BOOTING) { BOOT.at(0.06); BOOT.onDone = () => { bootHold = false; rzOffer(); }; BOOT.onOpen = () => { const m = document.querySelector('.screen.on'); if (m) { m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); } stage.hold = 0.35; }; }
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -4352,7 +4356,7 @@ function venueSurf() { return courtSurface || 'hard'; }
 let lightNow = '', lightReq = null, stageFigs = () => [];
 function isNight() { return ((S && S.cfg.light) || lightReq || settings.light) !== 'day'; }
 const viewSide = () => S && S.local === 1 ? 1 : -1, lightKey = () => venueSurf() + isNight() + (CAT_ED ? '' : viewSide());
-function syncLight() { if (lightNow !== lightKey()) applyLighting(); }
+function syncLight() { if (window.gfxPart < 1) return; if (lightNow !== lightKey()) applyLighting(); }
 function skin(surf) { document.documentElement.dataset.surf = surf; }
 function applyLighting() {
   dropKids();
@@ -4383,7 +4387,7 @@ function buildVenueNow(force) {
   if (!CAT_ED && !A) arenaNeed(surf, night).then(ok => { if (ok && venueSurf() === surf && isNight() === night) buildVenueNow(); });      // (the old stands do until the new ones have been fetched)
   const t0 = performance.now(); if (venue) { world.remove(venue.group); venue.dispose(); } if (A) arenaFree(surf, night);
   venue = buildVenue({ surf, night, HL, DW, scoreTex, cat: CAT_ED, density: 1, arena: A ? { side } : null }); world.add(venue.group);
-  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena) stadiumEnv(night); venueMs = Math.round(performance.now() - t0);
+  endGroups[0] = venue.ends[0]; endGroups[1] = venue.ends[1]; crowd3d = venue.crowd; crowdQuality(); if (aud) aud.attach(venue.fans); L.cflash.length = 0; if (A && venue.arena) { if (bootHold || drawHold) envDue = true; else stadiumEnv(night); } venueMs = Math.round(performance.now() - t0);
 }
 function crowdQuality() { if (!venue) return; if (venue.fans) venue.fans.share = [1, 1, 0.92, 0.84, 0.72][post.q];      // (a stand with empty seats looks like nobody came)
   venue.group.traverse(o => { if (o.userData.full) o.count = Math.round(o.userData.full * post.crowd); }); }
@@ -4831,11 +4835,12 @@ function makeHead(P, pal, mats) {
    Counts what happens in matches so problems can be judged from numbers: how points end, timing, shot use,
    super shots, rally length, AI misses, net cords, frame rate, and whether the fixes for stuck controls and the
    dark strip kicked in. Kept in localStorage only; "copy report" puts a text summary on the clipboard. */
+let benchSay = null;      // (js/bench.js, words(): what the phone measured about itself)
 const LG = (() => {
   const KEY = 'tennisduel_log';
   let db; try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
   if (!db || db.v !== 1) db = { v: 1, matches: [], meta: {} };
-  let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, fc = 0, wT = 0, wN = 0, saveT = 0, fL = 0, fQ = 0;
+  let cur = null, curS = null, fT = 0, fN = 0, f30 = 0, f20 = 0, fc = 0, wT = 0, wN = 0, saveT = 0, fL = 0, fQ = 0, mT = 0, mN = 0;
   const blank = () => ({ t0: Date.now(), mode: '', diff: '', surf: '', fmt: '', assist: '', end: null, dur: 0, pts: 0,
     how: {}, hit: { perfect: 0, good: 0, poor: 0, early: 0, late: 0 }, types: {}, sup: 0, supWin: 0, rally: [], aiWhiff: 0, aiFrame: 0,
     netcord: 0, ctlFix: 0, vpFix: 0, fps: 0, lowPct: 0, won: 0, lost: 0, shots: [], pl: [], v: VERSION_TAG });
@@ -4847,7 +4852,7 @@ const LG = (() => {
     curS = S; cur = blank();
     cur.mode = S.cfg.drill ? 'drill' : S.cfg.mode; if (S.cfg.rival) { cur.rv = S.cfg.rival.id; cur.lv = +(S.cfg.lv ?? 0).toFixed(2); } cur.diff = S.cfg.mode === 'ai' ? S.cfg.diff : 'online'; cur.surf = S.cfg.surface; cur.fmt = S.cfg.format;
     cur.assist = S.cfg.mode === 'ai' ? settings.assist : 'std'; cur.party = S.cfg.party || 'none'; cur.dbl = S.cfg.doubles ? 1 : 0; cur.cat = CAT_ED ? 1 : 0;
-    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = fL = fQ = 0;
+    cur.opp = S.cfg.mode === 'ai' || S.cfg.coop ? '' : String(S.cfg.names[1 - S.local] || '').slice(0, 12); fT = fN = f30 = f20 = fc = wT = wN = fL = fQ = mT = mN = 0;
   }
   function finish(how) {
     if (!cur) return;
@@ -4863,7 +4868,8 @@ const LG = (() => {
       if (S && S !== curS) begin();
       if (!S && cur && !cur.end) finish('abandoned');
       if (!cur || L.paused || !(dt > 0)) return;
-      fT += dt; fN++; fQ += dt * post.level; if (dt > 0.0225) fL += dt - 1 / 60; if (dt > 1 / 30 + 0.004) f30 += dt; else if (dt > 0.029) fc += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
+      fT += dt; fN++; if ((mT += dt) > 60) { (cur.fm = cur.fm || []).push(Math.round((mN + 1) / mT)); mT = mN = 0; } else mN++; fQ += dt * post.level;      // (fm: minute by minute; does it get slower while the phone gets warm?)
+      if (dt > 0.0225) fL += dt - 1 / 60; if (dt > 1 / 30 + 0.004) f30 += dt; else if (dt > 0.029) fc += dt; if (dt > 1 / 20 + 0.004) f20 += dt;
       dts[dtI++ % 600] = Math.min(65535, Math.round(dt * 1000));
       saveT += dt; if (saveT > 20) { saveT = 0; save(); }
     },
@@ -4914,12 +4920,12 @@ const LG = (() => {
       const vs = (ua.match(/Version\/(\d+(\.\d+)?)/) || [])[1], ios = +vs >= 26 ? vs : (ua.match(/OS (\d+[_\d]*)/) || [])[1];      // (since iOS 26 Safari always says 18_x there; its own version is that of the phone)
       const L1 = [`Starnet 數據報告 · ${VERSION_TAG} · ${new Date().toISOString().slice(0, 10)}`,
         `裝置：${dev}${ios ? ' iOS ' + ios.replace(/_/g, '.') : ''} · 畫面 ${innerWidth}x${innerHeight} @${devicePixelRatio || 1}x · 螢幕 ${screen.width}x${screen.height} · 主畫面App：${standaloneApp() ? '是' : '否'}`,
-        `真人模型：${m.modelFail ? '載入失敗' : m.modelLoad != null ? '載入 ' + m.modelLoad + ' 秒' : '未記錄'}${m.bootMs ? ` · 開場載入 ${(m.bootMs / 1000).toFixed(1)} 秒（${(m.boot || []).map(x => `${x[0]}%:${(x[1] / 1000).toFixed(1)}`).join(' ')}）` : ''}`, ''];
+        `真人模型：${m.modelFail ? '載入失敗' : m.modelLoad != null ? '載入 ' + m.modelLoad + ' 秒' : '未記錄'}${m.bootMs ? ` · 開場載入 ${(m.bootMs / 1000).toFixed(1)} 秒（${(m.boot || []).map(x => `${x[0]}%:${(x[1] / 1000).toFixed(1)}`).join(' ')}）` : ''}${m.gfxMs ? ` · 球場準備好 ${(m.gfxMs / 1000).toFixed(1)} 秒` : ''}${m.gfx ? `（人物 ${m.gfx.fig}、著色器 ${m.gfx.sh}、先畫一次 ${m.gfx.warm}、光 ${m.gfx.env}、完成 ${m.gfx.end} 毫秒；${m.gfx.n} 個，同時 ${m.gfx.K}，卡住 ${m.gfx.held}，等不到 ${m.gfx.lost}）` : ''}`, ...(benchSay ? [benchSay(m.bench, m.pace)] : []), ''].filter((x, i) => x || i > 2);
       if (!ms.length) return L1.concat(['還沒有比賽紀錄。打完一場（或中途離開）後再來看。', `最近按過的鍵：${TAP.line()}`]).join('\n');
       const NM = { winner: '致勝球', ace: 'ACE', out: '出界', net: '掛網', double: '雙發失誤', penalty: '罰分', other: '其他' };
       const DF = { easy: '簡單', normal: '普通', hard: '困難', auto: '自動', online: '連線' }, SF = { hard: '硬地', clay: '紅土', grass: '草地' };
       L1.push(`最近 ${ms.length} 場：`);
-      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.js ? `・程式 ${x.js} ms・畫質降 ${x.gq || 0} 級${x.late != null ? `・慢掉 ${x.late}%` : ''}` : ''}）`));
+      ms.forEach((x, i) => L1.push(` ${i + 1}. ${DF[x.diff] || x.diff} ${SF[x.surf] || x.surf}${x.party && x.party !== 'none' ? ' 派對' + (PARTY[x.party] ? PARTY[x.party].name : x.party) : ''}${x.dbl ? ' 雙打' : ''}${x.cat ? ' 貓咪版' : ''} · ${x.end === 'won' ? '勝' : x.end === 'lost' ? '負' : '中途離開'} · 得失分 ${x.won}-${x.lost} · ${Math.round(x.dur / 60)} 分鐘 · ${x.fps} fps${x.fm && x.fm.length > 1 ? `〔每分鐘 ${x.fm.slice(0, 14).join(' ')}〕` : ''}（低於30fps ${x.lowPct}%${x.capPct > 9 ? `・${x.capPct}% 的時間剛好 30 格` : ''}${x.js ? `・程式 ${x.js} ms・畫質降 ${x.gq || 0} 級${x.late != null ? `・慢掉 ${x.late}%` : ''}` : ''}）`));
       const sum = (f) => ms.reduce((a, x) => a + (f(x) || 0), 0), how = {}, types = {};
       ms.forEach(x => { for (const k in x.how) how[k] = (how[k] || 0) + x.how[k]; for (const k in x.types) types[k] = (types[k] || 0) + x.types[k]; });
       const hits = sum(x => x.hit.perfect + x.hit.good + x.hit.poor), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -4956,7 +4962,7 @@ const LG = (() => {
         const rt = ms.flatMap(x => x.rtt || []).sort((a, b) => a - b);
         if (rt.length) L1.push(` 連線延遲（來回，含兩支手機的處理時間）：中位數 ${rt[rt.length >> 1]} ms、90% ${rt[Math.floor(rt.length * 0.9)]} ms、最大 ${rt[rt.length - 1]} ms；超過 250 ms ${pct(rt.filter(v => v > 250).length, rt.length)}；球位置被拉回 ${sum(x => x.snap)} 次`);
         const fl = ms.filter(x => x.feel); if (fl.length) { const F = { hard: '太難', ok: '剛好', easy: '太簡單', bug: '有怪事' }; L1.push(' 賽後感覺：' + fl.map(x => F[x.feel] || x.feel).join('、')); }
-        const er = this.errs(); L1.push(` 程式錯誤：${er.length ? er.length + ' 筆，最近：' + er.slice(-3).map(e => `${e.m} @${e.at || ''}`).join(' | ') : '無'}`);
+        const er = this.errs(), nw = er.filter(e => e.v === VERSION_TAG), od = er.length - nw.length; L1.push(` 程式錯誤（這一版）：${nw.length ? nw.length + ' 筆，最近：' + nw.slice(-3).map(e => `${e.t || ''} ${e.m} @${e.at || ''}`).join(' | ') : '無'}${od ? `；以前的版本留下 ${od} 筆（最後一筆 ${er.filter(e => e.v !== VERSION_TAG).slice(-1)[0].t || '?'}）` : ''}`);
       }
       L1.push(` 最近按過的鍵：${TAP.line()}`);
       L1.push('', 'JSON：' + JSON.stringify(this.data()));
@@ -4964,7 +4970,7 @@ const LG = (() => {
     }
   };
 })();
-const VERSION_TAG = 'v134';
+const VERSION_TAG = 'v135'; window.TDV = VERSION_TAG;
 
 if (CAT_ED) {
   document.body.classList.add('cated');
@@ -7695,7 +7701,7 @@ function show(id) { screens.forEach(s => $('#' + s).classList.toggle('on', s ===
 // changes while nothing can be seen, and it shrinks away again. Meanwhile the match is held (bootHold).
 const WIPE = !window.NO_BOOT && !matchMedia('(prefers-reduced-motion:reduce)').matches; let tapAt = null;
 addEventListener('pointerdown', e => { tapAt = [e.clientX, e.clientY]; }, true);
-function through(fn, to) { if (!WIPE) return fn(); bootHold = false; ballWipe({ from: tapAt, to, mid: fn }); }
+function through(fn, to) { if (!WIPE && !drawHold) return fn(); bootHold = false; ballWipe({ from: tapAt, to, mid: drawHold ? async () => { await gfxIn; return fn(); } : fn }); }
 function enterGame() {
   const s0 = S, go = () => {
     bootHold = false; if (S !== s0) return; show(null); document.body.classList.add('ingame'); toon.clear();
@@ -7708,7 +7714,7 @@ function enterGame() {
   WIND.n = -1; updateWind();
   if (S.cfg.gt) { const g = S.cfg.gt, s0 = S; showMsg(`第 ${g.st + 1} 關　${STAGES[g.st].name}`, `${pname(S.server)} 先發球 · ${S.fmt.name} · ${S.surf.name}`, true); setTimeout(() => { if (S === s0 && !L.ended) say(1, gtRival(0).lines.hi); }, 2300); }
   else showMsg(`${pname(S.server)} 先發球`, `${S.fmt.name} · ${S.surf.name}${S.cfg.wind ? ' · ' + windText() : ''}${S.cfg.party && S.cfg.party !== 'none' ? ' · 派對：' + PARTY[S.cfg.party].name : ''}`, true);
-  tryFullscreen(); if (WIPE) { bootHold = true; ballWipe({ from: tapAt, mid: CAT_ED ? go : async () => { await courtSoon(); go(); } }); } else go();
+  tryFullscreen(); if (WIPE) { bootHold = true; ballWipe({ from: tapAt, mid: CAT_ED ? go : async () => { if (drawHold) await gfxIn; await courtSoon(); go(); } }); } else if (drawHold) gfxIn.then(go); else go();
 }
 /* ---- the cut-in of a super shot (js/cutin.js) ---- */
 const cut = new CutIn(), studio = { scene, post, hero: heroLight, sun, fill: fillLight, back: rimLight, hemi };
@@ -8034,7 +8040,7 @@ document.querySelectorAll('.seg[data-key]').forEach(seg => seg.addEventListener(
   settings[seg.dataset.key] = b.dataset.v; store.set(seg.dataset.key, b.dataset.v); syncSegs.key = seg.dataset.key; syncSegs();
   if (seg.dataset.key === 'gfx') gfxMode(); if (['music', 'sfx', 'mute'].includes(seg.dataset.key)) { sfx.init(); if (SND.ac) SND.play(); }
   if (seg.dataset.key === 'light' || seg.dataset.key === 'surface') courtIn(settings.surface);
-  if (['light', 'surface'].includes(seg.dataset.key)) { const go = () => { if (seg.dataset.key === 'light') applyLighting(); else if (!S) { buildCourt(settings.surface); updateScoreboardTex(); } }; if (CAT_ED || window.NO_BOOT) go(); else { clearTimeout(syncSegs.t); syncSegs.t = setTimeout(go, 60); } }      // (first the word lights up, then the court is built: that takes a moment)
+  if (['light', 'surface'].includes(seg.dataset.key)) { const go = () => { if (drawHold) return void gfxIn.then(go); if (seg.dataset.key === 'light') applyLighting(); else if (!S) { buildCourt(settings.surface); updateScoreboardTex(); } }; if (CAT_ED || window.NO_BOOT) go(); else { clearTimeout(syncSegs.t); syncSegs.t = setTimeout(go, 60); } }      // (first the word lights up, then the court is built: that takes a moment)
   if (seg.dataset.key === 'voice' && b.dataset.v !== 'off') { sfx.init(); umpire('p15_0'); }
 }));
 for (const k of ['hs', 'top', 'pat', 'wrist']) { const seg = document.querySelector(`.seg[data-lookseg=${k}]`); for (const v in HERO_OPTS[k]) { const b = document.createElement('button'); b.dataset.v = v; b.textContent = HERO_OPTS[k][v]; seg.appendChild(b); } }
@@ -8397,8 +8403,33 @@ async function copyText(t, btn, label) {
   btn.textContent = ok ? '已複製！' : '複製失敗'; setTimeout(() => { btn.textContent = label; }, 1600);
 }
 const packed = { report: null, clips: [] };
+// The phone measures itself (js/bench.js): the view of a match with both players, drawn without being shown. Only from the menus, and not again within three minutes.
+let benchAt = -1e9, benchOn = null;
+async function benchRun() {
+  if (S || CAT_ED || drawHold || bootHold || !post.ok || !venue) return; await beatDom(); const keep = { lv: post.level, auto: post.auto, dof: post.dofK }, B = await import('./js/bench.js?v=135'); let free = null; gfxIn = new Promise(ok => { free = ok; }); drawHold = true; post.auto = false; post.dofK = 0; let P2 = null;
+  const fig = stage.P, vis = []; try {
+    P2 = makePlayerMesh(palFrom(sanitizeLook(contrastLook(myLook), LOOK_DEF))); const q = stagePlayer(); q.z = -11.5; stagePose(P2, q, 1, 1, 0); if (fig) { fig.g.position; } const q1 = stagePlayer(); q1.z = 11.8; if (fig) stagePose(fig, q1, 0, 0, 0); syncLight(); resize(); fitCamera(-1);
+    camera.position.copy(CAM.base.pos); camera.lookAt(CAM.base.tgt); camera.fov = CAM.base.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); if (venue.fans) venue.fans.update(0, camera); venue.near(camera); for (const g of endGroups) if (g) { vis.push([g, g.visible]); } if (endGroups[0]) endGroups[0].visible = endGroups[1].visible = true;
+    const set = { fans: [], seats: [], arena: [], hair: [], people: [], floor: [], sky: [skyDome] }, inP = new Set(); for (const P of [fig, P2]) if (P) { set.people.push(P.g); P.g.traverse(o => { inP.add(o); if (o.material && o.material.name === 'hair_strands') set.hair.push(o); }); }
+    if (courtGroup) courtGroup.traverse(o => { if (o.isMesh) set.floor.push(o); }); const fg = venue.fans && venue.fans.group; venue.group.traverse(o => { if (!o.isMesh && !o.isPoints) return; let a = o, f = false; while (a) { if (a === fg) f = true; a = a.parent; } (f ? set.fans : o.isInstancedMesh || o.geometry.isInstancedBufferGeometry ? set.seats : set.arena).push(o); });
+    const hide = k => { const w = []; return [k, () => { for (const o of set[k]) if (o.visible) { o.visible = false; w.push(o); } }, () => { for (const o of w) o.visible = true; w.length = 0; }]; };
+    const lv = o => { const L = post.levels[0]; return () => { Object.assign(L, o); post.w = 0; renderer.setPixelRatio(L.dpr); renderer.setSize(W, H, false); }; }, L0 = Object.assign({}, post.levels[0]), back = lv(L0), plain = new THREE.MeshBasicMaterial({ color: '#445' }), V = venue.stage;
+    if (post.level) { post.level = 0; post.w = 0; } renderer.setPixelRatio(post.dpr); renderer.setSize(W, H, false);
+    const one = () => { mirrorPass(); scene.matrixWorldAutoUpdate = !mirror.on; post.render(scene, camera); scene.matrixWorldAutoUpdate = true; }, m0 = V.mirror;
+    benchSay = B.words; const res = await B.measure({ renderer, stop: () => !!S || document.hidden || !$('#scData').classList.contains('on'), draw: one, parts: [...(mirror.on || m0 ? [['mirror', () => { V.mirror = 0; }, () => { V.mirror = m0; }]] : []), ['shadow', () => { renderer.shadowMap.autoUpdate = false; }, () => { renderer.shadowMap.autoUpdate = true; }], hide('fans'), hide('seats'), hide('arena'), hide('people'), hide('hair'), hide('floor'), hide('sky'),
+      ['bloom', lv({ bloom: 0 }), back], ...(post.thin ? [['fat', () => { post.thin = false; post.w = 0; }, () => { post.thin = true; post.w = 0; }]] : []), ['ms2', lv({ ms: 2 }), back], ['ms0', lv({ ms: 0 }), back], ['d16', lv({ dpr: 1.6 }), back], ['d1', lv({ dpr: 1 }), back], ['plain', () => { scene.overrideMaterial = plain; }, () => { scene.overrideMaterial = null; }], ['none', () => { scene.visible = false; }, () => { scene.visible = true; }]],
+      live: [['all'], ['ov', () => { cv.style.display = 'none'; }, () => { cv.style.display = ''; }], ['ui', () => { $('#scData').style.visibility = 'hidden'; }, () => { $('#scData').style.visibility = ''; }],
+        ['pen', null, () => { ctx.clearRect(0, 0, cv.width, cv.height); }, () => { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 0.02; ctx.strokeStyle = ctx.fillStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.8, 40, 0, 7); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.6); ctx.stroke(); ctx.font = uiFont(500, 14); ctx.fillText('0', W * 0.5, H * 0.5); ctx.globalAlpha = 1; }]] });
+    plain.dispose(); if (!res) return; res.at = new Date().toTimeString().slice(0, 5); res.v = VERSION_TAG; res.px = [glCanvas.width, glCanvas.height]; res.thin = post.thin ? 1 : 0; res.cut = post.cut ? 1 : 0; res.lens = post.lens ? 1 : 0; res.surf = venueSurf(); LG.meta('bench', res); benchAt = performance.now();
+  } catch (e) { console.warn('bench', e); } finally { for (const [g, v] of vis) g.visible = v; if (P2) disposePlayerMesh(P2); contactDecals[1].visible = false; post.auto = keep.auto; if (keep.lv !== post.level) post.setLevel(keep.lv); post.w = 0; scene.visible = true; scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = true; stage.hold = 0; stage.fk = ''; resize(); drawHold = false; free(); }
+}
+const beatDom = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 30)));
 function openData() {
-  const r = LG.report(); $('#dataTxt').textContent = r.split('\nJSON：')[0];
+  if (!benchOn && !S && !CAT_ED && !drawHold && performance.now() - benchAt > 180000 && (!navigator.webdriver || window.__bench)) {      // (the text comes when the numbers are in)
+    $('#dataTxt').textContent = '正在量這支手機：倒影、影子、觀眾、頭髮各花多少時間。約 10 秒，先不要離開這一頁。'; $('#clipList').innerHTML = ''; packed.report = null; packed.clips = []; const b = $('#copyData'); b.disabled = true; b.style.opacity = 0.35;
+    benchOn = benchRun().finally(() => { benchOn = null; b.disabled = false; b.style.opacity = ''; if (!$('#scData').classList.contains('on')) { benchAt = -1e9; return; } benchAt = performance.now(); openData(); }); return;
+  }
+  if (benchOn) return; const r = LG.report(); $('#dataTxt').textContent = r.split('\nJSON：')[0];
   packed.report = null; packText(LG.data(), 'TDLOG').then(z => { packed.report = r.split('\nJSON：')[0] + '\n\n' + z; });
   const cs = clipsGet(), box = $('#clipList'); box.innerHTML = ''; packed.clips = [];
   if (cs.length) {
@@ -8615,7 +8646,7 @@ function resting(now) {
   if (now - awake < 15000 || document.documentElement.classList.contains('booting')) return 0; return !S || (L.ended && !show3.on && !L.replay) ? 30 : 0;
 }
 function frame(now) {
-  requestAnimationFrame(frame); if (bootHold) { last = now; return; } const rest = resting(now); if (rest && now - last < rest) return; const w0 = performance.now();
+  requestAnimationFrame(frame); if (bootHold || drawHold) { if (!bootHold) SND.music('menu', 1); last = now; return; } const rest = resting(now); if (rest && now - last < rest) return; const w0 = performance.now();
   if (!document.hidden && !rest) post.govern((now - last) / 1000, !S || S.phase !== 'inPlay' || L.paused || !!L.replay);
   const dt0 = Math.min(0.05, (now - last) / 1000); last = now;
   winnerCam(dt0); if (!L.paused) cut.tick(dt0);
@@ -8643,11 +8674,6 @@ requestAnimationFrame(frame);
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 // Everything costs a moment the first time it is drawn: its shader is made, its pictures go to the graphics chip. So all there is gets drawn once where
 // nobody sees it (behind the loading screen; behind the ball at the start of a match), and the shaders are kept - three.js drops one with the last thing that used it.
-// The shaders are all handed over at once and made side by side while the picture of the loading screen goes on; asked for one after the other, each would be waited for.
-async function shadersIn(max = 9000) {
-  if (CAT_ED || SKIP_DRAW > 1 || !post.ok) return; const t0 = performance.now(), old = renderer.getRenderTarget(); try { post.size(glCanvas.width, glCanvas.height); renderer.setRenderTarget(post.rt); renderer.compile(scene, camera); } catch (e) { console.warn('shaders', e); } renderer.setRenderTarget(old);
-  while (performance.now() - t0 < max && (renderer.info.programs || []).some(q => !q.isReady())) await new Promise(ok => setTimeout(ok, 30));
-}
 function warmDraw() {
   if (SKIP_DRAW > 1) return; const hid = [], cul = []; if (venue && venue.fans) venue.fans.warm();
   scene.traverse(o => { if (!o.visible && !o.isLight) { o.visible = true; hid.push(o); } if (o.frustumCulled) { o.frustumCulled = false; cul.push(o); } });
@@ -8661,18 +8687,48 @@ const fontsIn = CAT_ED || !document.fonts ? null : Promise.all([['Duel', 'A1', 9
 const courtIn = (f = S ? S.cfg.surface : venueSurf(), n = isNight()) => CAT_ED ? null : arenaNeed(f, n), courtSoon = (ms = 3500) => CAT_ED || arenaReady(S.cfg.surface, isNight()) ? null : Promise.race([courtIn(), new Promise(ok => setTimeout(ok, ms))]);
 // the opening film: only the first time (a browser that is steered by a program only sees it when asked to)
 const filmDue = !CAT_ED && BOOTING && !store.get('film', 0) && !matchMedia('(prefers-reduced-motion:reduce)').matches && (!navigator.webdriver || /[?&]film/.test(location.search));
+// How the stadium gets ready behind the menu. An iPhone has to translate every shader anew each time the app is opened (80 of them, a good ten seconds): asked for all at once, or with
+// the first picture, everything stands still meanwhile. So they are handed over a few at a time, as many as the phone takes side by side, then everything is drawn once in
+// small portions where nobody sees it; the fingers always have something that answers. tr: how long each part took (data report).
+const nap = ms => new Promise(ok => setTimeout(ok, ms)), WARM = 29;
+async function gfxReady(step = () => {}) {
+  const t0 = performance.now(), tr = {}, lap = n => { tr[n] = Math.round(performance.now() - t0); if (window.__lap) __lap(n, renderer.info.programs); }, gl = renderer.getContext();
+  const done = async (max = 1500) => { const y = gl.fenceSync && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!y) return; gl.flush(); const t = performance.now(); while (performance.now() - t < max) { await nap(6); if (gl.getSyncParameter(y, gl.SYNC_STATUS) === gl.SIGNALED) break; } gl.deleteSync(y); };
+  // the figures: mine, one of the other build dressed differently, the ball kids. With them every kind of material is there
+  resize(); updateStage(0); updateCamera(1); await beat();
+  const o = makePlayerMesh(palFrom(sanitizeLook(Object.assign({}, contrastLook(myLook), { fig: myLook.fig === 'f' ? 'm' : 'f', hs: 'pony', bot: 'skirt' }), LOOK_DEF))), q = stagePlayer(); q.x = 1.6; stagePose(o, q, 1, 1, 0); await beat(); kidFig(-1); kidFig(1); await beat(); lap('fig'); step(0.1);
+  // the shaders
+  post.size(glCanvas.width, glCanvas.height); const all = [], seen = new Set(), P = renderer.info.programs; scene.traverse(m => { if (!m.material || seen.has(m.material.uuid + !!m.isInstancedMesh + !!m.isSkinnedMesh)) return; seen.add(m.material.uuid + !!m.isInstancedMesh + !!m.isSkinnedMesh); all.push(m); });
+  let wait = [], K = 2, held = 0, lost = 0, n = 0; const look = () => { const t = performance.now(), had = wait.length; wait = wait.filter(w => !w[0].isReady() && (t - w[1] < 4000 || !++lost)); const d = performance.now() - t; held += d; if (had) K = d > 24 ? 1 : d < 6 && K > 1 ? Math.min(12, K + 1) : K; };
+  for (const m of all) { const c = P.length, old = renderer.getRenderTarget(); renderer.setRenderTarget(post.rt); try { renderer.compile(m, camera, scene); } catch (e) { console.warn('shader', e); } renderer.setRenderTarget(old); n++; if (P.length === c) continue; for (const x of P.slice(c)) wait.push([x, performance.now()]); do { await nap(wait.length >= K ? 8 : 0); look(); step(0.1 + 0.5 * n / all.length); } while (wait.length >= K); }
+  while (wait.length) { await nap(10); look(); } lap('sh'); Object.assign(tr, { n: P.length, K, held: Math.round(held), lost });
+  // everything once, a few things at a time; the lights belong to every portion
+  const fans = venue && venue.fans, things = []; if (fans) fans.warm(); scene.traverse(m => { if (m.isLight) m.layers.enable(WARM); else if (m.material) things.push(m); }); const L0 = camera.layers.mask; let k = 0, size = 4;
+  for (let i = 0; i < things.length;) {
+    const t = performance.now(), part = things.slice(i, i += size), hid = [], cul = []; for (const m of part) { m.layers.enable(WARM); if (m.frustumCulled) { m.frustumCulled = false; cul.push(m); } } scene.traverse(m => { if (!m.visible && !m.isLight) { m.visible = true; hid.push(m); } }); camera.layers.set(WARM);
+    const old = renderer.getRenderTarget(), bg = scene.background; scene.background = null; try { renderer.setRenderTarget(post.rt); renderer.render(scene, camera); } catch (e) { console.warn('warm', e); } renderer.setRenderTarget(old); scene.background = bg; camera.layers.mask = L0; for (const m of hid) m.visible = false; for (const m of cul) m.frustumCulled = true; for (const m of part) m.layers.disable(WARM);
+    await done(); const d = performance.now() - t; size = d > 120 ? Math.max(1, size >> 1) : d < 40 ? Math.min(16, size + 2) : size; step(0.6 + 0.25 * Math.min(1, i / things.length)); k++;
+  }
+  scene.traverse(m => { if (m.isLight) m.layers.disable(WARM); }); lap('warm'); tr.k = k;
+  // the light of the stadium on the people
+  if (envDue) { envDue = false; stadiumEnv(isNight()); await done(3000); } lap('env'); step(0.9);
+  warmDraw(); await done(3000); lap('all'); disposePlayerMesh(o); contactDecals[1].visible = false; updateStage(0); mirrorPass(); warmDraw(); await done(3000); lap('end'); if (!CAT_ED) { const B = await import('./js/bench.js?v=135'); benchSay = B.words; LG.meta('pace', B.pace(renderer)); } step(1); return tr;
+}
 async function openUp() {
   if (!BOOTING) { loadRealModels(); rzOffer(); return; }
-  const st = [], at = k => { st.push([Math.round(k * 100), Math.round(performance.now() - BOOT.t0)]); BOOT.at(k); }; at(0.16); await beat();
-  await loadRealModels(at); if (filmDue) filmLoad(); await Promise.race([Promise.all([peopleIn, fontsIn, courtIn()]), new Promise(ok => setTimeout(ok, 6000))]); venueWait = false; buildVenueNow(); at(0.66); await beat();
-  if (!S && bootHold) try {
-    resize(); updateStage(0); updateCamera(1); at(0.74); await beat();
-    // a player of the other build, dressed differently, and the two ball kids: with them every kind of material is there
-    const o = makePlayerMesh(palFrom(sanitizeLook(Object.assign({}, contrastLook(myLook), { fig: myLook.fig === 'f' ? 'm' : 'f', hs: 'pony', bot: 'skirt' }), LOOK_DEF))), q = stagePlayer(); q.x = 1.6; stagePose(o, q, 1, 1, 0); at(0.8); await beat();
-    kidFig(-1); kidFig(1); at(0.85); await beat(); await shadersIn(); warmDraw(); at(0.96); await beat();
-    disposePlayerMesh(o); contactDecals[1].visible = false; warmDraw();
-  } catch (e) { console.warn('warm-up', e); }
-  at(1); LG.meta('bootMs', Math.round(performance.now() - BOOT.t0)); LG.meta('boot', st.filter((x, i) => !i || x[0] !== st[i - 1][0])); const fm = filmDue ? await filmReady() : null; if (fm) { await BOOT.wait('開始'); store.set('film', 1); sfx.init(); await filmPlay(fm, { sound: sfx.clip, over: async () => { BOOT.done(); await BOOT.over; } }); } else BOOT.done(); facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
+  const st = [], now0 = () => Math.round(performance.now() - BOOT.t0), at = k => { st.push([Math.round(k * 100), now0()]); BOOT.at(k); }; at(0.16); await beat();
+  const early = !CAT_ED && !filmDue && SKIP_DRAW < 2 && post.ok; let free = null; gfxIn = new Promise(ok => { free = ok; }); window.gfxPart = 0; if (early) { await Promise.race([fontsIn, nap(2500)]); drawHold = true; BOOT.early(); LG.meta('bootMs', now0()); }
+  const load = async () => {
+    await loadRealModels(at); if (filmDue) filmLoad(); await Promise.race([Promise.all([peopleIn, fontsIn, courtIn()]), nap(6000)]); venueWait = false; buildVenueNow(); at(0.66); await beat();
+    if (early || (!S && bootHold)) try {
+      if (CAT_ED) { resize(); updateStage(0); updateCamera(1); await beat(); const o = makePlayerMesh(palFrom(sanitizeLook(Object.assign({}, contrastLook(myLook), { fig: myLook.fig === 'f' ? 'm' : 'f', hs: 'pony', bot: 'skirt' }), LOOK_DEF))), q = stagePlayer(); q.x = 1.6; stagePose(o, q, 1, 1, 0); at(0.8); await beat(); kidFig(-1); kidFig(1); at(0.85); await beat(); warmDraw(); at(0.96); await beat(); disposePlayerMesh(o); contactDecals[1].visible = false; warmDraw(); } else LG.meta('gfx', await gfxReady(k => { window.gfxPart = k; BOOT.at(0.66 + 0.3 * k); }));
+    } catch (e) { console.warn('warm-up', e); }
+    if (envDue) { envDue = false; try { stadiumEnv(isNight()); } catch (e) { console.warn('env', e); } } window.gfxPart = 1; at(1);
+  };
+  await load(); LG.meta(early ? 'gfxMs' : 'bootMs', now0()); LG.meta('boot', st.filter((x, i) => !i || x[0] !== st[i - 1][0]));
+  if (early) { drawHold = false; free(); if (!S) requestAnimationFrame(() => requestAnimationFrame(() => BOOT.show3d())); else BOOT.show3d(); }
+  else { free(); const fm = filmDue ? await filmReady() : null; if (fm) { await BOOT.wait('開始'); store.set('film', 1); sfx.init(); await filmPlay(fm, { sound: sfx.clip, over: async () => { BOOT.done(); await BOOT.over; } }); } else BOOT.done(); }
+  facesSoon(); if (BOOT.over) BOOT.over.then(() => { if (!(SIGN && SIGN.first)) askMute(); });
 }
 if (!S && $('#scMenu').classList.contains('on')) show(SIGN && SIGN.first ? 'scSign' : 'scMenu');      // (the title page starts with what has been saved, not with what stands in the html)
 openUp();
