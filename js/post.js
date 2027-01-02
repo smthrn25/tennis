@@ -80,6 +80,7 @@ export class Post {
   }
   get kind() { return this.thin && !this.alpha ? { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } : { type: THREE.HalfFloatType }; }
   get low() { return LEVELS.length - 1; }
+  get levels() { return LEVELS; }
   get q() { return LEVELS[this.level].q; }
   get dpr() { return Math.min(LEVELS[this.level].dpr, window.devicePixelRatio || 1); }
   get crowd() { return LEVELS[this.level].crowd; }
